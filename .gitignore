@@ -6,3 +6,6 @@ out/
 .playwright-cli/
 output/
 CLAUDE.local.md
+
+# Scratch area for this repo own throwaway artifacts (git-ignored)
+tmp/
