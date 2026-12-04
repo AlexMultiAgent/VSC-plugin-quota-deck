@@ -132,9 +132,10 @@ The MiniMax status-bar segment labels both windows — `5h` / `周` in zh, `5h` 
 takes its icon and colour from the tighter of the two. The `5h` form matches the compact countdown
 style and saves space; the tooltip and dashboard keep the spelled-out `5 小时` / `每周`. Each
 displayed window carries its own reset countdown after the percentage, using the tooltip's clock
-glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboard and the tree. A
-segment whose primary quota capability failed without a usable percentage uses the `warning` tone
-and an error icon; it must never read as healthy green.
+glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboard and the tree. It
+is computed from the paint-time `now` (tests pass a fixed clock), so its precision follows
+`refreshIntervalSeconds`. A segment whose primary quota capability failed without a usable
+percentage uses the `warning` tone and an error icon; it must never read as healthy green.
 
 VS Code supports one colour and one background per status bar item, so `StatusBarPresenter` creates
 one item per visible provider segment (`renderStatusBarSegments` supplies each segment's tone). Each
@@ -165,8 +166,9 @@ refresh, or after a range switch, must not paint.
 Changing how a provider parses a field therefore changes the meaning of every snapshot already on
 disk, and the cache is painted at startup before the first refresh lands. The cache drops what it no
 longer trusts — `withoutRetiredCapabilities()` for retired DeepSeek and MiniMax capabilities,
-`withoutLegacyMiniMaxPlan()` for a plan cached under the old count rule — so a parsing change needs
-its own rule there, or a stale number reaches the UI before the first refresh replaces it.
+`withoutLegacyMiniMaxPlan()` for a plan cached under the old count rule or with a scaled weekly
+percentage (new plans carry `weeklyPercentBasis: 'total'`) — so a parsing change needs its own rule
+there, or a stale number reaches the UI before the first refresh replaces it.
 
 A flag derived from *other* fields needs no cache rule at all: derive it when the snapshot is
 **read**, not only when it is parsed, so a snapshot cached before the flag existed still reads
@@ -422,6 +424,9 @@ These are product and security rules, not implementation details — do not trad
   of the weekly total, so multiplying it again produces impossible values (a boosted account read
   `131%` beside a saturated 100 % bar). Never scale a quota percentage by the boost;
   `formatWeeklyBoost()` renders the multiplier beside the weekly row in the tooltip and dashboard.
+  The console reports the weekly allowance in base-100 points — `总额 150%` with a 1.5× boost and
+  `已用 29%` leaves `(150 − 29) / 150 ≈ 80 %` — which is the share the extension shows. The official
+  `MiniMax-AI/cli` multiplies the percentage for display (up to 200 %); do not copy that as our rule.
   A plan cached before v0.4.10 holds the scaled percentages and is dropped by `src/core/cache.ts`,
   which requires the `weeklyPercentBasis: 'total'` marker on a boosted plan.
   `current_weekly_status: 3` means unlimited, but when both totals are zero
@@ -532,5 +537,10 @@ Release tags are annotated, named `vX.Y.Z`, and placed on the commit that writes
   extension does, what is deferred, and behind which gate (§4.5). Revised against the shipped
   implementation; where it disagrees with the code, the code is right.
 - `docs/superpowers/specs/2026-11-18-quota-deck-activity-bar-design.md` — intent for the Activity Bar overview
+- `docs/superpowers/specs/2026-12-04-quota-display-fixes-design.md` — why the weekly percentage is
+  the share of the weekly total and where the status-bar countdowns come from
 - `docs/contracts/` — the verified response contract per provider; read it before changing a parser
 - `docs/superpowers/plans/` — the historical implementation plans (structure has since drifted)
+- `MiniMax-AI/cli` (`src/output/quota-table.ts`, `src/utils/quota.ts`) — upstream reference for the
+  raw quota fields; read a GitHub file with
+  `gh api repos/MiniMax-AI/cli/contents/<path> --jq .content | base64 -d`.
