@@ -8,7 +8,7 @@ import {
   COOKIE_HEADER_PATTERN,
   LOCAL_PATH_PATTERN,
 } from './secret-patterns.mjs';
-import { activityIconFailure } from './package-contents.mjs';
+import { activityIconFailure, forbiddenPackageEntry } from './package-contents.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -52,26 +52,8 @@ try {
   process.exit(1);
 }
 
-const FORBIDDEN = [
-  /^src\//,
-  /^mcp\//,
-  /^docs\//,
-  /^scripts\//,
-  /^\.remember\//,
-  /^\.superpowers\//,
-  /^\.playwright-cli\//,
-  /(^|\/)node_modules\//,
-  /(^|\/)\.vitest-cache\//,
-  /(^|\/)\.vite\//,
-  /^tmp[-.]/,
-  /^vitest\.tmp/,
-  /\.map$/,
-  /^out\//,
-  /^output\//,
-  /^(?:esbuild\.mjs|tsconfig\.json|vitest\.config\.ts|package-lock\.json)$/,
-];
 for (const entry of shipped) {
-  if (FORBIDDEN.some((pattern) => pattern.test(entry))) offenders.push(`${entry}: must not be shipped`);
+  if (forbiddenPackageEntry(entry)) offenders.push(`${entry}: must not be shipped`);
 }
 
 const activityFailure = activityIconFailure(shipped);

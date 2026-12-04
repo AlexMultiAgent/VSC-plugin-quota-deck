@@ -16,6 +16,7 @@ docs/**
 CLAUDE.md
 CLAUDE.local.md
 .vscode-test/**
+tmp/**
 esbuild.mjs
 tsconfig.json
 vitest.config.ts
