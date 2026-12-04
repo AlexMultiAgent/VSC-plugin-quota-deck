@@ -348,7 +348,11 @@ describe('renderTooltip', () => {
     expect(visibleText).toContain('3/3');
     expect(visibleText).not.toContain('0/3');
     expect(visibleText).toContain('90%');
-    expect(visibleText).toContain('21%');
+    // The captured general entry reports 14 % of a 1.5× boosted week; the
+    // tooltip must show the server share, not a scaled 21 %.
+    expect(visibleText).toContain('14%');
+    expect(visibleText).toContain('每周额度倍数');
+    expect(visibleText).toContain('1.5×');
   });
 
   it('shows the countdown until the video quota resets', () => {

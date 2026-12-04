@@ -30,11 +30,11 @@ describe('readMiniMaxPlan', () => {
       ]),
     ).toEqual([
       ['fiveHour', 90, 'field'],
-      ['weekly', 21, 'field'],
+      ['weekly', 14, 'field'],
     ]);
   });
 
-  it('applies the weekly boost multiplier', () => {
+  it('keeps the server weekly percentage when a boost is present', () => {
     const response = JSON.parse(JSON.stringify(capturedPlan.response)) as {
       model_remains: Array<Record<string, unknown>>;
     };
@@ -44,7 +44,14 @@ describe('readMiniMaxPlan', () => {
 
     const plan = readMiniMaxPlan(response);
 
-    expect(plan.windows.find((window) => window.window === 'weekly')?.remainingPercent).toBe(75);
+    // The server percentage is already the share of the weekly total. Scaling
+    // it by the multiplier again turned 87 % into an impossible 131 %.
+    expect(plan.windows.find((window) => window.window === 'weekly')?.remainingPercent).toBe(50);
+    expect(plan.weeklyBoostPermille).toBe(1500);
+  });
+
+  it('marks the weekly percentages as shares of the weekly total', () => {
+    expect(readMiniMaxPlan(capturedPlan.response).weeklyPercentBasis).toBe('total');
   });
 
   it('treats status 3 as unlimited, except for a model outside the plan', () => {
@@ -156,7 +163,7 @@ describe('weekly availability', () => {
     expect(plan.windows.find((window) => window.window === 'fiveHour')?.blocked).toBe(false);
   });
 
-  it('treats a weekly percentage the boost empties as exhausted', () => {
+  it('does not treat a zero boost as an empty week', () => {
     const plan = readMiniMaxPlan(
       general({
         current_interval_remaining_percent: 80,
@@ -165,7 +172,10 @@ describe('weekly availability', () => {
       }),
     );
 
-    expect(plan.weeklyExhausted).toBe(true);
+    // The boost is information about the allowance; the percentage already is
+    // the remaining share of the weekly total, so it cannot empty the week.
+    expect(plan.weeklyExhausted).toBe(false);
+    expect(plan.windows.find((window) => window.window === 'weekly')?.remainingPercent).toBe(50);
   });
 
   it('does not call an unlimited weekly window exhausted', () => {

@@ -38,10 +38,21 @@ export interface MiniMaxModel {
 export interface MiniMaxPlan {
   readonly windows: MiniMaxWindow[];
   readonly models: MiniMaxModel[];
-  /** General weekly boost: 1500 means the displayed weekly percent is 1.5×. */
+  /**
+   * `weekly_boost_permille` (1500 = 1.5×) is the extra weekly allowance the
+   * account was granted. It is information only: the server's weekly
+   * percentage already is the share of the (boosted) weekly total, so scaling
+   * it again produced impossible values such as 131 % of a week.
+   */
   readonly weeklyBoostPermille: number | null;
   /** The weekly window has no quota left. */
   readonly weeklyExhausted: boolean;
+  /**
+   * States that every weekly percentage is a share of the weekly total. A
+   * cached plan written before v0.4.10 carries a boosted percentage and lacks
+   * the marker, so `src/core/cache.ts` drops it instead of painting 131 %.
+   */
+  readonly weeklyPercentBasis: 'total' | 'legacy';
 }
 
 export interface MiniMaxSubscription {
@@ -115,22 +126,6 @@ function readQuota(
   };
 }
 
-const MAX_WEEKLY_DISPLAY_PERCENT = 200;
-
-/** `weekly_boost_permille` is a per-mille multiplier: 1500 means 1.5×. */
-function weeklyBoostFactor(value: unknown): number {
-  const permille = numberOrNull(value);
-  return permille === null ? 1 : Math.max(0, permille) / 1000;
-}
-
-function boostedWeeklyPercent(quota: Quota, record: Record<string, unknown>): number | null {
-  if (quota.remainingPercent === null) return null;
-  return Math.min(
-    MAX_WEEKLY_DISPLAY_PERCENT,
-    quota.remainingPercent * weeklyBoostFactor(record.weekly_boost_permille),
-  );
-}
-
 export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
   const root = asRecord(response, 'root');
   const rows = root.model_remains;
@@ -165,9 +160,9 @@ export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
   const weeklyUnlimited =
     !unavailablePlan && (weeklyStatus === 3 || general.weekly_unlimited === true);
 
-  // The weekly percentage the user can actually spend is the boosted one: a
-  // raw 0 % stays 0 %, and a boost of 0 leaves nothing either way.
-  const weeklyPercent = weeklyUnlimited ? null : boostedWeeklyPercent(weekly, general);
+  // The server percentage is already the remaining share of the weekly total,
+  // so the boost multiplier is not applied to it (see `weeklyBoostPermille`).
+  const weeklyPercent = weeklyUnlimited ? null : weekly.remainingPercent;
 
   const windows: (Omit<MiniMaxWindow, 'blocked'>)[] = [
     {
@@ -210,7 +205,7 @@ export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
       weeklyTotal: weeklyQuota.total,
       weeklyRemaining: weeklyQuota.remaining,
       weeklyUsed: weeklyQuota.used,
-      weeklyRemainingPercent: boostedWeeklyPercent(weeklyQuota, record),
+      weeklyRemainingPercent: weeklyQuota.remainingPercent,
       weeklyResetAt: asTimestamp(record.weekly_end_time),
     };
   });
@@ -219,6 +214,7 @@ export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
     windows,
     models,
     weeklyBoostPermille: numberOrNull(general.weekly_boost_permille),
+    weeklyPercentBasis: 'total',
   });
 }
 
@@ -230,6 +226,7 @@ export interface MiniMaxPlanDraft {
   readonly windows?: readonly (Omit<MiniMaxWindow, 'blocked'>)[];
   readonly models?: readonly (Omit<MiniMaxModel, 'blocked'>)[];
   readonly weeklyBoostPermille?: number | null;
+  readonly weeklyPercentBasis?: 'total' | 'legacy';
 }
 
 /**
@@ -251,6 +248,7 @@ export function withAvailability(plan: MiniMaxPlanDraft): MiniMaxPlan {
     weekly.remainingPercent <= 0;
   return {
     weeklyBoostPermille: plan.weeklyBoostPermille ?? null,
+    weeklyPercentBasis: plan.weeklyPercentBasis === 'total' ? 'total' : 'legacy',
     weeklyExhausted,
     windows: windows.map((window) => ({
       ...window,

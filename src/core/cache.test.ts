@@ -164,6 +164,78 @@ describe('SnapshotCache', () => {
     expect(loaded?.capabilities['minimax.plan']).toBeDefined();
   });
 
+  it('drops a MiniMax plan cached with the boosted weekly percentage', async () => {
+    const storage = new Map<string, unknown>([[
+      'quotaDeck.snapshot.minimax-cn.last7',
+      {
+        providerId: 'minimax-cn',
+        fetchedAt: '2026-11-16T00:00:00.000Z',
+        capabilities: {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: '2026-11-16T00:00:00.000Z',
+            data: {
+              windows: [
+                {
+                  window: 'weekly',
+                  remainingPercent: 126,
+                  remainingPercentSource: 'field',
+                  resetAt: null,
+                  unlimited: false,
+                },
+              ],
+              models: [],
+              weeklyBoostPermille: 1500,
+            },
+          },
+        },
+      },
+    ]]);
+    const cache = new SnapshotCache(storage);
+
+    // 126 % was the boosted reading; the cache must not paint it at startup.
+    expect(await cache.load('minimax-cn', 'last7')).toEqual({
+      providerId: 'minimax-cn',
+      fetchedAt: '2026-11-16T00:00:00.000Z',
+      capabilities: {},
+    });
+  });
+
+  it('keeps a boosted MiniMax plan whose percentages are shares of the total', async () => {
+    const storage = new Map<string, unknown>([[
+      'quotaDeck.snapshot.minimax-cn.last7',
+      {
+        providerId: 'minimax-cn',
+        fetchedAt: '2026-11-16T00:00:00.000Z',
+        capabilities: {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: '2026-11-16T00:00:00.000Z',
+            data: {
+              windows: [
+                {
+                  window: 'weekly',
+                  remainingPercent: 87,
+                  remainingPercentSource: 'field',
+                  resetAt: null,
+                  unlimited: false,
+                },
+              ],
+              models: [],
+              weeklyBoostPermille: 1500,
+              weeklyPercentBasis: 'total',
+            },
+          },
+        },
+      },
+    ]]);
+    const cache = new SnapshotCache(storage);
+
+    expect(
+      (await cache.load('minimax-cn', 'last7'))?.capabilities['minimax.plan'],
+    ).toBeDefined();
+  });
+
   it('strips credential fields before persisting a snapshot', async () => {
     const storage = new Map<string, unknown>();
     const cache = new SnapshotCache(storage);

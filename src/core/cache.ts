@@ -58,15 +58,31 @@ function withoutRetiredCapabilities(snapshot: ProviderSnapshot): ProviderSnapsho
  * as "already spent", so a plan cached under that rule renders the video
  * allowance inverted. The current window shape carries no `total` key, so a
  * cached plan that still has one predates the fix and must not be shown.
+ *
+ * From v0.4.10 the weekly percentage is the server's share of the weekly
+ * total. A plan cached before that fix holds a percentage scaled by
+ * `weekly_boost_permille` — 126 % of a week — and lacks the
+ * `weeklyPercentBasis: 'total'` marker, so it must not be painted at startup
+ * either.
  */
 function isLegacyMiniMaxPlan(state: CapabilityState | undefined): boolean {
   if (state === undefined || (state.kind !== 'ok' && state.kind !== 'stale')) return false;
   const data: unknown = state.data;
   if (typeof data !== 'object' || data === null) return false;
-  const windows = (data as { windows?: unknown }).windows;
-  if (!Array.isArray(windows)) return false;
-  return windows.some(
-    (window) => typeof window === 'object' && window !== null && 'total' in window,
+  const plan = data as {
+    windows?: unknown;
+    weeklyBoostPermille?: unknown;
+    weeklyPercentBasis?: unknown;
+  };
+  if (!Array.isArray(plan.windows)) return false;
+  const boosts = typeof plan.weeklyBoostPermille === 'number' &&
+    plan.weeklyBoostPermille !== 1000;
+  const boostedBasis = boosts && plan.weeklyPercentBasis !== 'total';
+  return (
+    boostedBasis ||
+    plan.windows.some(
+      (window) => typeof window === 'object' && window !== null && 'total' in window,
+    )
   );
 }
 

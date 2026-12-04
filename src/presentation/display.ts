@@ -100,6 +100,13 @@ export function formatExpiryRemaining(
   return formatRemainingDays(Math.ceil((expiresAt - now) / 86_400_000), t);
 }
 
+/** Format extra weekly allowance: `weekly_boost_permille` 1500 → `1.5×`. */
+export function formatWeeklyBoost(permille: number): string {
+  return `${(permille / 1000).toLocaleString('en-US', {
+    maximumFractionDigits: 3,
+  })}×`;
+}
+
 export interface QuotaWindowView {
   readonly remainingPercent: number | null;
   readonly unlimited: boolean;

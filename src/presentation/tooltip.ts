@@ -23,6 +23,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
+  formatWeeklyBoost,
   providerDisplayName,
   quotaStateText,
 } from './display';
@@ -346,6 +347,17 @@ function providerRows(
         `${quotaValue(`${model.weeklyRemaining}/${model.weeklyTotal}`)}` +
         `${quotaStateSuffix(model.weeklyRemainingPercent !== null && model.weeklyRemainingPercent <= 0, weeklyPercent, t)}</td>` +
         `${resetCell(model.weeklyResetAt, now)}</tr>`,
+      );
+    }
+    if (
+      plan.weeklyBoostPermille !== null &&
+      plan.weeklyBoostPermille !== undefined &&
+      plan.weeklyBoostPermille !== 1000
+    ) {
+      rows.push(
+        `<tr><td>${escapeHtml(t('dashboard.minimax.weeklyBoost'))}</td>` +
+        `<td>${escapeHtml(formatWeeklyBoost(plan.weeklyBoostPermille))}</td>` +
+        '<td></td><td></td></tr>',
       );
     }
     const subscription = capabilityValue<MiniMaxSubscription>(snapshot, 'minimax.subscription');
