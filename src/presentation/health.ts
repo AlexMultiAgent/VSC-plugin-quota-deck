@@ -6,7 +6,7 @@ import type {
   ProviderSnapshot,
   QuotaProvider,
 } from '../core/types';
-import { formatDateTime, providerDisplayName } from './display';
+import { formatDateTime, formatDateTimeWithSeconds, providerDisplayName } from './display';
 
 /** The slice of `vscode.OutputChannel` the report needs, kept structural for tests. */
 export interface ReportChannel {
@@ -64,7 +64,7 @@ function lastRefreshLabel(
   const fetchedAt = Date.parse(snapshot.fetchedAt);
   return Number.isNaN(fetchedAt)
     ? t('health.neverRefreshed')
-    : formatDateTime(fetchedAt, timeZone);
+    : formatDateTimeWithSeconds(fetchedAt, timeZone);
 }
 
 export function buildHealthReport(options: HealthReportOptions): string {

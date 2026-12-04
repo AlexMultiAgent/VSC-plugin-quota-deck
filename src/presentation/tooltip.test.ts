@@ -932,7 +932,7 @@ describe('renderTooltip', () => {
 
   it('shows the last refresh time and dashboard hint', () => {
     const html = renderTooltip({}, ['qwen'], t, '2026-11-16T04:00:00.000Z');
-    expect(html).toContain('2026-11-16 12:00');
+    expect(html).toContain('2026-11-16 12:00:00');
     expect(html).toContain('Asia/Shanghai');
     expect(html).toContain('Click to open the dashboard');
   });
@@ -941,7 +941,7 @@ describe('renderTooltip', () => {
     const html = renderTooltip({}, ['qwen'], zh, '2026-11-18T10:43:00.000Z', 'Asia/Shanghai');
 
     expect(html).toContain(
-      '<span class="t-muted">⟳ 2026-11-18 18:43 · Asia/Shanghai</span>' +
+      '<span class="t-muted">⟳ 2026-11-18 18:43:00 · Asia/Shanghai</span>' +
         '<br><span class="t-muted">点击在仪表盘中查看更多分析</span>',
     );
   });

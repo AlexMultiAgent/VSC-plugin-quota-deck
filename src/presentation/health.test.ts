@@ -96,11 +96,11 @@ describe('buildHealthReport', () => {
     expect(report).toContain('检查时间: 2026-11-20 18:00');
     expect(report.indexOf('MiniMax CN')).toBeLessThan(report.indexOf('DeepSeek'));
     expect(report).toContain('凭据: 已保存');
-    expect(report).toContain('上次刷新: 2026-11-20 18:00');
+    expect(report).toContain('上次刷新: 2026-11-20 18:00:00');
     expect(report).toContain('Token Plan 额度: 正常');
     expect(report).toContain('订阅详情: 数据已过期');
     expect(report).toContain('凭据: 未配置');
-    expect(report).toContain('上次刷新: 2026-11-16 08:00');
+    expect(report).toContain('上次刷新: 2026-11-16 08:00:00');
     expect(report).toContain('账户余额: 未配置');
   });
 

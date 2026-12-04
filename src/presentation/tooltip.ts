@@ -18,6 +18,8 @@ import type {
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
   formatCompactDuration,
+  formatDateTime,
+  formatDateTimeWithSeconds,
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
@@ -154,18 +156,11 @@ function quotaStateSuffix(blocked: boolean, remainingPercent: number, t: Transla
   return marker === '' ? '' : `<span class="t-muted"> ${escapeHtml(marker)}</span>`;
 }
 
-function zonedTime(iso: string, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(iso));
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+function zonedTime(iso: string, timeZone: string, withSeconds = false): string {
+  const instant = Date.parse(iso);
+  return withSeconds
+    ? formatDateTimeWithSeconds(instant, timeZone)
+    : formatDateTime(instant, timeZone);
 }
 
 /**
@@ -446,7 +441,7 @@ export function renderTooltip(
   const footer =
     lastRefreshIso === undefined
       ? ''
-      : `${escapeHtml(t('tooltip.updated'))} ${escapeHtml(zonedTime(lastRefreshIso, timeZone))}` +
+      : `${escapeHtml(t('tooltip.updated'))} ${escapeHtml(zonedTime(lastRefreshIso, timeZone, true))}` +
         ` · ${escapeHtml(timeZone)}`;
   const provenance = cards === '' ? '' : t('tooltip.dataSourceAccount');
   const footerDetails = [provenance, footer].filter((part) => part !== '').join(' · ');

@@ -17,6 +17,8 @@ import type {
   QwenTokenPlanSubscription,
 } from '../../providers/qwen/shape';
 import {
+  formatDateTime,
+  formatDateTimeWithSeconds,
   formatDuration,
   formatExpiryRemaining,
   formatMoney,
@@ -323,18 +325,10 @@ function providerAccountValue(
       };
 }
 
-function zonedDateTime(timestamp: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(timestamp));
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+function zonedDateTime(timestamp: number, timeZone: string, withSeconds = false): string {
+  return withSeconds
+    ? formatDateTimeWithSeconds(timestamp, timeZone)
+    : formatDateTime(timestamp, timeZone);
 }
 
 function resetLabel(
@@ -600,7 +594,7 @@ function providerDetails(
   if (liveFetchedAt !== null) {
     details.push({
       label: t('dashboard.updatedAt'),
-      value: zonedDateTime(liveFetchedAt, timeZone),
+      value: zonedDateTime(liveFetchedAt, timeZone, true),
     });
   }
   return details;
@@ -749,6 +743,6 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     },
     lastUpdated: latestFetchedAt === null
       ? null
-      : `${t('dashboard.updatedAt')} ${zonedDateTime(latestFetchedAt, timeZone)}`,
+      : `${t('dashboard.updatedAt')} ${zonedDateTime(latestFetchedAt, timeZone, true)}`,
   };
 }

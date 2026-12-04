@@ -1,7 +1,6 @@
 import type { Translator } from '../../localization';
 import type { MessageKey } from '../../localization/messages';
 import { capabilityValue } from '../../core/capability';
-import { zonedParts } from '../../core/time';
 import type { ProviderId, ProviderSnapshot } from '../../core/types';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
@@ -18,6 +17,8 @@ import type {
   QwenTokenPlanSubscription,
 } from '../../providers/qwen/shape';
 import {
+  formatDateTime,
+  formatDateTimeWithSeconds,
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
@@ -82,15 +83,16 @@ interface StateSummary {
   readonly detail?: string;
 }
 
-function instantLabel(value: number | string, timeZone: string): string | undefined {
+function instantLabel(
+  value: number | string,
+  timeZone: string,
+  withSeconds = false,
+): string | undefined {
   const instant = typeof value === 'number' ? value : Date.parse(value);
   if (!Number.isFinite(instant)) return undefined;
-  const parts = zonedParts(instant, timeZone);
-  const pad = (part: number): string => String(part).padStart(2, '0');
-  return (
-    `${parts.year}-${pad(parts.month)}-${pad(parts.day)} ` +
-    `${pad(parts.hour)}:${pad(parts.minute)}`
-  );
+  return withSeconds
+    ? formatDateTimeWithSeconds(instant, timeZone)
+    : formatDateTime(instant, timeZone);
 }
 
 function windowLabel(window: MiniMaxWindow['window'], t: Translator): string {
@@ -192,7 +194,7 @@ function providerTooltip(
   }
   lines.push(`${options.t('tooltip.sourceBadge')}: ${options.t('tooltip.dataSourceAccount')}`);
   if (options.lastRefreshIso !== undefined) {
-    const updated = instantLabel(options.lastRefreshIso, options.timeZone);
+    const updated = instantLabel(options.lastRefreshIso, options.timeZone, true);
     if (updated !== undefined) {
       lines.push(
         `${options.t('tooltip.updated')} ${updated} · ${options.timeZone}`,

@@ -28,14 +28,29 @@ export function providerDisplayName(id: ProviderId): string {
   return PROVIDER_DISPLAY_NAMES[id];
 }
 
-/** Format an instant as `YYYY-MM-DD HH:mm` in the given time zone. */
-export function formatDateTime(instant: number, timeZone: string): string {
+function formatZonedDateTime(
+  instant: number,
+  timeZone: string,
+  withSeconds: boolean,
+): string {
   const parts = zonedParts(instant, timeZone);
   const pad = (value: number): string => String(value).padStart(2, '0');
-  return (
-    `${parts.year}-${pad(parts.month)}-${pad(parts.day)} ` +
-    `${pad(parts.hour)}:${pad(parts.minute)}`
-  );
+  const clock = `${pad(parts.hour)}:${pad(parts.minute)}` +
+    (withSeconds ? `:${pad(parts.second)}` : '');
+  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)} ${clock}`;
+}
+
+/** Format an instant as `YYYY-MM-DD HH:mm` in the given time zone. */
+export function formatDateTime(instant: number, timeZone: string): string {
+  return formatZonedDateTime(instant, timeZone, false);
+}
+
+/**
+ * Format an instant as `YYYY-MM-DD HH:mm:ss` in the given time zone. Used for
+ * refresh times, whose precision must survive the sub-minute refresh interval.
+ */
+export function formatDateTimeWithSeconds(instant: number, timeZone: string): string {
+  return formatZonedDateTime(instant, timeZone, true);
 }
 
 /** Format an explicit day count, e.g. `剩余 10天` / `Remaining 10d`. */

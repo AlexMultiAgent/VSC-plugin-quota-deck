@@ -3,6 +3,7 @@ import { translatorFor } from '../localization';
 import {
   formatCompactDuration,
   formatDateTime,
+  formatDateTimeWithSeconds,
   formatDuration,
   formatExpiryRemaining,
   formatMoney,
@@ -102,6 +103,14 @@ describe('formatDateTime', () => {
     expect(
       formatDateTime(Date.parse('2026-11-20T10:00:00.000Z'), 'Asia/Shanghai'),
     ).toBe('2026-11-20 18:00');
+  });
+});
+
+describe('formatDateTimeWithSeconds', () => {
+  it('keeps the seconds of the instant', () => {
+    expect(
+      formatDateTimeWithSeconds(Date.parse('2026-11-20T10:00:42.000Z'), 'Asia/Shanghai'),
+    ).toBe('2026-11-20 18:00:42');
   });
 });
 

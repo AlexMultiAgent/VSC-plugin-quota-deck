@@ -93,7 +93,7 @@ describe('buildDashboardModel', () => {
       }),
     );
 
-    expect(model.lastUpdated).toBe('Updated 2026-11-23 08:45');
+    expect(model.lastUpdated).toBe('Updated 2026-11-23 08:45:00');
   });
 
   it('has no last-updated label without a fetched snapshot', () => {
@@ -249,7 +249,7 @@ describe('buildDashboardModel', () => {
       { label: 'Account status', value: 'Available' },
       { label: 'Granted balance', value: '¥3.00' },
       { label: 'Topped-up balance', value: '¥7.00' },
-      { label: 'Updated', value: '2026-11-19 09:00' },
+      { label: 'Updated', value: '2026-11-19 09:00:00' },
     ]);
   });
 
@@ -556,7 +556,7 @@ describe('buildDashboardModel', () => {
       { label: 'CNY · Balance', value: '¥10.00' },
       { label: 'CNY · Granted balance', value: '¥0.00' },
       { label: 'CNY · Topped-up balance', value: '¥10.00' },
-      { label: 'Updated', value: '2026-11-16 08:00' },
+      { label: 'Updated', value: '2026-11-16 08:00:00' },
     ]);
     expect(model).not.toHaveProperty('balances');
   });
@@ -581,7 +581,7 @@ describe('buildDashboardModel', () => {
     expect(model.providers[0]!.details).toEqual([
       { label: 'Granted balance', value: '¥4.00' },
       { label: 'Topped-up balance', value: '¥6.00' },
-      { label: 'Updated', value: '2026-11-16 08:00' },
+      { label: 'Updated', value: '2026-11-16 08:00:00' },
     ]);
   });
 
@@ -613,7 +613,7 @@ describe('buildDashboardModel', () => {
       { label: 'Available cash', value: '¥-18.34', group: 'Balance details' },
       { label: 'Credit', value: '¥5.00', group: 'Balance details' },
       { label: 'Quota limit', value: '¥1000.00', group: 'Balance details' },
-      { label: 'Updated', value: '2026-11-16 08:00' },
+      { label: 'Updated', value: '2026-11-16 08:00:00' },
     ]);
     expect(provider.note).toContain('Model Studio');
     expect(model.historyTiles).toEqual([]);
@@ -681,7 +681,7 @@ describe('buildDashboardModel', () => {
       { label: 'Voucher', value: '¥3.00', group: 'Account balance' },
       { label: 'Credit', value: '¥4.00', group: 'Account balance' },
       { label: 'Owed', value: '¥5.00', group: 'Account balance' },
-      { label: 'Updated', value: '2026-11-16 08:00' },
+      { label: 'Updated', value: '2026-11-16 08:00:00' },
     ]);
   });
 
@@ -752,7 +752,7 @@ describe('buildDashboardModel', () => {
     expect(model.providers[0]!.details).toEqual([
       { label: 'Plan', value: 'TokenPlanMax-年度会员' },
       { label: 'Expires', value: '2027-07-05 16:00 · Remaining 4d' },
-      { label: 'Updated', value: '2026-11-16 00:00' },
+      { label: 'Updated', value: '2026-11-16 00:00:00' },
     ]);
     expect(model.providers[0]!.note).toBe(
       'Credit balance is available in the MiniMax console.',
@@ -813,7 +813,7 @@ describe('buildDashboardModel', () => {
       { label: 'Remaining days', value: '30', group: 'Token Plan' },
       { label: 'Started', value: '2026-01-01 00:00', group: 'Token Plan' },
       { label: 'Auto-renew', value: 'Yes', group: 'Token Plan' },
-      { label: 'Updated', value: '2026-11-16 00:00' },
+      { label: 'Updated', value: '2026-11-16 00:00:00' },
     ]);
   });
 
