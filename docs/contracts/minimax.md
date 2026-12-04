@@ -130,6 +130,12 @@ carries `total_cnt`, `consume_token_sum`, `consume_cash_sum` and
 `consume_cash_after_voucher_sum`; the dashboard aggregates token and cash
 totals for the selected range instead of showing the all-time sums.
 
+Records are listed **newest first** across pages (verified live 2026-12-04 and
+in the captured fixture), so paging may stop once a page's oldest record
+predates the selected range: every later page is older still. Do not depend on
+this ordering for correctness of the sums — it only bounds how many pages are
+fetched.
+
 ## `minimax.accountBalance`
 
 `GET /account/query_balance`

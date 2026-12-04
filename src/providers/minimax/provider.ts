@@ -1,5 +1,5 @@
 import type { HttpClient } from '../../core/http';
-import { SHANGHAI, type RangeId } from '../../core/time';
+import { rangeFor, SHANGHAI, type RangeId } from '../../core/time';
 import type {
   CapabilityDescriptor,
   CapabilityState,
@@ -14,6 +14,7 @@ import type {
 import { ENDPOINTS } from '../endpoints';
 import { numberOrNull } from '../shape';
 import {
+  oldestBillingRecordAt,
   readMiniMaxAccountBalance,
   readMiniMaxPlan,
   readMiniMaxSubscription,
@@ -161,6 +162,7 @@ export class MiniMaxProvider implements QuotaProvider {
     let firstBody: Record<string, unknown> | undefined;
     let totalCount: number | null = null;
     let page = 1;
+    const rangeStart = rangeFor(range, now, timeZone).start;
 
     while (totalCount === null || records.length < totalCount) {
       const url = new URL(`${this.origin}${ENDPOINTS['minimax.tokenUsage']}`);
@@ -183,6 +185,8 @@ export class MiniMaxProvider implements QuotaProvider {
       records.push(...pageRecords);
       totalCount = numberOrNull(body.total_cnt);
       if (pageRecords.length < 100) break;
+      const oldest = oldestBillingRecordAt(pageRecords);
+      if (oldest !== null && oldest < rangeStart) break;
       if (totalCount === null && pageRecords.length === 0) break;
       page += 1;
     }

@@ -193,4 +193,48 @@ describe('MiniMaxProvider', () => {
       data: { rangeId: 'last7', tokens: 10_250 },
     });
   });
+
+  it('stops paging once a page reaches past the selected range', async () => {
+    const now = Date.now();
+    // A full first page whose oldest record already lies before the 7-day
+    // window: every later page is older still, so page 2 is unnecessary.
+    const inRange = Array.from({ length: 10 }, (_, index) => ({
+      created_at: now - index * 60_000,
+      consume_token: 10,
+    }));
+    const outOfRange = Array.from({ length: 90 }, (_, index) => ({
+      created_at: now - (8 + index) * 86_400_000,
+      consume_token: 1_000,
+    }));
+    const amountCalls: string[] = [];
+    const http = {
+      getJson: vi.fn(async (url: string) => {
+        if (url.includes('/account/amount')) {
+          amountCalls.push(url);
+          return {
+            ok: true,
+            body: {
+              currency: 'CNY',
+              total_cnt: 500,
+              charge_records: [...inRange, ...outOfRange],
+            },
+          };
+        }
+        return { ok: false, error: { kind: 'auth', message: 'error.auth' } };
+      }),
+    } as unknown as HttpClient;
+    const provider = new MiniMaxProvider('minimax-cn', 'https://www.minimaxi.com', http);
+    await provider.connect(secretReader({ 'minimax-cn:token-plan-key': 'token' }));
+    const snapshot = await provider.fetchSnapshot(
+      new AbortController().signal,
+      'last7',
+      'Asia/Shanghai',
+    );
+
+    expect(amountCalls).toHaveLength(1);
+    expect(snapshot.capabilities['minimax.tokenUsage']).toMatchObject({
+      kind: 'ok',
+      data: { rangeId: 'last7', tokens: 100 },
+    });
+  });
 });

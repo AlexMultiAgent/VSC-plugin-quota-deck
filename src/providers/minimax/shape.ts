@@ -338,6 +338,22 @@ function recordTime(value: unknown): number | null {
   return timestamp;
 }
 
+/**
+ * `/account/amount` lists charge records newest first (verified against the
+ * live endpoint and the captured fixture), so a page whose oldest record
+ * already predates the requested range means every later page is older still.
+ */
+export function oldestBillingRecordAt(records: readonly unknown[]): number | null {
+  let oldest: number | null = null;
+  for (const raw of records) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const timestamp = recordTime((raw as Record<string, unknown>).created_at);
+    if (timestamp === null) continue;
+    if (oldest === null || timestamp < oldest) oldest = timestamp;
+  }
+  return oldest;
+}
+
 export function readMiniMaxTokenUsage(
   response: unknown,
   rangeId: RangeId = 'last7',
