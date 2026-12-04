@@ -163,16 +163,6 @@
           "order": 20,
           "markdownDescription": "%config.refreshIntervalSeconds.description%"
         },
-        "quotaDeck.refreshIntervalMinutes": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 60,
-          "default": 3,
-          "scope": "window",
-          "order": 21,
-          "deprecationMessage": "%config.refreshIntervalMinutes.deprecation%",
-          "markdownDescription": "%config.refreshIntervalMinutes.description%"
-        },
         "quotaDeck.pauseWhenUnfocused": {
           "type": "boolean",
           "default": true,

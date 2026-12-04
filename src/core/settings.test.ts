@@ -31,14 +31,9 @@ describe('readSettings', () => {
     expect(settings.warningThresholdPercent).toBe(25);
   });
 
-  it('converts the legacy minutes setting to seconds when the seconds setting is unset', () => {
+  it('ignores the removed legacy minutes setting', () => {
     seedConfiguration({ refreshIntervalMinutes: 15 });
-    expect(readSettings().refreshIntervalSeconds).toBe(900);
-  });
-
-  it('prefers the seconds setting over the legacy minutes setting', () => {
-    seedConfiguration({ refreshIntervalSeconds: 45, refreshIntervalMinutes: 15 });
-    expect(readSettings().refreshIntervalSeconds).toBe(45);
+    expect(readSettings().refreshIntervalSeconds).toBe(30);
   });
 
   it('clamps the refresh interval into 15..3600 seconds', () => {

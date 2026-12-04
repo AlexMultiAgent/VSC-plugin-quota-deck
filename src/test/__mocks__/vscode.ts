@@ -236,17 +236,6 @@ export const workspace = {
         const found = state.configuration.get(configKey(section, key));
         return found === undefined ? fallback : (found as T);
       },
-      inspect<T>(key: string): {
-        globalValue: T | undefined;
-        workspaceValue: T | undefined;
-        workspaceFolderValue: T | undefined;
-      } {
-        return {
-          globalValue: state.configuration.get(configKey(section, key)) as T | undefined,
-          workspaceValue: undefined,
-          workspaceFolderValue: undefined,
-        };
-      },
       update(key: string, value: unknown) {
         state.configuration.set(configKey(section, key), value);
         return Promise.resolve();

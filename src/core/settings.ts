@@ -37,35 +37,16 @@ function numberSetting(value: unknown, fallback: number): number {
 }
 
 /**
- * A value the user actually set, ignoring the manifest default. The refresh
- * interval lives in two settings — the seconds setting and the legacy minutes
- * one it replaced — and the legacy value must only win when the user set it.
+ * The interval moved from minutes to seconds in 0.4.7. The legacy key was
+ * removed from the manifest in 0.4.8 and is deliberately not read back.
  */
-function explicitlyConfigured<T>(
-  config: vscode.WorkspaceConfiguration,
-  key: string,
-): T | undefined {
-  const inspected = config.inspect<T>(key);
-  if (inspected === undefined) return undefined;
-  return (
-    inspected.workspaceFolderValue ??
-    inspected.workspaceValue ??
-    inspected.globalValue ??
-    undefined
-  );
-}
-
 export function readSettings(): Settings {
   const config = vscode.workspace.getConfiguration('quotaDeck');
   const languageValue = config.get<unknown>('language', 'auto');
-  const secondsSetting = explicitlyConfigured<unknown>(config, 'refreshIntervalSeconds');
-  const legacyMinutesSetting = explicitlyConfigured<unknown>(config, 'refreshIntervalMinutes');
-  const refreshSeconds =
-    secondsSetting !== undefined
-      ? numberSetting(secondsSetting, DEFAULT_REFRESH_INTERVAL_SECONDS)
-      : legacyMinutesSetting !== undefined
-        ? numberSetting(legacyMinutesSetting, DEFAULT_REFRESH_INTERVAL_SECONDS / 60) * 60
-        : DEFAULT_REFRESH_INTERVAL_SECONDS;
+  const refreshSeconds = numberSetting(
+    config.get<unknown>('refreshIntervalSeconds', DEFAULT_REFRESH_INTERVAL_SECONDS),
+    DEFAULT_REFRESH_INTERVAL_SECONDS,
+  );
   const modeValue = config.get<unknown>('statusBar.mode', 'all');
   const primary = config.get<string>('statusBar.primaryProvider', 'minimax-cn');
   const order = config.get<unknown[]>('statusBar.providerOrder', DEFAULT_ORDER);
