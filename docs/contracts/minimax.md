@@ -42,7 +42,7 @@ international hosts answer the same shape.
 | `current_interval_status` / `current_weekly_status` | `1` normal, `2` exhausted, `3` unlimited; when both totals are 0 and both statuses are 3, the model is not in the plan |
 | `end_time` / `weekly_end_time` | window reset, epoch **milliseconds** |
 | `weekly_unlimited` | legacy boolean fallback for an unlimited weekly window; `current_weekly_status: 3` is the current signal |
-| `weekly_boost_permille` | per-mille multiplier applied to the weekly percentage (`1500` = 1.5×); the UI caps the displayed value at 200% |
+| `weekly_boost_permille` | extra weekly allowance granted to the account (`1500` = 1.5×); information only — the extension never scales the server percentage by it (see below) |
 
 ### The weekly window resets at Monday 00:00
 
@@ -94,6 +94,27 @@ The extension derives this from the percentages the endpoint already reports —
 
 The flags are derived at read time rather than only at parse time, so a snapshot cached before
 this rule existed still reads correctly when the cache is painted at startup.
+
+### The weekly percentage is the share of the weekly total
+
+`current_weekly_remaining_percent` is the remaining share of the weekly total
+and is bounded by 0–100. `weekly_boost_permille` (`1500` = 1.5×) reports the
+extra allowance the account was granted; it is **information only**.
+
+v0.3.3–v0.4.9 multiplied the server percentage by the boost factor for
+display, the same arithmetic the official `MiniMax-AI/cli` uses in
+`mmx quota show` (PR #177), which deliberately renders up to 150 %. In a meter
+whose denominator is the weekly total that produces impossible values: the
+account owner read `131%` beside a saturated 100 % bar on 2026-12-04 and
+reported it as a logic error. Since v0.4.10 the extension shows the server
+percentage unchanged and labels the multiplier in the tooltip and dashboard
+as `每周额度倍数 1.5×`. Do not scale a quota percentage by the boost again:
+no window can have more than 100 % of its total left.
+
+A plan cached before v0.4.10 holds the scaled percentages, so
+`withoutLegacyMiniMaxPlan()` drops a boosted plan that lacks the
+`weeklyPercentBasis: 'total'` marker. Plans parsed since then carry the
+marker.
 
 ## `minimax.subscription`
 

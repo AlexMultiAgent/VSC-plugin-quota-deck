@@ -128,11 +128,13 @@ primary only when `providerOrder` still lists it, and the `Switch Provider` pick
 the providers in that order. `visibleProviderIds()` in `src/presentation/statusBar.ts` owns the
 display rules.
 
-The MiniMax status-bar segment labels both windows — `5小时` / `周` in zh, `5h` / `Week` in en — and
-takes its icon and colour from the tighter of the two. The reset countdown lives in the tooltip,
-the dashboard and the tree, not in the status bar. A segment whose primary quota capability failed
-without a usable percentage uses the `warning` tone and an error icon; it must never read as
-healthy green.
+The MiniMax status-bar segment labels both windows — `5h` / `周` in zh, `5h` / `Week` in en — and
+takes its icon and colour from the tighter of the two. The `5h` form matches the compact countdown
+style and saves space; the tooltip and dashboard keep the spelled-out `5 小时` / `每周`. Each
+displayed window carries its own reset countdown after the percentage, using the tooltip's clock
+glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboard and the tree. A
+segment whose primary quota capability failed without a usable percentage uses the `warning` tone
+and an error icon; it must never read as healthy green.
 
 VS Code supports one colour and one background per status bar item, so `StatusBarPresenter` creates
 one item per visible provider segment (`renderStatusBarSegments` supplies each segment's tone). Each
@@ -415,8 +417,14 @@ These are product and security rules, not implementation details — do not trad
   console-only. The account balance comes
   from `/account/query_balance` (available / cash / voucher / credit / owed) with the same Token
   Plan key; the response has no currency field, so the provider labels CN amounts CNY and global
-  amounts USD. `weekly_boost_permille` is a per-mille multiplier on the weekly percentage (1500 =
-  1.5×, capped at 200%). `current_weekly_status: 3` means unlimited, but when both totals are zero
+  amounts USD. `weekly_boost_permille` (1500 = 1.5×) reports extra weekly allowance the account was
+  granted, but it is information only: the server's weekly percentage is already the remaining share
+  of the weekly total, so multiplying it again produces impossible values (a boosted account read
+  `131%` beside a saturated 100 % bar). Never scale a quota percentage by the boost;
+  `formatWeeklyBoost()` renders the multiplier beside the weekly row in the tooltip and dashboard.
+  A plan cached before v0.4.10 holds the scaled percentages and is dropped by `src/core/cache.ts`,
+  which requires the `weeklyPercentBasis: 'total'` marker on a boosted plan.
+  `current_weekly_status: 3` means unlimited, but when both totals are zero
   and both statuses are 3 the model is not in the plan — do not mark that as unlimited. An
   unlimited window renders as 无限 / Unlimited with no meter track, never as `0%` or `—`;
   `pickTightestWindow()` already ignores unlimited windows.
