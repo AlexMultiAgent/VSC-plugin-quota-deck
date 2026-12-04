@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 — 2026-12-04
+
+- 彻底移除已弃用的 `quotaDeck.refreshIntervalMinutes`：设置页只保留 `quotaDeck.refreshIntervalSeconds`（默认 30 秒，15–3600 秒）。旧项不再读取，曾修改过分钟数的用户升级后按默认 30 秒生效；本插件安装量小，未做一次性迁移。
+
 ## 0.4.7 — 2026-12-04
 
 - 新增 `quotaDeck.refreshIntervalSeconds`（默认 30 秒，可设 15–3600 秒），取代以分钟为单位的 `quotaDeck.refreshIntervalMinutes`。旧设置保留并标记弃用，仅在未设置新项时按分钟换算生效；默认刷新间隔随之由 3 分钟缩短到 30 秒，明显缩小与其它 MiniMax 状态栏插件之间的数据滞后。
