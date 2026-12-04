@@ -322,6 +322,11 @@ These are product and security rules, not implementation details — do not trad
   "fix" the advisory by downgrading `@vscode/vsce` to 3.9.1 — the only path it finds when it cannot
   see the override. Dropping the override, or un-ignoring the dependency, reintroduces the
   advisory; `npm audit` in CI still covers it.
+- **The VSIX exclusion lists are manual.** A git-ignored directory is still packaged unless
+  `.vscodeignore` excludes it *and* `scripts/package-contents.mjs` rejects it — the two lists are
+  independent. The 0.4.7 build shipped 12 `tmp/` probe scripts because `.vscodeignore` lacked
+  `tmp/**` and the guard only matched `tmp-` / `tmp.`. Both now reject `tmp/`, `tmp-*` and `tmp.*`;
+  a new scratch directory needs an entry in both. Check with `unzip -l quota-deck-<version>.vsix`.
 - **The bot workflows declare permissions per job, and Scorecard declares none at the workflow
   level.** `permissions: {}` at the top of `scorecard.yml`, with `security-events: write` and
   `id-token: write` on the job, is the layout Scorecard requires: a workflow-level write makes the
@@ -334,6 +339,10 @@ These are product and security rules, not implementation details — do not trad
   file (`.github/codeql/`) that is passed through `config-file:`. The `category` of the SARIF upload
   must stay stable across the change: GitHub keys an alert by its category, so a renamed category
   orphans the alerts it already tracks instead of closing them.
+- **Every `github/codeql-action` step must run the same version.** Dependabot opens one PR per
+  action; merging `init` or `analyze` alone fails the CodeQL job with `Loaded a configuration file
+  for version X, but running version Y`. `.github/dependabot.yml` groups the `github-actions`
+  ecosystem so all steps move in one PR — keep that group.
 - **The dashboard webview only trusts same-origin messages.** The extension host's message reaches
   the webview carrying the webview's own origin — `vscode-webview://<id>` on the desktop,
   `https://<id>.vscode-cdn.net` in vscode.dev — because the frame that relays it shares that
@@ -449,7 +458,9 @@ These are product and security rules, not implementation details — do not trad
   authoritative; `quotaDeck.refreshIntervalMinutes` is deprecated and is only honored when the user
   explicitly set it and not the seconds key. `readSettings()` uses `WorkspaceConfiguration.inspect()`
   to tell a user-set value from the manifest default; the mock implements `inspect` for that
-  distinction. Reading either key through `get()` cannot separate the two.
+  distinction. Reading either key through `get()` cannot separate the two. Scheduled ticks are also
+  skipped while the window is unfocused (`pauseWhenUnfocused`, default true), and the refocus
+  catch-up only fires once the data is older than the interval.
 - **An already-aborted `AbortSignal` never fires its `abort` listener.** In `src/core/http.ts` the
   `signal.aborted` check must come before `addEventListener('abort', …)`, or the request hangs.
 - **An installed extension keeps running its old bundle until the window reloads.**
