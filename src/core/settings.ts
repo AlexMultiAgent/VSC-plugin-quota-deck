@@ -7,7 +7,7 @@ export type StatusBarMode = 'all' | 'focused';
 
 export interface Settings {
   readonly language: Language;
-  readonly refreshIntervalMinutes: number;
+  readonly refreshIntervalSeconds: number;
   readonly pauseWhenUnfocused: boolean;
   readonly statusBarMode: StatusBarMode;
   readonly primaryProvider: ProviderId;
@@ -18,7 +18,9 @@ export interface Settings {
 
 const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen'];
 const DEFAULT_WARNING_THRESHOLD_PERCENT = 20;
-const DEFAULT_REFRESH_INTERVAL_MINUTES = 3;
+const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
+const MIN_REFRESH_INTERVAL_SECONDS = 15;
+const MAX_REFRESH_INTERVAL_SECONDS = 3600;
 const DEFAULT_TIME_ZONE = AUTO_TIME_ZONE;
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
@@ -34,10 +36,36 @@ function numberSetting(value: unknown, fallback: number): number {
   return fallback;
 }
 
+/**
+ * A value the user actually set, ignoring the manifest default. The refresh
+ * interval lives in two settings — the seconds setting and the legacy minutes
+ * one it replaced — and the legacy value must only win when the user set it.
+ */
+function explicitlyConfigured<T>(
+  config: vscode.WorkspaceConfiguration,
+  key: string,
+): T | undefined {
+  const inspected = config.inspect<T>(key);
+  if (inspected === undefined) return undefined;
+  return (
+    inspected.workspaceFolderValue ??
+    inspected.workspaceValue ??
+    inspected.globalValue ??
+    undefined
+  );
+}
+
 export function readSettings(): Settings {
   const config = vscode.workspace.getConfiguration('quotaDeck');
   const languageValue = config.get<unknown>('language', 'auto');
-  const refresh = numberSetting(config.get<unknown>('refreshIntervalMinutes'), DEFAULT_REFRESH_INTERVAL_MINUTES);
+  const secondsSetting = explicitlyConfigured<unknown>(config, 'refreshIntervalSeconds');
+  const legacyMinutesSetting = explicitlyConfigured<unknown>(config, 'refreshIntervalMinutes');
+  const refreshSeconds =
+    secondsSetting !== undefined
+      ? numberSetting(secondsSetting, DEFAULT_REFRESH_INTERVAL_SECONDS)
+      : legacyMinutesSetting !== undefined
+        ? numberSetting(legacyMinutesSetting, DEFAULT_REFRESH_INTERVAL_SECONDS / 60) * 60
+        : DEFAULT_REFRESH_INTERVAL_SECONDS;
   const modeValue = config.get<unknown>('statusBar.mode', 'all');
   const primary = config.get<string>('statusBar.primaryProvider', 'minimax-cn');
   const order = config.get<unknown[]>('statusBar.providerOrder', DEFAULT_ORDER);
@@ -56,7 +84,12 @@ export function readSettings(): Settings {
   return {
     language:
       languageValue === 'zh-CN' || languageValue === 'en-US' ? languageValue : 'auto',
-    refreshIntervalMinutes: clamp(refresh, 1, 60, DEFAULT_REFRESH_INTERVAL_MINUTES),
+    refreshIntervalSeconds: clamp(
+      refreshSeconds,
+      MIN_REFRESH_INTERVAL_SECONDS,
+      MAX_REFRESH_INTERVAL_SECONDS,
+      DEFAULT_REFRESH_INTERVAL_SECONDS,
+    ),
     pauseWhenUnfocused: pauseWhenUnfocused !== false,
     statusBarMode: modeValue === 'focused' ? 'focused' : 'all',
     primaryProvider: isProviderId(primary) ? primary : 'minimax-cn',

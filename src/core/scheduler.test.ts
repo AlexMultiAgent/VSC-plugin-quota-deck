@@ -7,33 +7,33 @@ describe('Scheduler', () => {
 
   it('refreshes on the configured interval', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
 
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await vi.advanceTimersByTimeAsync(300_000);
     expect(refresh).toHaveBeenCalledTimes(1);
 
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await vi.advanceTimersByTimeAsync(300_000);
     expect(refresh).toHaveBeenCalledTimes(2);
     scheduler.stop();
   });
 
   it('does not refresh while the window is unfocused', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: true });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: true });
     scheduler.start(refresh);
     scheduler.setFocused(false);
-    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    await vi.advanceTimersByTimeAsync(600_000);
     expect(refresh).not.toHaveBeenCalled();
     scheduler.stop();
   });
 
   it('refreshes immediately when the window regains focus and the data is stale', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: true });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: true });
     scheduler.start(refresh);
     scheduler.setFocused(false);
-    await vi.advanceTimersByTimeAsync(6 * 60_000);
+    await vi.advanceTimersByTimeAsync(360_000);
     scheduler.setFocused(true);
     expect(refresh).toHaveBeenCalledTimes(1);
     scheduler.stop();
@@ -41,7 +41,7 @@ describe('Scheduler', () => {
 
   it('does not refresh on focus when the data is still fresh', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: true });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: true });
     scheduler.start(refresh);
     scheduler.setFocused(false);
     scheduler.setFocused(true);
@@ -51,16 +51,16 @@ describe('Scheduler', () => {
 
   it('stops the timer', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
     scheduler.stop();
-    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    await vi.advanceTimersByTimeAsync(1_200_000);
     expect(refresh).not.toHaveBeenCalled();
   });
 
   it('debounces a burst of manual refreshes into one request', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
     await scheduler.refreshNow();
     await scheduler.refreshNow();
@@ -71,7 +71,7 @@ describe('Scheduler', () => {
 
   it('lets a forced refresh past the manual debounce', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
     await scheduler.refreshNow();
     await scheduler.refreshNow(true);
@@ -81,21 +81,21 @@ describe('Scheduler', () => {
 
   it('pauses automatic refresh until the backoff expires', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
     scheduler.pauseUntil(Date.now() + 10 * 60_000);
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await vi.advanceTimersByTimeAsync(300_000);
     expect(refresh).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(6 * 60_000);
+    await vi.advanceTimersByTimeAsync(360_000);
     expect(refresh).toHaveBeenCalledTimes(1);
     scheduler.stop();
   });
 
   it('uses the new interval after a reconfiguration', async () => {
     const refresh = vi.fn().mockResolvedValue(undefined);
-    const scheduler = new Scheduler({ refreshIntervalMinutes: 5, pauseWhenUnfocused: false });
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
     scheduler.start(refresh);
-    scheduler.reconfigure({ refreshIntervalMinutes: 1, pauseWhenUnfocused: false });
+    scheduler.reconfigure({ refreshIntervalSeconds: 60, pauseWhenUnfocused: false });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(refresh).toHaveBeenCalledTimes(1);
     scheduler.stop();

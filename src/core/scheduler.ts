@@ -1,5 +1,5 @@
 export interface SchedulerOptions {
-  readonly refreshIntervalMinutes: number;
+  readonly refreshIntervalSeconds: number;
   readonly pauseWhenUnfocused: boolean;
   readonly manualDebounceMs?: number;
 }
@@ -26,7 +26,7 @@ export class Scheduler {
       if (this.options.pauseWhenUnfocused && !this.focused) return;
       if (Date.now() < this.backoffUntil) return;
       void this.run();
-    }, this.options.refreshIntervalMinutes * 60_000);
+    }, this.options.refreshIntervalSeconds * 1_000);
   }
 
   /** Apply new options and restart the timer so the new interval takes effect. */
@@ -75,6 +75,6 @@ export class Scheduler {
     if (this.refresh === undefined) return;
     if (Date.now() < this.backoffUntil) return;
     const age = Date.now() - this.lastRefreshAt;
-    if (age >= this.options.refreshIntervalMinutes * 60_000) await this.run();
+    if (age >= this.options.refreshIntervalSeconds * 1_000) await this.run();
   }
 }

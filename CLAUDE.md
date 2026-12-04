@@ -443,8 +443,13 @@ These are product and security rules, not implementation details — do not trad
 - **`scripts/` is outside `tsconfig.json`'s `include`.** `npm run typecheck` only checks `src/**`,
   so a type error in a script passes both typecheck and vitest.
 - **The `vscode` mock does no schema validation.** `workspace.getConfiguration().get()` returns
-  the raw configured value, so a wrong-typed setting (e.g. `refreshIntervalMinutes: "5"`) passes
+  the raw configured value, so a wrong-typed setting (e.g. `refreshIntervalSeconds: "5"`) passes
   silently in tests — `readSettings()` must coerce and clamp every value itself.
+- **The refresh interval has two settings.** `quotaDeck.refreshIntervalSeconds` (default 30 s) is
+  authoritative; `quotaDeck.refreshIntervalMinutes` is deprecated and is only honored when the user
+  explicitly set it and not the seconds key. `readSettings()` uses `WorkspaceConfiguration.inspect()`
+  to tell a user-set value from the manifest default; the mock implements `inspect` for that
+  distinction. Reading either key through `get()` cannot separate the two.
 - **An already-aborted `AbortSignal` never fires its `abort` listener.** In `src/core/http.ts` the
   `signal.aborted` check must come before `addEventListener('abort', …)`, or the request hangs.
 - **An installed extension keeps running its old bundle until the window reloads.**

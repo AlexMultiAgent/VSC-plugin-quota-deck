@@ -10,7 +10,7 @@ describe('readSettings', () => {
   it('returns defaults when nothing is configured', () => {
     const settings = readSettings();
     expect(settings.language).toBe('auto');
-    expect(settings.refreshIntervalMinutes).toBe(3);
+    expect(settings.refreshIntervalSeconds).toBe(30);
     expect(settings.pauseWhenUnfocused).toBe(true);
     expect(settings.statusBarMode).toBe('all');
     expect(settings.primaryProvider).toBe('minimax-cn');
@@ -21,24 +21,41 @@ describe('readSettings', () => {
 
   it('reads configured values', () => {
     seedConfiguration({
-      refreshIntervalMinutes: 15,
+      refreshIntervalSeconds: 45,
       'statusBar.primaryProvider': 'minimax-global',
       'statusBar.warningThresholdPercent': 25,
     });
     const settings = readSettings();
-    expect(settings.refreshIntervalMinutes).toBe(15);
+    expect(settings.refreshIntervalSeconds).toBe(45);
     expect(settings.primaryProvider).toBe('minimax-global');
     expect(settings.warningThresholdPercent).toBe(25);
   });
 
-  it('clamps the refresh interval into 1..60', () => {
-    seedConfiguration({ refreshIntervalMinutes: 999 });
-    expect(readSettings().refreshIntervalMinutes).toBe(60);
+  it('converts the legacy minutes setting to seconds when the seconds setting is unset', () => {
+    seedConfiguration({ refreshIntervalMinutes: 15 });
+    expect(readSettings().refreshIntervalSeconds).toBe(900);
+  });
+
+  it('prefers the seconds setting over the legacy minutes setting', () => {
+    seedConfiguration({ refreshIntervalSeconds: 45, refreshIntervalMinutes: 15 });
+    expect(readSettings().refreshIntervalSeconds).toBe(45);
+  });
+
+  it('clamps the refresh interval into 15..3600 seconds', () => {
+    seedConfiguration({ refreshIntervalSeconds: 999_999 });
+    expect(readSettings().refreshIntervalSeconds).toBe(3600);
+    seedConfiguration({ refreshIntervalSeconds: 1 });
+    expect(readSettings().refreshIntervalSeconds).toBe(15);
+  });
+
+  it('parses a numeric string interval', () => {
+    seedConfiguration({ refreshIntervalSeconds: '45' });
+    expect(readSettings().refreshIntervalSeconds).toBe(45);
   });
 
   it('falls back to the default interval when the setting is not a number', () => {
-    seedConfiguration({ refreshIntervalMinutes: '5' });
-    expect(readSettings().refreshIntervalMinutes).toBe(5);
+    seedConfiguration({ refreshIntervalSeconds: 'soon' });
+    expect(readSettings().refreshIntervalSeconds).toBe(30);
   });
 
   it('falls back to the default threshold when the setting is not a number', () => {

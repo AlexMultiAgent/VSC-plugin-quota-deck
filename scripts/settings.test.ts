@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 interface ConfigurationProperty {
   readonly scope?: string;
   readonly markdownDescription?: string;
+  readonly deprecationMessage?: string;
   readonly enumDescriptions?: string[];
   readonly uniqueItems?: boolean;
 }
@@ -28,6 +29,7 @@ describe('plugin settings contribution', () => {
       'quotaDeck.language',
       'quotaDeck.pauseWhenUnfocused',
       'quotaDeck.refreshIntervalMinutes',
+      'quotaDeck.refreshIntervalSeconds',
       'quotaDeck.statusBar.mode',
       'quotaDeck.statusBar.primaryProvider',
       'quotaDeck.statusBar.providerOrder',
@@ -43,5 +45,12 @@ describe('plugin settings contribution', () => {
   it('describes both status bar modes and enforces unique provider order entries', () => {
     expect(properties['quotaDeck.statusBar.mode']?.enumDescriptions).toHaveLength(2);
     expect(properties['quotaDeck.statusBar.providerOrder']?.uniqueItems).toBe(true);
+  });
+
+  it('marks the legacy minutes interval as deprecated in favor of seconds', () => {
+    expect(properties['quotaDeck.refreshIntervalMinutes']?.deprecationMessage).toMatch(
+      /^%config\..+\.deprecation%$/,
+    );
+    expect(properties['quotaDeck.refreshIntervalSeconds']?.deprecationMessage).toBeUndefined();
   });
 });

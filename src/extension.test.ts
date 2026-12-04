@@ -107,7 +107,7 @@ describe('status bar refresh', () => {
     const item = state.statusBarItems[0]!;
     expect(item.text).toContain('¥10.00');
 
-    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    await vi.advanceTimersByTimeAsync(30_000);
 
     expect(item.text).toContain('¥20.00');
     expect(item.text).not.toContain('¥10.00');
@@ -240,7 +240,7 @@ describe('opening the dashboard', () => {
       ).at(-1);
     expect(lastState()?.model.providers[0]?.accountValue?.value).toBe('¥20.00');
 
-    await vi.advanceTimersByTimeAsync(3 * 60_000);
+    await vi.advanceTimersByTimeAsync(30_000);
 
     expect(lastState()?.model.providers[0]?.accountValue?.value).toBe('¥30.00');
     expect(state.statusBarItems[0]!.text).toContain('¥30.00');

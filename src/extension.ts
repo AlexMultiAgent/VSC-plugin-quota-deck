@@ -54,7 +54,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     showCollapseAll: true,
   });
   const scheduler = new Scheduler({
-    refreshIntervalMinutes: settings.refreshIntervalMinutes,
+    refreshIntervalSeconds: settings.refreshIntervalSeconds,
     pauseWhenUnfocused: settings.pauseWhenUnfocused,
   });
   const coordinator = new Coordinator({
@@ -366,7 +366,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       dashboard.setLocalization(dashboardLocalization(language, t));
       coordinator.setTimeZone(settings.timeZone);
       scheduler.reconfigure({
-        refreshIntervalMinutes: settings.refreshIntervalMinutes,
+        refreshIntervalSeconds: settings.refreshIntervalSeconds,
         pauseWhenUnfocused: settings.pauseWhenUnfocused,
       });
       void refreshAll();
