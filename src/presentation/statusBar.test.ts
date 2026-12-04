@@ -280,8 +280,85 @@ describe('renderStatusBarText', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['minimax-cn'], zh)).toBe(
-      '$(pulse) MM $(check) 5小时 100% · 周 81%',
+      '$(pulse) MM $(check) 5h 100% · 周 81%',
     );
+  });
+
+  it('appends the reset countdown to each MiniMax window', () => {
+    const now = Date.parse('2026-12-04T06:00:00.000Z');
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              {
+                window: 'fiveHour',
+                remainingPercent: 100,
+                resetAt: now + 4 * 60_000 + 30_000,
+                unlimited: false,
+              },
+              {
+                window: 'weekly',
+                remainingPercent: 87,
+                resetAt: now + ((2 * 24 + 9) * 60) * 60_000 + 30_000,
+                unlimited: false,
+              },
+            ],
+          },
+        },
+      }),
+    };
+
+    expect(
+      renderStatusBarText(
+        snapshots,
+        ['minimax-cn'],
+        zh,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        undefined,
+        now,
+      ),
+    ).toBe('$(pulse) MM $(check) 5h 100% $(clock) 4m · 周 87% $(clock) 2d9h');
+  });
+
+  it('appends the reset countdown to the Qwen Token Plan window', () => {
+    const now = Date.parse('2026-12-04T06:00:00.000Z');
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              {
+                cycle: 'monthly',
+                usedRatio: 0.62,
+                resetAt: now + 3 * 3_600_000 + 30_000,
+              },
+            ],
+          },
+        },
+      }),
+    };
+
+    expect(
+      renderStatusBarText(
+        snapshots,
+        ['qwen'],
+        t,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        undefined,
+        now,
+      ),
+    ).toBe('$(pulse) QW $(check) Plan 38% $(clock) 3h0m');
   });
 
   it('marks the segment when the weekly window is exhausted despite a full five-hour window', () => {
@@ -416,7 +493,7 @@ describe('renderStatusBarText', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['minimax-cn'], zh)).toBe(
-      '$(pulse) MM $(check) 5小时 无限 · 周 81%',
+      '$(pulse) MM $(check) 5h 无限 · 周 81%',
     );
   });
 

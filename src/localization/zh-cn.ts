@@ -7,7 +7,7 @@ export const zhCn: MessageBundle = {
   'statusBar.segment.deepseek': 'DS',
   'statusBar.segment.qwen': 'QW',
   'statusBar.qwen.plan': '套餐',
-  'statusBar.window.fiveHour': '5小时',
+  'statusBar.window.fiveHour': '5h',
   'statusBar.window.weekly': '周',
   'statusBar.tooltip.header': '国产大模型额度',
   'statusBar.tooltip.badge': '国产模型',

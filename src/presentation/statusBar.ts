@@ -8,7 +8,7 @@ import { withAvailability } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { QwenAccountBalance, QwenTokenPlan } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
-import { formatMoney, pickTightestWindow, selectPrimaryCurrency } from './display';
+import { formatCompactDuration, formatMoney, pickTightestWindow, selectPrimaryCurrency } from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
 
@@ -50,20 +50,33 @@ function windowLabel(window: MiniMaxWindowView['window'], t: Translator): string
     : t('statusBar.window.fiveHour');
 }
 
+/**
+ * The reset-countdown marker is the same theme icon the tooltip uses, so a
+ * segment's clock glyph and its hover card mean the same thing. The countdown
+ * itself is locale-neutral.
+ */
+const RESET_ICON = '$(clock)';
+
+function resetCountdown(resetAt: number | null, now: number): string {
+  return resetAt === null ? '' : ` ${RESET_ICON} ${formatCompactDuration(resetAt - now)}`;
+}
+
 /** Both MiniMax windows, labelled so a 92% five-hour window cannot read as the weekly one. */
 function miniMaxWindowParts(
   snapshot: ProviderSnapshot | undefined,
   t: Translator,
+  now: number,
 ): string[] {
   return miniMaxWindows(snapshot).flatMap((window) => {
     const label = windowLabel(window.window, t);
-    if (window.unlimited) return [`${label} ${t('tooltip.unlimited')}`];
+    const countdown = resetCountdown(window.resetAt, now);
+    if (window.unlimited) return [`${label} ${t('tooltip.unlimited')}${countdown}`];
     if (window.remainingPercent === null) return [];
     // A window the empty weekly quota blocks is not spendable, so it has no
     // place in a bar that answers "how much can I use right now". The weekly
     // window carries the number that matters.
     if (window.blocked) return [];
-    return [`${label} ${Math.round(window.remainingPercent)}%`];
+    return [`${label} ${Math.round(window.remainingPercent)}%${countdown}`];
   });
 }
 
@@ -223,6 +236,7 @@ export function renderStatusBarSegments(
   warningThresholdPercent = 20,
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
+  now: number = Date.now(),
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -264,7 +278,10 @@ export function renderStatusBarSegments(
         const parts: string[] = [];
         if (balanceLive) parts.push(formatBalance(qwenBalance(snapshot)));
         if (window !== undefined) {
-          parts.push(`${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%`);
+          parts.push(
+            `${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%` +
+              resetCountdown(window.resetAt, now),
+          );
         }
         // A live balance must not hide a failed Token Plan: the two use the
         // same credential but degrade independently.
@@ -286,7 +303,7 @@ export function renderStatusBarSegments(
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
 
-    const parts = miniMaxWindowParts(snapshot, t);
+    const parts = miniMaxWindowParts(snapshot, t, now);
     if (parts.length === 0) {
       const state = unavailableState(snapshot, t);
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
@@ -310,6 +327,7 @@ export function renderStatusBarText(
   warningThresholdPercent = 20,
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
+  now: number = Date.now(),
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -320,6 +338,7 @@ export function renderStatusBarText(
     warningThresholdPercent,
     configured,
     pricing,
+    now,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -407,6 +426,7 @@ export class StatusBarPresenter {
     warningThresholdPercent = 20,
     configured?: Partial<Record<ProviderId, boolean>>,
     pricing: PricingState = pricingState(Date.now()),
+    now: number = Date.now(),
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -417,6 +437,7 @@ export class StatusBarPresenter {
       warningThresholdPercent,
       configured,
       pricing,
+      now,
     );
     if (segments.length === 0) {
       this.segmentIds = [];
