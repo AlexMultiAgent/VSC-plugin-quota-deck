@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.7 — 2026-12-04
+
+- 新增 `quotaDeck.refreshIntervalSeconds`（默认 30 秒，可设 15–3600 秒），取代以分钟为单位的 `quotaDeck.refreshIntervalMinutes`。旧设置保留并标记弃用，仅在未设置新项时按分钟换算生效；默认刷新间隔随之由 3 分钟缩短到 30 秒，明显缩小与其它 MiniMax 状态栏插件之间的数据滞后。
+- MiniMax 账单分页不再每轮拉取全部历史：`/account/amount` 按时间倒序返回记录，某一页的最旧记录早于所选区间起点时即停止翻页；区间统计结果不变，契约已记录在 `docs/contracts/minimax.md`。
+- 修复打包守卫漏掉 `tmp/` 目录的问题：守卫原先只拦截 `tmp-` / `tmp.` 前缀，`tmp/` 下的临时文件会进入 VSIX；现在三种前缀都拦截，`.vscodeignore` 也同步排除 `tmp/`。
+
 ## 0.4.6 — 2026-11-23
 
 - 仪表盘的 webview 现在只接受来自自身 origin 的消息。扩展主机发来的消息带着与 webview 相同的 origin（桌面端 `vscode-webview://<id>`，vscode.dev 为 `https://<id>.vscode-cdn.net`），其它 origin 的消息在读取内容之前就被丢弃；原有的按字段白名单校验消息内容的检查保持不变。
