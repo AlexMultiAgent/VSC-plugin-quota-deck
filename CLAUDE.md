@@ -324,12 +324,18 @@ These are product and security rules, not implementation details — do not trad
   `README.md`, `CHANGELOG.md`, `LICENSE`, `esbuild.mjs`, `.vscodeignore`.
   A docs-only commit — `CLAUDE.md`, `docs/**`, `scripts/**`, `.github/**` — packages under the
   current version. A `package.nls*.json` edit is a shipped change, not docs-only.
-- **The `minimatch` override is load-bearing.** `@vscode/vsce@4.1.1` requires `minimatch@^10.2.6`,
-  which is vulnerable (GHSA-g3hv-75wg-m249). `package.json` overrides it to `^11.0.1` (resolved
-  11.0.9) for that subtree, and `.github/dependabot.yml` ignores `minimatch` so Dependabot does not
-  "fix" the advisory by downgrading `@vscode/vsce` to 3.9.1 — the only path it finds when it cannot
-  see the override. Dropping the override, or un-ignoring the dependency, reintroduces the
-  advisory; `npm audit` in CI still covers it.
+- **The `minimatch` override is load-bearing, and its floor must rise with the advisories.**
+  `@vscode/vsce@4.1.1` requires `minimatch@^10.2.6`, which is vulnerable (GHSA-g3hv-75wg-m249).
+  `package.json` overrides it to `^11.0.10` (resolved 11.0.10) for that subtree. Dependabot
+  cannot see the nested override, so its only route to a patched minimatch is to downgrade
+  `@vscode/vsce` to 3.9.1, which reintroduces the vulnerable minimatch; `.github/dependabot.yml`
+  therefore ignores the vulnerable minimatch ranges (`< 11.0.10`) rather than the whole
+  dependency, so a patched release is not blocked. A new advisory that covers the pinned
+  version must raise the floor, and `npm audit` in CI is what reports it — the CI step uses
+  npm's default threshold (`low`), because the advisory that motivated the override
+  (GHSA-3924-r96c-gp9w) is low severity and `--audit-level=moderate` would pass the very tree
+  it exists to protect. `scripts/dependencies.test.ts` pins the floor, the resolved lockfile
+  version, and the `@vscode/vsce` range so none of the three can drift silently.
 - **The VSIX exclusion lists are manual.** A git-ignored directory is still packaged unless
   `.vscodeignore` excludes it *and* `scripts/package-contents.mjs` rejects it — the two lists are
   independent. The 0.4.7 build shipped 12 `tmp/` probe scripts because `.vscodeignore` lacked
