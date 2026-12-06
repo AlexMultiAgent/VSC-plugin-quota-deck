@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.12 — 2026-12-06
+
+- 修复 `minimatch` 依赖漏洞：仓库固定在 11.0.9，命中新公告 GHSA-3924-r96c-gp9w（影响 11.0.6–11.0.9，修复于 11.0.10）。override 下限升到 `^11.0.10`，锁定文件同步到 11.0.10。
+- CI 新增 `npm audit` 步骤（默认 low 阈值）。此前 CLAUDE.md 声称 CI 的 audit 覆盖 minimatch，但工作流里并没有这一步——漏洞因此只能靠 Dependabot 变红来发现。现在由构建直接拦截。
+- Dependabot 的 minimatch 忽略规则收窄为只忽略有漏洞的版本区间（`< 11.0.10`），不再屏蔽全部版本；此前全量屏蔽会让 Dependabot 的安全更新直接失败（`all_versions_ignored`）并在仓库留下红色运行。
+- 新增 `scripts/dependencies.test.ts`：锁定 override 下限、锁定文件解析版本与 `@vscode/vsce` 的版本范围，防止三者被静默改动。
+
 ## 0.4.11 — 2026-12-06
 
 - 状态栏更紧凑：MiniMax 的每周窗口不再显示重置倒计时（每周窗口在固定周期边界重置，倒计时只会加宽状态栏；悬停详情、Activity Bar 与仪表盘仍显示完整倒计时），5 小时窗口的倒计时保留。
