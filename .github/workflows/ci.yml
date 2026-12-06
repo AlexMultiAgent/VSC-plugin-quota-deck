@@ -27,6 +27,15 @@ jobs:
 
       - run: npm ci
 
+      # The `minimatch` override exists because `@vscode/vsce` asks for a
+      # vulnerable version, and Dependabot cannot see the nested override, so
+      # it can neither fix an advisory nor report one reliably. This step is
+      # the only place that catches a new advisory in the pinned version.
+      # The default threshold is `low`, and it must stay that low: the advisory
+      # that motivated the override (GHSA-3924-r96c-gp9w) is low severity, so
+      # `--audit-level=moderate` would pass the very tree it exists to protect.
+      - run: npm audit
+
       - run: npm run typecheck
 
       - run: npm test
