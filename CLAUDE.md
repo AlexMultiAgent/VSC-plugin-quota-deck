@@ -134,8 +134,12 @@ style and saves space; the tooltip and dashboard keep the spelled-out `5 小时`
 displayed window carries its own reset countdown after the percentage, using the tooltip's clock
 glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboard and the tree. It
 is computed from the paint-time `now` (tests pass a fixed clock), so its precision follows
-`refreshIntervalSeconds`. A segment whose primary quota capability failed without a usable
-percentage uses the `warning` tone and an error icon; it must never read as healthy green.
+`refreshIntervalSeconds`. The **weekly** window is the exception: it resets on a fixed calendar
+boundary, so its countdown would only widen the segment — the tooltip, the dashboard and the tree
+still show when the week refills. The status bar marks a stale value with `statusBar.stale`
+(`过期` / `Stale`); the other surfaces use the longer `state.stale` (`数据已过期`). A segment whose
+primary quota capability failed without a usable percentage uses the `warning` tone and an error
+icon; it must never read as healthy green.
 
 VS Code supports one colour and one background per status bar item, so `StatusBarPresenter` creates
 one item per visible provider segment (`renderStatusBarSegments` supplies each segment's tone). Each
