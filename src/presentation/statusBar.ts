@@ -69,7 +69,10 @@ function miniMaxWindowParts(
 ): string[] {
   return miniMaxWindows(snapshot).flatMap((window) => {
     const label = windowLabel(window.window, t);
-    const countdown = resetCountdown(window.resetAt, now);
+    // The weekly window resets on a fixed calendar boundary, so a countdown
+    // for it only widens the segment. The tooltip and the dashboard still
+    // show when the week refills.
+    const countdown = window.window === 'weekly' ? '' : resetCountdown(window.resetAt, now);
     if (window.unlimited) return [`${label} ${t('tooltip.unlimited')}${countdown}`];
     if (window.remainingPercent === null) return [];
     // A window the empty weekly quota blocks is not spendable, so it has no
@@ -255,7 +258,7 @@ export function renderStatusBarSegments(
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
       if (balanceState?.kind === 'ok' || balanceState?.kind === 'stale') {
-        const stale = balanceState.kind === 'stale' ? ` ${t('state.stale')}` : '';
+        const stale = balanceState.kind === 'stale' ? ` ${t('statusBar.stale')}` : '';
         return {
           id,
           text:
@@ -289,7 +292,7 @@ export function renderStatusBarSegments(
         const stale =
           balanceState?.kind === 'stale' ||
           snapshot.capabilities['qwen.tokenPlan']?.kind === 'stale'
-            ? ` ${t('state.stale')}`
+            ? ` ${t('statusBar.stale')}`
             : '';
         const icon =
           planFailed !== undefined
@@ -313,7 +316,7 @@ export function renderStatusBarSegments(
       window === undefined || window.remainingPercent === null
         ? STATUS_ICON.positive
         : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
-    const stale = isStale(snapshot, 'minimax.plan') ? ` ${t('state.stale')}` : '';
+    const stale = isStale(snapshot, 'minimax.plan') ? ` ${t('statusBar.stale')}` : '';
     return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
   });
 }

@@ -7,6 +7,7 @@ export const enUs: MessageBundle = {
   'statusBar.segment.deepseek': 'DS',
   'statusBar.segment.qwen': 'QW',
   'statusBar.qwen.plan': 'Plan',
+  'statusBar.stale': 'Stale',
   'statusBar.window.fiveHour': '5h',
   'statusBar.window.weekly': 'Week',
   'statusBar.tooltip.header': 'Chinese LLM quota',

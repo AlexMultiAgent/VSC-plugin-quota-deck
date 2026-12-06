@@ -211,7 +211,7 @@ describe('renderStatusBarText', () => {
     };
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
     expect(text).toContain('42%');
-    expect(text).toContain(t('state.stale'));
+    expect(text).toContain(t('statusBar.stale'));
   });
 
   it('does not show a stale value as fresh', () => {
@@ -226,7 +226,24 @@ describe('renderStatusBarText', () => {
       }),
     };
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
-    expect(text).toContain(t('state.stale'));
+    expect(text).toContain(t('statusBar.stale'));
+  });
+
+  it('marks a stale Qwen segment with the short stale label', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { availableAmount: 0.38, currency: 'CNY' },
+          reason: 'error.network',
+        },
+      }),
+    };
+
+    expect(renderStatusBarText(snapshots, ['qwen'], zh)).toBe(
+      '$(pulse) QW $(dashboard) ¥0.38 过期',
+    );
   });
 
   it('renders the remaining percentage', () => {
@@ -284,7 +301,7 @@ describe('renderStatusBarText', () => {
     );
   });
 
-  it('appends the reset countdown to each MiniMax window', () => {
+  it('appends the reset countdown to the five-hour window only', () => {
     const now = Date.parse('2026-12-04T06:00:00.000Z');
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
@@ -311,6 +328,8 @@ describe('renderStatusBarText', () => {
       }),
     };
 
+    // The weekly window resets on a fixed calendar boundary, so its countdown
+    // only widens the segment; the tooltip and the dashboard still show it.
     expect(
       renderStatusBarText(
         snapshots,
@@ -323,7 +342,7 @@ describe('renderStatusBarText', () => {
         undefined,
         now,
       ),
-    ).toBe('$(pulse) MM $(check) 5h 100% $(clock) 4m · 周 87% $(clock) 2d9h');
+    ).toBe('$(pulse) MM $(check) 5h 100% $(clock) 4m · 周 87%');
   });
 
   it('appends the reset countdown to the Qwen Token Plan window', () => {
