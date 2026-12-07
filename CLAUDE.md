@@ -207,13 +207,14 @@ threshold applies to every percentage the extension shows, including the Qwen To
 
 The hover tooltip draws its quota track as text, not CSS: VS Code strips much of the styling in a
 hover, and a bar that disappears is worse than a plain one. Every track is 16 cells wide — the
-filled part is a solid square U+25A0 `■` in the severity colour, the empty part a hollow square
-U+25A2 `▢` — so the *shape* carries the value even when the colour does not survive. An empty part
-drawn as a solid block made every quota level look like a full bar, which is how a 3 % window came
-to read as 100 %. The two glyphs must also have the **same advance width** in the font that renders
-the hover, or every row gets a different track length: the workbench font is proportional, and
-there U+25A0 is 0.875 em while U+25A1 `□` is only 0.625 em, which made a full bar 4 px per cell
-wider than an empty one. U+25A2 keeps the hollow look and the same advance.
+filled part is U+2588 `█` in the severity colour, the empty part U+2591 `░` — so the *shape* carries
+the value even when the colour does not survive. An empty part drawn as a solid block made every
+quota level look like a full bar, which is how a 3 % window came to read as 100 %. The two glyphs
+must also have the **same advance width and the same ink size** in the font that renders the hover,
+or every row gets a different track length: the workbench font is proportional, and Chromium
+measures U+25A0 `■` at 11.2 px against U+25A1 `□` at 7.9 px and U+25A2 `▢` at 13.0 px — no hollow
+square matches the solid one, so a hollow cell always shifts the track. The block elements
+(U+2580–U+259F) are all drawn to the same box, so `█` and `░` keep every track the same length.
 
 An empty window is labelled rather than shown as a bare 0 % (`已用尽` / `Exhausted`), and a window
 that another exhausted window holds back keeps its own number and gains a marker
