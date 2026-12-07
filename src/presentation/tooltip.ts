@@ -118,23 +118,24 @@ function stateRows(id: ProviderId, snapshot: ProviderSnapshot, t: Translator): s
 }
 
 const BAR_CELLS = 16;
-const BAR_FILLED = '■';
-const BAR_EMPTY = '▢';
+const BAR_FILLED = '█';
+const BAR_EMPTY = '░';
 
 /**
  * The quota track is text because VS Code strips much of the styling in a
  * hover, and a bar that disappears is worse than a plain one. The empty part
- * is therefore a hollow square rather than a solid block: the shape has to
- * carry the value, because colour alone leaves a nearly spent window looking
- * like a full bar. A non-zero quota always fills at least one cell, so "almost
- * gone" never reads as "nothing left".
+ * is therefore a light shade rather than a solid block: the shape has to carry
+ * the value, because colour alone leaves a nearly spent window looking like a
+ * full bar. A non-zero quota always fills at least one cell, so "almost gone"
+ * never reads as "nothing left".
  *
- * The two glyphs must also have the *same advance width* in the font that
- * renders the hover, or every row gets a different track length and the bars
- * stop being comparable. The workbench font is proportional, so this is not
- * free: U+25A0 `■` is 0.875 em there while U+25A1 `□` is only 0.625 em, which
- * made a full bar 4 px per cell wider than an empty one. U+25A2 `▢` keeps the
- * hollow look and the same advance, so every track stays the same length.
+ * The two glyphs must also have the *same advance width and the same ink size*
+ * in the font that renders the hover, or every row gets a different track
+ * length. The workbench font is proportional, so this is not free: measured in
+ * Chromium, U+25A0 `■` is 11.2 px wide against U+25A1 `□` at 7.9 px and U+25A2
+ * `▢` at 13.0 px — no hollow square matches the solid one, so a hollow cell
+ * always shifts the track. The block elements (U+2580–U+259F) are all drawn to
+ * the same box, so `█` and `░` keep every track the same length.
  */
 function bar(percent: number, tone: QuotaTone): string {
   const width = Math.min(100, Math.max(0, percent));
