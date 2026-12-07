@@ -700,15 +700,16 @@ two-row cards:
 2. Key metric, remaining percentage, reset countdown, and last update.
 
 Cards use text progress bars because VS Code tooltip rendering strips much of the CSS. Every bar is
-16 cells wide: the filled part is U+2588 `█` in the severity colour, the empty part U+2591 `░`, so
+16 cells wide: the filled part is U+25B0 `▰` in the severity colour, the empty part U+25B1 `▱`, so
 the shape carries the value even when the colour does not survive a stripped-down renderer.
 Telling the two parts apart by colour alone was tried first and made every quota level look like a
 full bar — a nearly spent window was a solid run of blocks with no filled cell in it, so a 3 % window
-read as 100 %. The two cells must also share an advance width and an ink size, or every row gets a
-different track length: the workbench font is proportional, and Chromium measures U+25A0 `■` at
-11.2 px against U+25A1 `□` at 7.9 px and U+25A2 `▢` at 13.0 px, so no hollow square matches the
-solid one. The block elements are all drawn to the same box, so `█` and `░` keep every track the
-same length. The dashboard uses real CSS meters.
+read as 100 %. The two cells must also share an advance width, or every row gets a different track
+length: the workbench font is proportional, and Chromium measures U+25A0 `■` at 11.2 px against
+U+25A1 `□` at 7.9 px and U+25A2 `▢` at 13.0 px, so no hollow square matches the solid one. `▰` and
+`▱` are the matched pair — a parallelogram and its hollow twin share an advance width in every
+font stack measured, where the block elements `█` and `░` drift by 30.3 px in the system-ui stack.
+The dashboard uses real CSS meters.
 
 A card whose value is out of date says 数据已过期. When the reason is an expired Qianwen sign-in
 it says 登录已过期 instead, because that is the one staleness the user can act on; the status bar
