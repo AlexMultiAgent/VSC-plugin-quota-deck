@@ -105,7 +105,7 @@ describe('renderTooltip', () => {
     expect(html).not.toContain('AccessKey');
   });
 
-  it('renders a thick, long text block track without bracket characters', () => {
+  it('renders a thick, long text track without bracket characters', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
         'minimax.plan': {
@@ -117,10 +117,10 @@ describe('renderTooltip', () => {
     };
     const html = renderTooltip(snapshots, ['minimax-cn'], t);
     expect(html).toContain(
-      '<span style="color:var(--vscode-charts-green);">██████████</span>' +
-        '<span style="color:var(--vscode-descriptionForeground);">░░░░░░</span>',
+      '<span style="color:var(--vscode-charts-green);">▰▰▰▰▰▰▰▰▰▰</span>' +
+        '<span style="color:var(--vscode-descriptionForeground);">▱▱▱▱▱▱</span>',
     );
-    expect(html).not.toContain('[██████');
+    expect(html).not.toContain('[▰▰▰▰▰▰');
     expect(html).not.toContain('<code>');
   });
 
@@ -143,7 +143,7 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], t);
     const tracks = [
       ...html.matchAll(
-        />([█]*)<\/span><span style="color:var\(--vscode-descriptionForeground\);">([░]*)<\/span>/g,
+        />([▰]*)<\/span><span style="color:var\(--vscode-descriptionForeground\);">([▱]*)<\/span>/g,
       ),
     ].map((match) => `${match[1]}${match[2]}`);
 
@@ -176,9 +176,9 @@ describe('renderTooltip', () => {
 
     // The value stays readable from the cell pattern alone, which is what
     // survives a renderer that drops the inline styles.
-    expect(visibleText).toContain('███████████████░');
-    expect(visibleText).toContain('███░░░░░░░░░░░░░');
-    expect(visibleText).toContain('████████████████');
+    expect(visibleText).toContain('▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱');
+    expect(visibleText).toContain('▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱');
+    expect(visibleText).toContain('▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰');
   });
 
   it('draws the empty part of a quota bar as empty cells, not as solid blocks', () => {
@@ -198,12 +198,12 @@ describe('renderTooltip', () => {
 
     // 2.6 % left fills a single cell, and the rest of the track has to read as
     // empty — a run of solid blocks looks like a full bar.
-    expect(html).toContain('>█</span>');
-    expect(html).toContain('>░░░░░░░░░░░░░░░</span>');
-    expect(html).not.toContain('████████████████');
+    expect(html).toContain('>▰</span>');
+    expect(html).toContain('>▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</span>');
+    expect(html).not.toContain('▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰');
   });
 
-  it('keeps the two cell glyphs on the same advance width and ink size', () => {
+  it('keeps the two cell glyphs on the same advance width', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
         'minimax.plan': {
@@ -222,13 +222,15 @@ describe('renderTooltip', () => {
 
     // Measured in Chromium with the workbench font: U+25A0 is 11.2 px wide,
     // U+25A1 7.9 px and U+25A2 13.0 px, so no hollow square matches the solid
-    // one and a hollow cell always shifts the track. The block elements are
-    // all drawn to the same box, so U+2588 and U+2591 keep every track the
-    // same length.
-    expect(html).toContain('█');
-    expect(html).toContain('░');
+    // one and a hollow cell always shifts the track. U+25B0 and U+25B1 are the
+    // matched pair — they share an advance width in every font stack measured,
+    // where U+2588 and U+2591 drift by 30.3 px in the system-ui stack.
+    expect(html).toContain('▰');
+    expect(html).toContain('▱');
     expect(html).not.toContain('□');
     expect(html).not.toContain('■');
+    expect(html).not.toContain('█');
+    expect(html).not.toContain('░');
   });
 
   it('colors the quota bar with the shared severity scale', () => {
@@ -258,9 +260,9 @@ describe('renderTooltip', () => {
       );
     };
 
-    expect(barFor(3)).toContain('style="color:var(--vscode-charts-red);">█');
-    expect(barFor(15)).toContain('style="color:var(--vscode-charts-orange);">█');
-    expect(barFor(60)).toContain('style="color:var(--vscode-charts-green);">█');
+    expect(barFor(3)).toContain('style="color:var(--vscode-charts-red);">▰');
+    expect(barFor(15)).toContain('style="color:var(--vscode-charts-orange);">▰');
+    expect(barFor(60)).toContain('style="color:var(--vscode-charts-green);">▰');
   });
 
   it('labels an exhausted Qwen Token Plan window instead of showing a bare 0 %', () => {
@@ -360,15 +362,15 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], zh);
     const visibleText = html.replace(/<[^>]+>/g, '');
 
-    expect(visibleText).toContain('████████████████100%');
-    expect(visibleText).toContain('████░░░░░░░░░░░░22%');
-    expect(visibleText).toContain('████████████████3/3');
+    expect(visibleText).toContain('▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰100%');
+    expect(visibleText).toContain('▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱22%');
+    expect(visibleText).toContain('▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰3/3');
     expect(html).toContain('视频');
     expect(html).not.toContain('剩余');
     expect(html).not.toContain('已使用');
     expect(html).not.toContain('次');
     expect(html).not.toContain('>video<');
-    expect(visibleText).not.toContain('视频████████████████0%');
+    expect(visibleText).not.toContain('视频▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰0%');
   });
 
   it('marks the five-hour balance as blocked when the weekly quota is spent', () => {
@@ -456,7 +458,7 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], zh);
 
     expect(html).toContain('min-width:42px;margin-left:10px;">0/3</span>');
-    expect(html).not.toContain('视频████████████████100%');
+    expect(html).not.toContain('视频▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰100%');
     expect(html).not.toContain('剩余');
     expect(html).not.toContain('已使用');
     expect(html).not.toContain('次');
