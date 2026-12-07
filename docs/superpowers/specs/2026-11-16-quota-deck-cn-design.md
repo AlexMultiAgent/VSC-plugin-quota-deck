@@ -637,7 +637,7 @@ $(pulse) MM 42%
 | --- | --- | --- |
 | `MM` | MiniMax remaining quota | The tighter of the 5-hour and weekly windows. An unlimited window is excluded from the comparison. The MiniMax slot shows the primary region, falling back to the other configured region. |
 | `DS` | DeepSeek account balance | A balance, not a remaining quota. |
-| `QW` | Qwen account balance | A balance, not a remaining quota. |
+| `QW` | Qwen account balance and plan remaining | A balance, not a remaining quota, followed by the tightest Token Plan window as `套餐 38%`. |
 
 **Balance currency rule**
 
@@ -649,7 +649,9 @@ ascending ISO code order. The tooltip shows all of them.
 **Countdown rule**
 
 `formatCountdown` renders the time until the next reset: `< 60m` → `25m`; `< 24h` → `2h15m`;
-otherwise → `3d4h`.
+otherwise → `3d4h`. The MiniMax five-hour window carries one. The weekly window resets on a fixed
+calendar boundary and the Qwen plan segment answers a single question, so neither carries a
+countdown — a second number would only widen the segment.
 
 **Segment order**
 
@@ -697,10 +699,20 @@ two-row cards:
 1. Provider, region, source badge, and status.
 2. Key metric, remaining percentage, reset countdown, and last update.
 
-MiniMax cards use text progress bars because VS Code tooltip rendering strips much of the CSS. Every
-bar is 16 cells of U+2588 `█`, with the filled and the empty part distinguished by color rather
-than by character, so every bar keeps exactly the same rendered length under a substituted font.
-The dashboard uses real CSS meters.
+Cards use text progress bars because VS Code tooltip rendering strips much of the CSS. Every bar is
+16 cells wide: the filled part is a solid square U+25A0 `■` in the severity colour, the empty part
+a hollow square U+25A2 `▢`, so the shape carries the value even when the colour does not survive a
+stripped-down renderer. Telling the two parts apart by colour alone was tried first and made every
+quota level look like a full bar — a nearly spent window was a solid run of blocks with no filled
+cell in it, so a 3 % window read as 100 %. The two cells must also share an advance width, or every
+row gets a different track length: the workbench font is proportional, and there U+25A0 is 0.875 em
+while U+25A1 `□` is 0.625 em, which made a full bar 4 px per cell wider than an empty one. The
+dashboard uses real CSS meters.
+
+A card whose value is out of date says 数据已过期. When the reason is an expired Qianwen sign-in
+it says 登录已过期 instead, because that is the one staleness the user can act on; the status bar
+carries the same distinction as 🔑过期 against 过期, and the Activity Bar tree, the dashboard and
+the connection report use the same 登录已过期 wording.
 
 The tooltip is rendered as a `MarkdownString` with `supportHtml = true` and `isTrusted = false`;
 every provider-controlled string is HTML-escaped before it enters the markup.

@@ -136,8 +136,16 @@ glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboa
 is computed from the paint-time `now` (tests pass a fixed clock), so its precision follows
 `refreshIntervalSeconds`. The **weekly** window is the exception: it resets on a fixed calendar
 boundary, so its countdown would only widen the segment — the tooltip, the dashboard and the tree
-still show when the week refills. The status bar marks a stale value with `statusBar.stale`
-(`过期` / `Stale`); the other surfaces use the longer `state.stale` (`数据已过期`). A segment whose
+still show when the week refills. The **Qwen** segment carries no countdown at all: its plan
+remaining is the one number the segment answers, and a second one only widens it. The status bar
+marks a stale value with `statusBar.stale` (`过期` / `Stale`); the other surfaces use the longer
+`state.stale` (`数据已过期`). An expired sign-in is the one staleness the user can act on, so it
+gets its own wording everywhere: `state.loginExpired` (`登录已过期`) in the tooltip, the Activity
+Bar tree, the dashboard and the connection report, `state.loginExpiredHint` (the same plus what to
+do) in the tooltip row and the dashboard message, and `statusBar.staleLoginExpired` (`🔑过期`) in the
+status bar. The `reason` on a `stale` state is the `MessageKey` of the error that replaced it, so a
+surface can tell an expired sign-in from a network failure; `staleStateLabel()` and
+`staleStateMessage()` in `src/presentation/display.ts` are the shared checks. A segment whose
 primary quota capability failed without a usable percentage uses the `warning` tone and an error
 icon; it must never read as healthy green.
 
@@ -191,16 +199,27 @@ number.
 `formatExpiryRemaining`, `formatRemainingDays`. Use them instead of writing another copy.
 `src/presentation/quotaTone.ts` is the shared severity function
 (`quotaTone(percent, warningThresholdPercent)` → `positive | warning | critical`) used by
-the status bar, the dashboard and the Activity Bar tree — the `warning` line follows the user's
-`warningThresholdPercent` and `critical` is hard-coded at 5 %. There is deliberately no fourth
-stage: the old 50 % yellow `caution` band was neither configurable nor described by the setting,
-so a window at 45 % read as a warning nobody could tune away. The threshold applies to every
-percentage the extension shows, including the Qwen Token Plan windows.
+the status bar, the hover tooltip, the dashboard and the Activity Bar tree — the `warning` line
+follows the user's `warningThresholdPercent` and `critical` is hard-coded at 5 %. There is
+deliberately no fourth stage: the old 50 % yellow `caution` band was neither configurable nor
+described by the setting, so a window at 45 % read as a warning nobody could tune away. The
+threshold applies to every percentage the extension shows, including the Qwen Token Plan windows.
+
+The hover tooltip draws its quota track as text, not CSS: VS Code strips much of the styling in a
+hover, and a bar that disappears is worse than a plain one. Every track is 16 cells wide — the
+filled part is a solid square U+25A0 `■` in the severity colour, the empty part a hollow square
+U+25A2 `▢` — so the *shape* carries the value even when the colour does not survive. An empty part
+drawn as a solid block made every quota level look like a full bar, which is how a 3 % window came
+to read as 100 %. The two glyphs must also have the **same advance width** in the font that renders
+the hover, or every row gets a different track length: the workbench font is proportional, and
+there U+25A0 is 0.875 em while U+25A1 `□` is only 0.625 em, which made a full bar 4 px per cell
+wider than an empty one. U+25A2 keeps the hollow look and the same advance.
 
 An empty window is labelled rather than shown as a bare 0 % (`已用尽` / `Exhausted`), and a window
 that another exhausted window holds back keeps its own number and gains a marker
 (`受每周额度限制` / `Blocked by weekly quota`). The decision lives in one shared helper,
-`quotaStateText()` in `src/presentation/display.ts`, not in each surface.
+`quotaStateText()` in `src/presentation/display.ts`, not in each surface. Every quota row uses it,
+Qwen Token Plan windows included.
 
 `src/core/capability.ts` reads capability data in a typed way. Presentation code imports the
 provider's exported types and reads through `capabilityValue`, never a hand-written `as` cast.
@@ -286,6 +305,9 @@ These are product and security rules, not implementation details — do not trad
 
 ## Gotchas
 
+- **The hover tooltip's CSS classes are inert.** `t-muted`, `t-failed` and `t-title` have no
+  stylesheet — VS Code's hover only honours inline `style` attributes, so a `t-muted` row renders
+  like a plain one (measured: same foreground colour as the plain row).
 - **The `vscode` module is aliased in tests.** `vitest.config.ts` maps `vscode` →
   `src/test/__mocks__/vscode.ts`, a hand-written mock. If new code touches a VS Code API the mock
   does not implement, add it to the mock — do not import the real module.
@@ -539,7 +561,10 @@ Commit messages use the conventional prefixes the history already uses: `feat:`,
 `docs:`, `refactor:`, and `chore(release): vX.Y.Z` for the version bump.
 
 Release tags are annotated, named `vX.Y.Z`, and placed on the commit that writes that version's
-`CHANGELOG.md` section.
+`CHANGELOG.md` section. When the release content changes after the version bump, regroup the
+commits before tagging (`git reset --soft HEAD~n`, then re-commit fix → docs → `chore(release)`):
+the tag has to land on the commit that writes that version's `CHANGELOG.md` section, and the release
+gate compares the tag with `HEAD`.
 
 ## Reference
 
