@@ -200,10 +200,12 @@ number.
 `src/presentation/quotaTone.ts` is the shared severity function
 (`quotaTone(percent, warningThresholdPercent)` → `positive | warning | critical`) used by
 the status bar, the hover tooltip, the dashboard and the Activity Bar tree — the `warning` line
-follows the user's `warningThresholdPercent` and `critical` is hard-coded at 5 %. There is
-deliberately no fourth stage: the old 50 % yellow `caution` band was neither configurable nor
-described by the setting, so a window at 45 % read as a warning nobody could tune away. The
-threshold applies to every percentage the extension shows, including the Qwen Token Plan windows.
+follows the user's `quotaDeck.statusBar.warningThresholdPercent` (the setting sits under the
+`statusBar` group — `quotaDeck.warningThresholdPercent` does not exist) and `critical` is
+hard-coded at 5 %. There is deliberately no fourth stage: the old 50 % yellow `caution` band was
+neither configurable nor described by the setting, so a window at 45 % read as a warning nobody
+could tune away. The threshold applies to every percentage the extension shows, including the
+Qwen Token Plan windows.
 
 The hover tooltip draws its quota track as text, not CSS: VS Code strips much of the styling in a
 hover, and a bar that disappears is worse than a plain one. Every track is 16 cells wide — the
@@ -566,8 +568,11 @@ Commit messages use the conventional prefixes the history already uses: `feat:`,
 `docs:`, `refactor:`, and `chore(release): vX.Y.Z` for the version bump.
 
 Release tags are annotated, named `vX.Y.Z`, and placed on the commit that writes that version's
-`CHANGELOG.md` section. When the release content changes after the version bump, regroup the
-commits before tagging (`git reset --soft HEAD~n`, then re-commit fix → docs → `chore(release)`):
+`CHANGELOG.md` section. The version bump is `npm version X --no-git-tag-version`, which moves
+`package.json` and `package-lock.json` together — the release gate requires both to agree with the
+newest `## X.Y.Z` heading in `CHANGELOG.md`. When the release content changes after the version
+bump, regroup the commits before tagging (`git reset --soft HEAD~n`, then re-commit fix → docs →
+`chore(release)`):
 the tag has to land on the commit that writes that version's `CHANGELOG.md` section, and the release
 gate compares the tag with `HEAD`.
 
@@ -577,6 +582,10 @@ gate compares the tag with `HEAD`.
   extension does, what is deferred, and behind which gate (§4.5). Revised against the shipped
   implementation; where it disagrees with the code, the code is right.
 - `docs/superpowers/specs/2026-11-18-quota-deck-activity-bar-design.md` — intent for the Activity Bar overview
+- `docs/superpowers/specs/2026-11-20-qwen-token-plan-design.md` — the Qianwen device flow, the
+  approved credential route and why the Alibaba Cloud AK/SK path was dropped
+- `docs/superpowers/specs/2026-11-23-quota-deck-tooltip-reset-countdown-design.md` — the countdown
+  semantics (§4–§5 wording superseded in v0.4.2; the rest still holds)
 - `docs/superpowers/specs/2026-12-04-quota-display-fixes-design.md` — why the weekly percentage is
   the share of the weekly total and where the status-bar countdowns come from
 - `docs/contracts/` — the verified response contract per provider; read it before changing a parser
