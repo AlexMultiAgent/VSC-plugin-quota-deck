@@ -1,4 +1,4 @@
-import type { ProviderId } from '../core/types';
+import type { CapabilityState, ProviderId } from '../core/types';
 import { zonedParts } from '../core/time';
 import type { Translator } from '../localization';
 
@@ -142,4 +142,43 @@ export function quotaStateText(
   if (blocked) return t('quota.blockedByWeekly');
   if (remainingPercent <= 0) return t('quota.exhausted');
   return '';
+}
+
+/**
+ * Whether the value on screen is out of date because the sign-in expired
+ * rather than because a fetch failed.
+ *
+ * The Qianwen management token is the only credential in the product that
+ * expires on its own, and it is the one staleness a new credential fixes — so
+ * the surfaces that can say so name it instead of saying "out of date".
+ */
+export function isSignInExpired(reason: string | undefined): boolean {
+  return reason === 'error.qwen.loginExpired';
+}
+
+function signInExpired(states: readonly (CapabilityState | undefined)[]): boolean {
+  const stale = states.find((state) => state?.kind === 'stale');
+  return isSignInExpired(stale?.kind === 'stale' ? stale.reason : undefined);
+}
+
+/**
+ * The wording for a value that is out of date.
+ *
+ * An expired sign-in is named, because it is the one staleness the user can
+ * act on; every other reason keeps the generic wording. The badge uses the
+ * short form, the tooltip row and the dashboard message the sentence that says
+ * what to do.
+ */
+export function staleStateLabel(
+  states: readonly (CapabilityState | undefined)[],
+  t: Translator,
+): string {
+  return signInExpired(states) ? t('state.loginExpired') : t('state.stale');
+}
+
+export function staleStateMessage(
+  states: readonly (CapabilityState | undefined)[],
+  t: Translator,
+): string {
+  return signInExpired(states) ? t('state.loginExpiredHint') : t('state.stale');
 }

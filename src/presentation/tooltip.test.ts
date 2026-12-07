@@ -117,11 +117,10 @@ describe('renderTooltip', () => {
     };
     const html = renderTooltip(snapshots, ['minimax-cn'], t);
     expect(html).toContain(
-      '<span style="color:var(--vscode-charts-green);">██████████</span>' +
-        '<span style="color:var(--vscode-descriptionForeground);">██████</span>',
+      '<span style="color:var(--vscode-charts-green);">■■■■■■■■■■</span>' +
+        '<span style="color:var(--vscode-descriptionForeground);">▢▢▢▢▢▢</span>',
     );
-    expect(html).not.toContain('░');
-    expect(html).not.toContain('[██████');
+    expect(html).not.toContain('[■■■■■■');
     expect(html).not.toContain('<code>');
   });
 
@@ -144,13 +143,12 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], t);
     const tracks = [
       ...html.matchAll(
-        />([█]*)<\/span><span style="color:var\(--vscode-descriptionForeground\);">([█]*)<\/span>/g,
+        />([■]*)<\/span><span style="color:var\(--vscode-descriptionForeground\);">([▢]*)<\/span>/g,
       ),
     ].map((match) => `${match[1]}${match[2]}`);
 
     expect(tracks).toHaveLength(3);
     expect(tracks.every((track) => track.length === 16)).toBe(true);
-    expect(html).not.toContain('░');
     expect(html).not.toMatch(/[━─]/);
     expect(html).not.toContain('>[');
   });
@@ -176,9 +174,142 @@ describe('renderTooltip', () => {
       .replace(/\sstyle="[^"]*"/g, '')
       .replace(/<[^>]+>/g, '');
 
-    expect(visibleText).toContain('████████████████');
-    expect(visibleText).toContain('████████████████');
-    expect(visibleText).toContain('████████████████');
+    // The value stays readable from the cell pattern alone, which is what
+    // survives a renderer that drops the inline styles.
+    expect(visibleText).toContain('■■■■■■■■■■■■■■■▢');
+    expect(visibleText).toContain('■■■▢▢▢▢▢▢▢▢▢▢▢▢▢');
+    expect(visibleText).toContain('■■■■■■■■■■■■■■■■');
+  });
+
+  it('draws the empty part of a quota bar as empty cells, not as solid blocks', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [{ cycle: 'monthly', usedRatio: 0.9739327096888889, resetAt: null }],
+          },
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['qwen'], t);
+
+    // 2.6 % left fills a single cell, and the rest of the track has to read as
+    // empty — a run of solid blocks looks like a full bar.
+    expect(html).toContain('>■</span>');
+    expect(html).toContain('>▢▢▢▢▢▢▢▢▢▢▢▢▢▢▢</span>');
+    expect(html).not.toContain('■■■■■■■■■■■■■■■■');
+  });
+
+  it('keeps the two cell glyphs on the same advance width', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { window: 'fiveHour', remainingPercent: 60, resetAt: null, unlimited: false },
+            ],
+          },
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['minimax-cn'], t);
+
+    // U+25A0 is 0.875 em in the workbench font and U+25A2 is too, while
+    // U+25A1 is only 0.625 em. A different advance makes the track length
+    // depend on how much of it is filled, and the rows stop being comparable.
+    expect(html).toContain('■');
+    expect(html).toContain('▢');
+    expect(html).not.toContain('□');
+  });
+
+  it('colors the quota bar with the shared severity scale', () => {
+    const barFor = (remainingPercent: number): string => {
+      const snapshots = {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false },
+              ],
+            },
+          },
+        }),
+      };
+      return renderTooltip(
+        snapshots,
+        ['minimax-cn'],
+        t,
+        undefined,
+        'Asia/Shanghai',
+        undefined,
+        Date.parse('2026-11-23T00:00:00.000Z'),
+        20,
+      );
+    };
+
+    expect(barFor(3)).toContain('style="color:var(--vscode-charts-red);">■');
+    expect(barFor(15)).toContain('style="color:var(--vscode-charts-orange);">■');
+    expect(barFor(60)).toContain('style="color:var(--vscode-charts-green);">■');
+  });
+
+  it('labels an exhausted Qwen Token Plan window instead of showing a bare 0 %', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 1, resetAt: null }] },
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['qwen'], zh);
+
+    expect(html).toContain('已用尽');
+  });
+
+  it('says the Qianwen sign-in expired instead of a generic stale marker', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.97, resetAt: null }] },
+          reason: 'error.qwen.loginExpired',
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['qwen'], zh);
+
+    expect(html).toContain('登录已过期，请在仪表盘中重新配置该服务商');
+    expect(html).not.toContain('数据已过期');
+  });
+
+  it('keeps the generic stale marker when the sign-in is not the reason', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.97, resetAt: null }] },
+          reason: 'error.network',
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['qwen'], zh);
+
+    expect(html).toContain('数据已过期');
+    expect(html).not.toContain('登录已过期');
   });
 
   it('keeps provider detail rows directly inside each card table', () => {
@@ -226,15 +357,15 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], zh);
     const visibleText = html.replace(/<[^>]+>/g, '');
 
-    expect(visibleText).toContain('████████████████100%');
-    expect(visibleText).toContain('████████████████22%');
-    expect(visibleText).toContain('████████████████3/3');
+    expect(visibleText).toContain('■■■■■■■■■■■■■■■■100%');
+    expect(visibleText).toContain('■■■■▢▢▢▢▢▢▢▢▢▢▢▢22%');
+    expect(visibleText).toContain('■■■■■■■■■■■■■■■■3/3');
     expect(html).toContain('视频');
     expect(html).not.toContain('剩余');
     expect(html).not.toContain('已使用');
     expect(html).not.toContain('次');
     expect(html).not.toContain('>video<');
-    expect(visibleText).not.toContain('视频████████████████0%');
+    expect(visibleText).not.toContain('视频■■■■■■■■■■■■■■■■0%');
   });
 
   it('marks the five-hour balance as blocked when the weekly quota is spent', () => {
@@ -322,7 +453,7 @@ describe('renderTooltip', () => {
     const html = renderTooltip(snapshots, ['minimax-cn'], zh);
 
     expect(html).toContain('min-width:42px;margin-left:10px;">0/3</span>');
-    expect(html).not.toContain('视频████████████████100%');
+    expect(html).not.toContain('视频■■■■■■■■■■■■■■■■100%');
     expect(html).not.toContain('剩余');
     expect(html).not.toContain('已使用');
     expect(html).not.toContain('次');

@@ -26,7 +26,9 @@ import {
   formatWeeklyBoost,
   providerDisplayName,
   quotaStateText,
+  staleStateMessage,
 } from './display';
+import { quotaTone, type QuotaTone } from './quotaTone';
 
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -100,20 +102,52 @@ function stateRows(id: ProviderId, snapshot: ProviderSnapshot, t: Translator): s
       `<td colspan="3" class="t-failed">` +
       `${escapeHtml(t(state.error.message))}</td></tr>`;
   }
-  if (tracked.some((capability) => snapshot.capabilities[capability]?.kind === 'stale')) {
-    rows += `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.stale'))}</td></tr>`;
+  const stale = tracked
+    .map((capability) => snapshot.capabilities[capability])
+    .find((state) => state?.kind === 'stale');
+  if (stale !== undefined && stale.kind === 'stale') {
+    // An expired sign-in is the one staleness the user can act on, so the card
+    // names it and says what to do.
+    const marker = staleStateMessage(
+      tracked.map((capability) => snapshot.capabilities[capability]),
+      t,
+    );
+    rows += `<tr><td colspan="4" class="t-muted">${escapeHtml(marker)}</td></tr>`;
   }
   return rows;
 }
 
-function bar(percent: number): string {
+const BAR_CELLS = 16;
+const BAR_FILLED = '■';
+const BAR_EMPTY = '▢';
+
+/**
+ * The quota track is text because VS Code strips much of the styling in a
+ * hover, and a bar that disappears is worse than a plain one. The empty part
+ * is therefore a hollow square rather than a solid block: the shape has to
+ * carry the value, because colour alone leaves a nearly spent window looking
+ * like a full bar. A non-zero quota always fills at least one cell, so "almost
+ * gone" never reads as "nothing left".
+ *
+ * The two glyphs must also have the *same advance width* in the font that
+ * renders the hover, or every row gets a different track length and the bars
+ * stop being comparable. The workbench font is proportional, so this is not
+ * free: U+25A0 `■` is 0.875 em there while U+25A1 `□` is only 0.625 em, which
+ * made a full bar 4 px per cell wider than an empty one. U+25A2 `▢` keeps the
+ * hollow look and the same advance, so every track stays the same length.
+ */
+function bar(percent: number, tone: QuotaTone): string {
   const width = Math.min(100, Math.max(0, percent));
-  const filled = Math.round((width / 100) * 16);
+  const filled = width > 0 ? Math.max(1, Math.round((width / 100) * BAR_CELLS)) : 0;
+  const color =
+    tone === 'critical'
+      ? 'var(--vscode-charts-red)'
+      : tone === 'warning'
+        ? 'var(--vscode-charts-orange)'
+        : 'var(--vscode-charts-green)';
   return (
-    '<span style="color:var(--vscode-charts-green);">' +
-    `${'█'.repeat(filled)}</span>` +
-    '<span style="color:var(--vscode-descriptionForeground);">' +
-    `${'█'.repeat(16 - filled)}</span>`
+    `<span style="color:${color};">${BAR_FILLED.repeat(filled)}</span>` +
+    `<span style="color:var(--vscode-descriptionForeground);">${BAR_EMPTY.repeat(BAR_CELLS - filled)}</span>`
   );
 }
 
@@ -190,6 +224,7 @@ function qwenTokenPlanRows(
   t: Translator,
   timeZone: string,
   now: number,
+  warningThresholdPercent: number,
 ): string {
   const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
   const subscription = capabilityValue<QwenTokenPlanSubscription>(
@@ -205,7 +240,9 @@ function qwenTokenPlanRows(
       const label = tokenPlanWindowLabel(window.cycle, t);
       rows +=
         `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(remaining)}${quotaValue(`${Math.round(remaining)}%`)}</td>` +
+        `<td>${bar(remaining, quotaTone(remaining, warningThresholdPercent))}` +
+        `${quotaValue(`${Math.round(remaining)}%`)}` +
+        `${quotaStateSuffix(false, remaining, t)}</td>` +
         `${resetCell(window.resetAt, now)}</tr>`;
     }
   }
@@ -243,6 +280,7 @@ function providerRows(
   t: Translator,
   timeZone: string,
   now: number,
+  warningThresholdPercent: number,
 ): string {
   if (snapshot === undefined) {
     return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
@@ -257,7 +295,7 @@ function providerRows(
         `<td>${escapeHtml(formatMoney(qwenBalance.availableAmount, qwenBalance.currency))}</td>` +
         `<td class="t-muted">${escapeHtml(qwenBalance.currency)}</td><td></td></tr>`;
     }
-    rows += qwenTokenPlanRows(snapshot, t, timeZone, now);
+    rows += qwenTokenPlanRows(snapshot, t, timeZone, now, warningThresholdPercent);
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
   }
 
@@ -295,7 +333,8 @@ function providerRows(
       const remaining = Math.round(window.remainingPercent);
       rows.push(
         `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(window.remainingPercent)}${quotaValue(`${remaining}%`)}` +
+        `<td>${bar(window.remainingPercent, quotaTone(window.remainingPercent, warningThresholdPercent))}` +
+        `${quotaValue(`${remaining}%`)}` +
         `${quotaStateSuffix(window.blocked, window.remainingPercent, t)}</td>` +
         `${resetCell(window.resetAt, now)}</tr>`,
       );
@@ -318,7 +357,8 @@ function providerRows(
       const label = model.model === 'video' ? t('tooltip.model.video') : model.model;
       rows.push(
         `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(percent)}${quotaValue(`${model.remaining}/${model.total}`)}` +
+        `<td>${bar(percent, quotaTone(percent, warningThresholdPercent))}` +
+        `${quotaValue(`${model.remaining}/${model.total}`)}` +
         `${quotaStateSuffix(model.blocked, percent, t)}</td>` +
         `${resetCell(model.resetAt, now)}</tr>`,
       );
@@ -343,7 +383,7 @@ function providerRows(
       );
       rows.push(
         `<tr><td>${escapeHtml(`${label} · ${t('tooltip.window.weekly')}`)}</td>` +
-        `<td>${bar(weeklyPercent)}` +
+        `<td>${bar(weeklyPercent, quotaTone(weeklyPercent, warningThresholdPercent))}` +
         `${quotaValue(`${model.weeklyRemaining}/${model.weeklyTotal}`)}` +
         `${quotaStateSuffix(model.weeklyRemainingPercent !== null && model.weeklyRemainingPercent <= 0, weeklyPercent, t)}</td>` +
         `${resetCell(model.weeklyResetAt, now)}</tr>`,
@@ -407,7 +447,7 @@ function providerRows(
   }
   const stale = Object.values(snapshot.capabilities).find((state) => state.kind === 'stale');
   if (stale !== undefined) {
-    return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.stale'))}</td></tr>`;
+    return `<tr><td colspan="4" class="t-muted">${escapeHtml(staleStateMessage(Object.values(snapshot.capabilities), t))}</td></tr>`;
   }
   return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
 }
@@ -420,6 +460,7 @@ export function renderTooltip(
   timeZone: string = SHANGHAI,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
+  warningThresholdPercent: number = 20,
 ): string {
   const providerCards = order
     .filter((id) => hasUsableConfiguration(snapshots[id]))
@@ -435,7 +476,7 @@ export function renderTooltip(
         `<tr><td class="t-title"><strong>${escapeHtml(providerDisplayName(id))}</strong></td>` +
         `<td class="t-muted">${escapeHtml(region)}</td></tr>` +
         period +
-        providerRows(id, snapshot, t, timeZone, now) +
+        providerRows(id, snapshot, t, timeZone, now, warningThresholdPercent) +
         '</table>'
       );
     });

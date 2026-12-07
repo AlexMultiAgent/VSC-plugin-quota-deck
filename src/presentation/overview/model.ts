@@ -26,6 +26,7 @@ import {
   providerDisplayName,
   quotaStateText,
   selectPrimaryCurrency,
+  staleStateLabel,
 } from '../display';
 import { pricingPeriodLabel } from '../labels';
 import { quotaTone, type QuotaTone } from '../quotaTone';
@@ -144,7 +145,7 @@ function primaryStatus(
     return { state: 'muted', label: t('state.unsupported') };
   }
   if (capability.kind === 'stale') {
-    return { state: 'stale', label: t('state.stale') };
+    return { state: 'stale', label: staleStateLabel([capability], t) };
   }
   if (capability.kind === 'failed') {
     return {
@@ -797,9 +798,9 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     state = 'failed';
     stateLabel = options.t('state.failed');
     detail = options.t(failedState.error.message);
-  } else if (staleState !== undefined) {
+  } else if (staleState?.kind === 'stale') {
     state = 'stale';
-    stateLabel = options.t('state.stale');
+    stateLabel = staleStateLabel(qwenCapabilities, options.t);
     detail = undefined;
   } else if (tightest !== undefined) {
     const percent = Math.round(tightest.remainingPercent);

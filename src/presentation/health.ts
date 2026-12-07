@@ -6,7 +6,12 @@ import type {
   ProviderSnapshot,
   QuotaProvider,
 } from '../core/types';
-import { formatDateTime, formatDateTimeWithSeconds, providerDisplayName } from './display';
+import {
+  formatDateTime,
+  formatDateTimeWithSeconds,
+  providerDisplayName,
+  staleStateLabel,
+} from './display';
 
 /** The slice of `vscode.OutputChannel` the report needs, kept structural for tests. */
 export interface ReportChannel {
@@ -45,7 +50,7 @@ function capabilityStateLabel(state: CapabilityState | undefined, t: Translator)
     case 'ok':
       return t('state.ok');
     case 'stale':
-      return t('state.stale');
+      return staleStateLabel([state], t);
     case 'failed':
       return `${t('state.failed')}: ${t(state.error.message)}`;
     case 'unconfigured':

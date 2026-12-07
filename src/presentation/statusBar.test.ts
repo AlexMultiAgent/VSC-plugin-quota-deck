@@ -246,6 +246,23 @@ describe('renderStatusBarText', () => {
     );
   });
 
+  it('marks an expired Qianwen sign-in with a key glyph', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { availableAmount: 0.38, currency: 'CNY' },
+          reason: 'error.qwen.loginExpired',
+        },
+      }),
+    };
+
+    expect(renderStatusBarText(snapshots, ['qwen'], zh)).toBe(
+      '$(pulse) QW $(dashboard) ¥0.38 🔑过期',
+    );
+  });
+
   it('renders the remaining percentage', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
@@ -345,7 +362,7 @@ describe('renderStatusBarText', () => {
     ).toBe('$(pulse) MM $(check) 5h 100% $(clock) 4m · 周 87%');
   });
 
-  it('appends the reset countdown to the Qwen Token Plan window', () => {
+  it('keeps the Qwen Token Plan segment free of a reset countdown', () => {
     const now = Date.parse('2026-12-04T06:00:00.000Z');
     const snapshots = {
       qwen: makeSnapshot('qwen', {
@@ -377,7 +394,7 @@ describe('renderStatusBarText', () => {
         undefined,
         now,
       ),
-    ).toBe('$(pulse) QW $(check) Plan 38% $(clock) 3h0m');
+    ).toBe('$(pulse) QW $(check) Plan 38%');
   });
 
   it('marks the segment when the weekly window is exhausted despite a full five-hour window', () => {

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { Translator } from '../localization';
-import type { ProviderId, ProviderSnapshot } from '../core/types';
+import type { ProviderId, ProviderSnapshot, CapabilityState } from '../core/types';
 import type { MessageKey } from '../localization/messages';
 import { capabilityValue } from '../core/capability';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
@@ -8,7 +8,13 @@ import { withAvailability } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { QwenAccountBalance, QwenTokenPlan } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
-import { formatCompactDuration, formatMoney, pickTightestWindow, selectPrimaryCurrency } from './display';
+import {
+  formatCompactDuration,
+  formatMoney,
+  isSignInExpired,
+  pickTightestWindow,
+  selectPrimaryCurrency,
+} from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
 
@@ -36,8 +42,23 @@ function miniMaxWindows(snapshot: ProviderSnapshot | undefined): MiniMaxWindowVi
   return plan === undefined ? [] : withAvailability(plan).windows;
 }
 
-function isStale(snapshot: ProviderSnapshot | undefined, capability: string): boolean {
-  return snapshot?.capabilities[capability]?.kind === 'stale';
+/**
+ * The marker that says a segment's value is out of date, or an empty string
+ * when it is current.
+ *
+ * An expired sign-in carries a key glyph, because that is the one staleness a
+ * new credential fixes — the generic marker would send the user looking for a
+ * network problem instead.
+ */
+function staleMarker(
+  states: readonly (CapabilityState | undefined)[],
+  t: Translator,
+): string {
+  const stale = states.find((state) => state?.kind === 'stale');
+  if (stale === undefined || stale.kind !== 'stale') return '';
+  return isSignInExpired(stale.reason)
+    ? ` ${t('statusBar.staleLoginExpired')}`
+    : ` ${t('statusBar.stale')}`;
 }
 
 function tightestWindow(snapshot: ProviderSnapshot | undefined): MiniMaxWindowView | undefined {
@@ -258,7 +279,7 @@ export function renderStatusBarSegments(
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
       if (balanceState?.kind === 'ok' || balanceState?.kind === 'stale') {
-        const stale = balanceState.kind === 'stale' ? ` ${t('statusBar.stale')}` : '';
+        const stale = staleMarker([balanceState], t);
         return {
           id,
           text:
@@ -282,18 +303,16 @@ export function renderStatusBarSegments(
         if (balanceLive) parts.push(formatBalance(qwenBalance(snapshot)));
         if (window !== undefined) {
           parts.push(
-            `${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%` +
-              resetCountdown(window.resetAt, now),
+            `${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%`,
           );
         }
         // A live balance must not hide a failed Token Plan: the two use the
         // same credential but degrade independently.
         if (planFailed !== undefined) parts.push(t(planFailed.error.message));
-        const stale =
-          balanceState?.kind === 'stale' ||
-          snapshot.capabilities['qwen.tokenPlan']?.kind === 'stale'
-            ? ` ${t('statusBar.stale')}`
-            : '';
+        const stale = staleMarker(
+          [balanceState, snapshot.capabilities['qwen.tokenPlan']],
+          t,
+        );
         const icon =
           planFailed !== undefined
             ? STATUS_ICON.critical
@@ -316,7 +335,7 @@ export function renderStatusBarSegments(
       window === undefined || window.remainingPercent === null
         ? STATUS_ICON.positive
         : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
-    const stale = isStale(snapshot, 'minimax.plan') ? ` ${t('statusBar.stale')}` : '';
+    const stale = staleMarker([snapshot.capabilities['minimax.plan']], t);
     return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
   });
 }

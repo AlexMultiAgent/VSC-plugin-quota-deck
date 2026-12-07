@@ -142,7 +142,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       configuredProviders(),
     )) {
       const markdown = new vscode.MarkdownString(
-        renderTooltip(snapshots, [id], t, lastRefreshIso, settings.timeZone, pricing),
+        renderTooltip(
+          snapshots,
+          [id],
+          t,
+          lastRefreshIso,
+          settings.timeZone,
+          pricing,
+          Date.now(),
+          settings.warningThresholdPercent,
+        ),
       );
       markdown.supportHtml = true;
       markdown.supportThemeIcons = true;

@@ -410,7 +410,7 @@ describe('buildOverviewItems', () => {
       warningThresholdPercent: 20,
     });
     expect(items).toHaveLength(1);
-    expect(items[0]?.label).toBe('配置服务商');
+    expect(items[0]?.label).toBe('🔑 配置服务商');
     expect(items[0]?.action?.kind).toBe('configureProviders');
   });
 
@@ -445,6 +445,37 @@ describe('buildOverviewItems', () => {
     expect(items[1]?.state).toBe('failed');
     expect(items[1]?.stateLabel).toBe('获取失败');
     expect(items[1]?.description).toBe('获取失败');
+  });
+
+  it('names an expired Qianwen sign-in instead of a generic stale label', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        qwen: makeSnapshot('qwen', {
+          'qwen.accountBalance': {
+            kind: 'stale',
+            fetchedAt: 'x',
+            data: {
+              availableAmount: 0.38,
+              availableCashAmount: 11,
+              creditAmount: 0,
+              quotaLimit: null,
+              currency: 'CNY',
+            },
+            reason: 'error.qwen.loginExpired',
+          },
+        }),
+      },
+      configured: { qwen: true },
+      order: ['qwen'],
+      t: zh,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    expect(items[0]?.state).toBe('stale');
+    expect(items[0]?.stateLabel).toBe('登录已过期');
+    expect(items[0]?.description).toBe('登录已过期');
   });
 
   it('does not invent unsupported optional values', () => {

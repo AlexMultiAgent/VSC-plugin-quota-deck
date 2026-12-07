@@ -26,6 +26,8 @@ import {
   providerDisplayName,
   quotaStateText,
   selectPrimaryCurrency,
+  staleStateLabel,
+  staleStateMessage,
 } from '../display';
 import { pricingPeriodLabel, rangeLabel } from '../labels';
 import { quotaTone } from '../quotaTone';
@@ -254,7 +256,7 @@ function qwenTokenPlanMeters(
           : t('tooltip.window.monthly'),
       group: t('dashboard.qwen.tokenPlanSection'),
       percent,
-      valueLabel: `${Math.round(percent)}%`,
+      valueLabel: `${Math.round(percent)}%` + meterStateLabel(false, percent, t),
       resetLabel:
         window.resetAt === null ? null : resetLabel(window.resetAt, timeZone, now, t),
       tone: quotaTone(percent, warningThresholdPercent),
@@ -639,17 +641,19 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     })
       .concat(mediaMeters(snapshot, warningThresholdPercent, timeZone, now, t))
       .concat(qwenTokenPlanMeters(snapshot, warningThresholdPercent, timeZone, now, t));
-    const failed = snapshot === undefined
-      ? undefined
-      : Object.values(snapshot.capabilities).find((entry) => entry.kind === 'failed');
-    const stale = snapshot === undefined
-      ? undefined
-      : Object.values(snapshot.capabilities).find((entry) => entry.kind === 'stale');
+    const capabilityStates = snapshot === undefined
+      ? []
+      : Object.values(snapshot.capabilities);
+    const failed = capabilityStates.find((entry) => entry.kind === 'failed');
+    const stale = capabilityStates.find((entry) => entry.kind === 'stale');
     return [{
       id,
       name: providerDisplayName(id),
       state,
-      stateLabel: healthLabel(state, t),
+      stateLabel:
+        state === 'stale'
+          ? staleStateLabel(capabilityStates, t)
+          : healthLabel(state, t),
       accent: ACCENT[id],
       meters,
       accountValue: providerAccountValue(id, snapshot, t),
@@ -667,7 +671,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       message: failed !== undefined && failed.kind === 'failed'
         ? t(failed.error.message)
         : stale !== undefined && stale.kind === 'stale'
-          ? t('state.stale')
+          ? staleStateMessage(capabilityStates, t)
           : null,
       fetchedAt: snapshot?.fetchedAt ?? null,
     }];

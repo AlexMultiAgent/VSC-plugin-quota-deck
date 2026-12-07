@@ -47,8 +47,8 @@ describe('buildDashboardModel', () => {
 
   it('localizes the dashboard actions', () => {
     const model = buildDashboardModel(options());
-    expect(model.labels.refreshNow).toBe('Refresh now');
-    expect(model.labels.configureProviders).toBe('Configure providers');
+    expect(model.labels.refreshNow).toBe('⟳ Refresh now');
+    expect(model.labels.configureProviders).toBe('🔑 Configure providers');
   });
 
   it('reports the newest provider fetch time', () => {
@@ -1045,4 +1045,51 @@ describe('groupHistoryTiles', () => {
       group: 'Token Plan',
     });
     expect(model.hero?.sourceLabel).toBe('Qwen · Monthly');
+  });
+
+  it('names an expired Qianwen sign-in in the provider state and message', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['qwen'],
+        now: Date.parse('2026-11-20T00:00:00Z'),
+        snapshots: {
+          qwen: makeSnapshot('qwen', {
+            'qwen.tokenPlan': {
+              kind: 'stale',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: { windows: [{ cycle: 'monthly', usedRatio: 0.97, resetAt: null }] },
+              reason: 'error.qwen.loginExpired',
+            },
+          }),
+        },
+      }),
+    );
+
+    expect(model.providers[0]!.stateLabel).toBe('Sign-in expired');
+    expect(model.providers[0]!.message).toBe(
+      'Sign-in expired. Reconfigure the provider in the dashboard.',
+    );
+  });
+
+  it('labels an exhausted Qwen Token Plan window instead of a bare 0 %', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['qwen'],
+        now: Date.parse('2026-11-20T00:00:00Z'),
+        snapshots: {
+          qwen: makeSnapshot('qwen', {
+            'qwen.tokenPlan': {
+              kind: 'ok',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: {
+                windows: [{ cycle: 'monthly', usedRatio: 1, resetAt: null }],
+              },
+            },
+          }),
+        },
+      }),
+    );
+
+    expect(model.providers[0]!.meters[0]!.valueLabel).toBe('0% Exhausted');
+    expect(model.providers[0]!.meters[0]!.tone).toBe('critical');
   });

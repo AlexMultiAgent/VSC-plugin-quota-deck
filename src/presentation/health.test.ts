@@ -197,6 +197,41 @@ describe('buildHealthReport', () => {
 
     expect(report).toContain('没有可检查的服务商。');
   });
+
+  it('names an expired sign-in in the capability rows', () => {
+    const qwen = provider('qwen', [
+      {
+        id: 'qwen.tokenPlan',
+        titleKey: 'capability.qwen.tokenPlan',
+        credential: 'management-token',
+        required: true,
+      },
+    ]);
+
+    const report = buildHealthReport({
+      providers: [qwen],
+      snapshots: {
+        qwen: makeSnapshot('qwen', {
+          'qwen.tokenPlan': {
+            kind: 'stale',
+            fetchedAt: '2026-11-19T10:00:00.000Z',
+            data: {},
+            reason: 'error.qwen.loginExpired',
+          },
+        }),
+      },
+      connection: new Map<ProviderId, ConnectionState>([
+        ['qwen', { kind: 'ready', capabilities: ['qwen.tokenPlan'] }],
+      ]),
+      order: ['qwen'],
+      t: zh,
+      timeZone: 'Asia/Shanghai',
+      now,
+    });
+
+    expect(report).toContain('登录已过期');
+    expect(report).not.toContain('数据已过期');
+  });
 });
 
 describe('writeHealthReport', () => {
