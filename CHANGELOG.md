@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.16 — 2026-12-09
+
+- Marketplace 搜索元数据按实际检索行为重写：标题加入「额度监控 / Quota Monitor」，关键词覆盖 minimax quota、minimax balance、deepseek balance、qwen quota、千问、通义千问、百炼、额度监控、余额监控、国产大模型等 30 个词。实测 Marketplace 稳定索引标题、关键词与 README；旧关键词里的 `API 余额`、`balance monitor` 等带空格组合无法命中，本次改为可命中的单词与中文短语。
+- README 增加「一个插件，三家额度」对比表与「常见搜索」问答，明确 MiniMax 额度、DeepSeek 余额、千问/百炼 Token Plan 的搜索路径；新增 Open VSX 徽标与发布渠道说明。
+- 英文简介缩短到 194 字符，避免 Marketplace 200 字符截断；中文简介补入千问/百炼与 Secret Storage。
+
 ## 0.4.15 — 2026-12-07
 
 - 悬浮详情的额度长柱改用参照插件（MiniMax Status）的那一对字符：实心 `▰`（U+25B0）、空心 `▱`（U+25B1）。空槽从此是一只真正的空心格，而不是上一版的斜纹块——3% 的窗口一眼就能看出只剩一格。
