@@ -29,7 +29,7 @@ import {
   staleStateLabel,
   staleStateMessage,
 } from '../display';
-import { pricingPeriodLabel, rangeLabel } from '../labels';
+import { pricingPeriodLongLabel, rangeLabel } from '../labels';
 import { quotaTone } from '../quotaTone';
 
 export type ProviderHealth = 'ok' | 'partial' | 'failed' | 'stale' | 'not-configured' | 'unsupported';
@@ -658,7 +658,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       meters,
       accountValue: providerAccountValue(id, snapshot, t),
       details: providerDetails(id, snapshot, t, timeZone, now),
-      hoursLabel: id === 'deepseek' ? pricingPeriodLabel(pricing, t) : null,
+      hoursLabel: id === 'deepseek' ? pricingPeriodLongLabel(pricing, t) : null,
       note: snapshot === undefined
         ? null
         : id === 'minimax-cn' || id === 'minimax-global'

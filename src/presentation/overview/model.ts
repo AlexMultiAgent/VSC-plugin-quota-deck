@@ -28,7 +28,7 @@ import {
   selectPrimaryCurrency,
   staleStateLabel,
 } from '../display';
-import { pricingPeriodLabel } from '../labels';
+import { pricingPeriodLongLabel } from '../labels';
 import { quotaTone, type QuotaTone } from '../quotaTone';
 
 export type OverviewState =
@@ -528,7 +528,7 @@ function deepSeekItem(options: OverviewOptions): OverviewItem {
     });
   }
 
-  const period = pricingPeriodLabel(options.pricing, options.t);
+  const period = pricingPeriodLongLabel(options.pricing, options.t);
   children.push({
     id: 'provider:deepseek:pricing',
     label: period,
@@ -643,7 +643,8 @@ function qwenItem(options: OverviewOptions): OverviewItem {
         : `${options.t('tooltip.resetAt')} ${instantLabel(window.resetAt, options.timeZone) ?? ''}`;
     const description =
       `${options.t('tooltip.remaining')} ${percent}% · ` +
-      `${options.t('tooltip.used')} ${used}%`;
+      `${options.t('tooltip.used')} ${used}%` +
+      quotaStateLabel(false, percent, options.t);
     planChildren.push({
       id: `provider:qwen:tokenPlan:${window.cycle}`,
       label,

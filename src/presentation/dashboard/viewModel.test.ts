@@ -4,6 +4,7 @@ import { translatorFor } from '../../localization';
 import { buildDashboardModel, groupHistoryTiles, type DashboardOptions } from './viewModel';
 
 const t = translatorFor('en-US');
+const zh = translatorFor('zh-CN');
 
 function options(overrides: Partial<DashboardOptions> = {}): DashboardOptions {
   return {
@@ -839,7 +840,26 @@ describe('buildDashboardModel', () => {
         snapshots: { deepseek: snapshot },
       }),
     );
-    expect(offPeak.providers[0]!.hoursLabel).toBe('Off-peak');
+    expect(offPeak.providers[0]!.hoursLabel).toBe('Off-peak hours');
+  });
+
+  it('uses the long Chinese DeepSeek period in the dashboard', () => {
+    const snapshot = makeSnapshot('deepseek', {
+      'deepseek.balance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { entries: [{ currency: 'CNY', total: 10 }] },
+      },
+    });
+    const model = buildDashboardModel(
+      options({
+        order: ['deepseek'],
+        pricing: 'offPeak',
+        t: zh,
+        snapshots: { deepseek: snapshot },
+      }),
+    );
+    expect(model.providers[0]!.hoursLabel).toBe('空闲时段');
   });
 
   it('shows MiniMax Token usage for the selected history range', () => {

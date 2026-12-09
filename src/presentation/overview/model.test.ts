@@ -265,7 +265,7 @@ describe('buildOverviewItems', () => {
     expect(
       items[1]?.children.filter((item) => item.id.includes(':balance:')),
     ).toHaveLength(2);
-    expect(items[1]?.children.find((item) => item.label === 'Peak')).toBeDefined();
+    expect(items[1]?.children.find((item) => item.label === 'Peak hours')).toBeDefined();
   });
 
   it('shows the MiniMax account balance group', () => {
@@ -558,6 +558,62 @@ describe('buildOverviewItems', () => {
     expect(monthly?.tooltip).toContain('Next reset 2026-12-01 08:00');
     expect(planGroup?.children.map((child) => child.label)).toContain('Plan');
     expect(planGroup?.children.map((child) => child.label)).toContain('Expires');
+  });
+
+  it('marks an exhausted Qwen Token Plan window in the tree', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        qwen: makeSnapshot('qwen', {
+          'qwen.tokenPlan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [{ cycle: 'monthly', usedRatio: 1, resetAt: null }],
+            },
+          },
+        }),
+      },
+      configured: { qwen: true },
+      order: ['qwen'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    const planGroup = items[0]?.children.find(
+      (child) => child.id === 'provider:qwen:tokenPlanGroup',
+    );
+    const monthly = planGroup?.children.find(
+      (child) => child.id === 'provider:qwen:tokenPlan:monthly',
+    );
+    expect(monthly?.description).toBe('Remaining 0% · Used 100% · Exhausted');
+    expect(monthly?.state).toBe('critical');
+  });
+
+  it('uses the long Chinese DeepSeek period in the tree', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        deepseek: makeSnapshot('deepseek', {
+          'deepseek.balance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { entries: [{ currency: 'CNY', total: 10 }] },
+          },
+        }),
+      },
+      configured: { deepseek: true },
+      order: ['deepseek'],
+      t: zh,
+      pricing: 'peak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    const period = items[0]?.children.find(
+      (child) => child.id === 'provider:deepseek:pricing',
+    );
+    expect(period?.label).toBe('高峰时段');
   });
 
   it('shows the unsubscribed state without inventing a window', () => {

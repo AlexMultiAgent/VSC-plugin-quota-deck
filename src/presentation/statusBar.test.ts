@@ -173,8 +173,8 @@ describe('renderStatusBarText', () => {
       'peak',
     );
 
-    expect(offPeak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 空闲');
-    expect(peak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 高峰');
+    expect(offPeak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 闲时');
+    expect(peak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 峰时');
   });
 
   it('shows the Qwen account balance without turning a negative value into zero', () => {

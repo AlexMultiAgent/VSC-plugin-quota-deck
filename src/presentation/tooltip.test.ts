@@ -407,6 +407,12 @@ describe('renderTooltip', () => {
 
     // The number stays — it is real account data — and the marker says the
     // empty weekly window is what holds it back.
+    expect(html).toContain(
+      '<span style="color:var(--vscode-charts-orange, #d18616);"> 受每周额度限制</span>',
+    );
+    expect(html).toContain(
+      '<span style="color:var(--vscode-charts-red, #f14c4c);"> 已用尽</span>',
+    );
     expect(visibleText).toContain('80% 受每周额度限制');
     expect(visibleText).toContain('0% 已用尽');
     expect(visibleText).toContain('视频 · 每周');
@@ -1018,11 +1024,11 @@ describe('renderTooltip', () => {
     );
 
     expect(peakHtml).toContain(
-      '<span style="color:var(--vscode-charts-orange, #d18616);font-weight:600;">☀ Peak</span>',
+      '<span style="color:var(--vscode-charts-orange, #d18616);font-weight:600;">☀️ Peak hours</span>',
     );
     expect(peakHtml).not.toContain('Off-peak');
     expect(offPeakHtml).toContain(
-      '<span style="color:var(--vscode-charts-green, #89d185);font-weight:600;">🌙 Off-peak</span>',
+      '<span style="color:var(--vscode-charts-green, #89d185);font-weight:600;">🌙 Off-peak hours</span>',
     );
     expect(offPeakHtml).not.toContain('>Peak<');
   });
@@ -1055,7 +1061,7 @@ describe('renderTooltip', () => {
       'offPeak',
     );
 
-    expect(peakHtml).toContain('☀ 高峰时段');
+    expect(peakHtml).toContain('☀️ 高峰时段');
     expect(peakHtml).not.toContain('忙时');
     expect(offPeakHtml).toContain('🌙 空闲时段');
     expect(offPeakHtml).not.toContain('>闲时<');

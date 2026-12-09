@@ -26,3 +26,16 @@ export function pricingPeriodLabel(pricing: PricingState, t: Translator): string
       ? t('hours.offPeak')
       : t('hours.unavailable');
 }
+
+/**
+ * The same period with its noun: the status bar is the only surface compact
+ * enough to need 闲时/峰时; the dashboard and the Activity Bar tree have room
+ * for 空闲时段/高峰时段.
+ */
+export function pricingPeriodLongLabel(pricing: PricingState, t: Translator): string {
+  return pricing === 'peak'
+    ? t('hours.peakPeriod')
+    : pricing === 'offPeak'
+      ? t('hours.offPeakPeriod')
+      : t('hours.unavailable');
+}

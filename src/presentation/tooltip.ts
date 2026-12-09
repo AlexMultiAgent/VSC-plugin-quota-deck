@@ -195,7 +195,16 @@ function quotaValue(value: string): string {
  */
 function quotaStateSuffix(blocked: boolean, remainingPercent: number, t: Translator): string {
   const marker = quotaStateText(blocked, remainingPercent, t);
-  return marker === '' ? '' : `<span class="t-muted"> ${escapeHtml(marker)}</span>`;
+  if (marker === '') return '';
+  // `class="t-muted"` has no stylesheet and VS Code strips classes from a
+  // hover, so the marker used to render in the same white as the number. A
+  // zero-percent track has no filled cell to carry the severity either, so
+  // the marker itself supplies the colour: red for exhausted, orange for a
+  // window held back by the weekly quota.
+  const color = blocked
+    ? 'var(--vscode-charts-orange, #d18616)'
+    : 'var(--vscode-charts-red, #f14c4c)';
+  return `<span style="color:${color};"> ${escapeHtml(marker)}</span>`;
 }
 
 function zonedTime(iso: string, timeZone: string, withSeconds = false): string {
