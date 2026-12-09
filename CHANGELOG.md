@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.17 — 2026-12-09
+
+- 状态栏的 DeepSeek 时段改用两字缩写「闲时 / 峰时」（`Off-peak / Peak`）；仪表盘与 Activity Bar 使用「空闲时段 / 高峰时段」（`Off-peak hours / Peak hours`），悬浮详情保留 emoji 时段标签，英文也同步为长文案。单独一个「空闲」容易被读成系统空闲，而不是 DeepSeek 的错峰时段。
+- 「已用尽 / 受每周额度限制」在悬浮详情改用内联颜色：已用尽为 critical 红，受每周限制为 warning 橙。`t-muted` 在 VS Code hover 中没有样式，之前实际显示为白色；0% 时额度条没有填充格，标记本身承担严重程度提示。
+- Qwen Token Plan 在 Activity Bar 中补上「已用尽 / 受每周额度限制」标记，之前只有悬浮详情和仪表盘显示。
+- 高峰太阳改用 emoji 呈现「☀️」，与「🌙」一致带颜色。
+
 ## 0.4.16 — 2026-12-09
 
 - Marketplace 搜索元数据按实际检索行为重写：标题加入「额度监控 / Quota Monitor」，关键词覆盖 minimax quota、minimax balance、deepseek balance、qwen quota、千问、通义千问、百炼、额度监控、余额监控、国产大模型等 30 个词。实测 Marketplace 稳定索引标题、关键词与 README；旧关键词里的 `API 余额`、`balance monitor` 等带空格组合无法命中，本次改为可命中的单词与中文短语。
