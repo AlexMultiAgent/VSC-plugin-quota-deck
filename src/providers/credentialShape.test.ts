@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { credentialVendor, foreignCredentialVendor } from './credentialShape';
+
+describe('credentialVendor', () => {
+  it('recognises the MiniMax Token Plan and pay-as-you-go keys', () => {
+    expect(credentialVendor('sk-cp-abc123')).toBe('minimax');
+    expect(credentialVendor('sk-api-abc123')).toBe('minimax');
+  });
+
+  it('recognises the Qianwen Token Plan key', () => {
+    expect(credentialVendor('sk-sp-abc123')).toBe('qwen');
+  });
+
+  it('recognises the DeepSeek api key', () => {
+    expect(credentialVendor('sk-0123456789abcdef0123456789abcdef')).toBe('deepseek');
+  });
+
+  it('leaves a value nobody recognises alone', () => {
+    expect(credentialVendor('token-key')).toBeUndefined();
+    expect(credentialVendor('')).toBeUndefined();
+    expect(credentialVendor('sk-')).toBeUndefined();
+    expect(credentialVendor('sk-not-a-real-key-shape')).toBeUndefined();
+  });
+
+  it('ignores surrounding whitespace', () => {
+    expect(credentialVendor('  sk-cp-abc123  ')).toBe('minimax');
+  });
+});
+
+describe('foreignCredentialVendor', () => {
+  it('names the provider a foreign key belongs to', () => {
+    expect(foreignCredentialVendor('sk-0123456789abcdef0123456789abcdef', 'minimax')).toBe('deepseek');
+    expect(foreignCredentialVendor('sk-cp-abc123', 'deepseek')).toBe('minimax');
+    expect(foreignCredentialVendor('sk-sp-abc123', 'deepseek')).toBe('qwen');
+  });
+
+  it('returns nothing for the expected provider', () => {
+    expect(foreignCredentialVendor('sk-cp-abc123', 'minimax')).toBeUndefined();
+    expect(foreignCredentialVendor('sk-0123456789abcdef0123456789abcdef', 'deepseek')).toBeUndefined();
+  });
+
+  it('returns nothing for a shape nobody recognises', () => {
+    expect(foreignCredentialVendor('token-key', 'minimax')).toBeUndefined();
+    expect(foreignCredentialVendor('', 'minimax')).toBeUndefined();
+  });
+});

@@ -32,6 +32,31 @@ describe('MiniMaxProvider', () => {
     });
   });
 
+  it('names the provider a foreign credential belongs to', async () => {
+    const provider = new MiniMaxProvider(
+      'minimax-cn',
+      'https://www.minimaxi.com',
+      httpClient({
+        ok: true,
+        body: { base_resp: { status_code: 1004, status_msg: 'cookie is missing, log in again' } },
+      }),
+    );
+    await provider.connect(
+      secretReader({ 'minimax-cn:token-plan-key': 'sk-0123456789abcdef0123456789abcdef' }),
+    );
+
+    const snapshot = await provider.fetchSnapshot(new AbortController().signal);
+
+    expect(snapshot.capabilities['minimax.plan']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.foreignKey.deepseek' },
+    });
+    expect(snapshot.capabilities['minimax.accountBalance']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.foreignKey.deepseek' },
+    });
+  });
+
   it('declares the four capabilities available from a Token Plan key', () => {
     const provider = new MiniMaxProvider('minimax-cn', 'https://www.minimaxi.com', httpClient({ ok: false, error: { kind: 'unknown', message: 'error.unknown' } }));
     const ids = provider.getCapabilities().capabilities.map((capability) => capability.id);

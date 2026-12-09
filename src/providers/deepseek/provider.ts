@@ -3,6 +3,7 @@ import type {
   CapabilityDescriptor,
   CapabilityState,
   ConnectionState,
+  NormalizedError,
   ProviderCapabilities,
   ProviderSnapshot,
   QuotaProvider,
@@ -10,6 +11,7 @@ import type {
 } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
 import { ENDPOINTS, ORIGINS } from '../endpoints';
+import { FOREIGN_CREDENTIAL_ERROR, foreignCredentialVendor } from '../credentialShape';
 import { readDeepSeekBalance } from './shape';
 
 const CAPABILITIES: readonly CapabilityDescriptor[] = [
@@ -50,13 +52,26 @@ export class DeepSeekProvider implements QuotaProvider {
     this.apiKey = undefined;
   }
 
+  /**
+   * A credential that belongs to another provider is rejected here as well,
+   * and the rejection reads as a plain authentication failure — the user is
+   * told to reconfigure DeepSeek while the key they hold is a MiniMax one.
+   * Name the provider the key actually belongs to.
+   */
+  private credentialError(fallback: NormalizedError): NormalizedError {
+    if (this.apiKey === undefined) return fallback;
+    const vendor = foreignCredentialVendor(this.apiKey, 'deepseek');
+    if (vendor === undefined) return fallback;
+    return { kind: 'auth', message: FOREIGN_CREDENTIAL_ERROR[vendor] };
+  }
+
   private async fetchBalance(fetchedAt: string, signal: AbortSignal): Promise<CapabilityState> {
     if (this.apiKey === undefined) return { kind: 'unconfigured', reason: 'missing api key' };
     const result = await this.http.getJson(`${ORIGINS['deepseek-api']}${ENDPOINTS['deepseek.balance']}`, {
       bearer: this.apiKey,
       signal,
     });
-    if (!result.ok) return { kind: 'failed', error: result.error };
+    if (!result.ok) return { kind: 'failed', error: this.credentialError(result.error) };
     try {
       return { kind: 'ok', fetchedAt, data: readDeepSeekBalance(result.body) };
     } catch {

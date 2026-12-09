@@ -3,6 +3,11 @@ import type { Translator } from '../localization';
 import type { MessageKey } from '../localization/messages';
 import type { SecretStore } from '../core/secrets';
 import type { CredentialKind, ProviderId } from '../core/types';
+import {
+  FOREIGN_CREDENTIAL_PROMPT,
+  foreignCredentialVendor,
+  type CredentialVendor,
+} from '../providers/credentialShape';
 
 interface SecretInput {
   readonly title: string;
@@ -24,6 +29,22 @@ async function askSecret(input: SecretInput): Promise<string | undefined> {
   });
 }
 
+/**
+ * Refuse a credential that belongs to another provider. The key is refused at
+ * the input box, so it never reaches Secret Storage and the surfaces cannot
+ * end up blaming a provider the user never configured. A value whose shape
+ * nobody recognises is always accepted.
+ */
+function foreignCredentialMessage(
+  value: string,
+  expected: CredentialVendor,
+  t: Translator,
+): string | undefined {
+  const vendor = foreignCredentialVendor(value, expected);
+  if (vendor === undefined) return undefined;
+  return t(FOREIGN_CREDENTIAL_PROMPT[vendor]);
+}
+
 export async function configureMiniMax(
   store: SecretStore,
   providerId: Extract<ProviderId, 'minimax-cn' | 'minimax-global'>,
@@ -38,6 +59,7 @@ export async function configureMiniMax(
     placeHolder: t('credentials.minimax.optionalPlaceholder'),
     prompt: t('credentials.minimax.optionalPlaceholder'),
     ...(existingTokenPlan !== undefined ? { existing: existingTokenPlan } : {}),
+    validateInput: (value) => foreignCredentialMessage(value, 'minimax', t),
   });
   if (tokenPlan !== undefined && tokenPlan.length > 0) {
     await store.write(providerId, 'token-plan-key', tokenPlan);
@@ -52,8 +74,10 @@ export async function configureDeepSeek(store: SecretStore, t: Translator): Prom
     placeHolder: t('credentials.deepseek.apiKeyPlaceholder'),
     prompt: t('credentials.deepseek.apiKeyPrompt'),
     ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
-    validateInput: (value) =>
-      value.trim().length === 0 ? t('credentials.deepseek.apiKeyRequired') : undefined,
+    validateInput: (value) => {
+      if (value.trim().length === 0) return t('credentials.deepseek.apiKeyRequired');
+      return foreignCredentialMessage(value, 'deepseek', t);
+    },
   });
   if (apiKey !== undefined && apiKey.length > 0) {
     await store.write('deepseek', 'api-key', apiKey);

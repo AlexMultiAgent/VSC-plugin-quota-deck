@@ -97,4 +97,34 @@ describe('DeepSeekProvider', () => {
       error: { kind: 'malformed' },
     });
   });
+
+  it('names the provider a foreign credential belongs to', async () => {
+    const provider = new DeepSeekProvider(httpClient({
+      ok: false,
+      error: { kind: 'auth', message: 'error.auth' },
+    }));
+    await provider.connect(secretReader({ 'deepseek:api-key': 'sk-cp-token-plan-key' }));
+
+    const snapshot = await provider.fetchSnapshot(new AbortController().signal);
+
+    expect(snapshot.capabilities['deepseek.balance']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.foreignKey.minimax' },
+    });
+  });
+
+  it('keeps the plain authentication failure for an unknown key shape', async () => {
+    const provider = new DeepSeekProvider(httpClient({
+      ok: false,
+      error: { kind: 'auth', message: 'error.auth' },
+    }));
+    await provider.connect(secretReader({ 'deepseek:api-key': 'sk-test' }));
+
+    const snapshot = await provider.fetchSnapshot(new AbortController().signal);
+
+    expect(snapshot.capabilities['deepseek.balance']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.auth' },
+    });
+  });
 });

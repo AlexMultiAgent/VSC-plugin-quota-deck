@@ -12,6 +12,7 @@ import type {
   SecretReader,
 } from '../../core/types';
 import { ENDPOINTS } from '../endpoints';
+import { FOREIGN_CREDENTIAL_ERROR, foreignCredentialVendor } from '../credentialShape';
 import { numberOrNull } from '../shape';
 import {
   oldestBillingRecordAt,
@@ -109,15 +110,28 @@ export class MiniMaxProvider implements QuotaProvider {
     this.tokenPlanKey = undefined;
   }
 
+  /**
+   * A credential that belongs to another provider is rejected by every
+   * MiniMax endpoint, and the rejection reads as a plain authentication
+   * failure — the user is told to reconfigure MiniMax while the key they
+   * hold is a DeepSeek one. Name the provider the key actually belongs to.
+   */
+  private credentialError(fallback: NormalizedError): NormalizedError {
+    if (this.tokenPlanKey === undefined) return fallback;
+    const vendor = foreignCredentialVendor(this.tokenPlanKey, 'minimax');
+    if (vendor === undefined) return fallback;
+    return { kind: 'auth', message: FOREIGN_CREDENTIAL_ERROR[vendor] };
+  }
+
   private async fetchPlan(fetchedAt: string, signal: AbortSignal): Promise<CapabilityState> {
     if (this.tokenPlanKey === undefined) return { kind: 'unconfigured', reason: 'missing token plan key' };
     const result = await this.http.getJson(`${this.origin}${ENDPOINTS['minimax.plan']}`, {
       bearer: this.tokenPlanKey,
       signal,
     });
-    if (!result.ok) return { kind: 'failed', error: result.error };
+    if (!result.ok) return { kind: 'failed', error: this.credentialError(result.error) };
     const rejection = credentialRejection(result.body);
-    if (rejection !== undefined) return { kind: 'failed', error: rejection };
+    if (rejection !== undefined) return { kind: 'failed', error: this.credentialError(rejection) };
     try {
       return { kind: 'ok', fetchedAt, data: readMiniMaxPlan(result.body) };
     } catch {
@@ -137,9 +151,9 @@ export class MiniMaxProvider implements QuotaProvider {
       bearer: this.tokenPlanKey,
       signal,
     });
-    if (!result.ok) return { kind: 'failed', error: result.error };
+    if (!result.ok) return { kind: 'failed', error: this.credentialError(result.error) };
     const rejection = credentialRejection(result.body);
-    if (rejection !== undefined) return { kind: 'failed', error: rejection };
+    if (rejection !== undefined) return { kind: 'failed', error: this.credentialError(rejection) };
     try {
       return { kind: 'ok', fetchedAt, data: read(result.body) };
     } catch {
@@ -172,9 +186,9 @@ export class MiniMaxProvider implements QuotaProvider {
         bearer: this.tokenPlanKey,
         signal,
       });
-      if (!result.ok) return { kind: 'failed', error: result.error };
+      if (!result.ok) return { kind: 'failed', error: this.credentialError(result.error) };
       const rejection = credentialRejection(result.body);
-      if (rejection !== undefined) return { kind: 'failed', error: rejection };
+      if (rejection !== undefined) return { kind: 'failed', error: this.credentialError(rejection) };
       if (typeof result.body !== 'object' || result.body === null) {
         return { kind: 'failed', error: { kind: 'malformed', message: 'error.malformed' } };
       }

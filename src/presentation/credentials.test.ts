@@ -49,6 +49,19 @@ describe('configureMiniMax', () => {
     expect(await store.read('minimax-cn', 'web-cookie')).toBeUndefined();
     expect(state.inputBoxOptions).toHaveLength(1);
   });
+
+  it('refuses a key that belongs to another provider', async () => {
+    state.inputBoxResults = ['sk-cp-token-plan-key'];
+    const store = new SecretStore(SecretStorage);
+
+    await configureMiniMax(store, 'minimax-cn', t);
+
+    const validate = state.inputBoxOptions[0]!.validateInput!;
+    expect(validate('sk-0123456789abcdef0123456789abcdef')).toContain('DeepSeek');
+    expect(validate('sk-sp-token-plan-key')).toContain('Qianwen');
+    expect(validate('sk-cp-token-plan-key')).toBeUndefined();
+    expect(validate('')).toBeUndefined();
+  });
 });
 
 describe('configureDeepSeek', () => {
@@ -115,6 +128,19 @@ describe('configureDeepSeek', () => {
 
     expect(state.inputBoxOptions[0]!.validateInput?.('')).toBeDefined();
     expect(state.inputBoxOptions[0]!.validateInput?.('sk-valid')).toBeUndefined();
+  });
+
+  it('refuses a key that belongs to another provider', async () => {
+    state.inputBoxResults = ['sk-0123456789abcdef0123456789abcdef'];
+    const store = new SecretStore(SecretStorage);
+
+    await configureDeepSeek(store, t);
+
+    const validate = state.inputBoxOptions[0]!.validateInput!;
+    expect(validate('sk-cp-token-plan-key')).toContain('MiniMax');
+    expect(validate('sk-api-pay-as-you-go')).toContain('MiniMax');
+    expect(validate('sk-sp-token-plan-key')).toContain('Qianwen');
+    expect(validate('sk-0123456789abcdef0123456789abcdef')).toBeUndefined();
   });
 });
 
