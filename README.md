@@ -7,8 +7,25 @@
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
+[<img src="media/open-vsx.png" height="20" alt="Open VSX">](https://open-vsx.org/extension/alexmultiagent/quota-deck)
 [![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck/badge)](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck)
+
+## 一个插件，三家额度
+
+QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）**，把余额、Token Plan 额度窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、DeepSeek 余额或千问/百炼 Token Plan 的 VS Code 监控，这就是本插件要解决的问题。
+
+| 能力 | QuotaDeck CN | MiniMax Status |
+|---|---|---|
+| 服务商 | MiniMax CN/Global + DeepSeek + Qwen | 仅 MiniMax CN/Global |
+| 凭据存储 | VS Code Secret Storage | VS Code settings（按其 README） |
+| 状态栏 | 每个服务商独立片段 | MiniMax 单段 |
+| 悬停详情 | 是 | 是 |
+| Activity Bar | 额度概览树 | 设置/帮助入口 |
+| 仪表盘 | 是 | 无 |
+| 中文 / English | 是 | 是 |
+
+如果你只监控 MiniMax，MiniMax Status 够用；如果你同时用 DeepSeek 或千问，或者不想把 API Key 写进 `settings.json`，QuotaDeck CN 更合适。
 
 ## 预览
 
@@ -44,6 +61,14 @@ code --install-extension alexmultiagent.quota-deck
 3. 回到编辑器，已配置服务商的余额、额度窗口和重置倒计时会自动显示。
 
 凭据只保存在 VS Code Secret Storage，不写入 `settings.json`，也不会回显到设置页或日志。
+
+## 常见搜索
+
+- **MiniMax 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
+- **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
+- **千问 / 百炼 Token Plan 额度怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台`，一次设备码登录同时查询账户余额与 Token Plan。
+- **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen？** QuotaDeck CN 在一个状态栏里并列展示三家，不需要在三个控制台之间切换。
+- **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
 
 ## 支持范围
 
@@ -180,6 +205,7 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 | 渠道 | 用途 |
 | --- | --- |
 | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | 安装扩展（VS Code、Cursor、Windsurf 等 VS Code 兼容编辑器） |
+| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | VSCodium、Gitpod、Eclipse Theia 等不读取微软 Marketplace 的编辑器 |
 | [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | 下载 VSIX，适用于离线安装或手动更新 |
 | [MCP server 源码](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | 在 Claude Code 等 MCP 客户端查询同一份额度；当前从源码构建，npm 发布为后续可选项 |
 

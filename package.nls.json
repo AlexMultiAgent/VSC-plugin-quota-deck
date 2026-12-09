@@ -1,6 +1,6 @@
 {
-  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen",
-  "extension.description": "Track MiniMax, DeepSeek, and Qwen balances, Token Plan windows, and reset countdowns from the VS Code status bar.",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen Quota Monitor",
+  "extension.description": "Monitor MiniMax, DeepSeek, and Qwen (Qianwen/Model Studio) balances, Token Plan windows, and reset countdowns in the VS Code status bar. Includes a dashboard; credentials stay in Secret Storage.",
   "command.openDashboard.title": "Open Dashboard",
   "command.refresh.title": "Refresh",
   "command.switchProvider.title": "Switch Provider",

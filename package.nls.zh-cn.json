@@ -1,6 +1,6 @@
 {
-  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen",
-  "extension.description": "国产大模型额度监控 · MiniMax、DeepSeek、Qwen 余额、Token Plan 窗口与重置倒计时",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen 额度监控",
+  "extension.description": "国产大模型额度监控：在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen（千问/百炼）的余额、Token Plan 额度窗口与重置倒计时，支持多服务商、仪表盘和 Secret Storage 凭据存储。",
   "command.openDashboard.title": "打开仪表盘",
   "command.refresh.title": "刷新",
   "command.switchProvider.title": "切换服务商",
