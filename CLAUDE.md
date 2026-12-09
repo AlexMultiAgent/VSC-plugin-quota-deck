@@ -43,6 +43,10 @@ Pushing a `v*` tag runs `.github/workflows/publish.yml`, which re-runs typecheck
 `npm run package`, then publishes that VSIX through Marketplace Trusted Publishing
 (`npx @vscode/vsce@4.1.1 publish --oidc`, no PAT) and attaches the same VSIX to a GitHub Release named
 after the tag. The publisher's Trusted Publishing policy must name this repository and workflow.
+The same job also publishes the VSIX to Open VSX with the namespace-scoped, publishing-only
+`OVSX_PAT` secret (Open VSX has no OIDC exchange). Its post-publish scanner can quarantine a
+version without failing the CLI — a new namespace/extension pair stays inactive until the
+namespace has an OWNER — so verify the Open VSX listing, not the command's exit code.
 Publishing by hand is `npx vsce publish --packagePath quota-deck-<version>.vsix` with a Marketplace
 PAT (`VSCE_PAT`). A successful "Publish to the Visual Studio Marketplace" step does not mean the
 version is visible: the public listing lags the publish by several minutes while the gallery
