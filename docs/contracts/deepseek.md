@@ -10,6 +10,10 @@ Endpoint: `GET https://api.deepseek.com/user/balance`.
 
 Authentication: `Authorization: Bearer <api key>`.
 
+The API key issued by platform.deepseek.com is `sk-` followed by 32 lowercase
+hex characters. `src/providers/credentialShape.ts` matches that shape to
+recognise a DeepSeek key pasted into another provider's prompt.
+
 | Question | Confirmed answer |
 | --- | --- |
 | Availability field | `is_available` |

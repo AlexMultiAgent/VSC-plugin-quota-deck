@@ -87,6 +87,8 @@ src/
                  only deepseek/ splits raw (usage.ts) from higher-level (aggregate.ts); minimax/ and
                  qwen/ parse and assemble inside shape.ts + provider.ts; qwen/auth.ts parses the
                  management device flow and stored token, qwen/login.ts runs it
+                 credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
+                 wrong provider's prompt is refused at the input box and named in the failure message
   presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, commands, credentials,
                  qwenLogin, switcher, help, health, labels, display, quotaTone, quickPickFallback,
                  timeZonePicker, dashboard/
@@ -286,6 +288,15 @@ These are product and security rules, not implementation details — do not trad
   provider reads them — `src/presentation/credentials.ts` only *deletes* the legacy secrets. The
   `management-token` kind is an OAuth access token from the platform's official device flow, not a
   browser cookie, and it is obtained only by the `quotaDeck.loginQwen` command.
+- **A credential belongs to one provider, and a foreign one is refused.** The providers issue
+  distinguishable keys (`sk-cp-` / `sk-api-` for MiniMax, `sk-` + 32 hex for DeepSeek, `sk-sp-` for
+  Qianwen), so a key pasted into the wrong prompt is caught at the input box by
+  `src/providers/credentialShape.ts` instead of being stored and later reported as an
+  authentication failure for a provider the user never configured — while the provider the key
+  really belongs to stays invisible, because it has no credential of its own. A key whose shape
+  nobody recognises is always accepted. A stored foreign credential is named in the failure
+  message (`error.foreignKey.*`), so an install that already holds one says which provider it
+  belongs to.
 - **A failed fetch is a state, not a number.** Capability states are `ok | stale | unconfigured |
   unsupported | failed`. Never substitute `0` or `0.00` for missing data — the UI must say why.
   A refresh that fails while a previous value survives becomes `stale`, which keeps the value
