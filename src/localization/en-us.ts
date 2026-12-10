@@ -2,6 +2,8 @@ import type { MessageBundle } from './messages';
 
 export const enUs: MessageBundle = {
   'statusBar.noData': 'Not configured',
+  'statusBar.noDataTooltip':
+    'No provider configured yet. Click to start configuring one; credentials stay in Secret Storage.',
   'statusBar.segment.minimaxCn': 'MM',
   'statusBar.segment.minimaxGlobal': 'MG',
   'statusBar.segment.deepseek': 'DS',
@@ -152,6 +154,9 @@ export const enUs: MessageBundle = {
   'onboarding.refreshNow': 'Refresh now',
   'onboarding.openDashboard': 'Open dashboard',
   'onboarding.finish': 'Finish',
+  'welcome.message':
+    'QuotaDeck CN is ready. Add a provider credential and the status bar will show its quota.',
+  'welcome.configure': 'Configure providers',
   'credentials.minimax.cn.tokenPlan': 'MiniMax CN — Token Plan Key',
   'credentials.minimax.global.tokenPlan': 'MiniMax Global — Token Plan Key',
   'credentials.minimax.optionalPlaceholder': 'Leave empty to skip; press Enter to keep the saved value, or Ctrl+A to replace it',

@@ -2,6 +2,7 @@ import type { MessageBundle } from './messages';
 
 export const zhCn: MessageBundle = {
   'statusBar.noData': '未配置',
+  'statusBar.noDataTooltip': '尚未配置服务商。点击开始配置，凭据只保存在 Secret Storage。',
   'statusBar.segment.minimaxCn': 'MM',
   'statusBar.segment.minimaxGlobal': 'MG',
   'statusBar.segment.deepseek': 'DS',
@@ -152,6 +153,8 @@ export const zhCn: MessageBundle = {
   'onboarding.refreshNow': '立即刷新',
   'onboarding.openDashboard': '打开仪表盘',
   'onboarding.finish': '完成',
+  'welcome.message': 'QuotaDeck CN 已就绪。填入一个服务商的凭据，状态栏就会显示它的额度。',
+  'welcome.configure': '配置服务商',
   'credentials.minimax.cn.tokenPlan': 'MiniMax 国内 — Token Plan 密钥',
   'credentials.minimax.global.tokenPlan': 'MiniMax 国际 — Token Plan 密钥',
   'credentials.minimax.optionalPlaceholder': '留空跳过；直接回车保留已保存值，Ctrl+A 后可重新输入',

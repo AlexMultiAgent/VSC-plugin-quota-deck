@@ -34,6 +34,7 @@ import { StatusBarPresenter, visibleProviderIds } from './presentation/statusBar
 import { buildSwitcherItems } from './presentation/switcher';
 import { buildTimeZoneItems } from './presentation/timeZonePicker';
 import { renderTooltip } from './presentation/tooltip';
+import { showFirstRunWelcome } from './presentation/welcome';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   let settings = readSettings();
@@ -399,6 +400,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   refreshTooltip(pricing);
   updateOverview(cached, pricing);
   void refreshAll();
+  showFirstRunWelcome(
+    {
+      get: (key) => context.globalState.get(key),
+      update: (key, value) => context.globalState.update(key, value),
+    },
+    t,
+    () => void configureProviders(),
+    anyConfigured(),
+  );
 }
 
 export function deactivate(): void {}
