@@ -477,10 +477,15 @@ These are product and security rules, not implementation details — do not trad
   granted, but it is information only: the server's weekly percentage is already the remaining share
   of the weekly total, so multiplying it again produces impossible values (a boosted account read
   `131%` beside a saturated 100 % bar). Never scale a quota percentage by the boost;
-  `formatWeeklyBoost()` renders the multiplier beside the weekly row in the tooltip and dashboard.
+  `formatWeeklyAllowance()` renders the weekly total and the multiplier beside the weekly row in the
+  tooltip and dashboard (`周额度上限 150% · 1.5×`).
   The console reports the weekly allowance in base-100 points — `总额 150%` with a 1.5× boost and
   `已用 29%` leaves `(150 − 29) / 150 ≈ 80 %` — which is the share the extension shows. The official
   `MiniMax-AI/cli` multiplies the percentage for display (up to 200 %); do not copy that as our rule.
+  The two displays therefore describe one window in different units — the console's `74% / 150%` is
+  the consumed part of the 150-point allowance, and `150 − 74 = 76` points left is
+  `76 / 150 ≈ 50.7 %`, the `50 %` the extension shows — so the extension has to show the total the
+  share is taken of; a bare percentage is not reconcilable with the console's pair.
   A plan cached before v0.4.10 holds the scaled percentages and is dropped by `src/core/cache.ts`,
   which requires the `weeklyPercentBasis: 'total'` marker on a boosted plan.
   `current_weekly_status: 3` means unlimited, but when both totals are zero

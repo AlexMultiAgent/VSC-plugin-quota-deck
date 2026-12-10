@@ -107,14 +107,35 @@ display, the same arithmetic the official `MiniMax-AI/cli` uses in
 whose denominator is the weekly total that produces impossible values: the
 account owner read `131%` beside a saturated 100 % bar on 2026-12-04 and
 reported it as a logic error. Since v0.4.10 the extension shows the server
-percentage unchanged and labels the multiplier in the tooltip and dashboard
-as `每周额度倍数 1.5×`. Do not scale a quota percentage by the boost again:
+percentage unchanged and labels the weekly total in the tooltip and dashboard
+as `周额度上限 150% · 1.5×`. Do not scale a quota percentage by the boost again:
 no window can have more than 100 % of its total left.
 
 A plan cached before v0.4.10 holds the scaled percentages, so
 `withoutLegacyMiniMaxPlan()` drops a boosted plan that lacks the
 `weeklyPercentBasis: 'total'` marker. Plans parsed since then carry the
 marker.
+
+### The console and the extension report the same window in different units
+
+The console reports the weekly allowance in base-100 points: the total is
+`100 × (weekly_boost_permille / 1000)` — `150 %` for a 1.5× plan — and its
+weekly card pairs the consumed part with that total
+(`周限额 … 74 % / 150 %`, `3 天 16 小时后重置`), while the extension reports the
+remaining *share* of the same total. The two describe one window, so
+`150 − 74 = 76` points left is `76 / 150 ≈ 50.7 %` — the server truncates the
+share, so the extension shows `50 %`.
+
+Reported on 2026-12-10: the owner compared the tooltip's `每周 50 %` with the
+console's `周限额 74 % / 150 %` and read them as contradictory. Nothing was
+wrong with the percentage, but a bare share is not reconcilable with the
+console's pair, so the extension shows the total the share is taken of —
+`周额度上限 150% · 1.5×` in the tooltip and the dashboard.
+
+The official `MiniMax-AI/cli` multiplies the server percentage for display
+(`50 % × 1.5 = 75 %`, the remaining in base-100 points), which is the same
+arithmetic the console's pair uses; the extension keeps the share and shows
+the total instead of copying that rendering.
 
 ## `minimax.subscription`
 
