@@ -14,6 +14,8 @@ npm run test:watch       # vitest in watch mode via scripts/run-vitest.mjs
 npm run build            # esbuild → dist/extension.js + dist/webview.js
 npm run watch            # rebuild both bundles on change
 npm run icon             # regenerate media/icon.png from scripts/make-icon.mjs
+npm run banner           # regenerate media/banner.png from scripts/make-banner.mjs
+npm run screenshots      # regenerate media/screenshots/*.png from the real renderers
 npm run check:locales    # package.nls*.json key parity + manifest %placeholder% resolution
 npm run check:i18n       # production sources must not contain hardcoded Chinese UI text
 npm run guard:fixtures   # committed fixtures: no secret-shaped or non-zero financial values
@@ -26,6 +28,7 @@ npm --prefix mcp run build
 npm --prefix mcp run typecheck
 npm --prefix mcp test
 npm --prefix mcp run start    # run the MCP server over stdio
+(cd mcp && npm publish --registry=https://registry.npmjs.org)   # publish quota-deck-mcp to npm
 
 node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 days left)
 
@@ -168,6 +171,18 @@ as well. Per-provider tooltips also keep hover identities distinct — VS Code k
 tooltip's `value`, so identical tooltips would make only one segment hoverable while that hover is
 open.
 
+The status bar carries a **short marker**, never a sentence: a failed capability shows one of the
+`statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 密钥不匹配) and
+the full reason stays in the tooltip and in the Activity Bar tree. `SHORT_ERROR_LABEL` in
+`src/presentation/statusBar.ts` maps an error message key to its marker, and an unmapped error
+falls back to `state.failed`. A sentence in a status bar item is a sixty-character item that
+crowds out every other extension's item.
+
+A fresh install has nothing to show until a credential exists, so the extension prompts once on
+the first activation (`showFirstRunWelcome` in `src/presentation/welcome.ts`) and the status bar's
+no-data item carries an actionable tooltip. The prompt is fire-and-forget: the configuration runs
+from the click handler, never from an `await` on the notification (see Gotchas).
+
 Snapshots are fetched per **range** (`RangeId` in `src/core/time.ts`:
 `today | yesterday | last7 | last30 | thisMonth | lastMonth`). The range flows through
 `coordinator.refreshAll(range)`, `provider.fetchSnapshot(signal, range, timeZone)` and
@@ -262,7 +277,11 @@ JSON side by side. It is excluded from the VSIX by
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
 `DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
 stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
-build if one appears.
+build if one appears. The package is published to npm as `quota-deck-mcp`; the tarball carries
+only `dist/index.js`, the README and the LICENSE, so a source map must never be re-included.
+`npm publish` reads the package in the **current** directory — `npm --prefix mcp publish` would
+publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
+name `--registry=https://registry.npmjs.org` explicitly.
 
 `src/presentation/dashboard/protocol.ts` validates every host↔webview message against an
 exact-key schema — including the range selection the webview sends back. Extend that validator
@@ -338,7 +357,10 @@ These are product and security rules, not implementation details — do not trad
 
 - **The hover tooltip's CSS classes are inert.** `t-muted`, `t-failed` and `t-title` have no
   stylesheet — VS Code's hover only honours inline `style` attributes, so a `t-muted` row renders
-  like a plain one (measured: same foreground colour as the plain row).
+  like a plain one (measured: same foreground colour as the plain row). The header spans carry
+  their own inline styles for the same reason: without them the brand, the badge and the heading
+  run together as one run of plain text. `npm run screenshots` renders the real tooltip, so a
+  defect like that shows up in the listing rather than staying hidden.
 - **The `vscode` module is aliased in tests.** `vitest.config.ts` maps `vscode` →
   `src/test/__mocks__/vscode.ts`, a hand-written mock. If new code touches a VS Code API the mock
   does not implement, add it to the mock — do not import the real module.
@@ -510,6 +532,17 @@ These are product and security rules, not implementation details — do not trad
 - **The marketplace icon is generated.** `media/icon.png` comes from `npm run icon`; never
   hand-edit the PNG. The generator is deterministic, so a regeneration that shows a diff means the
   geometry changed. The release gate rejects an icon that is not 128 × 128.
+- **The Marketplace screenshots are generated too.** `npm run screenshots` re-renders all six PNGs
+  in `media/screenshots/` through the real tooltip, dashboard and tree renderers with demo data.
+  The earlier hand-captured screenshots went stale for three weeks — a status bar with a reset
+  countdown, a text quota track and a renamed DeepSeek period all shipped while the listing
+  still showed the old UI — and a listing's only visual argument cannot drift. Re-run it after
+  any change to a rendered surface, and never hand-edit a PNG.
+- **`media/banner.png` is generated, like the icon.** It comes from `npm run banner` and is the
+  README's lead image (1200×800); the generator is deterministic, so never hand-edit it. The
+  Marketplace has **no per-extension banner asset** — `galleryBanner` takes only `color` and
+  `theme`, and the listing's media carousel is built from the images in the README — so a hero
+  image has to live there.
 - **`media/activity-bar.svg` is hand-authored; only `media/icon.png` is generated.** `npm run icon`
   regenerates the marketplace PNG and nothing else. The Activity Bar glyph is theme-aware
   (`currentColor`) and `scripts/activity-bar.test.ts` pins its exact path data, so editing the
