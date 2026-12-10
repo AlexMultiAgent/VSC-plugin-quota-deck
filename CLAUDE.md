@@ -108,6 +108,10 @@ first refresh, `switchProvider` repaints only the status bar and tooltip, and `o
 repaints the dashboard before refreshing. A new surface needs a paint line in `refreshAll()` **and**
 in the startup cache block, or it stays empty until the first refresh and then lags the rest.
 
+When the dashboard cannot be opened at all, `openDashboard` degrades to a Quick Pick built by
+`buildFallbackItems()` (`presentation/quickPickFallback.ts`): each provider is listed with its
+balance, or with its tightest window, or with `—` when it has no value yet.
+
 The `quotaDeck.checkConnection` output channel is on-demand: it refreshes first, then rewrites its
 diagnostic report. It is not one of the continuously painted surfaces and needs no startup paint.
 
@@ -202,7 +206,8 @@ number.
 
 `src/presentation/display.ts` holds the shared display helpers: `formatMoney`,
 `selectPrimaryCurrency`, `providerDisplayName`, `pickTightestWindow`, `formatDateTime`,
-`formatExpiryRemaining`, `formatRemainingDays`. Use them instead of writing another copy.
+`formatExpiryRemaining`, `formatRemainingDays`, `quotaStateText`, `isSignInExpired` and
+`formatWeeklyAllowance`. Use them instead of writing another copy.
 `src/presentation/quotaTone.ts` is the shared severity function
 (`quotaTone(percent, warningThresholdPercent)` → `positive | warning | critical`) used by
 the status bar, the hover tooltip, the dashboard and the Activity Bar tree — the `warning` line
@@ -249,11 +254,15 @@ exists in `endpoints.json`.
 `mcp/` is a standalone Node package (`quota-deck-mcp`) that bundles `src/core`,
 `src/providers`, and the vscode-free presentation/localization modules it reuses
 (`dashboard/viewModel`, `display`, `labels`, `quotaTone`, `localization`) to expose the same
-snapshots over MCP. It is excluded from the VSIX by
+snapshots over MCP. Its whole surface is one tool, `get_quota`, whose optional `provider`,
+`range` and `language` inputs filter the report; it returns the rendered markdown and the raw
+JSON side by side. It is excluded from the VSIX by
 `.vscodeignore`, keeps its own lockfile, tests and esbuild config, and is not covered by the root
 `typecheck`/`test` commands — run `npm --prefix mcp …` for it. It reads credentials from
-environment variables only, never from Secret Storage, and its bundle must stay free of `vscode`
-imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the build if one appears.
+environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
+`DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
+stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
+build if one appears.
 
 `src/presentation/dashboard/protocol.ts` validates every host↔webview message against an
 exact-key schema — including the range selection the webview sends back. Extend that validator
@@ -565,15 +574,19 @@ access token stays in memory and the console token is redacted in the fixture. N
 Qwen fee payload or reuse a token response as a fixture.
 
 Sanitization preserves structure but zeroes financial fields (`balance|cost|amount` → `0` / `0.00`)
-and redacts secret-shaped values. Fixtures are therefore proof of *shape*, never proof of a real
-balance.
+and redacts secret-shaped values. `scripts/sanitize.mjs` does both, and
+`scripts/secret-patterns.mjs` holds the credential patterns it shares with the shipped-files
+guard — a pattern added there covers the fixtures and the VSIX at once. Fixtures are therefore
+proof of *shape*, never proof of a real balance.
 
 ## Testing
 
 Vitest, over `src/**/*.test.ts` and `scripts/**/*.test.ts`, with each test file colocated beside
 the source it covers. Tests never use real credentials and never require a live provider account
 — mock `fetch` and drive providers through fixtures. Run them through `npm test` /
-`npm --prefix mcp test`; both go through `scripts/run-vitest.mjs` (see Gotchas).
+`npm --prefix mcp test`; both go through `scripts/run-vitest.mjs` (see Gotchas). The root
+config's `include` does not reach `mcp/src`, so the MCP package's own tests only run under
+`npm --prefix mcp test`.
 
 `tsconfig.json` is strict plus `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`; index
 access and optional-property assignment both need explicit handling.
@@ -601,6 +614,7 @@ gate compares the tag with `HEAD`.
 - `docs/superpowers/specs/2026-11-16-quota-deck-cn-design.md` — the product design: what the
   extension does, what is deferred, and behind which gate (§4.5). Revised against the shipped
   implementation; where it disagrees with the code, the code is right.
+- `docs/superpowers/specs/2026-11-17-quota-deck-icon-design.md` — the generated marketplace icon
 - `docs/superpowers/specs/2026-11-18-quota-deck-activity-bar-design.md` — intent for the Activity Bar overview
 - `docs/superpowers/specs/2026-11-20-qwen-token-plan-design.md` — the Qianwen device flow, the
   approved credential route and why the Alibaba Cloud AK/SK path was dropped
