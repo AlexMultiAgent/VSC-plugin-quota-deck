@@ -8,6 +8,7 @@
   },
   "files": [
     "dist",
+    "!dist/*.map",
     "README.md",
     "LICENSE"
   ],
@@ -23,12 +24,20 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "minimax",
     "deepseek",
     "qwen",
+    "qianwen",
+    "bailian",
     "quota",
-    "balance"
+    "quota-monitor",
+    "balance",
+    "token-plan",
+    "coding-plan",
+    "llm",
+    "vscode"
   ],
   "author": "AlexMultiAgent",
   "license": "MIT",
