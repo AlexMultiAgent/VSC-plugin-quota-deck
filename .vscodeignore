@@ -15,6 +15,9 @@ scripts/**
 docs/**
 CLAUDE.md
 CLAUDE.local.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
 .vscode-test/**
 tmp/**
 esbuild.mjs
