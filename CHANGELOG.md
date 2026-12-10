@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.18 — 2026-12-10
+
+- 修复把别家的密钥填进 MiniMax 输入框后，整块界面都归咎于 MiniMax 的问题：DeepSeek 的 API 密钥（`sk-` + 32 位十六进制）误填进 MiniMax 的 Token Plan 输入框时会被照单全收并写进 Secret Storage，随后 MiniMax 以 HTTP 200 + `base_resp.status_code` 拒绝它，状态栏显示「MM ⊗ 认证失败，请重新配置凭据。」，仪表盘也只剩一张 MiniMax 卡片——而真正要配的 DeepSeek 因为自己没有凭据，被状态栏与仪表盘整体隐藏，用户完全看不出错在哪里。
+- 密钥输入框现在按各家密钥形状校验：形状属于别家（MiniMax `sk-cp-` / `sk-api-`、DeepSeek `sk-` + 32 位十六进制、千问 `sk-sp-`）的密钥在输入框就被拒绝，并直接指出该用哪个命令保存；形状谁也认不出的密钥照常接受，不会误伤。形状表在 `src/providers/credentialShape.ts`，依据是 `docs/contracts/` 里已验证的字段与上游 `MiniMax-AI/cli`。
+- 已经存错位置的密钥也能被诊断出来：服务商拒绝凭据时，若发现存档凭据的形状属于别家，报错改为「密钥属于 DeepSeek，请改用「配置 DeepSeek」」这类文案，而不是笼统的「认证失败，请重新配置凭据。」。
+
 ## 0.4.17 — 2026-12-09
 
 - 状态栏的 DeepSeek 时段改用两字缩写「闲时 / 峰时」（`Off-peak / Peak`）；仪表盘与 Activity Bar 使用「空闲时段 / 高峰时段」（`Off-peak hours / Peak hours`），悬浮详情保留 emoji 时段标签，英文也同步为长文案。单独一个「空闲」容易被读成系统空闲，而不是 DeepSeek 的错峰时段。

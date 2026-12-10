@@ -107,6 +107,25 @@ export function formatWeeklyBoost(permille: number): string {
   })}×`;
 }
 
+/**
+ * The weekly allowance in the platform's own units: `weekly_boost_permille`
+ * 1500 → `150%`.
+ *
+ * The console reports the weekly allowance in base-100 points and pairs the
+ * consumed part with the total (`总额 150%`), while the extension reports the
+ * remaining *share* of that total. The two therefore describe the same window
+ * in different units — `150 − 74 = 76` points left is `76 / 150 ≈ 50.7 %` — and
+ * the percentage is unreadable without the total it is a share of.
+ */
+export function formatWeeklyTotal(permille: number): string {
+  return `${Math.round(permille / 10)}%`;
+}
+
+/** The weekly allowance total and the multiplier that produced it. */
+export function formatWeeklyAllowance(permille: number): string {
+  return `${formatWeeklyTotal(permille)} · ${formatWeeklyBoost(permille)}`;
+}
+
 export interface QuotaWindowView {
   readonly remainingPercent: number | null;
   readonly unlimited: boolean;

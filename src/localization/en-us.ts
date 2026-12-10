@@ -76,7 +76,7 @@ export const enUs: MessageBundle = {
   'dashboard.minimax.owedAmount': 'Owed',
   'dashboard.minimax.voiceSlots': 'Voice slots',
   'dashboard.minimax.renewalPrice': 'Renewal price',
-  'dashboard.minimax.weeklyBoost': 'Weekly multiplier',
+  'dashboard.minimax.weeklyAllowance': 'Weekly allowance',
   'dashboard.minimax.cost': 'Cost',
   'dashboard.minimax.planName': 'Plan',
   'dashboard.liveQuotaNote': 'The range affects only MiniMax Token history. Account balances, 5-hour quotas, and Weekly quotas are live values.',

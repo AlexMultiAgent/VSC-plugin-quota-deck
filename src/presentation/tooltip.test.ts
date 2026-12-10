@@ -493,8 +493,13 @@ describe('renderTooltip', () => {
     // The captured general entry reports 14 % of a 1.5× boosted week; the
     // tooltip must show the server share, not a scaled 21 %.
     expect(visibleText).toContain('14%');
-    expect(visibleText).toContain('每周额度倍数');
+    expect(visibleText).toContain('周额度上限');
     expect(visibleText).toContain('1.5×');
+    // The console reports the weekly allowance in base-100 points and pairs
+    // the consumed part with the total (`总额 150%`). The extension reports the
+    // remaining share of that total, so it has to show the total as well:
+    // 150 − 74 = 76 points left is 76 / 150 ≈ 50.7 %.
+    expect(visibleText).toContain('150%');
   });
 
   it('shows the countdown until the video quota resets', () => {

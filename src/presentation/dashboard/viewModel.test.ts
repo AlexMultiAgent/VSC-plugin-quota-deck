@@ -650,7 +650,7 @@ describe('buildDashboardModel', () => {
     const details = model.providers[0]!.details;
     expect(details).toContainEqual({ label: 'Voice slots', value: '2/5' });
     expect(details).toContainEqual({ label: 'Renewal price', value: '¥1190.00' });
-    expect(details).toContainEqual({ label: 'Weekly multiplier', value: '1.5×' });
+    expect(details).toContainEqual({ label: 'Weekly allowance', value: '150% · 1.5×' });
   });
 
   it('shows the MiniMax account balance fields', () => {

@@ -23,7 +23,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
-  formatWeeklyBoost,
+  formatWeeklyAllowance,
   providerDisplayName,
   quotaStateText,
   staleStateMessage,
@@ -411,8 +411,8 @@ function providerRows(
       plan.weeklyBoostPermille !== 1000
     ) {
       rows.push(
-        `<tr><td>${escapeHtml(t('dashboard.minimax.weeklyBoost'))}</td>` +
-        `<td>${escapeHtml(formatWeeklyBoost(plan.weeklyBoostPermille))}</td>` +
+        `<tr><td>${escapeHtml(t('dashboard.minimax.weeklyAllowance'))}</td>` +
+        `<td>${escapeHtml(formatWeeklyAllowance(plan.weeklyBoostPermille))}</td>` +
         '<td></td><td></td></tr>',
       );
     }

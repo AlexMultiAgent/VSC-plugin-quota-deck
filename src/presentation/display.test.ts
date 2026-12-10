@@ -8,6 +8,8 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
+  formatWeeklyAllowance,
+  formatWeeklyTotal,
   pickTightestWindow,
   providerDisplayName,
   quotaStateText,
@@ -18,9 +20,19 @@ describe('formatMoney', () => {
   it('renders CNY with the yuan symbol', () => {
     expect(formatMoney(112.8, 'CNY')).toBe('¥112.80');
   });
-
   it('renders every other currency with its ISO code', () => {
     expect(formatMoney(12.3, 'USD')).toBe('USD 12.30');
+  });
+});
+
+describe('formatWeeklyTotal', () => {
+  it('renders the weekly allowance in base-100 points', () => {
+    expect(formatWeeklyTotal(1500)).toBe('150%');
+    expect(formatWeeklyTotal(1250)).toBe('125%');
+  });
+
+  it('pairs the total with the multiplier that produced it', () => {
+    expect(formatWeeklyAllowance(1500)).toBe('150% · 1.5×');
   });
 });
 

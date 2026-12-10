@@ -22,7 +22,7 @@ import {
   formatDuration,
   formatExpiryRemaining,
   formatMoney,
-  formatWeeklyBoost,
+  formatWeeklyAllowance,
   providerDisplayName,
   quotaStateText,
   selectPrimaryCurrency,
@@ -392,8 +392,8 @@ function providerDetails(
       plan.weeklyBoostPermille !== 1000
     ) {
       details.push({
-        label: t('dashboard.minimax.weeklyBoost'),
-        value: formatWeeklyBoost(plan.weeklyBoostPermille),
+        label: t('dashboard.minimax.weeklyAllowance'),
+        value: formatWeeklyAllowance(plan.weeklyBoostPermille),
       });
     }
     const balance = capabilityValue<MiniMaxAccountBalance>(

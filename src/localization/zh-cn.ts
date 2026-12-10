@@ -76,7 +76,7 @@ export const zhCn: MessageBundle = {
   'dashboard.minimax.owedAmount': '欠费',
   'dashboard.minimax.voiceSlots': '声音槽位',
   'dashboard.minimax.renewalPrice': '续费价格',
-  'dashboard.minimax.weeklyBoost': '每周额度倍数',
+  'dashboard.minimax.weeklyAllowance': '周额度上限',
   'dashboard.minimax.cost': '消费金额',
   'dashboard.minimax.planName': '套餐',
   'dashboard.liveQuotaNote': '范围只影响 MiniMax Token 历史用量；账户余额、5 小时与每周额度均为当前实时值。',
