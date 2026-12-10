@@ -28,7 +28,7 @@ npm --prefix mcp run build
 npm --prefix mcp run typecheck
 npm --prefix mcp test
 npm --prefix mcp run start    # run the MCP server over stdio
-(cd mcp && npm publish --registry=https://registry.npmjs.org)   # publish quota-deck-mcp to npm
+(cd mcp && npm publish --registry=https://registry.npmjs.org)   # first publish only; see Gotchas
 
 node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 days left)
 
@@ -283,6 +283,10 @@ only `dist/index.js`, the README and the LICENSE, so a source map must never be 
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
 
+The MCP package has its own version line and its own tag prefix: `mcp-v0.1.1` publishes
+`quota-deck-mcp@0.1.1`, while the extension's `v*` tags stay the VSIX's business. Its publishes go
+through npm's **trusted publishing** (OIDC), not a token — see Gotchas.
+
 `src/presentation/dashboard/protocol.ts` validates every host↔webview message against an
 exact-key schema — including the range selection the webview sends back. Extend that validator
 whenever a message shape changes. The module is compiled into **both** bundles: the extension
@@ -529,6 +533,18 @@ These are product and security rules, not implementation details — do not trad
 - **The MiniMax expiry has an epoch field.** `current_subscribe_end_time` is a locale date
   string such as `"07/06/2027"`, which `Date.parse` resolves to local midnight; read
   `current_subscribe_end_time_ts` instead and render it in `quotaDeck.timeZone`.
+- **The npm package is published by OIDC, not by a token.** `mcp/` reaches npm through npm's
+  trusted publishing: `.github/workflows/publish-npm.yml` runs on an `mcp-v*` tag, exchanges the
+  runner's GitHub OIDC identity for a short-lived publish credential, and npm generates the
+  provenance attestation automatically — no `--provenance` flag and no token in the repository. The
+  trust configuration lives on npmjs.com and names the workflow *filename*
+  (`publish-npm.yml`), so the file must exist in `.github/workflows/` before the configuration is
+  created. Three npm rules shape the sequence: the **package must already exist** on the registry
+  before a trusted publisher can be configured for it (so the very first version is published by
+  hand), the account must have **2FA enabled** for `npm trust` to work, and a new configuration
+  must complete its **first OIDC publish within two days** or it expires and has to be recreated.
+  npm's one-time passwords are single-use and short-lived, and a publish on a 2FA-enabled account
+  needs its own `--otp`; that is why the version bump and the publish are two separate steps.
 - **The marketplace icon is generated.** `media/icon.png` comes from `npm run icon`; never
   hand-edit the PNG. The generator is deterministic, so a regeneration that shows a diff means the
   geometry changed. The release gate rejects an icon that is not 128 × 128.
