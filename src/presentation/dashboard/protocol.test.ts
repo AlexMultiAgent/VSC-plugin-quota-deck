@@ -108,6 +108,7 @@ describe('host messages', () => {
         { label: 'Credit', value: '¥5.00' },
       ],
       hoursLabel: null,
+      hoursState: null,
       note: 'Account balance only.',
       message: null,
       fetchedAt: null,
@@ -145,6 +146,27 @@ describe('host messages', () => {
       accountValue: null,
       details: [{ label: 'Credit', value: 1 as never }],
       hoursLabel: 'Peak',
+      hoursState: 'peak',
+      note: null,
+      message: null,
+      fetchedAt: null,
+    });
+    expect(isHostMessage({ kind: 'state', model, range: 'last7' })).toBe(false);
+  });
+
+  it('rejects an unknown pricing period', () => {
+    const model = emptyModel();
+    model.providers.push({
+      id: 'deepseek',
+      name: 'DeepSeek',
+      state: 'ok',
+      stateLabel: 'Available',
+      accent: { light: '#2a78d6', dark: '#3987e5' },
+      meters: [],
+      accountValue: null,
+      details: [],
+      hoursLabel: 'Peak',
+      hoursState: 'rush' as never,
       note: null,
       message: null,
       fetchedAt: null,
@@ -171,6 +193,7 @@ describe('host messages', () => {
       accountValue: null,
       details: [],
       hoursLabel: null,
+      hoursState: null,
       note: null,
       message: null,
       fetchedAt: '2026-11-19T01:00:00.000Z',

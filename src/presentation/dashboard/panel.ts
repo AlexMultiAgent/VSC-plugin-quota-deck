@@ -200,7 +200,9 @@ body[data-loading="true"] .action-button { opacity: 0.6; pointer-events: none; }
 .provider-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .provider-state, .provider-error { color: var(--vscode-descriptionForeground); font-size: 12px; }
 .provider-state { border: 1px solid var(--vscode-panel-border); border-radius: 999px; padding: 2px 8px; }
-.provider-state.is-hours { color: var(--vscode-charts-green); }
+.provider-state.is-hours { color: var(--vscode-descriptionForeground); }
+.provider-state.is-hours.is-peak { color: var(--vscode-charts-orange, #d18616); }
+.provider-state.is-hours.is-off-peak { color: var(--vscode-charts-green, #89d185); }
 .provider-account { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .provider-account-label { color: var(--vscode-descriptionForeground); font-size: 12px; }
 .provider-account-value { font-size: 26px; font-variant-numeric: tabular-nums; }

@@ -208,9 +208,14 @@ function segmentTone(
   id: ProviderId,
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
+  pricing: PricingState,
 ): QuotaTone {
   if (id === 'deepseek') {
-    return snapshot?.capabilities['deepseek.balance']?.kind === 'failed' ? 'warning' : 'positive';
+    if (snapshot?.capabilities['deepseek.balance']?.kind === 'failed') return 'warning';
+    // Peak hours cost more per token, so a green segment there would claim
+    // everything is fine at the most expensive moment of the day. The tooltip
+    // paints the same period orange.
+    return pricing === 'peak' ? 'warning' : 'positive';
   }
   const window = id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot);
   if (window !== undefined && window.remainingPercent !== null) {
@@ -300,7 +305,7 @@ export function renderStatusBarSegments(
       };
     }
 
-    const tone = segmentTone(id, snapshot, warningThresholdPercent);
+    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing);
 
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];

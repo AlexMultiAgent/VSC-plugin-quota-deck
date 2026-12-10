@@ -91,6 +91,8 @@ export interface DashboardProvider {
   readonly accountValue: ProviderAccountValue | null;
   readonly details: ProviderDetail[];
   readonly hoursLabel: string | null;
+  /** The pricing period behind `hoursLabel`, so the webview can colour it. */
+  readonly hoursState: PricingState | null;
   readonly note: string | null;
   readonly message: string | null;
   readonly fetchedAt: string | null;
@@ -659,6 +661,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       accountValue: providerAccountValue(id, snapshot, t),
       details: providerDetails(id, snapshot, t, timeZone, now),
       hoursLabel: id === 'deepseek' ? pricingPeriodLongLabel(pricing, t) : null,
+      hoursState: id === 'deepseek' ? pricing : null,
       note: snapshot === undefined
         ? null
         : id === 'minimax-cn' || id === 'minimax-global'

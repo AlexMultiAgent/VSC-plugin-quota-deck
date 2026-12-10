@@ -4,7 +4,12 @@ import { __reset, state } from '../test/__mocks__/vscode';
 import type { ProviderId } from '../core/types';
 import { translatorFor } from '../localization';
 import { makeSnapshot } from '../test/helpers/snapshot';
-import { formatBalance, renderStatusBarText, StatusBarPresenter } from './statusBar';
+import {
+  formatBalance,
+  renderStatusBarSegments,
+  renderStatusBarText,
+  StatusBarPresenter,
+} from './statusBar';
 
 const t = translatorFor('en-US');
 const zh = translatorFor('zh-CN');
@@ -177,6 +182,34 @@ describe('renderStatusBarText', () => {
 
     expect(offPeak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 闲时');
     expect(peak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 峰时');
+  });
+
+  it('paints the DeepSeek segment by pricing period', () => {
+    const snapshots = {
+      deepseek: makeSnapshot('deepseek', {
+        'deepseek.balance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { entries: [{ currency: 'CNY', total: 8.05 }] },
+        },
+      }),
+    };
+    const toneAt = (pricing: 'peak' | 'offPeak' | 'unavailable') =>
+      renderStatusBarSegments(
+        snapshots,
+        ['deepseek'],
+        t,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        pricing,
+      )[0]!.tone;
+
+    // Peak hours cost more, so the segment must not read as healthy green.
+    expect(toneAt('peak')).toBe('warning');
+    expect(toneAt('offPeak')).toBe('positive');
+    expect(toneAt('unavailable')).toBe('positive');
   });
 
   it('shows the Qwen account balance without turning a negative value into zero', () => {
@@ -927,6 +960,7 @@ describe('StatusBarPresenter', () => {
       'minimax-cn',
       20,
       { 'minimax-cn': true, deepseek: true, qwen: true },
+      'offPeak',
     );
 
     const minimax = state.statusBarItems[0]!;
@@ -969,12 +1003,38 @@ describe('StatusBarPresenter', () => {
       'minimax-cn',
       20,
       { 'minimax-cn': true, deepseek: true },
+      'offPeak',
     );
 
     expect(state.statusBarItems[0]!.backgroundColor).toBeUndefined();
     expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.orange');
     expect(state.statusBarItems[1]!.backgroundColor).toBeUndefined();
     expect((state.statusBarItems[1]!.color as { id: string }).id).toBe('charts.green');
+    presenter.dispose();
+  });
+
+  it('paints the DeepSeek segment orange during peak hours', () => {
+    const presenter = new StatusBarPresenter(t);
+    presenter.update(
+      {
+        deepseek: makeSnapshot('deepseek', {
+          'deepseek.balance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { entries: [{ currency: 'CNY', total: 49.26 }] },
+          },
+        }),
+      },
+      ['deepseek'],
+      'all',
+      'minimax-cn',
+      20,
+      { deepseek: true },
+      'peak',
+    );
+
+    expect(state.statusBarItems[0]!.text).toContain('DS');
+    expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.orange');
     presenter.dispose();
   });
 

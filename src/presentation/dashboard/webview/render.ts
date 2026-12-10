@@ -5,6 +5,14 @@ import {
   type QuotaMeter,
 } from '../viewModel';
 import type { RangeId } from '../../../core/time';
+import type { PricingState } from '../../../providers/deepseek/pricing';
+
+/** The class that paints the pricing-period badge for each period. */
+const HOURS_CLASS: Record<PricingState, string> = {
+  peak: 'is-peak',
+  offPeak: 'is-off-peak',
+  unavailable: 'is-unknown',
+};
 
 export interface WebviewRenderOptions {
   readonly onRangeChange: (range: RangeId) => void;
@@ -99,7 +107,11 @@ export function renderDashboard(
     const badges = element('div', 'provider-badges');
     badges.appendChild(element('span', 'provider-state', provider.stateLabel));
     if (provider.hoursLabel !== null) {
-      badges.appendChild(element('span', 'provider-state is-hours', provider.hoursLabel));
+      const hours = element('span', 'provider-state is-hours', provider.hoursLabel);
+      if (provider.hoursState !== null) {
+        hours.classList.add(HOURS_CLASS[provider.hoursState]);
+      }
+      badges.appendChild(hours);
     }
     header.appendChild(badges);
     card.appendChild(header);

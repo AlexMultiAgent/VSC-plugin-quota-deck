@@ -841,6 +841,42 @@ describe('buildDashboardModel', () => {
       }),
     );
     expect(offPeak.providers[0]!.hoursLabel).toBe('Off-peak hours');
+    expect(offPeak.providers[0]!.hoursState).toBe('offPeak');
+  });
+
+  it('carries the pricing period so the webview can colour it', () => {
+    const snapshot = makeSnapshot('deepseek', {
+      'deepseek.balance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { entries: [{ currency: 'CNY', total: 10 }] },
+      },
+    });
+    const peak = buildDashboardModel(
+      options({ order: ['deepseek'], pricing: 'peak', snapshots: { deepseek: snapshot } }),
+    );
+    expect(peak.providers[0]!.hoursState).toBe('peak');
+
+    const minimax = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        pricing: 'peak',
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent: 80, resetAt: null, unlimited: false },
+                ],
+              },
+            },
+          }),
+        },
+      }),
+    );
+    expect(minimax.providers[0]!.hoursState).toBeNull();
   });
 
   it('uses the long Chinese DeepSeek period in the dashboard', () => {

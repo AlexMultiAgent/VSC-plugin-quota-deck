@@ -55,6 +55,19 @@ function isNumberOrNull(value: unknown): boolean {
   return typeof value === 'number' || value === null;
 }
 
+/**
+ * The pricing period, spelled out rather than imported: the calendar behind it
+ * is provider data and has no place in the webview bundle.
+ */
+function isPricingStateOrNull(value: unknown): boolean {
+  return (
+    value === null ||
+    value === 'peak' ||
+    value === 'offPeak' ||
+    value === 'unavailable'
+  );
+}
+
 function isMeters(value: unknown): boolean {
   return Array.isArray(value) && value.every(
     (meter) =>
@@ -177,6 +190,7 @@ function isDashboardModel(value: unknown): value is DashboardModel {
           'accountValue',
           'details',
           'hoursLabel',
+          'hoursState',
           'note',
           'message',
           'fetchedAt',
@@ -194,6 +208,7 @@ function isDashboardModel(value: unknown): value is DashboardModel {
         isProviderAccountValue(provider.accountValue) &&
         isProviderDetails(provider.details) &&
         isStringOrNull(provider.hoursLabel) &&
+        isPricingStateOrNull(provider.hoursState) &&
         isStringOrNull(provider.note) &&
         isStringOrNull(provider.message) &&
         isStringOrNull(provider.fetchedAt),
