@@ -1,0 +1,241 @@
+/**
+ * The demo account the Marketplace screenshots are taken from.
+ *
+ * The values are invented but plausible. The extension's own fixtures are
+ * sanitized to zero on purpose, so they can never show a balance; the
+ * screenshots have to look like a real account, which is why the money lives
+ * here and not in `src/test/fixtures/`.
+ *
+ * Everything is anchored to `DEMO_NOW`, a fixed instant, so re-running the
+ * capture produces byte-identical PNGs.
+ */
+import type { ProviderId, ProviderSnapshot } from '../src/core/types';
+import type {
+  MiniMaxAccountBalance,
+  MiniMaxPlan,
+  MiniMaxSubscription,
+  MiniMaxTokenUsage,
+} from '../src/providers/minimax/shape';
+import type { DeepSeekBalance } from '../src/providers/deepseek/shape';
+import type { QwenTokenPlan } from '../src/providers/qwen/shape';
+
+/** 2026-12-10 12:30 in Asia/Shanghai — a Thursday, outside the peak window. */
+export const DEMO_NOW = Date.UTC(2026, 11, 10, 4, 30, 0);
+export const DEMO_TIME_ZONE = 'Asia/Shanghai';
+export const DEMO_WARNING_THRESHOLD_PERCENT = 20;
+export const DEMO_LAST_REFRESH_ISO = '2026-12-10T04:30:00Z';
+export const DEMO_RANGE = 'last7';
+
+/** The `quotaDeck.statusBar.providerOrder` the demo runs with. */
+export const DEMO_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen'];
+
+/**
+ * The providers the dashboard panel shows.
+ *
+ * The dashboard is a scrollable webview, and at 1100 px wide the four demo
+ * providers need more height than a 1100 × 970 frame has. The screenshot
+ * frames the panel the way the Marketplace page shows it, so it carries the
+ * three providers that fit above the fold. The Activity Bar tree shows all
+ * four.
+ */
+export const DEMO_DASHBOARD_ORDER: ProviderId[] = ['minimax-cn', 'deepseek', 'qwen'];
+
+function at(iso: string): number {
+  return Date.parse(iso);
+}
+
+function ok<T>(data: T, fetchedAt: string): { readonly kind: 'ok'; readonly fetchedAt: string; readonly data: T } {
+  return { kind: 'ok', fetchedAt, data };
+}
+
+function stale<T>(
+  data: T,
+  fetchedAt: string,
+  reason: string,
+): {
+  readonly kind: 'stale';
+  readonly fetchedAt: string;
+  readonly data: T;
+  readonly reason: string;
+} {
+  return { kind: 'stale', fetchedAt, data, reason };
+}
+
+const CN_FETCHED_AT = '2026-12-10T04:29:52Z';
+const GLOBAL_FETCHED_AT = '2026-12-10T04:28:11Z';
+const DEEPSEEK_FETCHED_AT = '2026-12-10T04:29:58Z';
+const QWEN_FETCHED_AT = '2026-12-10T04:29:41Z';
+
+const cnPlan: MiniMaxPlan = {
+  windows: [
+    {
+      window: 'fiveHour',
+      remainingPercent: 89,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-10T06:45:00Z'),
+      unlimited: false,
+      blocked: false,
+    },
+    {
+      window: 'weekly',
+      remainingPercent: 13,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-13T18:57:00Z'),
+      unlimited: false,
+      blocked: false,
+    },
+  ],
+  models: [],
+  weeklyBoostPermille: 1500,
+  weeklyExhausted: false,
+  weeklyPercentBasis: 'total',
+};
+
+const cnSubscription: MiniMaxSubscription = {
+  expiresAt: at('2027-07-04T21:00:00Z'),
+  planName: 'TokenPlanMax-年度会员',
+  voiceSlotTotal: 5,
+  voiceSlotUsed: 2,
+  renewalPrice: null,
+};
+
+const cnBalance: MiniMaxAccountBalance = {
+  availableAmount: 328.5,
+  cashBalance: 120,
+  voucherBalance: 88.5,
+  creditBalance: 120,
+  owedAmount: 0,
+  currency: 'CNY',
+};
+
+const cnUsage: MiniMaxTokenUsage = {
+  rangeId: 'last7',
+  tokens: 1284500,
+  cash: 32.18,
+  currency: 'CNY',
+  hasUsageRecords: false,
+};
+
+/**
+ * The international region is the one provider whose last fetch failed, so
+ * the screenshots show what a stale value looks like: the numbers survive and
+ * every surface says they are out of date.
+ */
+const globalPlan: MiniMaxPlan = {
+  windows: [
+    {
+      window: 'fiveHour',
+      remainingPercent: 62,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-10T05:18:00Z'),
+      unlimited: false,
+      blocked: false,
+    },
+    {
+      window: 'weekly',
+      remainingPercent: 45,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-12T10:00:00Z'),
+      unlimited: false,
+      blocked: false,
+    },
+  ],
+  models: [
+    {
+      model: 'video',
+      total: 3,
+      remaining: 3,
+      used: 0,
+      remainingPercent: 100,
+      resetAt: at('2026-12-10T18:57:00Z'),
+      weeklyTotal: null,
+      weeklyRemaining: null,
+      weeklyUsed: null,
+      weeklyRemainingPercent: null,
+      weeklyResetAt: null,
+      blocked: false,
+    },
+  ],
+  weeklyBoostPermille: null,
+  weeklyExhausted: false,
+  weeklyPercentBasis: 'total',
+};
+
+const globalSubscription: MiniMaxSubscription = {
+  expiresAt: at('2026-12-31T15:59:00Z'),
+  planName: 'TokenPlanPro-月度会员',
+  voiceSlotTotal: null,
+  voiceSlotUsed: null,
+  renewalPrice: null,
+};
+
+const globalBalance: MiniMaxAccountBalance = {
+  availableAmount: 86.4,
+  cashBalance: 60,
+  voucherBalance: 0,
+  creditBalance: 26.4,
+  owedAmount: 0,
+  currency: 'USD',
+};
+
+const deepSeekBalance: DeepSeekBalance = {
+  available: true,
+  entries: [
+    { currency: 'CNY', total: 48.94, granted: 8.94, toppedUp: 40 },
+  ],
+};
+
+const qwenTokenPlan: QwenTokenPlan = {
+  windows: [
+    { cycle: 'weekly', usedRatio: 0.13, resetAt: at('2026-12-13T16:00:00Z') },
+  ],
+};
+
+/** The one demo snapshot every surface renders. */
+export function demoSnapshots(): Partial<Record<ProviderId, ProviderSnapshot>> {
+  return {
+    'minimax-cn': {
+      providerId: 'minimax-cn',
+      fetchedAt: CN_FETCHED_AT,
+      capabilities: {
+        'minimax.plan': ok(cnPlan, CN_FETCHED_AT),
+        'minimax.subscription': ok(cnSubscription, CN_FETCHED_AT),
+        'minimax.accountBalance': ok(cnBalance, CN_FETCHED_AT),
+        'minimax.tokenUsage': ok(cnUsage, CN_FETCHED_AT),
+      },
+    },
+    'minimax-global': {
+      providerId: 'minimax-global',
+      fetchedAt: GLOBAL_FETCHED_AT,
+      capabilities: {
+        'minimax.plan': stale(globalPlan, GLOBAL_FETCHED_AT, 'error.network'),
+        'minimax.subscription': stale(globalSubscription, GLOBAL_FETCHED_AT, 'error.network'),
+        'minimax.accountBalance': stale(globalBalance, GLOBAL_FETCHED_AT, 'error.network'),
+      },
+    },
+    deepseek: {
+      providerId: 'deepseek',
+      fetchedAt: DEEPSEEK_FETCHED_AT,
+      capabilities: {
+        'deepseek.balance': ok(deepSeekBalance, DEEPSEEK_FETCHED_AT),
+      },
+    },
+    qwen: {
+      providerId: 'qwen',
+      fetchedAt: QWEN_FETCHED_AT,
+      capabilities: {
+        'qwen.tokenPlan': ok(qwenTokenPlan, QWEN_FETCHED_AT),
+      },
+    },
+  };
+}
+
+/** Every demo provider counts as configured. */
+export function demoConfigured(): Record<ProviderId, boolean> {
+  return {
+    'minimax-cn': true,
+    'minimax-global': true,
+    deepseek: true,
+    qwen: true,
+  };
+}
