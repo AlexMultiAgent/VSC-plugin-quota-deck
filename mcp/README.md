@@ -5,7 +5,19 @@ reset times and MiniMax usage. It reuses the parsing code of the
 [QuotaDeck CN](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 VS Code extension and never proxies model requests.
 
-## Quick start (from this repository)
+## Install
+
+```bash
+npm install -g quota-deck-mcp
+```
+
+Or run it without installing:
+
+```bash
+npx -y quota-deck-mcp
+```
+
+From a clone of this repository:
 
 ```bash
 npm --prefix mcp install
@@ -13,9 +25,8 @@ npm --prefix mcp run build
 node mcp/dist/index.js
 ```
 
-Run these from the repository root. The package is not published to npm yet; publishing is an
-optional future step (see below). The server speaks MCP over stdio. Without credentials every
-provider is reported as `not-configured`; a missing value is never shown as `0`.
+The server speaks MCP over stdio. Without credentials every provider is reported as
+`not-configured`; a missing value is never shown as `0`.
 
 ## Configure an MCP client
 
@@ -82,16 +93,16 @@ node mcp/dist/index.js --once --range thisMonth --time-zone Asia/Shanghai
 - [QuotaDeck CN on the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) — the extension this package shares its provider and parsing code with.
 - [GitHub repository](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) and [Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) — source, VSIX downloads and release notes.
 
-## Publishing to npm (optional)
-
-The package is not published. To make `npx -y quota-deck-mcp` available later:
+## Publishing to npm
 
 ```bash
 cd mcp
+npm version <x.y.z> --no-git-tag-version
 npm publish --registry=https://registry.npmjs.org
 ```
 
-The `prepublishOnly` script builds `dist/` before publishing.
+The `prepublishOnly` script builds `dist/` before publishing, and the published tarball carries
+only `dist/index.js`, this README and the LICENSE.
 
 ## Development
 
