@@ -171,6 +171,15 @@ as well. Per-provider tooltips also keep hover identities distinct — VS Code k
 tooltip's `value`, so identical tooltips would make only one segment hoverable while that hover is
 open.
 
+The **DeepSeek segment's colour follows the pricing period**: peak hours cost more per token, so
+the segment takes the `warning` tone (orange) during them and the `positive` tone (green) off-peak.
+A green segment during the 09:00–12:00 and 14:00–18:00 Beijing peak windows would claim everything
+is fine at the most expensive moment of the day. One item carries one colour, so the balance turns
+orange together with the 峰时 label — that is the price of not splitting the period into a second
+status bar item. The hover tooltip paints the same period orange (`pricingPeriod` in
+`src/presentation/tooltip.ts`) and the dashboard badge takes its colour from the model field
+`hoursState`; a peak must never read as green on one surface and orange on another.
+
 The status bar carries a **short marker**, never a sentence: a failed capability shows one of the
 `statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 密钥不匹配) and
 the full reason stays in the tooltip and in the Activity Bar tree. `SHORT_ERROR_LABEL` in
