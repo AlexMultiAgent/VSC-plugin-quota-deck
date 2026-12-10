@@ -5,6 +5,9 @@ reset times and MiniMax usage. It reuses the parsing code of the
 [QuotaDeck CN](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 VS Code extension and never proxies model requests.
 
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
+[![GitHub](https://img.shields.io/github/stars/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck)
+
 ## Install
 
 ```bash
