@@ -64,7 +64,7 @@ describe('renderStatusBarText', () => {
     expect(text).toContain('Not configured');
   });
 
-  it('shows the failure reason for a MiniMax network error', () => {
+  it('shows a short failure marker for a MiniMax network error', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
         'minimax.plan': { kind: 'failed', error: { kind: 'network', message: 'error.network' } },
@@ -72,10 +72,12 @@ describe('renderStatusBarText', () => {
     };
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
     expect(text).not.toContain('Not configured');
-    expect(text).toContain(t('error.network'));
+    expect(text).toContain(t('statusBar.error.network'));
+    // The sentence stays in the tooltip; the bar carries a marker.
+    expect(text).not.toContain(t('error.network'));
   });
 
-  it('shows the failure reason for a MiniMax authentication error', () => {
+  it('shows a short failure marker for a MiniMax authentication error', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
         'minimax.plan': { kind: 'failed', error: { kind: 'auth', message: 'error.auth' } },
@@ -86,14 +88,14 @@ describe('renderStatusBarText', () => {
     expect(text).toContain('$(error)');
   });
 
-  it('shows the failure reason for a DeepSeek usage error', () => {
+  it('shows a short failure marker for a DeepSeek usage error', () => {
     const snapshots = {
       deepseek: makeSnapshot('deepseek', {
         'deepseek.balance': { kind: 'failed', error: { kind: 'timeout', message: 'error.timeout' } },
       }),
     };
     const text = renderStatusBarText(snapshots, ['deepseek'], t);
-    expect(text).toContain(t('error.timeout'));
+    expect(text).toContain(t('statusBar.error.timeout'));
   });
 
   it('shows a failed Token Plan beside a live Qwen balance', () => {
@@ -115,7 +117,7 @@ describe('renderStatusBarText', () => {
 
     expect(text).toContain('¥10.00');
     expect(text).toContain('$(error)');
-    expect(text).toContain(t('error.network'));
+    expect(text).toContain(t('statusBar.error.network'));
   });
 
   it('shows the DeepSeek pricing period beside the balance', () => {
@@ -1105,7 +1107,7 @@ describe('StatusBarPresenter', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['qwen'], t)).toBe(
-      `$(pulse) QW $(error) ¥-12.34 · ${t('error.qwen.loginExpired')}`,
+      `$(pulse) QW $(error) ¥-12.34 · ${t('statusBar.error.loginExpired')}`,
     );
   });
 

@@ -30,6 +30,32 @@ const SEGMENT_LABEL: Record<ProviderId, MessageKey> = {
   qwen: 'statusBar.segment.qwen',
 };
 
+/**
+ * A status bar item has room for a marker, not a sentence: the full reason
+ * ("Authentication failed. Reconfigure your credentials.") is a sixty
+ * character item that crowds out every other extension's item. The reason
+ * stays in the tooltip and in the Activity Bar tree; the bar keeps a short
+ * label that still tells the user whether to re-login, to fix a key, or to
+ * wait for the network.
+ */
+const SHORT_ERROR_LABEL: Partial<Record<MessageKey, MessageKey>> = {
+  'error.auth': 'statusBar.error.auth',
+  'error.rateLimit': 'statusBar.error.rateLimit',
+  'error.timeout': 'statusBar.error.timeout',
+  'error.network': 'statusBar.error.network',
+  'error.malformed': 'statusBar.error.malformed',
+  'error.unknown': 'statusBar.error.unknown',
+  'error.qwen.loginExpired': 'statusBar.error.loginExpired',
+  'error.qwen.tokenPlanForbidden': 'statusBar.error.forbidden',
+  'error.foreignKey.minimax': 'statusBar.error.foreignKey',
+  'error.foreignKey.deepseek': 'statusBar.error.foreignKey',
+  'error.foreignKey.qwen': 'statusBar.error.foreignKey',
+};
+
+function shortErrorLabel(message: MessageKey, t: Translator): string {
+  return t(SHORT_ERROR_LABEL[message] ?? 'state.failed');
+}
+
 export function formatBalance(balance: BalanceView | undefined): string {
   if (balance === undefined) return '—';
   return formatMoney(balance.amount, balance.currency);
@@ -168,7 +194,7 @@ function unavailableState(
   }
   const failed = states.find((state) => state.kind === 'failed');
   if (failed !== undefined && failed.kind === 'failed') {
-    return { icon: STATUS_ICON.critical, label: t(failed.error.message) };
+    return { icon: STATUS_ICON.critical, label: shortErrorLabel(failed.error.message, t) };
   }
   return { icon: STATUS_ICON.muted, label: t('state.unconfigured') };
 }
@@ -308,7 +334,7 @@ export function renderStatusBarSegments(
         }
         // A live balance must not hide a failed Token Plan: the two use the
         // same credential but degrade independently.
-        if (planFailed !== undefined) parts.push(t(planFailed.error.message));
+        if (planFailed !== undefined) parts.push(shortErrorLabel(planFailed.error.message, t));
         const stale = staleMarker(
           [balanceState, snapshot.capabilities['qwen.tokenPlan']],
           t,
@@ -463,7 +489,10 @@ export class StatusBarPresenter {
     );
     if (segments.length === 0) {
       this.segmentIds = [];
-      this.apply(this.itemAt(0), `$(pulse) ${this.t('statusBar.noData')}`, 'positive', 0);
+      const item = this.itemAt(0);
+      this.apply(item, `$(pulse) ${this.t('statusBar.noData')}`, 'positive', 0);
+      // The generic header would describe an item that says "not configured".
+      item.tooltip = this.t('statusBar.noDataTooltip');
       this.hideFrom(1);
       return;
     }
