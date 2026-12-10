@@ -28,6 +28,11 @@ node mcp/dist/index.js
 The server speaks MCP over stdio. Without credentials every provider is reported as
 `not-configured`; a missing value is never shown as `0`.
 
+The package has its own version line — it is published and installed
+independently of the VS Code extension. It bundles the extension's provider and
+core sources, so it also records which extension release it was built from;
+`quota-deck-mcp --help` prints it.
+
 ## Configure an MCP client
 
 Claude Code (`~/.claude.json`, a project `.mcp.json`, or `claude mcp add`):

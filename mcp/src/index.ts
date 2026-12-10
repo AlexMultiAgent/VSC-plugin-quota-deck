@@ -4,7 +4,7 @@ import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { isProviderId, type ProviderId } from '../../src/core/types';
 import type { ResolvedLanguage } from '../../src/localization';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
-import { createServer } from './server';
+import { createServer, EXTENSION_VERSION } from './server';
 
 const LANGUAGES = ['en-US', 'zh-CN'] as const;
 
@@ -12,6 +12,8 @@ function printHelp(): void {
   process.stderr.write(
     [
       'QuotaDeck MCP server (read-only).',
+      '',
+      `Version ${EXTENSION_VERSION} of the QuotaDeck CN extension.`,
       '',
       'Usage: quota-deck-mcp [--once] [--provider <id>] [--range <range>] [--language <en-US|zh-CN>] [--time-zone <IANA>]',
       '',

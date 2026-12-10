@@ -63,6 +63,28 @@ jobs:
             exit 1
           fi
 
+      - name: Check the bundled sources since the last publish
+        run: |
+          # The bundle carries the extension's core, provider and localization
+          # sources. npm refuses to republish a version, so if those sources
+          # moved since the last publish, the MCP version has to move too —
+          # otherwise one npm version would carry two different bundles.
+          last="$(git describe --tags --abbrev=0 --match 'mcp-v*' 2>/dev/null || true)"
+          if [ -z "$last" ]; then
+            echo "No earlier mcp-v* tag; nothing to compare against."
+            exit 0
+          fi
+          last_version="${last#mcp-v}"
+          if [ "$version" = "$last_version" ]; then
+            echo "::error::Version $version was already published as $last."
+            exit 1
+          fi
+          if ! git diff --quiet "$last"..HEAD -- src/core src/providers src/localization mcp/src; then
+            echo "::error::The bundled sources changed since $last; bump the MCP version to publish them."
+            exit 1
+          fi
+          echo "The bundled sources are unchanged since $last."
+
       - run: npm ci
 
       - run: npm run typecheck

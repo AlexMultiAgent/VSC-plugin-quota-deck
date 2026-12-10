@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
+
+const readVersion = (relative) =>
+  JSON.parse(readFileSync(new URL(relative, import.meta.url), 'utf8')).version;
 
 await build({
   entryPoints: ['src/index.ts'],
@@ -13,4 +17,10 @@ await build({
   packages: 'external',
   sourcemap: true,
   logLevel: 'info',
+  define: {
+    // The MCP package has its own version line, but it bundles the
+    // extension's provider and core sources, so it records which extension
+    // release it was built from.
+    __QUOTA_DECK_EXTENSION_VERSION__: JSON.stringify(readVersion('../package.json')),
+  },
 });

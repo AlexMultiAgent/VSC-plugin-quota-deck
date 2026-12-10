@@ -8,6 +8,15 @@ import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota'
 export const SERVER_NAME = 'quota-deck-mcp';
 export const SERVER_VERSION = '0.1.0';
 
+/**
+ * The extension release this bundle was built from. The MCP package keeps its
+ * own version line, but it bundles the extension's provider and core sources,
+ * so the two are not interchangeable and this records which one it matches.
+ */
+declare const __QUOTA_DECK_EXTENSION_VERSION__: string;
+
+export const EXTENSION_VERSION = __QUOTA_DECK_EXTENSION_VERSION__;
+
 const LANGUAGES = ['en-US', 'zh-CN'] as const;
 
 export function createServer(): McpServer {
