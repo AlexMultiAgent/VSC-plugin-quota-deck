@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in the extension behaves differently from what it documents.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste API keys — the extension never needs them in
+        an issue, and the maintainer cannot use them.
+
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: The version shown in the extension's detail page.
+      placeholder: 0.4.19
+    validations:
+      required: true
+
+  - type: input
+    id: vscode
+    attributes:
+      label: VS Code version
+      placeholder: 1.101.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options:
+        - MiniMax (domestic)
+        - MiniMax (international)
+        - DeepSeek
+        - Qwen / Model Studio
+        - Not provider specific
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: connection-report
+    attributes:
+      label: Output of "QuotaDeck CN: 检查连接"
+      description: |
+        The output channel of the 检查连接 command, with credentials redacted. It lists each
+        provider's credential state, the last refresh time and every capability state.
+      render: text

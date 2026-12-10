@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/security/advisories/new
+    about: Report a vulnerability privately. Please do not open a public issue for it.
+  - name: MiniMax platform documentation
+    url: https://platform.minimaxi.com/document
+    about: Questions about MiniMax's own API, pricing or account belong to MiniMax.
+  - name: DeepSeek platform documentation
+    url: https://platform.deepseek.com/api-docs
+    about: Questions about DeepSeek's own API, pricing or account belong to DeepSeek.

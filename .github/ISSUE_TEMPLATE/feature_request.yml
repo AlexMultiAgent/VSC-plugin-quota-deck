@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a capability the extension does not have yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation you are in, not the solution you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like the extension to do?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Which provider is this about?
+      options:
+        - MiniMax
+        - DeepSeek
+        - Qwen / Model Studio
+        - Another provider
+        - Not provider specific
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried so far?
+      description: The console, an API call, another extension — anything that already shows the
+        number you want.

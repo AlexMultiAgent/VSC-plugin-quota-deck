@@ -54,7 +54,7 @@ Security fixes are published for the current released version.
 
 | Version | Supported |
 | --- | --- |
-| 0.4.2 | Yes |
-| < 0.4.2 | No |
+| 0.4.19 | Yes |
+| < 0.4.19 | No |
 
 Older versions are not patched. Please update before reporting a vulnerability.
