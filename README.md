@@ -219,7 +219,7 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | 安装扩展（VS Code、Cursor、Windsurf 等 VS Code 兼容编辑器） |
 | [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | VSCodium、Gitpod、Eclipse Theia 等不读取微软 Marketplace 的编辑器 |
 | [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | 下载 VSIX，适用于离线安装或手动更新 |
-| [MCP server](https://www.npmjs.com/package/quota-deck-mcp) | 在 Claude Code 等 MCP 客户端查询同一份额度；`npm install -g quota-deck-mcp`，或[从源码构建](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) |
+| [MCP server](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | 在 Claude Code 等 MCP 客户端查询同一份额度；从源码构建后运行 `node mcp/dist/index.js`（npm 包待发布） |
 
 ## 支持这个项目
 

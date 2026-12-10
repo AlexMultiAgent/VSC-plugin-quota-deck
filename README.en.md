@@ -221,7 +221,7 @@ pass a credential-shape and financial-amount anonymisation check.
 | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | Install the extension (VS Code, Cursor, Windsurf and other VS Code-compatible editors) |
 | [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | Editors that do not read the Microsoft Marketplace, such as VSCodium, Gitpod and Eclipse Theia |
 | [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | Download the VSIX, for offline installation or manual updates |
-| [MCP server](https://www.npmjs.com/package/quota-deck-mcp) | Query the same quota data from MCP clients such as Claude Code; `npm install -g quota-deck-mcp`, or [build it from source](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) |
+| [MCP server](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | Query the same quota data from MCP clients such as Claude Code; build it from source and run `node mcp/dist/index.js` (npm package pending) |
 
 ## Support this project
 

@@ -35,7 +35,7 @@ node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 
 # CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
 # locale/i18n checks, fixture and package guards), `mcp.yml` (the MCP package, including a live
 # `--once` provider probe), `codeql.yml`, `scorecard.yml`, `calendar.yml` (the pricing-calendar
-# warning) and `publish.yml` (tag → Marketplace).
+# warning), `publish.yml` (tag → Marketplace) and `publish-npm.yml` (`mcp-v*` tag → npm via OIDC).
 ```
 
 `guard:package` reads `dist/extension.js` and `dist/webview.js` and runs `npx vsce ls`, so it is
@@ -92,9 +92,9 @@ src/
                  management device flow and stored token, qwen/login.ts runs it
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
                  wrong provider's prompt is refused at the input box and named in the failure message
-  presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, commands, credentials,
-                 qwenLogin, switcher, help, health, labels, display, quotaTone, quickPickFallback,
-                 timeZonePicker, dashboard/
+  presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, welcome, commands,
+                 credentials, qwenLogin, switcher, help, health, labels, display, quotaTone,
+                 quickPickFallback, timeZonePicker, dashboard/
   localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts bundles + index.ts (resolver)
   test/          __mocks__/vscode.ts, fixtures/, helpers/
 ```
@@ -286,14 +286,17 @@ JSON side by side. It is excluded from the VSIX by
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
 `DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
 stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
-build if one appears. The package is published to npm as `quota-deck-mcp`; the tarball carries
-only `dist/index.js`, the README and the LICENSE, so a source map must never be re-included.
+build if one appears. The npm package is `quota-deck-mcp`, not on the registry yet: the first
+version has to be published by hand, because npm requires the package to exist before a trusted
+publisher can be configured (see Gotchas). The published tarball carries only `dist/index.js`, the
+README and the LICENSE, so a source map must never be re-included.
 `npm publish` reads the package in the **current** directory — `npm --prefix mcp publish` would
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
 
-The MCP package has its own version line and its own tag prefix: `mcp-v0.1.1` publishes
-`quota-deck-mcp@0.1.1`, while the extension's `v*` tags stay the VSIX's business. Its publishes go
+The MCP package has its own version line and its own tag prefix: `mcp-v<version>` publishes
+`quota-deck-mcp@<version>`, and the tag must equal the version in `mcp/package.json` (the workflow
+rejects a mismatch), while the extension's `v*` tags stay the VSIX's business. Its publishes go
 through npm's **trusted publishing** (OIDC), not a token — see Gotchas.
 
 `src/presentation/dashboard/protocol.ts` validates every host↔webview message against an
@@ -581,8 +584,8 @@ These are product and security rules, not implementation details — do not trad
   image has to live there.
 - **`media/activity-bar.svg` is hand-authored; only `media/icon.png` is generated.** `npm run icon`
   regenerates the marketplace PNG and nothing else. The Activity Bar glyph is theme-aware
-  (`currentColor`) and `scripts/activity-bar.test.ts` pins its exact path data, so editing the
-  shape breaks that test until the pinned paths are updated to match.
+  (`currentColor`) and `scripts/activity-bar.test.ts` pins the viewBox, the two path fragments and
+  the bounds rule, so editing those paths breaks that test until the pinned strings are updated.
 - **User-supplied time zones must be validated.** `Intl.DateTimeFormat` throws `RangeError` for
   an unknown IANA zone, and `quotaDeck.timeZone` is user-editable — route it through
   `resolveTimeZone()` in `src/core/time.ts` before it reaches `Intl`. It maps the `auto`

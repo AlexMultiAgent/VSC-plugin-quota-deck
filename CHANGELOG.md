@@ -13,7 +13,7 @@
 - 补齐 MiniMax 凭据获取指引：README 此前只有 DeepSeek 与千问两节，MiniMax（占四个位置里的两个）没有任何密钥来源说明；现在给出国内版与国际版的开放平台地址与 Token Plan 订阅地址，并说明两个区域账号独立、密钥不通用。README 中「每周额度倍数」也改成了界面里实际显示的「周额度上限」——此前照着 README 找那一行会找不到。
 - 新增英文版 README（`README.en.md`）：插件界面本来就中英双语，但文档只有中文，Marketplace 的国际访客与英文检索都吃不到内容。
 - 六张商店截图全部重录：旧图拍于 2026-11-20，此后的状态栏倒计时、文字额度轨道、闲时/峰时措辞、周额度上限、仪表盘按钮等改动都没有反映在图上。现在由 `scripts/capture-screenshots.mjs` 直接调用真实的渲染代码生成，可重复执行，从此不会再出现「文档过期」。
-- MCP 服务器发布到 npm（`quota-deck-mcp`）：此前只能从源码构建，`npx -y quota-deck-mcp` 用不了。发布包只含 `dist/index.js`、README 与 LICENSE。
+- MCP 服务器具备 npm 发布流程（`quota-deck-mcp`）：新增 `mcp-v*` 标签触发的 OIDC 发布工作流（此前只能从源码构建，`npx -y quota-deck-mcp` 用不了）；发布包只含 `dist/index.js`、README 与 LICENSE。npm 要求包已存在才能配置 trusted publishing，首个版本仍需手动发布。
 - 仓库协作：新增 `CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、问题与 PR 模板，修正 `SECURITY.md` 里停在 0.4.2 的支持版本表。
 
 ## 0.4.18 — 2026-12-10
