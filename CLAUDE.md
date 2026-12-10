@@ -537,14 +537,25 @@ These are product and security rules, not implementation details — do not trad
   trusted publishing: `.github/workflows/publish-npm.yml` runs on an `mcp-v*` tag, exchanges the
   runner's GitHub OIDC identity for a short-lived publish credential, and npm generates the
   provenance attestation automatically — no `--provenance` flag and no token in the repository. The
-  trust configuration lives on npmjs.com and names the workflow *filename*
-  (`publish-npm.yml`), so the file must exist in `.github/workflows/` before the configuration is
-  created. Three npm rules shape the sequence: the **package must already exist** on the registry
-  before a trusted publisher can be configured for it (so the very first version is published by
-  hand), the account must have **2FA enabled** for `npm trust` to work, and a new configuration
-  must complete its **first OIDC publish within two days** or it expires and has to be recreated.
-  npm's one-time passwords are single-use and short-lived, and a publish on a 2FA-enabled account
-  needs its own `--otp`; that is why the version bump and the publish are two separate steps.
+  trust configuration is created from the CLI (`npm trust github <package> --file <workflow>.yml
+  --repo <owner>/<repo> --allow-publish`) because there is no Trusted Publisher form in the
+  package's settings page; `--file` takes the **filename only**, not a path, and the file must
+  already exist in `.github/workflows/`. Three npm rules shape the sequence: the **package must
+  already exist** on the registry before a trusted publisher can be configured for it (so the very
+  first version is published by hand), the account must have **2FA enabled** for `npm trust` to
+  work, and a new configuration must complete its **first OIDC publish within two days** or it
+  expires and has to be recreated.
+- **Never satisfy an npm one-time password with a recovery code.** npm reads a recovery code used
+  as `--otp` as an account-takeover signal and puts the account into a **72-hour read-only hold**:
+  publishing, token creation and package settings all fail with "Your account has been
+  temporarily suspended due to a recent security-sensitive action", while sign-in, browsing and
+  installing keep working. The hold lifts by itself 72 hours after the triggering event and cannot
+  be lifted early, and npm states the lift time (UTC) in the email it sends — there is no
+  dashboard panel for it. The way to satisfy the requirement is the browser ceremony: run the
+  command, open the `https://www.npmjs.com/auth/cli/...` URL it prints, complete the passkey or
+  authenticator prompt there, and the CLI picks the result up on its own. A recovery code that was
+  used or pasted anywhere is burned and must be regenerated afterwards, behind
+  npmjs.com → Account → Modify 2FA.
 - **The marketplace icon is generated.** `media/icon.png` comes from `npm run icon`; never
   hand-edit the PNG. The generator is deterministic, so a regeneration that shows a diff means the
   geometry changed. The release gate rejects an icon that is not 128 × 128.
