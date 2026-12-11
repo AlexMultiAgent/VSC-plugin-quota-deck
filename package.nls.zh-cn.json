@@ -28,6 +28,7 @@
   "config.language.description": "控制状态栏、悬浮详情、通知和仪表盘的语言。`auto` 跟随 VS Code 显示语言；修改后立即生效。",
   "config.language.auto": "跟随 VS Code 显示语言。",
   "config.language.zhCn": "始终使用简体中文。",
+  "config.language.zhTw": "始终使用繁体中文（台湾）。",
   "config.language.enUs": "始终使用英文。",
   "config.refreshIntervalSeconds.description": "后台自动刷新间隔，单位为秒，支持 15 到 3600 秒，默认 30 秒。手动刷新以及凭据或设置变更触发的刷新不受此间隔限制。",
   "config.pauseWhenUnfocused.description": "开启后，VS Code 窗口失去焦点期间跳过定时自动刷新；重新聚焦时，若数据已超过刷新间隔会立即补刷。手动刷新仍可使用。",

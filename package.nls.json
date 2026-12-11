@@ -28,6 +28,7 @@
   "config.language.description": "Controls the language of the status bar, hover details, notifications, and dashboard. `auto` follows the VS Code display language. Changes are applied immediately.",
   "config.language.auto": "Follow the VS Code display language.",
   "config.language.zhCn": "Always use Simplified Chinese.",
+  "config.language.zhTw": "Always use Traditional Chinese (Taiwan).",
   "config.language.enUs": "Always use English.",
   "config.refreshIntervalSeconds.description": "Automatic background refresh interval in seconds, from 15 to 3600. Defaults to 30 seconds. Manual refresh and refreshes caused by credential or configuration changes are not rate-limited by this interval.",
   "config.pauseWhenUnfocused.description": "When enabled, scheduled automatic refresh is skipped while the VS Code window is unfocused. On regaining focus, data refreshes immediately if it is older than the configured interval. Manual refresh remains available.",

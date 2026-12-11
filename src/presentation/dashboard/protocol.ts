@@ -11,11 +11,13 @@ export type WebviewMessage =
   | { readonly kind: 'ready' }
   | { readonly kind: 'configure' }
   | { readonly kind: 'refresh' }
+  | { readonly kind: 'settings' }
   | { readonly kind: 'setRange'; readonly range: RangeId };
 
 const LABEL_KEYS = [
   'configureProviders',
   'refreshNow',
+  'openSettings',
   'historyRange',
   'historyUsage',
   'liveQuotaNote',
@@ -237,7 +239,9 @@ function isDashboardLocalization(value: unknown): value is DashboardLocalization
       'loadFailed',
       'retry',
     ]) &&
-    (value.language === 'zh-CN' || value.language === 'en-US') &&
+    (value.language === 'zh-CN' ||
+      value.language === 'zh-TW' ||
+      value.language === 'en-US') &&
     typeof value.title === 'string' &&
     typeof value.loading === 'string' &&
     typeof value.reloading === 'string' &&
@@ -265,6 +269,7 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (value.kind === 'ready') return hasExactKeys(value, ['kind']);
   if (value.kind === 'configure') return hasExactKeys(value, ['kind']);
   if (value.kind === 'refresh') return hasExactKeys(value, ['kind']);
+  if (value.kind === 'settings') return hasExactKeys(value, ['kind']);
   if (value.kind === 'setRange') {
     return hasExactKeys(value, ['kind', 'range']) && isRangeId(value.range);
   }

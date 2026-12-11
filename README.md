@@ -185,7 +185,8 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   click a provider to open the full dashboard; the title bar can refresh, open the dashboard or open
   the extension settings.
 - Optional dashboard: lowest live quota, quota resets, current account details, MiniMax plan and
-  available historical usage, with refresh and configuration entry points; the top bar shows the
+  available historical usage, with refresh, configuration and settings entry points (the Settings
+  button opens this extension's own settings page); the top bar shows the
   "Updated" time, and clicking "Refresh now" enters the loading state immediately and forces a
   refetch, so even when the quota numbers do not change you can confirm that a refresh happened;
   after a window reload the dashboard remounts itself and refetches the data instead of keeping the
@@ -197,7 +198,8 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 - The "Check Connection" command refreshes first, then lists each provider's credential state, last
   refresh time and per-capability status in the Output panel.
 - Credentials are stored only in VS Code Secret Storage.
-- Simplified Chinese and English interface.
+- Simplified Chinese, Traditional Chinese and English interface; `quotaDeck.language` selects the
+  language, and `auto` follows the VS Code display language.
 - Time follows the operating system time zone by default (`quotaDeck.timeZone` is `auto`); you can
   run `QuotaDeck CN: 选择时区` / `Pick Time Zone` to pick from a list with UTC offsets and local
   times, or type any IANA time zone directly. Amounts use the Chinese yuan format by default.
@@ -506,13 +508,13 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - 历史用量区间只作用于 MiniMax Token 用量，并与实时额度窗口分开显示；没有实际消费记录时不展示范围筛选。
 - 悬停某个服务商片段时，提示展示该服务商的完整摘要，并标注账户实时数据来源；不会重复展示 API Key / AccessKey 等凭据类型。
 - 左侧 Activity Bar 提供额度概览：展开查看各服务商明细，点击服务商打开完整仪表盘；标题栏可刷新、打开仪表盘或进入插件设置。
-- 可选仪表盘：最低实时额度、额度重置、当前账户明细、MiniMax 套餐与可用历史用量，并提供刷新和配置入口；顶栏显示“更新于”时间，点击“立即刷新”会立即进入加载态并强制重新获取数据，即使额度数值未变化也能确认刷新已发生；窗口重载后仪表盘会自动重新挂载并重新拉取数据，不会停留在旧面板的数值。
+- 可选仪表盘：最低实时额度、额度重置、当前账户明细、MiniMax 套餐与可用历史用量，并提供刷新、配置与设置入口（设置按钮直接打开本插件的设置页）；顶栏显示“更新于”时间，点击“立即刷新”会立即进入加载态并强制重新获取数据，即使额度数值未变化也能确认刷新已发生；窗口重载后仪表盘会自动重新挂载并重新拉取数据，不会停留在旧面板的数值。
 - MiniMax 国内版与国际版账号独立配置。
 - DeepSeek 官方余额查询；详细用量与账单请前往 DeepSeek 官网。
 - 取数失败时保留上一次的数据并标注“数据已过期”，而不是显示为未配置。
 - “检查连接”命令会先刷新，再在输出面板列出每个服务商的凭据状态、上次刷新时间和各 capability 状态。
 - 凭据只保存在 VS Code Secret Storage。
-- 简体中文与英文界面。
+- 简体中文、繁体中文与英文界面；由 `quotaDeck.language` 选择，`auto` 跟随 VS Code 显示语言。
 - 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择时区` / `Pick Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
 
 ## 配置

@@ -23,6 +23,7 @@ export class DashboardPanel {
     private readonly onRangeChange: (range: RangeId) => void,
     private readonly onConfigure: () => void = () => undefined,
     private readonly onRefresh: () => void = () => undefined,
+    private readonly onSettings: () => void = () => undefined,
   ) {}
 
   show(): void {
@@ -84,6 +85,10 @@ export class DashboardPanel {
       }
       if (message.kind === 'refresh') {
         this.onRefresh();
+        return;
+      }
+      if (message.kind === 'settings') {
+        this.onSettings();
       }
     });
     panel.onDidDispose(() => {

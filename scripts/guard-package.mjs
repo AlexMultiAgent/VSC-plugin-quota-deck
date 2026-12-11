@@ -28,6 +28,7 @@ const SCANNED = [
   'package.json',
   'package.nls.json',
   'package.nls.zh-cn.json',
+  'package.nls.zh-tw.json',
   'README.md',
   'README.en.md',
   'CHANGELOG.md',

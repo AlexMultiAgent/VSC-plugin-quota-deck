@@ -35,7 +35,7 @@ const PACKAGE_AFFECTING = [
   /^media\//,
   /^package\.json$/,
   /^package-lock\.json$/,
-  /^package\.nls(\.zh-cn)?\.json$/,
+  /^package\.nls(\.[a-z-]+)?\.json$/i,
   /^README(\.en)?\.md$/i,
   /^CHANGELOG\.md$/i,
   /^LICENSE$/,

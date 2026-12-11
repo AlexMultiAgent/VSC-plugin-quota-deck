@@ -104,6 +104,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     void scheduler.refreshNow(true).catch((error: unknown) => {
       healthChannel.appendLine(`[refresh] ${String(error)}`);
     });
+  }, () => {
+    void openSettings();
   });
 
   context.subscriptions.push(
@@ -147,6 +149,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    */
   function updateConfiguredContext(): void {
     void vscode.commands.executeCommand('setContext', 'quotaDeck.unconfigured', !anyConfigured());
+  }
+
+  /**
+   * Open the settings editor filtered to this extension. The dashboard's
+   * Settings button and the `quotaDeck.openSettings` command share it, so the
+   * two entry points cannot drift to different pages.
+   */
+  async function openSettings(): Promise<void> {
+    await vscode.commands.executeCommand(
+      'workbench.action.openSettings',
+      '@ext:alexmultiagent.quota-deck',
+    );
   }
 
   function currentModel(
@@ -377,10 +391,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         );
       },
       openSettings: async () => {
-        await vscode.commands.executeCommand(
-          'workbench.action.openSettings',
-          '@ext:alexmultiagent.quota-deck',
-        );
+        await openSettings();
       },
     }),
   );

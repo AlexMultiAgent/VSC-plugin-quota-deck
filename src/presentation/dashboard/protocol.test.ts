@@ -16,6 +16,7 @@ function emptyModel(): DashboardModel {
     labels: {
       configureProviders: 'Configure providers',
       refreshNow: 'Refresh now',
+      openSettings: 'Settings',
       historyRange: 'History usage range',
       historyUsage: 'Historical usage',
       liveQuotaNote: 'The range affects only MiniMax Token history.',
@@ -281,6 +282,11 @@ describe('webview messages', () => {
 
   it('accepts a request to refresh quota data', () => {
     expect(isWebviewMessage({ kind: 'refresh' })).toBe(true);
+  });
+
+  it('accepts a request to open the extension settings', () => {
+    expect(isWebviewMessage({ kind: 'settings' })).toBe(true);
+    expect(isWebviewMessage({ kind: 'settings', extra: true })).toBe(false);
   });
 
   it('rejects an unknown range', () => {

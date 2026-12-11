@@ -49,7 +49,10 @@ const fallbackLocalization: DashboardLocalization = {
 function readLocalization(): DashboardLocalization {
   const data = document.body.dataset;
   return {
-    language: data.dashboardLanguage === 'zh-CN' ? 'zh-CN' : 'en-US',
+    language:
+      data.dashboardLanguage === 'zh-CN' || data.dashboardLanguage === 'zh-TW'
+        ? data.dashboardLanguage
+        : 'en-US',
     title: data.title ?? fallbackLocalization.title,
     loading: data.loadingLabel ?? fallbackLocalization.loading,
     reloading: data.reloadingLabel ?? fallbackLocalization.reloading,
@@ -124,6 +127,9 @@ function draw(): void {
     },
     onConfigure: () => {
       vscode.postMessage({ kind: 'configure' });
+    },
+    onSettings: () => {
+      vscode.postMessage({ kind: 'settings' });
     },
     onRefresh: () => {
       beginLoading();

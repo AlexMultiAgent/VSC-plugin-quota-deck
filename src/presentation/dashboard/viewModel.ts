@@ -106,6 +106,7 @@ export interface RangeOption {
 export interface DashboardLabels {
   readonly configureProviders: string;
   readonly refreshNow: string;
+  readonly openSettings: string;
   readonly historyRange: string;
   readonly historyUsage: string;
   readonly liveQuotaNote: string;
@@ -749,6 +750,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     labels: {
       configureProviders: t('dashboard.configureProviders'),
       refreshNow: t('dashboard.refreshNow'),
+      openSettings: t('dashboard.openSettings'),
       historyRange: t('dashboard.historyRange'),
       historyUsage: t('dashboard.historyUsage'),
       liveQuotaNote: t('dashboard.liveQuotaNote'),

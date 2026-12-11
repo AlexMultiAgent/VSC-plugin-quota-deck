@@ -23,4 +23,11 @@ describe('marketplace localization', () => {
     expect(chinese['extension.description']).toEqual(expect.any(String));
     expect(chinese['extension.description']).not.toBe(english['extension.description']);
   });
+
+  it('carries the same keys in every manifest bundle', () => {
+    const english = readJson('package.nls.json');
+    const traditional = readJson('package.nls.zh-tw.json');
+    expect(Object.keys(traditional).sort()).toEqual(Object.keys(english).sort());
+    expect(traditional['extension.description']).not.toBe(english['extension.description']);
+  });
 });

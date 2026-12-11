@@ -18,6 +18,7 @@ export interface WebviewRenderOptions {
   readonly onRangeChange: (range: RangeId) => void;
   readonly onConfigure: () => void;
   readonly onRefresh: () => void;
+  readonly onSettings: () => void;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -79,8 +80,12 @@ export function renderDashboard(
   const configure = element('button', 'action-button', model.labels.configureProviders);
   configure.type = 'button';
   configure.addEventListener('click', () => options.onConfigure());
+  const settings = element('button', 'action-button', model.labels.openSettings);
+  settings.type = 'button';
+  settings.addEventListener('click', () => options.onSettings());
   actions.appendChild(refresh);
   actions.appendChild(configure);
+  actions.appendChild(settings);
   container.appendChild(actions);
 
   if (model.hero !== null) {

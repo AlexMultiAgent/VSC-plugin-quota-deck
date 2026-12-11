@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { AUTO_TIME_ZONE, resolveTimeZone } from './time';
 import { isProviderId, type ProviderId } from './types';
 
-export type Language = 'auto' | 'zh-CN' | 'en-US';
+export type Language = 'auto' | 'zh-CN' | 'zh-TW' | 'en-US';
 export type StatusBarMode = 'all' | 'focused';
 
 export interface Settings {
@@ -64,7 +64,9 @@ export function readSettings(): Settings {
 
   return {
     language:
-      languageValue === 'zh-CN' || languageValue === 'en-US' ? languageValue : 'auto',
+      languageValue === 'zh-CN' || languageValue === 'zh-TW' || languageValue === 'en-US'
+        ? languageValue
+        : 'auto',
     refreshIntervalSeconds: clamp(
       refreshSeconds,
       MIN_REFRESH_INTERVAL_SECONDS,

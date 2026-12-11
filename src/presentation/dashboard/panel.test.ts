@@ -135,6 +135,21 @@ describe('DashboardPanel', () => {
     expect(requested).toBe(1);
   });
 
+  it('hands a settings request to the host', () => {
+    let requested = 0;
+    const panel = new DashboardPanel(
+      Uri.file('/ext'),
+      englishLocalization,
+      () => undefined,
+      () => undefined,
+      () => undefined,
+      () => { requested += 1; },
+    );
+    panel.show();
+    state.webviewPanels[0]!.webview.receiveMessage({ kind: 'settings' });
+    expect(requested).toBe(1);
+  });
+
   it('ignores malformed messages', () => {
     const seen: string[] = [];
     const panel = new DashboardPanel(Uri.file('/ext'), englishLocalization, (range) => {

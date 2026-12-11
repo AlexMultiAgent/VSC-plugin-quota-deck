@@ -79,6 +79,7 @@ export const MESSAGES = {
   'dashboard.webview.retry': '重新加载',
   'dashboard.configureProviders': '配置服务商',
   'dashboard.refreshNow': '立即刷新',
+  'dashboard.openSettings': '⚙ 设置',
   'dashboard.historyRange': '历史用量范围',
   'dashboard.historyUsage': '历史用量',
   'dashboard.minimax.creditsConsoleOnly': '积分余额需在 MiniMax 控制台查看。',

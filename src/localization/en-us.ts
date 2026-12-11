@@ -77,6 +77,7 @@ export const enUs: MessageBundle = {
   'dashboard.webview.retry': 'Reload',
   'dashboard.configureProviders': '🔑 Configure providers',
   'dashboard.refreshNow': '⟳ Refresh now',
+  'dashboard.openSettings': '⚙ Settings',
   'dashboard.historyRange': 'History usage range',
   'dashboard.historyUsage': 'Historical usage',
   'dashboard.minimax.creditsConsoleOnly': 'Credit balance is available in the MiniMax console.',
