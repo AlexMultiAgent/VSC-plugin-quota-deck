@@ -158,6 +158,8 @@ body {
 }
 .editor-text .h { color: #569cd6; }
 .editor-text .b { color: #dcdcaa; }
+.editor-text .c { color: #6a9955; }
+.editor-text .s { color: #ce9178; }
 `;
 
 const CHROME_CSS = `
@@ -188,38 +190,52 @@ ${BASE_CSS}
 .status-item.tone-critical { color: var(--vscode-charts-red); }
 `;
 
-/** The README rendered the way the editor shows the raw file. */
-export function readmeMarkup(markdown, limit = 40) {
-  const lines = markdown.split(/\r?\n/);
-  const out = [];
-  let inFence = false;
-  for (const line of lines) {
-    if (out.length >= limit) break;
-    if (/^```/.test(line)) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    if (/^\s*\|/.test(line)) continue;
-    if (/^\s*</.test(line)) continue;
-    if (/^\s*!\[/.test(line)) continue;
-    if (line.trim() === '') {
-      out.push('');
-      continue;
-    }
-    const escaped = escapeHtml(line);
-    const heading = /^(#{1,6})\s(.*)$/.exec(escaped);
-    if (heading) {
-      out.push(`<span class="h">${heading[2]}</span>`);
-      continue;
-    }
-    out.push(
-      escaped.replace(/\*\*([^*]+)\*\*/g, '<span class="b">$1</span>')
-        .replace(/`([^`]+)`/g, '<span class="b">$1</span>'),
-    );
-  }
-  return out.join('\n');
+/**
+ * A source file rendered the way the editor shows it.
+ *
+ * The background of the tooltip and Activity Bar screenshots used to be the
+ * README's own text, which made the listing look like a README reader and
+ * put Chinese prose behind an English panel. A short source file is the same
+ * in every language, so the screenshots no longer depend on the README's
+ * wording at all.
+ */
+export function sourceMarkup(source) {
+  return source
+    .split(/\r?\n/)
+    .map((line) => {
+      const escaped = escapeHtml(line);
+      return escaped
+        .replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+        .replace(/(&apos;|&#39;|'|&quot;|")(.*?)\1/g, '<span class="s">$2</span>');
+    })
+    .join('\n');
 }
+
+/**
+ * The editor background behind the hover card and the tree.
+ *
+ * It is an ordinary file a developer might have open, not an API of this
+ * extension — the extension is a status bar, not a library, and a screenshot
+ * that showed a `QuotaDeck` class would send people looking for a package
+ * that does not exist.
+ */
+export const DEMO_SOURCE = `import { createClient } from './client';
+
+const client = createClient({
+  baseUrl: process.env.QUOTA_API_URL,
+  timeout: 15_000,
+});
+
+// The upstream is slow this hour, so the request is retried twice.
+export async function fetchUsage(period: 'day' | 'week') {
+  try {
+    const response = await client.get('/usage', { params: { period } });
+    return response.data;
+  } catch (error) {
+    console.error('usage lookup failed', error);
+    throw error;
+  }
+}`;
 
 function gutterLines(count) {
   return Array.from({ length: count }, (_, index) => index + 1).join('\n');
@@ -251,7 +267,7 @@ function tabBar(label) {
  * The hover card page: the VS Code chrome with the tooltip the extension
  * renders floating over the editor.
  */
-export function tooltipPage({ tooltipHtml, segments, readme, language }) {
+export function tooltipPage({ tooltipHtml, segments, source, language }) {
   const segmentHtml = segments
     .map((segment) => `<div class="status-item tone-${segment.tone}">${renderThemeIcons(segment.text)}</div>`)
     .join('');
@@ -280,11 +296,11 @@ export function tooltipPage({ tooltipHtml, segments, readme, language }) {
 </head>
 <body>
 <div class="window">
-  ${titleBar('QuotaDeck CN — README.md')}
-  ${tabBar('README.md')}
+  ${titleBar('QuotaDeck CN — usage.ts')}
+  ${tabBar('usage.ts')}
   <div class="editor">
     <div class="gutter">${gutterLines(26)}</div>
-    <div class="editor-text">${readme}</div>
+    <div class="editor-text">${source}</div>
     <div class="hover">${renderThemeIcons(tooltipHtml)}</div>
   </div>
   <div class="status-bar">
@@ -490,7 +506,7 @@ const ACTIVITY_ICONS = [
  * The Activity Bar page: the view container with the quota overview tree the
  * extension builds, next to an editor.
  */
-export function activityBarPage({ items, readme, containerTitle, viewTitle, footer, activityIcon }) {
+export function activityBarPage({ items, source, containerTitle, viewTitle, footer, activityIcon }) {
   const activityBar =
     '<div class="activity-bar">' +
     `<div class="activity-item is-active">${activityIcon}</div>` +
@@ -558,10 +574,10 @@ export function activityBarPage({ items, readme, containerTitle, viewTitle, foot
     <div class="side-bar-footer">${escapeHtml(footer)}</div>
   </div>
   <div class="editor-pane">
-    ${tabBar('README.md')}
+    ${tabBar('usage.ts')}
     <div class="editor" style="position: absolute; left: 0; right: 0; top: 35px; bottom: 0; background: var(--vscode-editor-background); overflow: hidden;">
       <div class="gutter">${gutterLines(22)}</div>
-      <div class="editor-text">${readme}</div>
+      <div class="editor-text">${source}</div>
     </div>
   </div>
 </div>

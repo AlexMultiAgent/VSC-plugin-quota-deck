@@ -22,8 +22,9 @@ import * as esbuild from 'esbuild';
 import {
   activityBarPage,
   dashboardPage,
-  readmeMarkup,
+  sourceMarkup,
   tooltipPage,
+  DEMO_SOURCE,
 } from './screenshot-harness.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,7 +86,9 @@ function dashboardStyles() {
     join(ROOT, 'src', 'presentation', 'dashboard', 'panel.ts'),
     'utf8',
   );
-  const match = /const DASHBOARD_STYLES = `([\s\S]*?)`;\n/.exec(source);
+  // The terminator is matched loosely because a checkout on Windows carries
+  // CRLF line endings, and the stylesheet would then never be found.
+  const match = /const DASHBOARD_STYLES = `([\s\S]*?)`;\r?\n/.exec(source);
   if (match === null) {
     throw new Error('DASHBOARD_STYLES not found in src/presentation/dashboard/panel.ts');
   }
@@ -175,7 +178,7 @@ async function main() {
   const artifacts = buildArtifacts();
 
   const styles = dashboardStyles();
-  const readme = readmeMarkup(readFileSync(join(ROOT, 'README.md'), 'utf8'));
+  const source = sourceMarkup(DEMO_SOURCE);
   const activityIcon = readFileSync(join(ROOT, 'media', 'activity-bar.svg'), 'utf8')
     .replace('<svg', '<svg width="24" height="24"')
     .replace('fill="none"', 'fill="none" stroke="currentColor"');
@@ -191,7 +194,7 @@ async function main() {
         html = tooltipPage({
           tooltipHtml: artifact.tooltipHtml,
           segments: artifact.statusBarSegments,
-          readme,
+          source,
           language,
         });
       } else if (target.file === 'dashboard') {
@@ -205,7 +208,7 @@ async function main() {
         const zh = language === 'zh-CN';
         html = activityBarPage({
           items: artifact.overviewItems,
-          readme,
+          source,
           containerTitle: nlsValue(
             zh ? 'package.nls.zh-cn.json' : 'package.nls.json',
             'viewsContainer.quotaDeck.title',

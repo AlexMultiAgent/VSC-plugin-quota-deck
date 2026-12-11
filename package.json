@@ -26,17 +26,19 @@
     "deepseek quota",
     "qwen",
     "qianwen",
+    "qwen quota",
     "千问",
     "通义千问",
     "百炼",
     "bailian",
-    "qwen quota",
     "token plan",
-    "coding plan",
     "quota",
     "quota monitor",
+    "quota tracker",
+    "usage tracker",
+    "balance monitor",
+    "api quota",
     "balance",
-    "api key balance",
     "reset countdown",
     "status bar",
     "状态栏",
@@ -44,9 +46,7 @@
     "额度监控",
     "余额",
     "余额监控",
-    "国产大模型",
-    "model studio",
-    "alibaba cloud"
+    "国产大模型"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
@@ -62,7 +62,7 @@
   "bugs": {
     "url": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues"
   },
-  "homepage": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck#readme",
+  "homepage": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck#english",
   "pricing": "Free",
   "telemetry": null,
   "contributes": {
@@ -268,6 +268,14 @@
           "when": "true"
         },
         {
+          "command": "quotaDeck.refresh",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.switchProvider",
+          "when": "true"
+        },
+        {
           "command": "quotaDeck.checkConnection",
           "when": "true"
         },
@@ -284,6 +292,14 @@
           "when": "true"
         },
         {
+          "command": "quotaDeck.loginQwen",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.showHelp",
+          "when": "true"
+        },
+        {
           "command": "quotaDeck.openSettings",
           "when": "true"
         },
@@ -294,6 +310,18 @@
         {
           "command": "quotaDeck.clearCredential",
           "when": "true"
+        }
+      ],
+      "statusBar": [
+        {
+          "command": "quotaDeck.refresh",
+          "when": "true",
+          "group": "1_quotaDeck"
+        },
+        {
+          "command": "quotaDeck.openDashboard",
+          "when": "true",
+          "group": "2_quotaDeck"
         }
       ],
       "view/title": [
@@ -313,8 +341,57 @@
           "group": "navigation@3"
         }
       ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "quotaDeck.overview",
+        "contents": "No provider is configured yet.\n\n[Configure providers](command:quotaDeck.configureProviders)\n[Sign in to Qianwen AI](command:quotaDeck.loginQwen)",
+        "when": "quotaDeck.unconfigured"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "quotaDeck.gettingStarted",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "quotaDeck.step.connect",
+            "title": "%walkthrough.step.connect.title%",
+            "description": "%walkthrough.step.connect.description%",
+            "media": "media/icon.png",
+            "content": "Configure MiniMax, DeepSeek or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers](command:quotaDeck.configureProviders)"
+          },
+          {
+            "id": "quotaDeck.step.statusBar",
+            "title": "%walkthrough.step.statusBar.title%",
+            "description": "%walkthrough.step.statusBar.description%",
+            "media": "media/icon.png",
+            "content": "Each provider gets its own status bar segment with its quota percentage and reset countdown. Hover it for details.\n\n[Open the dashboard](command:quotaDeck.openDashboard)"
+          },
+          {
+            "id": "quotaDeck.step.thresholds",
+            "title": "%walkthrough.step.thresholds.title%",
+            "description": "%walkthrough.step.thresholds.description%",
+            "media": "media/icon.png",
+            "content": "Set the warning threshold and the time zone used for reset countdowns.\n\n[Open settings](command:quotaDeck.openSettings)"
+          }
+        ]
+      }
+    ]
+  },
+  "sponsor": {
+    "url": "https://github.com/sponsors/AlexMultiAgent"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.untrustedWorkspaces.description%"
     }
   },
+  "extensionKind": [
+    "workspace"
+  ],
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",

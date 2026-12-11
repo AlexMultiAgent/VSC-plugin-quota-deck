@@ -72,12 +72,15 @@ const LANGUAGES: ResolvedLanguage[] = ['zh-CN', 'en-US'];
 export const DEMO_TOOLTIP_PROVIDER = 'minimax-cn';
 
 export function buildArtifacts(): Artifacts {
-  const snapshots = demoSnapshots();
   const configured = demoConfigured();
   const pricing = pricingState(DEMO_NOW);
   const languages: Record<string, LanguageArtifact> = {};
 
   for (const language of LANGUAGES) {
+    // The plan name is account data, so it follows the account's own language
+    // rather than the extension's UI language. Each screenshot therefore shows
+    // the plan names its audience would actually see.
+    const snapshots = demoSnapshots(language);
     const t = translatorFor(language);
     languages[language] = {
       language,

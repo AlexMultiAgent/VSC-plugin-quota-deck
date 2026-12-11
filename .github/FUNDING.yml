@@ -1,0 +1,4 @@
+# The sponsor button GitHub shows for the repository, and the one the
+# "支持这个项目" section of the README links to. It points at the same GitHub
+# Sponsors profile as the `sponsor.url` field in package.json.
+github: [AlexMultiAgent]

@@ -1,44 +1,432 @@
-# QuotaDeck CN
+# QuotaDeck CN — MiniMax / DeepSeek / Qwen Quota Monitor
 
-> **English** — Monitor MiniMax, DeepSeek and Qwen (Qianwen/Model Studio) balances, Token Plan
-> quota windows and reset countdowns in the VS Code status bar. One plugin, many providers;
-> credentials stay in VS Code Secret Storage. **[Full English documentation](README.en.md)**
+> [English](#english) · [中文](#中文)
 
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
+Watch MiniMax, DeepSeek and Qwen quota, balances and reset countdowns in your VS Code status bar.
+One plugin for four accounts — MiniMax CN, MiniMax Global, DeepSeek and Qwen — and the credentials
+stay in VS Code Secret Storage. Built for developers who use Chinese LLM providers and do not want
+to keep switching between three vendor consoles.
+
+**Who it's for** — you hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API
+key, or a Qianwen / Model Studio account. You want the remaining quota and the reset time in the
+editor, without pasting API keys into `settings.json` and without switching between three consoles.
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 [<img src="media/open-vsx.png" height="20" alt="Open VSX">](https://open-vsx.org/extension/alexmultiagent/quota-deck)
 [![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck/badge)](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck)
 
-![QuotaDeck CN — MiniMax、DeepSeek、Qwen 额度与余额](media/banner.png)
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · No telemetry
 
-**在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen 的余额与 Token Plan 额度窗口。**
+![QuotaDeck CN — MiniMax, DeepSeek and Qwen quota windows and balances](media/banner.png)
 
-不用在三个厂商控制台之间来回切换。QuotaDeck CN 把已配置账户的实时摘要放在编辑器里；悬停某个服务商片段查看该服务商的详情，需要明细时再打开可选仪表盘。
+## Preview
+
+The screenshots below use demo data.
+
+### Status bar and hover details
+
+![Status bar and hover details](media/screenshots/status-tooltip.en-US.png)
+
+### Dashboard
+
+![Dashboard](media/screenshots/dashboard.en-US.png)
+
+### Activity Bar quota overview
+
+![Activity Bar quota overview](media/screenshots/activity-bar.en-US.png)
+
+## English
+
+### What's new in 0.4.21
+
+0.4.21 is a release about **being findable** and about **not showing numbers the data cannot
+support**.
+
+- **The title carries the words you search for** — the Marketplace ranks by the extension's title,
+  and it used to lead with the brand name, which nobody searches for. The title now leads with the
+  three products and the category words (`MiniMax DeepSeek Qwen Quota Monitor & Usage Tracker`).
+- **The listing page speaks your language** — the Marketplace renders one README and does not
+  localize it, so the international traffic the English keywords bring used to land on a Chinese
+  page. This file is now one bilingual document, English first.
+- **The screenshots match their language** — the plan names are account data, so they follow the
+  account's language, and the editor behind them shows a source file instead of prose.
+- **The extension is discoverable inside the editor** — a walkthrough on the welcome page, a
+  "configure a provider" message in the Activity Bar tree while nothing is set up, and a right-click
+  menu on the status bar.
+- **A missing number is no longer a zero** — if MiniMax stops sending a usage field, the balance
+  used to read `¥0.00`; it now reads `—`. And if the plan response no longer names the coding plan,
+  the extension says so instead of showing the media allowance's numbers as if they were the coding
+  plan's.
+- **A cached snapshot expires** — a snapshot from a previous session used to be painted in green as
+  if it were live. It now reads as out of date while keeping the value.
+- **The dashboard's refresh button always refreshes** — a click during an in-flight refresh used to
+  do nothing, which reads as a broken button.
+
+### One plugin, many providers
+
+QuotaDeck CN monitors **MiniMax (domestic/international), DeepSeek and Qwen (Qianwen/Model Studio)**
+at the same time, and puts balances, Token Plan quota windows and reset countdowns into one VS Code
+status bar. If you are looking for VS Code monitoring of MiniMax quota, MiniMax balance, DeepSeek
+balance or Qianwen/Model Studio Token Plan, this is the problem the plugin solves.
+
+| Capability | Description |
+| --- | --- |
+| Providers | MiniMax CN/Global + DeepSeek + Qwen (Qianwen/Model Studio) |
+| Credential storage | VS Code Secret Storage, never written to `settings.json` |
+| Status bar | One separate segment per provider, so alert colours do not affect each other |
+| Hover details | A complete summary per provider |
+| Activity Bar | Quota overview tree |
+| Dashboard | Cross-provider totals and breakdown |
+| Chinese / English | Yes |
+
+Install it if you only monitor MiniMax — it works on its own. If you also use DeepSeek or Qianwen,
+or you would rather not put API keys in `settings.json`, QuotaDeck CN covers several providers at
+once and keeps every credential in Secret Storage.
+
+### How it compares
+
+| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor |
+| --- | --- | --- | --- |
+| MiniMax CN / Global | ✅ | partial | ❌ |
+| DeepSeek | ✅ | ❌ | ✅ |
+| Qwen / Model Studio Token Plan + account balance | ✅ | ❌ | ❌ |
+| Credentials only in Secret Storage | ✅ | ❌ | ❌ |
+| Status bar + hover + Activity Bar + dashboard | ✅ | status bar | status bar |
+
+The other two columns describe what each extension lists on its own store page; their feature sets
+change from release to release.
+
+### Installation
+
+Search for **QuotaDeck CN** in the VS Code Marketplace, or run:
+
+```bash
+code --install-extension alexmultiagent.quota-deck
+```
+
+You can also download the VSIX from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
+and then run `code --install-extension quota-deck-<version>.vsix`.
+
+### Getting started
+
+1. Click the QuotaDeck entry in the Activity Bar on the left, or the quota summary in the status bar.
+2. Choose MiniMax CN, MiniMax Global, DeepSeek or Qwen, then sign in or enter the matching
+   credential as prompted.
+3. Back in the editor, the balance, quota windows and reset countdowns of every configured provider
+   appear automatically.
+
+Credentials are stored only in VS Code Secret Storage — they are never written to `settings.json` and
+never echoed back to the settings page or the logs.
+
+### Common questions
+
+- **How do I see MiniMax quota in the VS Code status bar?** After configuring a MiniMax Token Plan
+  key, the status bar shows the remaining 5-hour and weekly quota, and hovering shows the reset
+  countdown.
+- **How do I see my DeepSeek balance in real time?** Enter a DeepSeek API key; the status bar shows
+  the balance per currency and marks whether the current period is peak or off-peak.
+- **How do I monitor Qianwen / Model Studio Token Plan quota?** Run
+  `QuotaDeck CN: 登录千问AI平台` / `Sign in to Qianwen AI` — one device-code sign-in queries both
+  the account balance and the Token Plan.
+- **Which VS Code plugin can monitor MiniMax, DeepSeek and Qwen at the same time?** QuotaDeck CN
+  shows all three side by side in one status bar, so there is no switching between three consoles.
+- **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
+  Storage.
+
+### Supported providers
+
+| Provider | Shown | Required credential |
+| --- | --- | --- |
+| MiniMax CN / Global | 5-hour and weekly quota, remaining video generations, plan details, voice slots, renewal price, weekly allowance cap, account balance (cash / voucher / credit / owed), reset countdown | Token Plan Key |
+| DeepSeek | Balance per currency, granted balance, topped-up balance, peak / off-peak status | API Key |
+| Qwen / Model Studio | Qianwen AI platform account balance (available balance / cash / credit limit / available credit / quota limit / quota used / uncleared / unpaid / account status); personal Token Plan quota, reset time, plan, expiry, remaining days, start time, auto-renewal | Qianwen AI platform device-code sign-in (shared by the balance and the Token Plan) |
+
+Qwen queries the account balance and the personal Token Plan quota with a single Qianwen AI platform
+device-code sign-in; model-level quota and consumption detail stay in the corresponding console.
+
+### Features
+
+- The status bar shows each provider's remaining quota and balance. MiniMax shows the 5-hour and
+  weekly windows side by side, and the 5-hour window carries its reset countdown after the
+  percentage (`$(clock) 4m`); the weekly window resets on a fixed calendar boundary, so it has no
+  countdown in the status bar. DeepSeek also marks whether the current period is peak or off-peak.
+  The hover details carry the same compact countdown (`$(clock) 4m`) next to each window. The
+  dashboard prints the absolute reset time together with the remaining span in words
+  (`Next reset 2026-12-10 04:45 · Reset in 2h 15m`). The Activity Bar tree row itself shows the
+  remaining and used percentages; hovering that row shows the absolute reset time.
+- The status bar only lists providers that are configured, so unconfigured entries take up no space.
+- The status bar refreshes automatically every 30 seconds by default (adjustable from 15 to 3600
+  seconds in the settings); you can also refresh manually from the dashboard's "Refresh now" button
+  or from the Command Palette.
+- Clicking the status bar item to open the dashboard fetches data immediately and refreshes the
+  status bar, the hover details and the dashboard together.
+- Quota uses three tiers by remaining share: green, orange and red. Each provider is an independent
+  status bar segment, so the red warning background covers only the provider whose quota is critical
+  — it never turns the whole status bar red.
+- The status bar shows only short markers (for example "Auth failed", "Sign-in expired"); the full
+  reason stays in the hover details and the Activity Bar, so one long line cannot crowd out the
+  space other extensions need.
+- Qwen shows the account balance and the Qianwen AI platform Token Plan windows at the same time;
+  both share one sign-in token and degrade independently when a query fails. The hover details keep
+  only the account balance and a Token Plan summary — the cash, credit and quota limit details are
+  in the dashboard and the Activity Bar.
+- MiniMax shows the plan, voice slots, renewal price and account balance (available / cash / voucher
+  / credit / owed); console credits require a cookie session and cannot be read with an API key, so
+  the plugin points you to the console instead; unlimited quota windows read as "Unlimited" in all
+  four surfaces, never as 0% or "—"; the weekly quota shows the remaining share returned by the
+  server (0–100%), and the platform's allowance multiplier is reported separately as the "weekly
+  allowance cap" instead of inflating the percentage above 100%.
+- The historical usage range applies only to MiniMax token usage and is displayed separately from
+  the live quota windows; the range filter is hidden when there is no actual consumption record.
+- Hovering a provider segment shows that provider's complete summary and labels it as live account
+  data; credential types such as API Key / AccessKey are not repeated.
+- The Activity Bar on the left provides a quota overview: expand it for the per-provider details,
+  click a provider to open the full dashboard; the title bar can refresh, open the dashboard or open
+  the extension settings.
+- Optional dashboard: lowest live quota, quota resets, current account details, MiniMax plan and
+  available historical usage, with refresh and configuration entry points; the top bar shows the
+  "Updated" time, and clicking "Refresh now" enters the loading state immediately and forces a
+  refetch, so even when the quota numbers do not change you can confirm that a refresh happened;
+  after a window reload the dashboard remounts itself and refetches the data instead of keeping the
+  values from the old panel.
+- MiniMax domestic and international accounts are configured independently.
+- Official DeepSeek balance queries; for detailed usage and billing, go to the DeepSeek website.
+- When a fetch fails, the last value is kept and marked "Stale" instead of showing as not
+  configured.
+- The "Check Connection" command refreshes first, then lists each provider's credential state, last
+  refresh time and per-capability status in the Output panel.
+- Credentials are stored only in VS Code Secret Storage.
+- Simplified Chinese and English interface.
+- Time follows the operating system time zone by default (`quotaDeck.timeZone` is `auto`); you can
+  run `QuotaDeck CN: 选择时区` / `Pick Time Zone` to pick from a list with UTC offsets and local
+  times, or type any IANA time zone directly. Amounts use the Chinese yuan format by default.
+
+### Configure
+
+1. Click the QuotaDeck icon in the Activity Bar on the left or in the status bar. On a fresh install
+   you can go straight into the configuration flow from the quota overview; once a provider is
+   configured you can expand the details or open the dashboard.
+2. In the dashboard click "Configure providers", or search for
+   `QuotaDeck CN: 配置服务商` / `Configure Providers` in the Command Palette.
+3. Choose MiniMax CN, MiniMax Global, DeepSeek or Qwen and enter the matching credential.
+4. Click the status bar icon again to see the quota.
+
+How to get a MiniMax credential:
+
+- **Token Plan key**: sign in to the MiniMax open platform (domestic `https://platform.minimaxi.com`,
+  international `https://platform.minimax.io`), subscribe to a Token Plan
+  (`https://platform.minimaxi.com/subscribe/token-plan`), then create a key on the platform's API key
+  management page and copy it.
+- The domestic and international versions are two separate accounts and their keys are not
+  interchangeable; the plugin stores them separately and never mixes them up.
+
+The plugin only uses Token Plan keys. It never reads browser cookies and never calls the console's
+credits endpoint — credits can only be read from a web session.
+An existing credential is prefilled in masked form; press `Enter` to keep it, or press `Ctrl+A` and
+type a new value to replace it.
+
+How to get a DeepSeek credential:
+
+- **API key**: sign in to `https://platform.deepseek.com`, open `API Keys`, create a key and copy it.
+
+The API key alone is enough to query the balance. The plugin never requests a DeepSeek platform
+session token or cookie;
+detailed usage, costs and account summaries are on the DeepSeek website. An existing credential is
+prefilled in masked form;
+press `Enter` to keep it, or press `Ctrl+A` and type a new value to replace it.
+
+How DeepSeek's peak and off-peak hours are decided:
+
+- Peak hours are UTC Monday to Friday `01:00–04:00` and `06:00–10:00`, which is Monday to Friday
+  `09:00–12:00` and `14:00–18:00` in Beijing time.
+- Every other hour, the weekends and Chinese public holidays are entirely off-peak.
+- The status bar, the hover details and the dashboard share the period computed by one refresh.
+
+How to get the Qwen / Model Studio balance and Token Plan:
+
+- Run `QuotaDeck CN: 登录千问AI平台` and complete the device-code sign-in in the browser. The same
+  token queries both the account balance and the personal Token Plan quota; the token is stored only
+  in VS Code Secret Storage, and once it expires you sign in again.
+- An Alibaba Cloud AccessKey is no longer needed. Old AccessKeys are deleted after a successful
+  sign-in, and you can also clear them manually with `QuotaDeck CN: Clear Credential`.
+- The extension shows the available balance, available cash, credit limit and quota limit, plus the
+  Token Plan monthly/weekly remaining share, reset time, plan tier and expiry.
+- Sign-in uses the Qianwen AI platform's official management API. It never reads browser cookies and
+  needs no Alibaba Cloud AccessKey workspace authorization.
+- Model-level quota and consumption detail still have to be viewed in the Qianwen AI platform /
+  Model Studio console; consumption billing needs separate BSS billing APIs, extra permissions and
+  pagination, so the extension never substitutes the account balance or a local estimate for them.
+- The official Usage API (`/usage/summary`, `/usage/trend`) and the `bl quota show` CLI are still
+  registered as candidate data sources, but their authentication, response fields and pagination
+  contracts have not been verified yet; see
+  [Qwen / Model Studio contract inventory](docs/contracts/qwen.md).
+
+The warning threshold can be found by searching for `QuotaDeck warning threshold` in the VS Code
+settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `20`, and
+`11` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
+value, a red critical warning at or below `5%`, and everything else stays green.
+The colour applies only to that provider's own status bar segment — neighbouring providers are not
+tinted along with it.
+The threshold applies to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
+and the Qwen Token Plan monthly/weekly windows; the DeepSeek balance and the Qwen account balance
+are amounts rather than percentages, so they are not affected. A segment whose quota query failed and
+that has no percentage to show is marked in orange with an error icon instead of reading as green.
+
+Quota windows, reset countdowns and usage ranges are computed in the time zone given by
+`quotaDeck.timeZone`, which defaults to `auto`, meaning it follows the operating system time zone; an
+unrecognized value falls back to the system time zone as well.
+Changes to the setting take effect immediately, with no window reload required.
+
+Credentials are entered through a password input, are never echoed back, and are never written to
+settings, global state or the logs. Reconfiguring overwrites the saved value; to remove a credential
+completely, run `QuotaDeck CN: Clear Credential` and pick the entry you want to clear from the list.
+
+### Privacy
+
+The extension collects no telemetry. Apart from the fixed hostnames below, the extension makes no
+network requests:
+
+| Host | Purpose |
+| --- | --- |
+| `www.minimaxi.com` | MiniMax domestic accounts |
+| `www.minimax.io` | MiniMax international accounts |
+| `api.deepseek.com` | DeepSeek balance |
+| `t.qianwenai.com` | Qianwen AI platform device-code sign-in |
+| `cli.qianwenai.com` | Qianwen account balance, sign-in token and console token |
+| `cs-data.qianwenai.com` | Qianwen Token Plan quota and subscription |
+
+Account responses are normalised and HTML-escaped before they reach the presentation layer;
+committed fixtures additionally
+pass a credential-shape and financial-amount anonymisation check.
+
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `QuotaDeck CN: Open Dashboard` | Open the dashboard |
+| `QuotaDeck CN: Refresh` | Refresh now |
+| `QuotaDeck CN: Switch Provider` | Switch the primary provider |
+| `QuotaDeck CN: Configure MiniMax` | Configure the MiniMax domestic or international version |
+| `QuotaDeck CN: Configure DeepSeek` | Configure DeepSeek |
+| `QuotaDeck CN: 登录千问AI平台` / `Sign in to Qianwen AI` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
+| `QuotaDeck CN: Configure Providers` | Open the configuration flow from anywhere outside the dashboard |
+| `QuotaDeck CN: Extension Settings` | Open this extension's native settings page |
+| `QuotaDeck CN: 选择时区` / `Pick Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
+| `QuotaDeck CN: Clear Credential` | Clear a saved credential |
+| `QuotaDeck CN: 检查连接` / `Check Connection` | Refresh first, then list the credentials, the last refresh time and each capability status in the Output panel |
+| `QuotaDeck CN: Show Help` | View the help |
+
+### Known limitations
+
+- Some MiniMax account endpoints are not stable public developer APIs, so a platform change can make
+  them temporarily return "Not supported" or "Failed".
+- DeepSeek only provides the account balance; detailed usage and billing have to be fetched from the
+  DeepSeek website.
+- Both the Qwen balance and the Token Plan quota come from an undocumented Qianwen AI platform
+  management gateway, so a platform change can make them temporarily return
+  "Failed"; when the sign-in expires, both become unavailable at once. Model-level quota and
+  consumption detail have to be viewed in the Qianwen AI platform / Model Studio console.
+- The DeepSeek holiday calendar currently covers up to `2027-12-31`; outside that range the period
+  is shown as "Hours unavailable".
+- It does not proxy model requests, does not provide chat completion, and never presents a local
+  estimate as an account balance or an official quota.
+- It does not request or store web cookies, does not convert currencies and does not combine amounts
+  in different currencies.
+
+### Where to get it
+
+| Channel | Purpose |
+| --- | --- |
+| [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | Install the extension (VS Code, Cursor, Windsurf and other VS Code-compatible editors) |
+| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | Editors that do not read the Microsoft Marketplace, such as VSCodium, Gitpod and Eclipse Theia |
+| [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | Download the VSIX, for offline installation or manual updates |
+| [MCP server](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | Query the same quota data from MCP clients such as Claude Code; build it from source and run `node mcp/dist/index.js` (npm package pending) |
+
+### Support this project
+
+If QuotaDeck saves you a trip to three vendor consoles, a
+[GitHub Star ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) helps other people find it.
+
+If it is useful to you, a review on the
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) goes a
+long way too — the rating is one of the few signals a new visitor has before installing, and it
+costs a minute.
+
+You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMultiAgent).
+
+| Where | What |
+| --- | --- |
+| [Marketplace review](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | Rate the extension and leave a short note |
+| [GitHub Star ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) | One click, and the most visible kind of support |
+| [Issue tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) | Bug reports and feature requests |
+
+### Project documents
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to build, test and open a pull request
+- [SECURITY.md](SECURITY.md) — how to report a vulnerability privately
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the behaviour expected in issues and pull requests
+- [CHANGELOG.md](CHANGELOG.md) — every released change, version by version
+
+### License
+
+MIT
+
+---
+
+# 中文
+
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
 
 ## 预览
 
 以下截图使用演示数据。
 
-| 状态栏与悬停详情 | English |
-|---|---|
-| ![中文状态栏与悬停详情](media/screenshots/status-tooltip.zh-CN.png) | ![English status bar and hover details](media/screenshots/status-tooltip.en-US.png) |
+### 状态栏与悬停详情
 
-| 仪表盘 | English |
-|---|---|
-| ![中文仪表盘](media/screenshots/dashboard.zh-CN.png) | ![English dashboard](media/screenshots/dashboard.en-US.png) |
+![中文状态栏与悬停详情](media/screenshots/status-tooltip.zh-CN.png)
 
-| Activity Bar 额度概览 | English |
-|---|---|
-| ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png) | ![English Activity Bar quota overview](media/screenshots/activity-bar.en-US.png) |
+### 仪表盘
+
+![中文仪表盘](media/screenshots/dashboard.zh-CN.png)
+
+### Activity Bar 额度概览
+
+![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
+
+## 0.4.21 更新内容
+
+0.4.21 这一版讲两件事：**能被搜到**，以及**不再显示数据撑不住的数字**。
+
+- **标题里带上了你真正会搜的词** — Marketplace 的排序主要由标题决定，而旧标题把自造品牌词放在
+  最前，那不是任何人会搜的词。新标题以三个产品名与品类词打头（`MiniMax DeepSeek Qwen Quota
+  Monitor & Usage Tracker`）。
+- **商店页面说你的语言** — Marketplace 只渲染一份 README 且不按语言切换，英文关键词带来的国际
+  流量此前落在中文页上。现在这个文件是中英同构的双语文档，英文在前。
+- **截图与它的语言一致了** — 套餐名属于账户数据，随账户自身的语言走；截图背景也从一段文章换成
+  一份源码。
+- **编辑器里能发现这个插件** — 欢迎页多了一份走查（Walkthrough），Activity Bar 树在未配置时给出
+  配置入口而不是一片空白，状态栏也多了右键菜单。
+- **缺失的数字不再是 0** — 若 MiniMax 不再返回某个用量字段，余额此前会显示成 `¥0.00`，现在显示
+  `—`。若套餐响应不再标出 coding plan，插件会说明情况，而不是把媒体额度的数字当成 coding plan
+  的显示。
+- **缓存会过期** — 上一个会话抓到的快照此前会以正绿色画出来，像是实时数据；现在它读作「已过期」，
+  数值仍然保留。
+- **仪表盘的刷新按钮一定会刷新** — 刷新进行中点击此前什么都不会发生，看起来就像按钮坏了。
 
 ## 一个插件，多家额度
 
-QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）**，把余额、Token Plan 额度窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、DeepSeek 余额或千问/百炼 Token Plan 的 VS Code 监控，这就是本插件要解决的问题。
+**在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen 的余额与 Token Plan 额度窗口。**
+
+不用在三个厂商控制台之间来回切换。QuotaDeck CN 把已配置账户的实时摘要放在编辑器里；悬停某个
+服务商片段查看该服务商的详情，需要明细时再打开可选仪表盘。
+
+QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）**，把余额、Token Plan
+额度窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、
+DeepSeek 余额或千问/百炼 Token Plan 的 VS Code 监控，这就是本插件要解决的问题。
 
 | 能力 | 说明 |
-|---|---|
+| --- | --- |
 | 服务商 | MiniMax CN/Global + DeepSeek + Qwen（千问/百炼） |
 | 凭据存储 | VS Code Secret Storage，不写入 `settings.json` |
 | 状态栏 | 每个服务商一个独立片段，告警色互不影响 |
@@ -47,7 +435,26 @@ QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千�
 | 仪表盘 | 跨服务商汇总与明细 |
 | 中文 / English | 是 |
 
-只监控 MiniMax 的用户装它就能用；同时用 DeepSeek 或千问、或者不想把 API Key 写进 `settings.json` 的，QuotaDeck CN 一次覆盖多家，凭据只进 Secret Storage。
+只监控 MiniMax 的用户装它就能用；同时用 DeepSeek 或千问、或者不想把 API Key 写进
+`settings.json` 的，QuotaDeck CN 一次覆盖多家，凭据只进 Secret Storage。
+
+## 适合谁
+
+你手上有下面至少一样东西：MiniMax Token Plan 密钥（国内版或国际版）、DeepSeek API Key，或者
+千问 / 百炼账号。你想在编辑器里直接看到剩余额度与重置时间——既不用把 API Key 粘进
+`settings.json`，也不用在三个厂商控制台之间来回切。
+
+## 与同类插件的对比
+
+| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor |
+| --- | --- | --- | --- |
+| MiniMax 国内版 / 国际版 | ✅ | 部分 | ❌ |
+| DeepSeek | ✅ | ❌ | ✅ |
+| 千问 / 百炼 Token Plan + 账户余额 | ✅ | ❌ | ❌ |
+| 凭据只进 Secret Storage | ✅ | ❌ | ❌ |
+| 状态栏 + 悬停 + Activity Bar + 仪表盘 | ✅ | 状态栏 | 状态栏 |
+
+后两列按各家在商店页公开展示的功能填写，它们的功能会随版本变化。
 
 ## 安装
 
@@ -79,16 +486,16 @@ code --install-extension alexmultiagent.quota-deck
 ## 支持范围
 
 | 服务商 | 展示内容 | 所需凭据 |
-|---|---|---|
+| --- | --- | --- |
 | MiniMax CN / Global | 5 小时与每周额度、视频剩余次数、套餐信息、声音槽位、续费价格、周额度上限、账户余额（现金/代金券/信用/欠费）、重置倒计时 | Token Plan Key |
 | DeepSeek | 按币种展示余额、赠送/充值余额、忙时/闲时状态 | API Key |
 | Qwen / 百炼 | 千问AI平台账户余额（可用余额/现金/信控额度/可用信控/额度上限/已用额度/未结清/未支付/账户状态）；个人 Token Plan 额度、重置时间、套餐、到期、剩余天数、开始时间、自动续费 | 千问AI平台设备码登录（余额与 Token Plan 共用） |
 
 Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 Token Plan 额度；模型级额度与消费明细仍在对应控制台查看。
 
-## Features
+## 功能
 
-- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示重置倒计时（`$(clock)`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 同时标注忙时或闲时。悬停详情、Activity Bar 与仪表盘展示完整的重置倒计时。
+- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示紧凑重置倒计时（`$(clock) 4m`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 同时标注忙时或闲时。悬停详情里每个窗口旁是同样的紧凑倒计时；仪表盘显示绝对重置时刻加上文字时长（`下次重置 2026-12-10 04:45 · 剩余 2小时15分钟`）；Activity Bar 树的那一行本身只显示剩余与已用百分比，悬停该行才显示绝对重置时刻。
 - 状态栏只显示已配置的服务商，避免未配置项占据空间。
 - 状态栏默认每 30 秒自动刷新（可在设置中调整到 15–3600 秒）；可在仪表盘“立即刷新”或命令面板手动刷新。
 - 单击状态栏打开仪表盘时会立即重新获取数据，并同步刷新状态栏、悬浮详情和仪表盘。
@@ -108,7 +515,7 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - 简体中文与英文界面。
 - 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择时区` / `Pick Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
 
-## Configure
+## 配置
 
 1. 点击左侧 Activity Bar 或状态栏中的 QuotaDeck 图标。新安装可从额度概览直接进入配置流程；已配置后可展开明细或打开仪表盘。
 2. 在仪表盘点击“配置服务商”，或在命令面板搜索 `QuotaDeck CN: 配置服务商` / `Configure Providers`。
@@ -170,12 +577,12 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 重新配置会覆盖已保存的值；若要彻底删除某个凭据，执行 `QuotaDeck CN: Clear Credential`
 并从列表中选择要清除的那一项。
 
-## Privacy
+## 隐私
 
 扩展不采集遥测。除下列固定域名外，扩展不发起网络请求：
 
 | 主机 | 用途 |
-|---|---|
+| --- | --- |
 | `www.minimaxi.com` | MiniMax 国内账户 |
 | `www.minimax.io` | MiniMax 国际账户 |
 | `api.deepseek.com` | DeepSeek 余额 |
@@ -185,10 +592,10 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 
 账户响应进入展示层前会被规范化和 HTML 转义；提交后的 fixture 还会经过凭据形状与财务金额匿名化检查。
 
-## Commands
+## 命令
 
 | Command | 说明 |
-|---|---|
+| --- | --- |
 | `QuotaDeck CN: Open Dashboard` | 打开仪表盘 |
 | `QuotaDeck CN: Refresh` | 立即刷新 |
 | `QuotaDeck CN: Switch Provider` | 切换主服务商 |
@@ -202,7 +609,7 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 | `QuotaDeck CN: 检查连接` | 先刷新，再在输出面板列出凭据、上次刷新时间和各能力状态 |
 | `QuotaDeck CN: Show Help` | 查看帮助 |
 
-## Known limitations
+## 已知限制
 
 - MiniMax 的部分账户接口不是稳定的公共开发者 API，平台调整后可能暂时返回“不支持”或“获取失败”。
 - DeepSeek 仅提供账户余额；详细用量与账单需前往 DeepSeek 官网。
@@ -225,7 +632,24 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 
 如果 QuotaDeck 帮到了你，欢迎在 [GitHub 点个 Star ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck)，这对我们意义重大。
 
-If QuotaDeck has been useful to you, please consider [starring it on GitHub ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) — it means a lot to us.
+如果它确实帮上忙了，也欢迎去
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
+留一条评价——评分是新访客在安装之前能看到的少数信号之一，花不了一分钟。
+
+也可以在 [GitHub Sponsors 上赞助这个项目](https://github.com/sponsors/AlexMultiAgent)。
+
+| 渠道 | 内容 |
+| --- | --- |
+| [Marketplace 评价](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | 给插件评分，并写几句实际感受 |
+| [GitHub Star ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) | 一次点击，也是最显眼的支持 |
+| [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) | Bug 报告与功能请求 |
+
+## 项目文档
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 如何构建、测试与提交 Pull Request
+- [SECURITY.md](SECURITY.md) — 如何私密上报安全问题
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — issue 与 PR 中的行为准则
+- [CHANGELOG.md](CHANGELOG.md) — 逐版本的完整改动记录
 
 ## License
 

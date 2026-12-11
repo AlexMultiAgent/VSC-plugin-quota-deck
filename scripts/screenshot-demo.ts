@@ -44,6 +44,21 @@ function at(iso: string): number {
   return Date.parse(iso);
 }
 
+/**
+ * The plan names the vendor returns.
+ *
+ * They are part of the account data, so they follow the account's own
+ * language rather than the extension's UI language. The English screenshots
+ * therefore show the English plan names the international plans carry, instead
+ * of a Chinese plan name inside an otherwise English panel.
+ */
+export const PLAN_NAME = {
+  cn: { zh: 'TokenPlanMax-年度会员', en: 'TokenPlanMax-Annual' },
+  global: { zh: 'TokenPlanPro-月度会员', en: 'TokenPlanPro-Monthly' },
+} as const;
+
+export type DemoLanguage = 'zh-CN' | 'en-US';
+
 function ok<T>(data: T, fetchedAt: string): { readonly kind: 'ok'; readonly fetchedAt: string; readonly data: T } {
   return { kind: 'ok', fetchedAt, data };
 }
@@ -91,13 +106,15 @@ const cnPlan: MiniMaxPlan = {
   weeklyPercentBasis: 'total',
 };
 
-const cnSubscription: MiniMaxSubscription = {
-  expiresAt: at('2027-07-04T21:00:00Z'),
-  planName: 'TokenPlanMax-年度会员',
-  voiceSlotTotal: 5,
-  voiceSlotUsed: 2,
-  renewalPrice: null,
-};
+function cnSubscription(language: DemoLanguage): MiniMaxSubscription {
+  return {
+    expiresAt: at('2027-07-04T21:00:00Z'),
+    planName: language === 'zh-CN' ? PLAN_NAME.cn.zh : PLAN_NAME.cn.en,
+    voiceSlotTotal: 5,
+    voiceSlotUsed: 2,
+    renewalPrice: null,
+  };
+}
 
 const cnBalance: MiniMaxAccountBalance = {
   availableAmount: 328.5,
@@ -161,13 +178,15 @@ const globalPlan: MiniMaxPlan = {
   weeklyPercentBasis: 'total',
 };
 
-const globalSubscription: MiniMaxSubscription = {
-  expiresAt: at('2026-12-31T15:59:00Z'),
-  planName: 'TokenPlanPro-月度会员',
-  voiceSlotTotal: null,
-  voiceSlotUsed: null,
-  renewalPrice: null,
-};
+function globalSubscription(language: DemoLanguage): MiniMaxSubscription {
+  return {
+    expiresAt: at('2026-12-31T15:59:00Z'),
+    planName: language === 'zh-CN' ? PLAN_NAME.global.zh : PLAN_NAME.global.en,
+    voiceSlotTotal: null,
+    voiceSlotUsed: null,
+    renewalPrice: null,
+  };
+}
 
 const globalBalance: MiniMaxAccountBalance = {
   availableAmount: 86.4,
@@ -192,14 +211,14 @@ const qwenTokenPlan: QwenTokenPlan = {
 };
 
 /** The one demo snapshot every surface renders. */
-export function demoSnapshots(): Partial<Record<ProviderId, ProviderSnapshot>> {
+export function demoSnapshots(language: DemoLanguage = 'zh-CN'): Partial<Record<ProviderId, ProviderSnapshot>> {
   return {
     'minimax-cn': {
       providerId: 'minimax-cn',
       fetchedAt: CN_FETCHED_AT,
       capabilities: {
         'minimax.plan': ok(cnPlan, CN_FETCHED_AT),
-        'minimax.subscription': ok(cnSubscription, CN_FETCHED_AT),
+        'minimax.subscription': ok(cnSubscription(language), CN_FETCHED_AT),
         'minimax.accountBalance': ok(cnBalance, CN_FETCHED_AT),
         'minimax.tokenUsage': ok(cnUsage, CN_FETCHED_AT),
       },
@@ -209,7 +228,7 @@ export function demoSnapshots(): Partial<Record<ProviderId, ProviderSnapshot>> {
       fetchedAt: GLOBAL_FETCHED_AT,
       capabilities: {
         'minimax.plan': stale(globalPlan, GLOBAL_FETCHED_AT, 'error.network'),
-        'minimax.subscription': stale(globalSubscription, GLOBAL_FETCHED_AT, 'error.network'),
+        'minimax.subscription': stale(globalSubscription(language), GLOBAL_FETCHED_AT, 'error.network'),
         'minimax.accountBalance': stale(globalBalance, GLOBAL_FETCHED_AT, 'error.network'),
       },
     },
