@@ -19,18 +19,19 @@ import type {
 import {
   formatDateTime,
   formatDateTimeWithSeconds,
-  formatDuration,
   formatExpiryRemaining,
   formatMoney,
   formatWeeklyAllowance,
   providerDisplayName,
-  quotaStateText,
   selectPrimaryCurrency,
   staleStateLabel,
   staleStateMessage,
 } from '../display';
 import { pricingPeriodLongLabel, rangeLabel } from '../labels';
 import { quotaTone } from '../quotaTone';
+import { meterStateLabel, resetLabel, type QuotaMeter } from '../quotaWindow';
+
+export type { QuotaMeter };
 
 export type ProviderHealth = 'ok' | 'partial' | 'failed' | 'stale' | 'not-configured' | 'unsupported';
 
@@ -46,19 +47,6 @@ export interface HeroFigure {
   readonly label: string;
   readonly value: string;
   readonly sourceLabel: string | null;
-}
-
-export interface QuotaMeter {
-  readonly key: string;
-  readonly label: string;
-  readonly percent: number | null;
-  readonly valueLabel: string | null;
-  readonly resetLabel: string | null;
-  readonly tone: 'positive' | 'warning' | 'critical' | 'muted';
-  /** An unlimited window has no percentage and renders without a track. */
-  readonly unlimited?: boolean;
-  /** Optional section heading; consecutive meters with the same group share one. */
-  readonly group?: string;
 }
 
 export interface ProviderAccent {
@@ -163,16 +151,6 @@ type WindowView = MiniMaxPlan['windows'][number];
 function windows(snapshot: ProviderSnapshot | undefined): WindowView[] {
   const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
   return plan === undefined ? [] : withAvailability(plan).windows;
-}
-
-/**
- * The marker that says a meter's number cannot be spent yet. A blocked meter
- * keeps its own percentage — that is real account data — and gains a note that
- * the empty weekly window is what holds it back.
- */
-function meterStateLabel(blocked: boolean, remainingPercent: number, t: Translator): string {
-  const marker = quotaStateText(blocked, remainingPercent, t);
-  return marker === '' ? '' : ` ${marker}`;
 }
 
 function mediaMeters(
@@ -335,18 +313,6 @@ function zonedDateTime(timestamp: number, timeZone: string, withSeconds = false)
   return withSeconds
     ? formatDateTimeWithSeconds(timestamp, timeZone)
     : formatDateTime(timestamp, timeZone);
-}
-
-function resetLabel(
-  resetAt: number,
-  timeZone: string,
-  now: number,
-  t: Translator,
-): string {
-  return (
-    `${t('tooltip.resetAt')} ${zonedDateTime(resetAt, timeZone)}` +
-    ` · ${t('dashboard.resetRemaining')} ${formatDuration(resetAt - now, t)}`
-  );
 }
 
 function providerDetails(

@@ -18,7 +18,6 @@ import type {
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
   escapeHtml,
-  formatCompactDuration,
   formatDateTime,
   formatDateTimeWithSeconds,
   formatExpiryRemaining,
@@ -26,10 +25,10 @@ import {
   formatRemainingDays,
   formatWeeklyAllowance,
   providerDisplayName,
-  quotaStateText,
   staleStateMessage,
 } from './display';
-import { quotaTone, type QuotaTone } from './quotaTone';
+import { quotaTone } from './quotaTone';
+import { bar, quotaStateSuffix, quotaValue, resetCell } from './quotaWindow';
 
 const REGION: Record<ProviderId, MessageKey | ''> = {
   'minimax-cn': 'tooltip.region.domestic',
@@ -106,47 +105,6 @@ function stateRows(id: ProviderId, snapshot: ProviderSnapshot, t: Translator): s
   return rows;
 }
 
-const BAR_CELLS = 16;
-const BAR_FILLED = '▰';
-const BAR_EMPTY = '▱';
-
-/**
- * The quota track is text because VS Code strips much of the styling in a
- * hover, and a bar that disappears is worse than a plain one. The empty part is
- * therefore a hollow cell rather than a solid block: the shape has to carry the
- * value, because colour alone leaves a nearly spent window looking like a full
- * bar. A non-zero quota always fills at least one cell, so "almost gone" never
- * reads as "nothing left".
- *
- * The two glyphs must also have the *same advance width* in the font that
- * renders the hover, or every row gets a different track length. The workbench
- * font is proportional, so this is not free: measured in Chromium, U+25A0 `■`
- * is 11.2 px wide against U+25A1 `□` at 7.9 px and U+25A2 `▢` at 13.0 px — no
- * hollow square matches the solid one, so a hollow cell always shifts the
- * track.
- *
- * U+25B0 `▰` and U+25B1 `▱` are the pair that does match: a parallelogram and
- * its hollow twin come from the same box in the same font, so they share an
- * advance width in every stack measured — system-ui, Segoe WPC, Segoe UI,
- * Consolas and the generic sans-serif — and their ink boxes differ by 1 px.
- * `█` and `░` keep their length in Segoe UI but drift 30.3 px in the system-ui
- * stack. This is also what the reference MiniMax Status extension draws.
- */
-function bar(percent: number, tone: QuotaTone): string {
-  const width = Math.min(100, Math.max(0, percent));
-  const filled = width > 0 ? Math.max(1, Math.round((width / 100) * BAR_CELLS)) : 0;
-  const color =
-    tone === 'critical'
-      ? 'var(--vscode-charts-red)'
-      : tone === 'warning'
-        ? 'var(--vscode-charts-orange)'
-        : 'var(--vscode-charts-green)';
-  return (
-    `<span style="color:${color};">${BAR_FILLED.repeat(filled)}</span>` +
-    `<span style="color:var(--vscode-descriptionForeground);">${BAR_EMPTY.repeat(BAR_CELLS - filled)}</span>`
-  );
-}
-
 function pricingPeriod(pricing: PricingState, t: Translator): string {
   const color =
     pricing === 'peak'
@@ -167,57 +125,11 @@ function pricingPeriod(pricing: PricingState, t: Translator): string {
   );
 }
 
-function quotaValue(value: string): string {
-  return (
-    '<span style="display:inline-block;vertical-align:middle;' +
-    `min-width:42px;margin-left:10px;">${escapeHtml(value)}</span>`
-  );
-}
-
-/**
- * The marker that says a window's number cannot be spent yet.
- *
- * A blocked window keeps its own percentage — that is real account data — and
- * gains a note that the empty weekly window is what holds it back. An empty
- * window is labelled instead: 0 % on its own does not say whether the window
- * is spent or merely blocked.
- */
-function quotaStateSuffix(blocked: boolean, remainingPercent: number, t: Translator): string {
-  const marker = quotaStateText(blocked, remainingPercent, t);
-  if (marker === '') return '';
-  // `class="t-muted"` has no stylesheet and VS Code strips classes from a
-  // hover, so the marker used to render in the same white as the number. A
-  // zero-percent track has no filled cell to carry the severity either, so
-  // the marker itself supplies the colour: red for exhausted, orange for a
-  // window held back by the weekly quota.
-  const color = blocked
-    ? 'var(--vscode-charts-orange, #d18616)'
-    : 'var(--vscode-charts-red, #f14c4c)';
-  return `<span style="color:${color};"> ${escapeHtml(marker)}</span>`;
-}
-
 function zonedTime(iso: string, timeZone: string, withSeconds = false): string {
   const instant = Date.parse(iso);
   return withSeconds
     ? formatDateTimeWithSeconds(instant, timeZone)
     : formatDateTime(instant, timeZone);
-}
-
-/**
- * The clock glyph is a theme icon: `supportThemeIcons` on the tooltip's
- * MarkdownString makes VS Code rewrite it into a codicon before rendering.
- * The countdown itself is deliberately not translated, so both languages read
- * the same.
- */
-const RESET_ICON = '$(clock)';
-
-function resetCell(resetAt: number | null | undefined, now: number): string {
-  if (resetAt == null) return '<td colspan="2"></td>';
-  return (
-    '<td class="t-muted" colspan="2" align="left" ' +
-    'style="white-space:nowrap;">' +
-    `${RESET_ICON} ${escapeHtml(formatCompactDuration(resetAt - now))}</td>`
-  );
 }
 
 function tokenPlanWindowLabel(cycle: 'monthly' | 'weekly', t: Translator): string {

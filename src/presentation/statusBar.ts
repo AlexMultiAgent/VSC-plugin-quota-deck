@@ -9,7 +9,6 @@ import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
-  formatCompactDuration,
   formatMoney,
   isSignInExpired,
   pickTightestWindow,
@@ -19,6 +18,7 @@ import {
 } from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
+import { resetCountdown } from './quotaWindow';
 
 export interface BalanceView {
   readonly currency: string;
@@ -97,17 +97,6 @@ function windowLabel(window: MiniMaxWindowView['window'], t: Translator): string
   return window === 'weekly'
     ? t('statusBar.window.weekly')
     : t('statusBar.window.fiveHour');
-}
-
-/**
- * The reset-countdown marker is the same theme icon the tooltip uses, so a
- * segment's clock glyph and its hover card mean the same thing. The countdown
- * itself is locale-neutral.
- */
-const RESET_ICON = '$(clock)';
-
-function resetCountdown(resetAt: number | null, now: number): string {
-  return resetAt === null ? '' : ` ${RESET_ICON} ${formatCompactDuration(resetAt - now)}`;
 }
 
 /** Both MiniMax windows, labelled so a 92% five-hour window cannot read as the weekly one. */
