@@ -453,6 +453,16 @@ The branch has three outcomes, in the order they are checked:
 The icon is `STATUS_ICON[quotaTone(tightest)]`, the same window the segment's colour comes from —
 an icon and a colour that disagree would say two different things about the same number.
 
+**The `5h` label stays, next to the countdown.** They look redundant and are not: the label is
+the window's *rule* — this pool runs five hours at a time — and the clock is its *state* — two
+hours and fifty-four minutes to refill. A rolling window's countdown never says how long the
+window is, so dropping the label would leave the segment stating the state and losing the rule.
+It would also leave the two percentages separated by `·` identified only by which one carries an
+icon, and the "5 hours" is what tells the reader that this is the short pool rather than the
+weekly one. The saving would be three characters; the cost is the rule. The status bar keeps the
+label, the hover card and the tree keep the spelled-out `5 小时`, and the same shape applies to
+GLM: `GL ✓ 5h 42% 🕐 1h20m · 周 88%`.
+
 **An unknown percentage is not a zero.** A window the server did not report a percentage for is
 **omitted** from the segment, exactly as MiniMax omits it; a genuinely exhausted window shows
 `0%`, exactly as MiniMax shows `周 0%`. The `—` placeholder belongs to a missing *balance*, not to
