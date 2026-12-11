@@ -38,30 +38,17 @@ The screenshots below use demo data.
 
 ## English
 
-### What's new in 0.4.21
+### What's new in 0.4.24
 
-0.4.21 is a release about **being findable** and about **not showing numbers the data cannot
-support**.
-
-- **The title carries the words you search for** — the Marketplace ranks by the extension's title,
-  and it used to lead with the brand name, which nobody searches for. The title now leads with the
-  three products and the category words (`MiniMax DeepSeek Qwen Quota Monitor & Usage Tracker`).
-- **The listing page speaks your language** — the Marketplace renders one README and does not
-  localize it, so the international traffic the English keywords bring used to land on a Chinese
-  page. This file is now one bilingual document, English first.
-- **The screenshots match their language** — the plan names are account data, so they follow the
-  account's language, and the editor behind them shows a source file instead of prose.
-- **The extension is discoverable inside the editor** — a walkthrough on the welcome page, a
-  "configure a provider" message in the Activity Bar tree while nothing is set up, and a right-click
-  menu on the status bar.
-- **A missing number is no longer a zero** — if MiniMax stops sending a usage field, the balance
-  used to read `¥0.00`; it now reads `—`. And if the plan response no longer names the coding plan,
-  the extension says so instead of showing the media allowance's numbers as if they were the coding
-  plan's.
-- **A cached snapshot expires** — a snapshot from a previous session used to be painted in green as
-  if it were live. It now reads as out of date while keeping the value.
-- **The dashboard's refresh button always refreshes** — a click during an in-flight refresh used to
-  do nothing, which reads as a broken button.
+- **The hover card says what the plugin does, not where the models come from.** Its header used to
+  read `QuotaDeck CN · [国产模型] · 国产大模型额度` — the brand already says "CN", so the same thing
+  appeared three times in forty pixels. The badge is gone and the heading is `LLM quota & balance`.
+- **Traditional Chinese** — `quotaDeck.language` accepts `zh-TW`, and `auto` picks it up from a
+  Traditional Chinese VS Code (Taiwan, Hong Kong, Macao, `zh-Hant`).
+- **A Settings button on the dashboard** — the action row now ends with a gear that opens this
+  extension's own settings page.
+- **The hover card is shorter** — the note about the unreachable credit balance lives in the
+  dashboard, which is where it belongs.
 
 ### One plugin, many providers
 
@@ -396,25 +383,15 @@ MIT
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
-## 0.4.21 更新内容
+## 0.4.24 更新内容
 
-0.4.21 这一版讲两件事：**能被搜到**，以及**不再显示数据撑不住的数字**。
-
-- **标题里带上了你真正会搜的词** — Marketplace 的排序主要由标题决定，而旧标题把自造品牌词放在
-  最前，那不是任何人会搜的词。新标题以三个产品名与品类词打头（`MiniMax DeepSeek Qwen Quota
-  Monitor & Usage Tracker`）。
-- **商店页面说你的语言** — Marketplace 只渲染一份 README 且不按语言切换，英文关键词带来的国际
-  流量此前落在中文页上。现在这个文件是中英同构的双语文档，英文在前。
-- **截图与它的语言一致了** — 套餐名属于账户数据，随账户自身的语言走；截图背景也从一段文章换成
-  一份源码。
-- **编辑器里能发现这个插件** — 欢迎页多了一份走查（Walkthrough），Activity Bar 树在未配置时给出
-  配置入口而不是一片空白，状态栏也多了右键菜单。
-- **缺失的数字不再是 0** — 若 MiniMax 不再返回某个用量字段，余额此前会显示成 `¥0.00`，现在显示
-  `—`。若套餐响应不再标出 coding plan，插件会说明情况，而不是把媒体额度的数字当成 coding plan
-  的显示。
-- **缓存会过期** — 上一个会话抓到的快照此前会以正绿色画出来，像是实时数据；现在它读作「已过期」，
-  数值仍然保留。
-- **仪表盘的刷新按钮一定会刷新** — 刷新进行中点击此前什么都不会发生，看起来就像按钮坏了。
+- **悬停卡片说明插件做什么，而不是模型来自哪里** — 标题行原本是
+  `QuotaDeck CN · [国产模型] · 国产大模型额度`，品牌名已经含 "CN"，同一件事在 40 像素里出现了
+  三次。徽章已删除，标题改为「大模型额度与余额」。
+- **繁体中文** — `quotaDeck.language` 接受 `zh-TW`，`auto` 会从繁体的 VS Code 显示语言
+  （台湾、香港、澳门、`zh-Hant`）自动选中。
+- **仪表盘新增设置按钮** — 动作行末尾的齿轮直接打开本插件的设置页。
+- **悬停卡片更紧凑** — 「积分余额需在控制台查看」的提示留在仪表盘，那才是它该在的地方。
 
 ## 一个插件，多家额度
 
