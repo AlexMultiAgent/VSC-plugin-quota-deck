@@ -354,6 +354,11 @@ rank this extension first for their phrase — but the English ones that only ec
 (`api key balance`, `coding plan`, `model studio`, `alibaba cloud`) ranked nowhere and were
 removed. Add a keyword only when a measurement shows the phrase finds us.
 
+A **mixed Chinese-and-Latin query loses its Chinese part**: `千问 api` returns REST-API testing
+tools and no quota extension at all, so `千问 api` as a keyword changed nothing. A pure Chinese
+phrase is indexed normally (`深度求索` took the extension from absent to a result). Match the
+script of the query you want to win, and do not spend a keyword slot on a mixed-script phrase.
+
 The Marketplace renders **one** README and does not localize it: the `Details` asset returns the
 same `README.md` whatever `Accept-Language` says, and `README.en.md` is never used there. That is
 why `README.md` is one bilingual file with the English half first — the English keywords bring
