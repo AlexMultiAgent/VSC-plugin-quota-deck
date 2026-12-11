@@ -470,7 +470,7 @@ git commit -m "refactor: extract the quota window rendering"
 **Interfaces:**
 
 - Consumes: `quotaWindowParts`, `quotaWindowRow`, `quotaWindowMeter`, `QuotaWindowView` from `./quotaWindow`.
-- Produces: `miniMaxQuotaWindows(snapshot, t)` in `src/providers/minimax/shape.ts` — no, it needs the translator, so it lives in `src/presentation/display.ts`… see the note below.
+- Produces: `miniMaxQuotaWindows(snapshot, t)` in `src/presentation/display.ts` — it needs the translator to build the labels, so it does not live in the provider module.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -543,15 +543,18 @@ function miniMaxWindowParts(
 }
 ```
 
-and delete the local `miniMaxWindows`, `windowLabel` and `tightestWindow` helpers if nothing else uses them. `tightestWindow` becomes:
+and delete the local `miniMaxWindows` and `windowLabel` helpers if nothing else uses them. `tightestWindow` needs the translator too, so its signature changes and both call sites pass it:
 
 ```ts
-function tightestWindow(snapshot: ProviderSnapshot | undefined): QuotaWindowView | undefined {
-  return pickTightestWindow(miniMaxQuotaWindows(snapshot, translatorFor('en-US')));
+function tightestWindow(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView | undefined {
+  return pickTightestWindow(miniMaxQuotaWindows(snapshot, t));
 }
 ```
 
-— no: `tightestWindow` needs the translator too. Change its signature to take `t: Translator` and pass it at both call sites (`segmentTone` and `renderStatusBarSegments`). `segmentTone` gains a `t` parameter.
+`segmentTone` gains a `t: Translator` parameter as well, and `renderStatusBarSegments` passes it.
 
 - [ ] **Step 5: Rewire the hover card**
 
@@ -673,16 +676,16 @@ function read(relative: string): string {
 }
 
 describe('the provider contract', () => {
-  it('names every provider in the overview dispatch', () => {
+  it('gives every provider an explicit branch in the overview dispatch', () => {
     const source = read('src/presentation/overview/model.ts');
     for (const id of PROVIDER_IDS) {
-      expect(source).toContain(`'${id}'`);
+      expect(source).toMatch(new RegExp(`id === '${id}'`));
     }
   });
 
-  it('has no catch-all branch in the overview dispatch', () => {
+  it('fails loudly for a provider without a branch', () => {
     const source = read('src/presentation/overview/model.ts');
-    expect(source).not.toMatch(/return qwenItem\(options\);\s*\}\);\s*\n\}/);
+    expect(source).toContain('no overview item for provider');
   });
 
   it('lists every provider in the manifest enums', () => {
@@ -695,21 +698,21 @@ describe('the provider contract', () => {
   it('gives every provider a display name', () => {
     const source = read('src/presentation/display.ts');
     for (const id of PROVIDER_IDS) {
-      expect(source).toContain(`'${id}':`);
+      expect(source).toMatch(new RegExp(`['"]?${id}['"]?:`));
     }
   });
 
   it('gives every provider a segment label', () => {
     const source = read('src/presentation/statusBar.ts');
     for (const id of PROVIDER_IDS) {
-      expect(source).toContain(`'${id}':`);
+      expect(source).toMatch(new RegExp(`['"]?${id}['"]?:`));
     }
   });
 
   it('gives every provider an accent', () => {
     const source = read('src/presentation/dashboard/viewModel.ts');
     for (const id of PROVIDER_IDS) {
-      expect(source).toContain(`'${id}':`);
+      expect(source).toMatch(new RegExp(`['"]?${id}['"]?:`));
     }
   });
 });
@@ -718,7 +721,8 @@ describe('the provider contract', () => {
 - [ ] **Step 2: Run the test to verify it fails**
 
 Run: `node scripts/run-vitest.mjs run scripts/provider-contract.test.ts`
-Expected: FAIL — the overview dispatch has no `'qwen'` literal in the `else` form the second assertion forbids, or the assertion regex matches the current source.
+Expected: FAIL — the overview dispatch has no explicit `id === 'deepseek'` branch and no
+`no overview item for provider` throw.
 
 - [ ] **Step 3: Remove the `else` fallthrough**
 
