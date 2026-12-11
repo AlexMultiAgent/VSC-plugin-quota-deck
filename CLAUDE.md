@@ -309,9 +309,13 @@ JSON side by side. It is excluded from the VSIX by
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
 `DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
 stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
-build if one appears. Its `language` input is `en-US | zh-CN` only — the extension's
-`ResolvedLanguage` has carried `zh-TW` since 0.4.22, and the MCP server's `LANGUAGES` list has not
-followed, so the MCP report has no Traditional Chinese yet. The bundle also records the extension
+build if one appears. Its `language` input names a bundle rather than a locale:
+`en-US | zh-CN | zh-TW`, the three bundles the extension ships, and a value that names no bundle
+is rejected with the accepted ones listed rather than falling back to English.
+`mcp/src/languages.ts` owns that list, and both the tool's schema and the CLI read it — the two
+copies it replaced are why the extension's `zh-TW` never reached the MCP. `zh-HK`, `zh-MO` and
+`zh-Hant` are not bundles: they are the display locales VS Code reports, and the extension's
+`resolveLanguage()` maps all of them to `zh-TW`. The bundle also records the extension
 release it was built from: `mcp/build.mjs` defines `__QUOTA_DECK_EXTENSION_VERSION__` from the root
 `package.json`, and `mcp/src/server.ts` exports it as `EXTENSION_VERSION`, so the two packages are
 never mistaken for the same build. The npm package is `quota-deck-mcp`, not on the registry yet:
