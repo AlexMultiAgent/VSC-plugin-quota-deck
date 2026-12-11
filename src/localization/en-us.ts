@@ -142,7 +142,7 @@ export const enUs: MessageBundle = {
   'dashboard.qwen.unsupportedDetail': 'Account balance and Token Plan quota are included. Model-level quota and consumption remain in the Qianwen AI / Model Studio console.',
   'tooltip.updated': '⟳',
   'tooltip.sourceBadge': 'Source',
-  'tooltip.region.domestic': 'Domestic',
+  'tooltip.region.domestic': 'China',
   'tooltip.region.international': 'International',
   'tooltip.unlimited': 'Unlimited',
   'tooltip.window.fiveHour': '5-hour',
