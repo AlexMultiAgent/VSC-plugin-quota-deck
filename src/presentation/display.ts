@@ -1,8 +1,11 @@
 import type { CapabilityState, ProviderId, ProviderSnapshot } from '../core/types';
 import { capabilityValue, clampPercent } from '../core/capability';
 import { zonedParts } from '../core/time';
+import type { MiniMaxPlan } from '../providers/minimax/shape';
+import { withAvailability } from '../providers/minimax/shape';
 import type { QwenTokenPlan } from '../providers/qwen/shape';
 import type { Translator } from '../localization';
+import type { QuotaWindowView } from './quotaWindow';
 
 /** Currencies shown first when the account holds more than one. */
 const CURRENCY_PRIORITY = ['CNY', 'USD', 'EUR'];
@@ -147,13 +150,20 @@ export function formatWeeklyAllowance(permille: number): string {
   return `${formatWeeklyTotal(permille)} · ${formatWeeklyBoost(permille)}`;
 }
 
-export interface QuotaWindowView {
+/**
+ * The minimum a window has to expose for the tightest-window comparison.
+ *
+ * The constraint is structural on purpose: a provider's own window shape and
+ * the shared `QuotaWindowView` both satisfy it, so the comparison works on
+ * either.
+ */
+export interface QuotaWindowLike {
   readonly remainingPercent: number | null;
   readonly unlimited: boolean;
 }
 
 /** The window with the least quota left, ignoring unlimited ones. */
-export function pickTightestWindow<T extends QuotaWindowView>(
+export function pickTightestWindow<T extends QuotaWindowLike>(
   windows: readonly T[],
 ): T | undefined {
   const candidates = windows.filter(
@@ -163,6 +173,36 @@ export function pickTightestWindow<T extends QuotaWindowView>(
   return candidates.reduce((tightest, window) =>
     (window.remainingPercent ?? 0) < (tightest.remainingPercent ?? 0) ? window : tightest,
   );
+}
+
+/**
+ * MiniMax's quota windows, as the shared view.
+ *
+ * The weekly window resets on a fixed calendar boundary, so it does not
+ * roll and carries no countdown in the status bar.
+ */
+export function miniMaxQuotaWindows(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView[] {
+  const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
+  if (plan === undefined) return [];
+  return withAvailability(plan).windows.map((window) => ({
+    key: window.window,
+    label:
+      window.window === 'weekly'
+        ? t('tooltip.window.weekly')
+        : t('tooltip.window.fiveHour'),
+    shortLabel:
+      window.window === 'weekly'
+        ? t('statusBar.window.weekly')
+        : t('statusBar.window.fiveHour'),
+    remainingPercent: window.remainingPercent,
+    unlimited: window.unlimited,
+    blocked: window.blocked,
+    resetAt: window.resetAt,
+    rolling: window.window !== 'weekly',
+  }));
 }
 
 /**

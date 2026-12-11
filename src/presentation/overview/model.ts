@@ -21,6 +21,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
+  miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
   quotaStateText,
@@ -31,6 +32,7 @@ import {
 } from '../display';
 import { pricingPeriodLongLabel } from '../labels';
 import { quotaTone, type QuotaTone } from '../quotaTone';
+import type { QuotaWindowView } from '../quotaWindow';
 
 export type OverviewState =
   | 'positive'
@@ -231,6 +233,56 @@ function providerItem(
   };
 }
 
+/**
+ * The tree's rows for a provider's quota windows.
+ *
+ * The tree keeps the absolute refill instant rather than a countdown: the
+ * countdown belongs to the surfaces that measure against the clock, and the
+ * tree says when the window refills.
+ */
+function quotaWindowChildren(
+  id: ProviderId,
+  windows: readonly QuotaWindowView[],
+  options: OverviewOptions,
+): OverviewItem[] {
+  return windows.flatMap((window) => {
+    const reset =
+      window.resetAt === null
+        ? undefined
+        : `${options.t('tooltip.resetAt')} ${instantLabel(window.resetAt, options.timeZone) ?? ''}`;
+    if (window.unlimited) {
+      return [{
+        id: `provider:${id}:window:${window.key}`,
+        label: window.label,
+        description: options.t('tooltip.unlimited'),
+        tooltip: detailTooltip(window.label, options.t('tooltip.unlimited'), reset),
+        state: 'positive' as const,
+        stateLabel: options.t('state.ok'),
+        action: null,
+        children: [],
+      }];
+    }
+    if (window.remainingPercent === null) return [];
+    const percent = Math.round(window.remainingPercent);
+    const used = Math.max(0, 100 - percent);
+    const quota = quotaRow(window.label, percent, options.warningThresholdPercent, options.t);
+    const detail =
+      `${options.t('tooltip.remaining')} ${percent}% · ` +
+      `${options.t('tooltip.used')} ${used}%` +
+      quotaStateLabel(window.blocked, window.remainingPercent, options.t);
+    return [{
+      id: `provider:${id}:window:${window.key}`,
+      label: window.label,
+      description: detail,
+      tooltip: detailTooltip(window.label, detail, reset),
+      state: quota.state,
+      stateLabel: quota.stateLabel,
+      action: null,
+      children: [],
+    }];
+  });
+}
+
 function miniMaxChildren(
   id: 'minimax-cn' | 'minimax-global',
   snapshot: ProviderSnapshot | undefined,
@@ -301,44 +353,9 @@ function miniMaxChildren(
     });
   }
 
-  for (const window of plan?.windows ?? []) {
-    const label = windowLabel(window.window, options.t);
-    const reset =
-      window.resetAt === null
-        ? undefined
-        : `${options.t('tooltip.resetAt')} ${instantLabel(window.resetAt, options.timeZone) ?? ''}`;
-    if (window.unlimited) {
-      children.push({
-        id: `provider:${id}:window:${window.window}`,
-        label,
-        description: options.t('tooltip.unlimited'),
-        tooltip: detailTooltip(label, options.t('tooltip.unlimited'), reset),
-        state: 'positive',
-        stateLabel: options.t('state.ok'),
-        action: null,
-        children: [],
-      });
-      continue;
-    }
-    if (window.remainingPercent === null) continue;
-    const percent = Math.round(window.remainingPercent);
-    const used = Math.max(0, 100 - percent);
-    const quota = quotaRow(label, percent, options.warningThresholdPercent, options.t);
-    const detail =
-      `${options.t('tooltip.remaining')} ${percent}% · ` +
-      `${options.t('tooltip.used')} ${used}%` +
-      quotaStateLabel(window.blocked, window.remainingPercent, options.t);
-    children.push({
-      id: `provider:${id}:window:${window.window}`,
-      label,
-      description: detail,
-      tooltip: detailTooltip(label, detail, reset),
-      state: quota.state,
-      stateLabel: quota.stateLabel,
-      action: null,
-      children: [],
-    });
-  }
+  children.push(
+    ...quotaWindowChildren(id, miniMaxQuotaWindows(snapshot, options.t), options),
+  );
 
   for (const model of plan?.models ?? []) {
     if (

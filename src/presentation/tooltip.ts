@@ -24,11 +24,12 @@ import {
   formatMoney,
   formatRemainingDays,
   formatWeeklyAllowance,
+  miniMaxQuotaWindows,
   providerDisplayName,
   staleStateMessage,
 } from './display';
 import { quotaTone } from './quotaTone';
-import { bar, quotaStateSuffix, quotaValue, resetCell } from './quotaWindow';
+import { bar, quotaStateSuffix, quotaValue, quotaWindowRow, resetCell } from './quotaWindow';
 
 const REGION: Record<ProviderId, MessageKey | ''> = {
   'minimax-cn': 'tooltip.region.domestic',
@@ -233,28 +234,9 @@ function providerRows(
       ...(miniMaxBalanceRow.length > 0 ? [miniMaxBalanceRow] : []),
       `<tr><td colspan="4">${escapeHtml(t('capability.minimax.plan'))}</td></tr>`,
     ];
-    for (const window of available.windows) {
-      const label =
-        window.window === 'weekly'
-          ? t('tooltip.window.weekly')
-          : t('tooltip.window.fiveHour');
-      if (window.unlimited) {
-        rows.push(
-          `<tr><td>${escapeHtml(label)}</td>` +
-          `<td>${escapeHtml(t('tooltip.unlimited'))}</td>` +
-          `${resetCell(window.resetAt, now)}</tr>`,
-        );
-        continue;
-      }
-      if (window.remainingPercent === null) continue;
-      const remaining = Math.round(window.remainingPercent);
-      rows.push(
-        `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(window.remainingPercent, quotaTone(window.remainingPercent, warningThresholdPercent))}` +
-        `${quotaValue(`${remaining}%`)}` +
-        `${quotaStateSuffix(window.blocked, window.remainingPercent, t)}</td>` +
-        `${resetCell(window.resetAt, now)}</tr>`,
-      );
+    for (const window of miniMaxQuotaWindows(snapshot, t)) {
+      const row = quotaWindowRow(window, t, warningThresholdPercent, now);
+      if (row !== '') rows.push(row);
     }
     for (const model of available.models ?? []) {
       if (

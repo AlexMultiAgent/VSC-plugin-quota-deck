@@ -4,6 +4,7 @@ import { __reset, state } from '../test/__mocks__/vscode';
 import type { ProviderId, ProviderSnapshot } from '../core/types';
 import { translatorFor } from '../localization';
 import { makeSnapshot } from '../test/helpers/snapshot';
+import { miniMaxQuotaWindows } from './display';
 import {
   formatBalance,
   renderStatusBarSegments,
@@ -365,6 +366,31 @@ describe('renderStatusBarText', () => {
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
     expect(text).toContain('5h 92%');
     expect(text).toContain('Week 37%');
+  });
+
+  it('renders the MiniMax windows through the shared parts', () => {
+    const snapshot = makeSnapshot('minimax-cn', {
+      'minimax.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            { window: 'fiveHour', remainingPercent: 92, resetAt: null, unlimited: false },
+            { window: 'weekly', remainingPercent: 37, resetAt: null, unlimited: false },
+          ],
+        },
+      },
+    });
+
+    const segments = renderStatusBarSegments({ 'minimax-cn': snapshot }, ['minimax-cn'], zh);
+
+    expect(segments[0]?.text).toContain('5h 92%');
+    expect(segments[0]?.text).toContain('周 37%');
+    // The segment is built from the shared window view, not from a second copy.
+    expect(miniMaxQuotaWindows(snapshot, zh).map((window) => window.shortLabel)).toEqual([
+      '5h',
+      '周',
+    ]);
   });
 
   it('renders the live five-hour and weekly percentages in Chinese', () => {

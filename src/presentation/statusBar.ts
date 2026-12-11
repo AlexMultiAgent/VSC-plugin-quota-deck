@@ -3,14 +3,13 @@ import type { Translator } from '../localization';
 import type { ProviderId, ProviderSnapshot, CapabilityState } from '../core/types';
 import type { MessageKey } from '../localization/messages';
 import { capabilityValue } from '../core/capability';
-import type { MiniMaxPlan } from '../providers/minimax/shape';
-import { withAvailability } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
   formatMoney,
   isSignInExpired,
+  miniMaxQuotaWindows,
   pickTightestWindow,
   qwenTokenPlanWindows,
   selectPrimaryCurrency,
@@ -18,7 +17,7 @@ import {
 } from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
-import { resetCountdown } from './quotaWindow';
+import { quotaWindowParts, type QuotaWindowView } from './quotaWindow';
 
 export interface BalanceView {
   readonly currency: string;
@@ -63,13 +62,6 @@ export function formatBalance(balance: BalanceView | undefined): string {
   return formatMoney(balance.amount, balance.currency);
 }
 
-type MiniMaxWindowView = MiniMaxPlan['windows'][number];
-
-function miniMaxWindows(snapshot: ProviderSnapshot | undefined): MiniMaxWindowView[] {
-  const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
-  return plan === undefined ? [] : withAvailability(plan).windows;
-}
-
 /**
  * The marker that says a segment's value is out of date, or an empty string
  * when it is current.
@@ -89,14 +81,11 @@ function staleMarker(
     : ` ${t('statusBar.stale')}`;
 }
 
-function tightestWindow(snapshot: ProviderSnapshot | undefined): MiniMaxWindowView | undefined {
-  return pickTightestWindow(miniMaxWindows(snapshot));
-}
-
-function windowLabel(window: MiniMaxWindowView['window'], t: Translator): string {
-  return window === 'weekly'
-    ? t('statusBar.window.weekly')
-    : t('statusBar.window.fiveHour');
+function tightestWindow(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView | undefined {
+  return pickTightestWindow(miniMaxQuotaWindows(snapshot, t));
 }
 
 /** Both MiniMax windows, labelled so a 92% five-hour window cannot read as the weekly one. */
@@ -105,20 +94,7 @@ function miniMaxWindowParts(
   t: Translator,
   now: number,
 ): string[] {
-  return miniMaxWindows(snapshot).flatMap((window) => {
-    const label = windowLabel(window.window, t);
-    // The weekly window resets on a fixed calendar boundary, so a countdown
-    // for it only widens the segment. The tooltip and the dashboard still
-    // show when the week refills.
-    const countdown = window.window === 'weekly' ? '' : resetCountdown(window.resetAt, now);
-    if (window.unlimited) return [`${label} ${t('tooltip.unlimited')}${countdown}`];
-    if (window.remainingPercent === null) return [];
-    // A window the empty weekly quota blocks is not spendable, so it has no
-    // place in a bar that answers "how much can I use right now". The weekly
-    // window carries the number that matters.
-    if (window.blocked) return [];
-    return [`${label} ${Math.round(window.remainingPercent)}%${countdown}`];
-  });
+  return quotaWindowParts(miniMaxQuotaWindows(snapshot, t), now, t);
 }
 
 function deepSeekBalance(snapshot: ProviderSnapshot | undefined): BalanceView | undefined {
@@ -183,6 +159,7 @@ function segmentTone(
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
   pricing: PricingState,
+  t: Translator,
 ): QuotaTone {
   if (id === 'deepseek') {
     const balance = snapshot?.capabilities['deepseek.balance'];
@@ -195,7 +172,8 @@ function segmentTone(
     // paints the same period orange.
     return pricing === 'peak' ? 'warning' : 'positive';
   }
-  const window = id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot);
+  const window =
+    id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot, t);
   if (window !== undefined && window.remainingPercent !== null) {
     return quotaTone(window.remainingPercent, warningThresholdPercent);
   }
@@ -286,7 +264,7 @@ export function renderStatusBarSegments(
       };
     }
 
-    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing);
+    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing, t);
 
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
@@ -342,7 +320,7 @@ export function renderStatusBarSegments(
       const state = unavailableState(snapshot, t);
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
-    const window = tightestWindow(snapshot);
+    const window = tightestWindow(snapshot, t);
     const icon =
       window === undefined || window.remainingPercent === null
         ? STATUS_ICON.positive

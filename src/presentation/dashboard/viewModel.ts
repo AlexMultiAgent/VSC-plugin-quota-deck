@@ -22,6 +22,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatWeeklyAllowance,
+  miniMaxQuotaWindows,
   providerDisplayName,
   selectPrimaryCurrency,
   staleStateLabel,
@@ -29,7 +30,7 @@ import {
 } from '../display';
 import { pricingPeriodLongLabel, rangeLabel } from '../labels';
 import { quotaTone } from '../quotaTone';
-import { meterStateLabel, resetLabel, type QuotaMeter } from '../quotaWindow';
+import { meterStateLabel, quotaWindowMeter, resetLabel, type QuotaMeter } from '../quotaWindow';
 
 export type { QuotaMeter };
 
@@ -145,13 +146,6 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
   deepseek: { light: '#2a78d6', dark: '#3987e5' },
   qwen: { light: '#eb6834', dark: '#d95926' },
 };
-
-type WindowView = MiniMaxPlan['windows'][number];
-
-function windows(snapshot: ProviderSnapshot | undefined): WindowView[] {
-  const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
-  return plan === undefined ? [] : withAvailability(plan).windows;
-}
 
 function mediaMeters(
   snapshot: ProviderSnapshot | undefined,
@@ -583,35 +577,9 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     const snapshot = snapshots[id];
     const state = health(snapshot);
     if (state === 'not-configured') return [];
-    const meters: QuotaMeter[] = windows(snapshot).map((window): QuotaMeter => {
-      const percent = window.unlimited ? null : window.remainingPercent;
-      const meterTone: QuotaMeter['tone'] = window.unlimited
-        ? 'positive'
-        : percent === null
-          ? 'muted'
-          : window.blocked
-            ? 'muted'
-            : quotaTone(percent, warningThresholdPercent);
-      return {
-        key: String(window.window),
-        label: window.window === 'weekly'
-          ? t('tooltip.window.weekly')
-          : t('tooltip.window.fiveHour'),
-        percent,
-        valueLabel: window.unlimited
-          ? t('tooltip.unlimited')
-          : percent === null
-            ? null
-            : `${Math.round(percent)}%` +
-              meterStateLabel(window.blocked, percent, t),
-        resetLabel:
-          window.resetAt === null
-            ? null
-            : resetLabel(window.resetAt, timeZone, now, t),
-        tone: meterTone,
-        unlimited: window.unlimited,
-      };
-    })
+    const meters: QuotaMeter[] = miniMaxQuotaWindows(snapshot, t).map((window) =>
+      quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
+    )
       .concat(mediaMeters(snapshot, warningThresholdPercent, timeZone, now, t))
       .concat(qwenTokenPlanMeters(snapshot, warningThresholdPercent, timeZone, now, t));
     const capabilityStates = snapshot === undefined
