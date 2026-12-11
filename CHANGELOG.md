@@ -1,6 +1,12 @@
 # Changelog
 
+Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
+
 ## 0.4.24 — 2026-12-11
+
+**English summary** — the hover card stopped naming the same thing three times (the brand already
+says "CN"); Traditional Chinese (`zh-TW`) joins the interface languages; the dashboard gained a
+Settings button; the hover card drops a note the dashboard already carries.
 
 - 悬停卡片不再重复三遍同一件事：标题行原本是「QuotaDeck CN · [国产模型] · 国产大模型额度」，而品牌名已经含 "CN"，徽章又说一遍，标题第三次 —— 40 像素里同一件事说了三遍。徽章已删除，标题改为「大模型额度与余额」/ `LLM quota & balance`。
 - 「国产」这一框架本身预设了「国产 vs 海外」的二分，那是中文用户内部的分类习惯；插件面向的是使用 MiniMax / DeepSeek / Qwen 的开发者，无论他们在哪里。现在标题描述的是**这个插件做什么**（额度与余额），而不是**这些模型来自哪个国家**；具体是哪三家，卡片里紧接着就列着。关键词表里的 `国产大模型` 等中文词不受影响 —— 关键词负责被搜到，界面文案负责被看懂，两者不必共用同一个框架。
