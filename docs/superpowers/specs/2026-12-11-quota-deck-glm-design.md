@@ -195,6 +195,11 @@ When `percentage` is absent, the share is computed from the counts:
 `remainingPercentSource` (`'field' | 'computed' | null`), mirroring MiniMax's window shape, so a
 snapshot can be inspected rather than trusted blindly.
 
+**The share is clamped to 0..100.** A server that reported `percentage: 140` would otherwise
+produce `remainingPercent: -40`, and the tooltip's value cell prints the number it is given
+without clamping — MiniMax clamps in its parser and Qwen clamps where it reads. GLM clamps in its
+parser, the same place, so every surface receives a share the bar can draw.
+
 ### 4.4 Missing numbers stay missing
 
 A missing `remaining`, `usage` or `percentage` is **unknown**, never zero. `requireNumber` throws
@@ -289,6 +294,12 @@ which is what §4.4 asks for.
 
 The parser writes the inverted share into `remainingPercent`, so the surfaces read it directly
 instead of inverting a second time.
+
+`GlmWindow` is the *parsed* shape and stays in the provider module; the shared `QuotaWindowView`
+of §6.1 is what the surfaces consume, and `glmQuotaWindows(snapshot, t)` converts between them.
+The conversion is where the two labels come from — `label` from `tooltip.window.*` and
+`shortLabel` from `statusBar.window.*` — and where `unlimited: false` and the `rolling` flag are
+set.
 
 ### 5.2 `provider.ts`
 
@@ -402,9 +413,20 @@ export interface QuotaWindowView {
 }
 ```
 
-`glmQuotaWindows(snapshot, t)` builds the GLM windows; `miniMaxQuotaWindows(snapshot, t)` builds
-MiniMax's. Both live in `display.ts` — no, in their own provider modules, so the shared module
-stays free of vendor types.
+`glmQuotaWindows(snapshot, t)` builds the GLM windows and `miniMaxQuotaWindows(snapshot, t)`
+builds MiniMax's. Each lives in its own provider module, so the shared module stays free of
+vendor types. GLM's windows carry `unlimited: false` — the Coding Plan has no unlimited concept —
+which is what lets them go straight into `pickTightestWindow`, the shared helper that already
+ignores unlimited windows and windows with an unknown percentage.
+
+Two rules the shared helpers must not break, both learned from the audit:
+
+- **`null` is never clamped.** `clampPercent(null)` returns `0`, so a helper that clamps what it
+  is given would render "unknown" as "exhausted". The helpers check for `null` first and the
+  clamp happens on a number that exists.
+- **The tightest-window comparison is over a chosen set.** `pickTightestWindow` treats every
+  window it is given alike, so the caller filters first: GLM's MCP allowance is not a share of a
+  credit pool and must not compete with the two credit windows for the tone.
 
 **`null` never becomes zero.** `clampPercent(null)` returns `0`, so a shared helper that clamps
 what it is given would render "unknown" as "exhausted". The shared helpers take the percentage
@@ -423,16 +445,28 @@ The branch has three outcomes, in the order they are checked:
 
 | State | Segment |
 | --- | --- |
-| the plan is readable | `GL $(icon) 5h 42% · 周 88%` |
+| the plan is readable | `GL $(check) 5h 42% · 周 88%` |
+| the plan is out of date | the same, plus the ` 过期` marker — via `staleMarker([snapshot.capabilities['glm.plan']], t)`, as every other provider does |
 | the capability is `unsupported` (no plan) | `GL $(circle-slash) 不支持` — via `unavailableState()`, the same wording every other unsupported capability uses |
 | the capability is `failed` | `GL $(error) 认证失败` — via `shortErrorLabel()`, so the segment carries a marker and the full reason stays in the tooltip and the tree |
 
-A GLM segment therefore never shows `0%`: an unreadable percentage is `—`, not a zero.
+The icon is `STATUS_ICON[quotaTone(tightest)]`, the same window the segment's colour comes from —
+an icon and a colour that disagree would say two different things about the same number.
+
+**An unknown percentage is not a zero.** A window the server did not report a percentage for is
+**omitted** from the segment, exactly as MiniMax omits it; a genuinely exhausted window shows
+`0%`, exactly as MiniMax shows `周 0%`. The `—` placeholder belongs to a missing *balance*, not to
+a missing percentage, and printing `0%` for an unknown would claim the account has nothing left.
+
+`SHORT_ERROR_LABEL` gains `'error.foreignKey.glm': 'statusBar.error.foreignKey'`, so a foreign
+key stored as GLM's shows the same `密钥不匹配` marker as the other three providers rather than
+falling back to the generic `state.failed`.
 
 **The segment cap moves from 3 to 4.** MiniMax's two ids already share one status-bar slot, so
 today four provider ids occupy exactly three slots. GLM adds a fourth family, and at the old cap
 one of the four would be pushed off the bar and shown as a `+1` badge. The `config.statusBarMode`
-descriptions in `package.nls*.json` say "at most three segments" and are updated with it.
+descriptions in `package.nls*.json` — two of the three, `config.statusBarMode.description` and
+`config.statusBarMode.all` — say "at most three segments" and are updated with it.
 
 ### 6.3 Hover card (`src/presentation/tooltip.ts`)
 
@@ -442,15 +476,32 @@ entries. `providerRows()` gains a GLM branch that renders, in this order:
 1. a **section header row** — `<tr><td colspan="4">capability.glm.plan</td></tr>` — because
    MiniMax emits one for its plan and Qwen emits `dashboard.qwen.tokenPlanSection` for its Token
    Plan; a card with two kinds of rows and no heading reads as one undifferentiated list,
-2. the **plan tier** row (`dashboard.glm.planTier`),
+2. the **plan** row (`dashboard.glm.planName`) — the label MiniMax and Qwen use for the
+   same kind of row,
 3. the 5-hour and weekly windows as the shared `quotaWindowRow()` — bar, percentage, state
    marker, and the **compact** countdown (`$(clock) 4m`), which is what `resetCell()` renders in
    every other provider's hover card,
 4. the **monthly MCP allowance** row, with its call counts instead of a percentage, because it is
    a different quantity.
 
+The two credit windows carry the shared `quotaStateSuffix(false, percent, t)` marker, so a window
+at `0%` reads `已用尽` rather than showing a bare `0%`. The `blocked` argument is always `false`
+(§4.5), so `受每周额度限制` never appears for GLM.
+
+The MCP row is **not** a quota bar: the bar and the state marker are both percentage-shaped, and a
+share of tool calls is neither. The row is the label, the counts as the value
+(`quotaValue('120/500')`, with `tooltip.times` for the unit), and the reset cell — no track, no
+percentage, no state marker.
+
 The weekly window's countdown appears here even though the status bar omits it: the hover card is
 wide, and every other provider shows the refill instant for every window.
+
+**A provider whose only capability is unsupported still gets a card.** `hasUsableConfiguration()`
+currently drops a provider whose capabilities are all `unconfigured` or `unsupported`, so a GLM
+account without a Coding Plan would have no hover card at all while its status bar segment read
+`GL ⊘ 不支持`. The card has to agree with the segment. The filter therefore admits a provider
+that has an `unsupported` capability — which changes no existing provider, because none of them
+ever reports `unsupported` — and the card's existing fallback row renders `state.unsupported`.
 
 **The counts are not money.** A GLM window's `usage` / `remaining` are plan credits for the credit
 pools and tool calls for the MCP allowance — never a currency amount. They are rendered without a
@@ -484,8 +535,8 @@ The third window needs its own label: the tree's `windowLabel()` maps everything
 `weekly` to `5 小时`, so the MCP allowance would be labelled "5 小时". GLM uses its own label
 function, and the monthly MCP row is labelled `dashboard.glm.mcpQuota`.
 
-A **plan-tier child** (`dashboard.glm.planTier`) is added, because Qwen's tree shows the tier and
-GLM's tier is otherwise only in the dashboard.
+A **plan child** (`dashboard.glm.planName`) is added, because Qwen's tree shows the plan and
+GLM's plan would otherwise be only in the dashboard.
 
 ### 6.5 Dashboard (`src/presentation/dashboard/viewModel.ts`)
 
@@ -616,8 +667,8 @@ complete list:
 | --- | --- | --- | --- |
 | `statusBar.segment.glm` | `GL` | `GL` | `GL` |
 | `capability.glm.plan` | `GLM Coding Plan quota` | `GLM Coding Plan 额度` | `GLM Coding Plan 額度` |
-| `dashboard.glm.planTier` | `Plan tier` | `套餐等级` | `套餐等級` |
-| `dashboard.glm.mcpQuota` | `MCP tool allowance (monthly)` | `MCP 工具额度（每月）` | `MCP 工具額度（每月）` |
+| `dashboard.glm.planName` | `Plan` | `套餐` | `套餐` |
+| `dashboard.glm.mcpQuota` | `MCP tool allowance` | `MCP 工具额度` | `MCP 工具額度` |
 | `dashboard.glm.balanceConsoleOnly` | `The pay-as-you-go balance is available in the Zhipu console only.` | `按量付费余额需在智谱开放平台查看。` | `按量付費餘額需在智譜開放平台查看。` |
 | `credentials.glm.apiKey` | `GLM — API key` | `GLM — API 密钥` | `GLM — API 密鑰` |
 | `credentials.glm.apiKeyPlaceholder` | `Paste the full API key (required, id.secret)` | `粘贴完整 API Key（必填，格式为 id.secret）` | `貼上完整 API Key（必填，格式為 id.secret）` |
