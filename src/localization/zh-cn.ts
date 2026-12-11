@@ -21,8 +21,7 @@ export const zhCn: MessageBundle = {
   'statusBar.error.foreignKey': '密钥不匹配',
   'statusBar.window.fiveHour': '5h',
   'statusBar.window.weekly': '周',
-  'statusBar.tooltip.header': '国产大模型额度',
-  'statusBar.tooltip.badge': '国产模型',
+  'statusBar.tooltip.header': '大模型额度与余额',
   'statusBar.tooltip.footer': '点击在仪表盘中查看更多分析',
   'error.auth': '认证失败，请重新配置凭据。',
   'error.rateLimit': '请求过于频繁，已暂停自动刷新。',
@@ -197,6 +196,6 @@ export const zhCn: MessageBundle = {
   'timeZone.auto': '跟随系统时区',
   'timeZone.system': '系统时区',
   'timeZone.current': '当前设置',
-  'command.showHelp.message': 'QuotaDeck CN — 国产大模型额度监控。点击状态栏图标打开仪表盘。如果 QuotaDeck 帮到了你，欢迎在 GitHub 点个 Star，这对我们意义重大。',
+  'command.showHelp.message': 'QuotaDeck CN — MiniMax、DeepSeek 与 Qwen 的大模型额度与余额监控。点击状态栏图标打开仪表盘。如果 QuotaDeck 帮到了你，欢迎在 GitHub 点个 Star，这对我们意义重大。',
   'command.showHelp.star': '在 GitHub 点个 Star',
 };

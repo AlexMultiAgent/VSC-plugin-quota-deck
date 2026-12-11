@@ -26,8 +26,7 @@ export const zhTw: MessageBundle = {
   'statusBar.error.foreignKey': '金鑰不符',
   'statusBar.window.fiveHour': '5h',
   'statusBar.window.weekly': '週',
-  'statusBar.tooltip.header': '國產大模型額度',
-  'statusBar.tooltip.badge': '國產模型',
+  'statusBar.tooltip.header': '大模型額度與餘額',
   'statusBar.tooltip.footer': '點擊在儀表板中查看更多分析',
   'error.auth': '驗證失敗，請重新設定憑證。',
   'error.rateLimit': '請求過於頻繁，已暫停自動重新整理。',
@@ -202,6 +201,6 @@ export const zhTw: MessageBundle = {
   'timeZone.auto': '跟隨系統時區',
   'timeZone.system': '系統時區',
   'timeZone.current': '目前設定',
-  'command.showHelp.message': 'QuotaDeck CN — 國產大模型額度監控。點擊狀態列圖示開啟儀表板。如果 QuotaDeck 幫到了你，歡迎在 GitHub 按個 Star，這對我們意義重大。',
+  'command.showHelp.message': 'QuotaDeck CN — MiniMax、DeepSeek 與 Qwen 的大模型額度與餘額監控。點擊狀態列圖示開啟儀表板。如果 QuotaDeck 幫到了你，歡迎在 GitHub 按個 Star，這對我們意義重大。',
   'command.showHelp.star': '在 GitHub 按個 Star',
 };

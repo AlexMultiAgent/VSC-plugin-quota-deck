@@ -422,9 +422,8 @@ function providerRows(
         '<td></td><td></td></tr>',
       );
     }
-    rows.push(
-      `<tr><td colspan="4" class="t-muted">${escapeHtml(t('dashboard.minimax.creditsConsoleOnly'))}</td></tr>`,
-    );
+    // The credit balance is unreachable with an API key, and the dashboard
+    // says so. Repeating it here only lengthened the hover card.
     if (rows.length > 0) return rows.join('') + stateRows(id, snapshot, t);
   }
   if (miniMaxBalanceRow.length > 0) return miniMaxBalanceRow + stateRows(id, snapshot, t);
@@ -508,13 +507,9 @@ export function renderTooltip(
     '<div class="t-root">' +
     '<div class="t-header">' +
     // A hover honours inline `style` attributes and nothing else, so the
-    // header carries its own typography. Without it the brand, the badge and
-    // the heading run together as one run of plain text.
+    // header carries its own typography. Without it the brand and the heading
+    // run together as one run of plain text.
     '<span class="t-brand" style="font-weight:600;">QuotaDeck CN</span>' +
-    `<span class="t-badge" style="border:1px solid var(--vscode-widget-border, ` +
-    `var(--vscode-descriptionForeground, #666));border-radius:3px;padding:0 4px;` +
-    `margin-left:6px;font-size:0.85em;opacity:0.85;">` +
-    `${escapeHtml(t('statusBar.tooltip.badge'))}</span>` +
     `<span class="t-muted" style="margin-left:6px;">` +
     `${escapeHtml(t('statusBar.tooltip.header'))}</span></div>` +
     '<hr class="t-header-separator" style="border:0;border-top:1px solid ' +

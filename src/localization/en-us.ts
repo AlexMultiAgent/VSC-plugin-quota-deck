@@ -22,8 +22,7 @@ export const enUs: MessageBundle = {
   'statusBar.error.foreignKey': 'Wrong key',
   'statusBar.window.fiveHour': '5h',
   'statusBar.window.weekly': 'Week',
-  'statusBar.tooltip.header': 'Chinese LLM quota',
-  'statusBar.tooltip.badge': 'CN MODELS',
+  'statusBar.tooltip.header': 'LLM quota & balance',
   'statusBar.tooltip.footer': 'Click to open the dashboard for deeper analysis',
   'error.auth': 'Authentication failed. Reconfigure your credentials.',
   'error.rateLimit': 'Rate limited. Automatic refresh is paused.',
@@ -199,6 +198,6 @@ export const enUs: MessageBundle = {
   'timeZone.auto': 'Follow the system time zone',
   'timeZone.system': 'System time zone',
   'timeZone.current': 'Current setting',
-  'command.showHelp.message': 'QuotaDeck CN — Chinese LLM quota monitoring. Click the status bar icon to open the dashboard. If QuotaDeck has helped you, please star it on GitHub — it means a lot to us.',
+  'command.showHelp.message': 'QuotaDeck CN — LLM quota & balance monitoring for MiniMax, DeepSeek and Qwen. Click the status bar icon to open the dashboard. If QuotaDeck has helped you, please star it on GitHub — it means a lot to us.',
   'command.showHelp.star': 'Star on GitHub',
 };

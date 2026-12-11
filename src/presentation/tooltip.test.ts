@@ -9,10 +9,16 @@ const t = translatorFor('en-US');
 const zh = translatorFor('zh-CN');
 
 describe('renderTooltip', () => {
-  it('shows the brand header and badge', () => {
+  it('shows the brand header', () => {
     const html = renderTooltip({}, [], t);
     expect(html).toContain('QuotaDeck CN');
-    expect(html).toContain('CN MODELS');
+    expect(html).toContain('LLM quota &amp; balance');
+    // The header carried a badge naming the same thing twice over: the brand
+    // already says "CN" and the heading said "Chinese LLM". A developer
+    // outside China has no country axis to place the models on, so the card
+    // names the providers instead.
+    expect(html).not.toContain('CN MODELS');
+    expect(html).not.toContain('Chinese LLM');
   });
 
   it('lists providers in the given order', () => {
@@ -1176,7 +1182,9 @@ describe('renderTooltip', () => {
     expect(html).toContain('Video');
     expect(html).not.toContain('6,850');
     expect(html).toContain('2027-06-30');
-    expect(html).toContain('Credit balance is available in the MiniMax console.');
+    // The dashboard carries the note about the unreachable credit balance;
+    // the hover card does not repeat it.
+    expect(html).not.toContain('Credit balance is available in the MiniMax console.');
     expect(html).not.toContain('<td>Credits</td>');
   });
 
@@ -1203,7 +1211,7 @@ describe('renderTooltip', () => {
 
     expect(html).toContain('2027-07-06 00:00');
     expect(html).not.toContain('2027-07-05');
-    expect(html).toContain('积分余额需在 MiniMax 控制台查看');
+    expect(html).not.toContain('积分余额需在 MiniMax 控制台查看');
     expect(html).not.toContain('<td>积分</td>');
   });
 });
