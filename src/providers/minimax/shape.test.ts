@@ -502,7 +502,7 @@ describe('readMiniMaxTokenUsage', () => {
     const usage = readMiniMaxTokenUsage(
       fixture.response,
       'last30',
-      Date.parse('2026-11-18T16:57:05.798Z'),
+      Date.parse('2026-12-11T00:42:32.351Z'),
     );
 
     // Every captured record is a purchase, so the range holds no usage.
@@ -512,5 +512,39 @@ describe('readMiniMaxTokenUsage', () => {
       cash: 0,
       hasUsageRecords: false,
     });
+  });
+
+  it('keeps the captured consume_token as a number, not a redacted credential', () => {
+    // The sanitizer once matched `consume_token` on its name and replaced the
+    // count with `<redacted>`, which left the fixture unable to prove how the
+    // count is parsed. The field is a measurement, not a credential, and the
+    // captured value has to survive sanitization as a number string.
+    const fixture = loadFixture('minimax-cn', 'minimax.tokenUsage', 'standard') as {
+      response: {
+        charge_records: Array<{ consume_token: unknown }>;
+        consume_token_sum: unknown;
+      };
+    };
+
+    expect(fixture.response.charge_records.length).toBeGreaterThan(0);
+    for (const record of fixture.response.charge_records) {
+      expect(record.consume_token).not.toBe('<redacted>');
+      expect(Number.isFinite(Number(record.consume_token))).toBe(true);
+    }
+    expect(fixture.response.consume_token_sum).not.toBe('<redacted>');
+  });
+
+  it('still redacts the captured credential names next to the count', () => {
+    // The exclusion is by exact field name: `api_token_name` and `api_key_id`
+    // are credentials and stay redacted, so loosening the count rule did not
+    // loosen the credential rule.
+    const fixture = loadFixture('minimax-cn', 'minimax.tokenUsage', 'standard') as {
+      response: { charge_records: Array<{ api_token_name: unknown; api_key_id: unknown }> };
+    };
+
+    for (const record of fixture.response.charge_records) {
+      expect(record.api_token_name).toBe('<redacted>');
+      expect(record.api_key_id).toBe('<redacted>');
+    }
   });
 });

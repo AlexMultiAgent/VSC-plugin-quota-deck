@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-18T16:57:05.798Z",
+  "capturedAt": "2026-12-11T00:42:32.351Z",
   "provider": "minimax-cn",
   "capability": "minimax.tokenUsage",
   "case": "standard",
@@ -12,7 +12,7 @@
       {
         "method": "openplatform_purchase",
         "consume_cash": "0.00",
-        "consume_token": "<redacted>",
+        "consume_token": "0",
         "created_at": 1794848400,
         "status": "SUCCESS",
         "model": "token_credit",
@@ -29,7 +29,7 @@
       {
         "method": "openplatform_purchase",
         "consume_cash": "0.00",
-        "consume_token": "<redacted>",
+        "consume_token": "0",
         "created_at": 1794819600,
         "status": "SUCCESS",
         "model": "token_credit",
@@ -46,7 +46,7 @@
       {
         "method": "code_plan_purchase",
         "consume_cash": "0.00",
-        "consume_token": "<redacted>",
+        "consume_token": "0",
         "created_at": 1783314000,
         "status": "SUCCESS",
         "model": "subscribe",
@@ -63,7 +63,7 @@
     ],
     "total_cnt": 3,
     "consume_cash_sum": "0.00",
-    "consume_token_sum": "<redacted>",
+    "consume_token_sum": "0",
     "consume_cash_after_voucher_sum": "0.00",
     "base_resp": {
       "status_code": 0,

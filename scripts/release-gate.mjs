@@ -43,7 +43,21 @@ const PACKAGE_AFFECTING = [
   /^\.vscodeignore$/,
 ];
 
+/**
+ * Test artifacts under `src/` that cannot change the built bundles.
+ *
+ * Only `src/extension.ts` and the webview entry reach esbuild, so a test file
+ * or a captured fixture leaves the VSIX byte-identical even though it lives
+ * under `src/`. Without this exclusion a fixture refresh demands a version
+ * bump for a change the Marketplace never sees.
+ */
+const TEST_ARTIFACTS = [
+  /^src\/.*\.test\.ts$/,
+  /^src\/test\//,
+];
+
 export function shipsInVsix(file) {
+  if (TEST_ARTIFACTS.some((pattern) => pattern.test(file))) return false;
   return PACKAGE_AFFECTING.some((pattern) => pattern.test(file));
 }
 

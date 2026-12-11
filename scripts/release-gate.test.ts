@@ -120,4 +120,14 @@ describe('shipsInVsix', () => {
     expect(shipsInVsix('scripts/release-gate.mjs')).toBe(false);
     expect(shipsInVsix('tsconfig.json')).toBe(false);
   });
+
+  it('treats tests and fixtures under src as not shipping', () => {
+    // Only `src/extension.ts` and the webview entry reach esbuild, so these
+    // cannot change the built bundle. A captured fixture refresh must not
+    // demand a version bump for a change the Marketplace never sees.
+    expect(shipsInVsix('src/presentation/statusBar.test.ts')).toBe(false);
+    expect(shipsInVsix('src/test/fixtures/minimax-cn/tokenUsage/standard.json')).toBe(false);
+    expect(shipsInVsix('src/test/__mocks__/vscode.ts')).toBe(false);
+    expect(shipsInVsix('src/test/helpers/snapshot.ts')).toBe(false);
+  });
 });
