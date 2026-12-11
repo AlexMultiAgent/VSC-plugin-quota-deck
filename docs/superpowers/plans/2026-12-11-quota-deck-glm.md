@@ -2870,14 +2870,31 @@ unzip -l quota-deck-0.4.25.vsix | grep -E "tmp/|tmp-|tmp\." && echo "FAIL: scrat
 
 Expected: `OK` — no scratch file from `tmp/` is in the VSIX.
 
-- [ ] **Step 5: Report and wait**
+- [ ] **Step 5: Report, then push and publish**
 
-Report the state and the evidence — the test count, the gate results, the VSIX name and size — and
-**stop**. The push, the tag and the Marketplace publish are a separate, outward-facing action and
-need the user's go-ahead first.
+The user authorised the whole outward-facing sequence up front: once every task is done, commit,
+push and publish — do not stop for another go-ahead.
 
 ```bash
 git log --oneline origin/main..HEAD
 git status --short
+git push git@github.com:AlexMultiAgent/VSC-plugin-quota-deck.git main
+git push git@github.com:AlexMultiAgent/VSC-plugin-quota-deck.git refs/tags/v0.4.25
 ```
+
+The tag push runs `.github/workflows/publish.yml`, which publishes the VSIX to the Marketplace
+through Trusted Publishing (`npx @vscode/vsce@4.1.1 publish --oidc`, no PAT) and to Open VSX with
+the namespace-scoped `OVSX_PAT` secret. Confirm with `gh run list --workflow=publish.yml` and
+`gh run watch <id> --exit-status`; `api.github.com` stays reachable here even though git over
+HTTPS to `github.com:443` does not.
+
+**The MCP package cannot be published today.** npm's 72-hour read-only hold lifts around
+2026-12-13, and the first version has to be published by hand — npm only lets a trusted publisher
+be configured for a package that already exists on the registry. Prepare the MCP version bump and
+the `mcp-v*` tag, but do not attempt the publish until the hold lifts, and never satisfy npm's
+one-time password with a recovery code: npm reads that as an account-takeover signal and puts the
+account into a 72-hour read-only hold of its own.
+
+Report the state and the evidence — the test count, the gate results, the VSIX name and size, the
+publish run's outcome — and name what remains blocked and why.
 
