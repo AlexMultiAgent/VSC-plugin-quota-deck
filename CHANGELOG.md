@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.21 — 2026-12-11
+
+- 标题改成产品名与品类词前置：Marketplace 的搜索排序主要由标题决定，实测同一查询词下「标题里含有该短语」的扩展整体排在前面，与安装量无关（安装量只有 2 次的同类扩展排在 9 次的我们前面）。原标题把自造品牌词放在最前，牺牲了最贵的曝光位；新标题为「MiniMax DeepSeek Qwen Quota Monitor & Usage Tracker — QuotaDeck CN」，三个产品名开头保住品牌词检索，「Quota Monitor」与「Usage Tracker」两段连续短语覆盖两个品类词。
+- 简介补上 `usage` / `tracker` / `balance` 三个高频词：竞品的简介几乎都含这三个词，而我们的简介一个都没有。关键词表从「泛用词」换成「竞品正在赢的长尾词」，并删掉 4 个实测无用的词（`api key balance`、`coding plan`、`model studio`、`alibaba cloud`——对应的查询我们全部跌出前 200 名）。中文关键词（额度监控、国产大模型、千问、百炼、余额监控）实测稳居第一，未作改动。
+- 商店首页改为中英同构的双语单文件：Marketplace 只渲染 `README.md` 且不按语言切换（`Accept-Language` 传英文或中文返回的都是同一份），英文关键词带来的国际流量此前全部落在中文页上。现在英文在前、中文在后，首屏补上「谁适合用」与竞品对比表。
+- 三张英文截图里的中文消失：套餐名（`TokenPlanMax-年度会员`）改为按语言取值——套餐名是账户数据，随账户自身的语言走；编辑器背景从 README 源码换成一段源码文件，不再是一篇中英混排的文章。
+- 新增 VS Code 原生发现入口：`contributes.walkthroughs`（出现在欢迎页的「Walkthroughs」）、`contributes.viewsWelcome`（Activity Bar 树未配置时不再是一片空白，而是给出配置入口）、`contributes.menus.statusBar`（可直接右键状态栏刷新）。此前插件除了状态栏那一条，没有任何入口能被新装用户发现。
+- 命令标题补上检索词：`Open Dashboard` 一类的通用名改成了 `Open Quota Dashboard`、`Configure MiniMax Quota (Token Plan Key)` 等，用户在命令面板搜「额度」「余额」「minimax」现在能找到本插件。
+- 清单新增 `sponsor`（商店详情页的赞助按钮）、`capabilities.untrustedWorkspaces`（扩展要读 Secret Storage 并访问厂商接口，不受信任的工作区里理应停用）、`extensionKind: ["workspace"]`；新增 `SUPPORT.md`，商店会自动渲染「Report issues on GitHub」链接。
+- MiniMax 用量聚合不再把缺失的数字当成 0：服务端若改了 `consume_token` / `consume_cash` 的名字或类型，此前余额会静默显示 ¥0.00 / 0 tokens，而界面照常渲染那个格子。现在缺失即为「未知」（`null`），界面显示 `—`。金额尤其不能被当成 0。
+- MiniMax 套餐找不到 `general` 行时不再拿别的模型冒充：契约规定 `general` 是 coding plan、`video` 是媒体额度，此前找不到 `general` 就回退到第一行，于是视频额度的计数会以「看起来完全正常」的数字显示成 coding plan 的额度。现在按契约漂移报错，界面显示失败原因。
+- 缓存快照按时间过期：此前缓存没有任何时效规则，几周前抓的数据在启动时以正绿色画进状态栏，与刚抓的数值完全一样。现在超过时效的快照读出即为「已过期」，但数值仍然保留。
+- 仪表盘的「立即刷新」不再被吞掉：手动刷新在飞行途中时，强制刷新会直接返回旧的那次，点击看起来像坏掉的按钮。
+- 状态栏不再把未配置或过期的服务商涂成绿色：此前会出现一个绿色段落配一个灰色「未配置」图标，自相矛盾，而绿色在传达「一切正常」。
+- 千问的剩余百分比在四个界面上现在一致：仪表盘与悬停详情夹在 0–100 之间，状态栏与 Activity Bar 不夹，缓存里存着越界值时会显示 0–100 之外的百分比。
+- HTTP 响应体加了大小上限；重试退避的等待现在响应取消（此前中止请求仍要干等最多 3 秒）。
+- `capabilityValue` 加了运行时校验，不再把任意形状的缓存数据直接断言成目标类型——它是缓存数据进入界面的唯一入口。
+- 发布流水线：CI 现在跑 release gate 与 `vsce package`（此前只有打 tag 时才跑，PR 阶段是绿的、打 tag 才炸）；Open VSX 的令牌不再出现在命令行参数里（改为只走环境变量），并支持 Open VSX 的 OIDC 免密发布（`ovsx` ≥ 1.4.0 已支持，此前文档写「Open VSX 没有 OIDC 交换」已过时）；MCP 包的依赖树纳入 `npm audit`；MCP 的版本联动检查补上了实际被打进包的 `src/presentation/**`。
+- 仓库治理：新增 `CODEOWNERS` 与 `FUNDING.yml`，开启私密漏洞上报（`SECURITY.md` 一直承诺这条通道，实际并未开启）。
+- 文档：CLAUDE.md 修正三处与代码不符的描述（重置倒计时并不存在于 Activity Bar 树、DeepSeek 的 `usage.ts`/`aggregate.ts` 已不在生产链路上、状态栏错误短标签实为 9 个而非 7 个），并新增「Marketplace 可发现性」一节记录搜索排序的实测结论。
+
 ## 0.4.20 — 2026-12-10
 
 - 状态栏的「峰时」不再显示为绿色：DeepSeek 高峰时段每 token 更贵，绿色等于在最贵的时刻告诉你「一切正常」。峰时段整段改用橙色（warning），闲时段保持绿色，与悬浮详情里已有的橙色时段标签一致。
