@@ -10,17 +10,8 @@ VS Code extension and never proxies model requests.
 
 ## Install
 
-```bash
-npm install -g quota-deck-mcp
-```
-
-Or run it without installing:
-
-```bash
-npx -y quota-deck-mcp
-```
-
-From a clone of this repository:
+> The npm package is not on the registry yet — the first release is still pending, so
+> `npm install` and `npx` fail with `E404` today. Build it from a clone meanwhile:
 
 ```bash
 npm --prefix mcp install
@@ -28,10 +19,22 @@ npm --prefix mcp run build
 node mcp/dist/index.js
 ```
 
+Once it is published, the package installs on its own:
+
+```bash
+npm install -g quota-deck-mcp
+```
+
+or runs without installing:
+
+```bash
+npx -y quota-deck-mcp
+```
+
 The server speaks MCP over stdio. Without credentials every provider is reported as
 `not-configured`; a missing value is never shown as `0`.
 
-The package has its own version line — it is published and installed
+The package has its own version line — it is released and installed
 independently of the VS Code extension. It bundles the extension's provider and
 core sources, so it also records which extension release it was built from;
 `quota-deck-mcp --help` prints it.
@@ -112,6 +115,13 @@ npm publish --registry=https://registry.npmjs.org
 
 The `prepublishOnly` script builds `dist/` before publishing, and the published tarball carries
 only `dist/index.js`, this README and the LICENSE.
+
+The first version is published by hand, because npm only allows a trusted publisher to be
+configured for a package that already exists on the registry; later versions are published by the
+`mcp-v*` tag instead. Name the registry explicitly — a mirrored default registry publishes to the
+mirror, not to npmjs.org. The account has 2FA enabled: satisfy it with the browser ceremony npm
+prints (`https://www.npmjs.com/auth/cli/…`), never with a recovery code, which npm reads as an
+account-takeover signal.
 
 ## Development
 

@@ -326,6 +326,11 @@ trusted publisher can be configured (see Gotchas). The published tarball carries
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
 
+`mcp/README.md` carries the same "not on the registry yet" note as the root READMEs, because it is
+the package's own landing page: `npm install -g quota-deck-mcp` and `npx -y quota-deck-mcp` fail
+with `E404` until the first version is on the registry. That note has to be removed in the same
+change that publishes it.
+
 The MCP package has its own version line and its own tag prefix: `mcp-v<version>` publishes
 `quota-deck-mcp@<version>`, and the tag must equal the version in `mcp/package.json` (the workflow
 rejects a mismatch), while the extension's `v*` tags stay the VSIX's business. Its publishes go
