@@ -10,6 +10,8 @@ available.
 - [DeepSeek](deepseek.md): balance verified; detailed usage and billing stay on the official website.
 - [Qwen / Model Studio](qwen.md): account balance and personal Token Plan quota integrated through one Qianwen sign-in; public usage APIs remain candidates
   and `bl quota show` recorded as stronger candidate sources.
+- [Adding a provider](provider-integration.md): the checklist every provider
+  follows, in the order the type system forces.
 
 Fixtures under `src/test/fixtures/` are sanitized, anonymized, and guarded
 against credential-shaped values and non-zero financial values. Re-run
