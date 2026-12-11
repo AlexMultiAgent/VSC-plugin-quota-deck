@@ -4,6 +4,7 @@ import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { PROVIDER_IDS, type ProviderId } from '../../src/core/types';
 import type { ResolvedLanguage } from '../../src/localization';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
+import { languageSchema } from './languages';
 
 export const SERVER_NAME = 'quota-deck-mcp';
 export const SERVER_VERSION = '0.1.0';
@@ -17,7 +18,21 @@ declare const __QUOTA_DECK_EXTENSION_VERSION__: string;
 
 export const EXTENSION_VERSION = __QUOTA_DECK_EXTENSION_VERSION__;
 
-const LANGUAGES = ['en-US', 'zh-CN'] as const;
+/**
+ * The tool's input schema, exported so the accepted values can be tested
+ * against the schema the tool is actually registered with.
+ */
+export const TOOL_INPUT_SCHEMA = {
+  provider: z
+    .enum(PROVIDER_IDS)
+    .optional()
+    .describe('Limit the report to one provider.'),
+  range: z
+    .enum(RANGE_IDS)
+    .optional()
+    .describe('MiniMax usage range; defaults to last7.'),
+  language: languageSchema.optional().describe('Report label language; defaults to en-US.'),
+};
 
 export function createServer(): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
@@ -32,20 +47,7 @@ export function createServer(): McpServer {
         'MINIMAX_GLOBAL_TOKEN_PLAN, DEEPSEEK_API_KEY, QWEN_MANAGEMENT_TOKEN); this tool never ' +
         'accepts or returns secrets. A provider without a configured credential is reported as ' +
         'not-configured instead of a zero value.',
-      inputSchema: {
-        provider: z
-          .enum(PROVIDER_IDS)
-          .optional()
-          .describe('Limit the report to one provider.'),
-        range: z
-          .enum(RANGE_IDS)
-          .optional()
-          .describe('MiniMax usage range; defaults to last7.'),
-        language: z
-          .enum(LANGUAGES)
-          .optional()
-          .describe('Report label language; defaults to en-US.'),
-      },
+      inputSchema: TOOL_INPUT_SCHEMA,
     },
     async ({ provider, range, language }) => {
       const options: CollectQuotaOptions = {

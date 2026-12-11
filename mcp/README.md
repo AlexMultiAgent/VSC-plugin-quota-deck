@@ -80,7 +80,7 @@ Storage, never logs a value it reads, and never accepts a credential as a tool a
 | --- | --- | --- | --- |
 | `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` | all | Limit the report to one provider. |
 | `range` | `today` \| `yesterday` \| `last7` \| `last30` \| `thisMonth` \| `lastMonth` | `last7` | MiniMax usage range; other providers ignore it. Not shown when there is no usage history. |
-| `language` | `en-US` \| `zh-CN` | `en-US` | Label language. |
+| `language` | `en-US` \| `zh-CN` \| `zh-TW` | `en-US` | Label language. |
 
 The tool returns a Markdown summary and the same data as JSON. Each provider reports its state
 (`ok`, `partial`, `stale`, `failed`, `not-configured`, `unsupported`), account value, quota meters,
@@ -93,6 +93,7 @@ Useful for a quick check without an MCP client:
 ```bash
 node mcp/dist/index.js --once
 node mcp/dist/index.js --once --provider deepseek --language zh-CN
+node mcp/dist/index.js --once --provider deepseek --language zh-TW
 node mcp/dist/index.js --once --range thisMonth --time-zone Asia/Shanghai
 ```
 

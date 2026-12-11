@@ -80,6 +80,25 @@ describe('collectQuota', () => {
     expect(renderMarkdown(report)).toContain('未配置');
   });
 
+  it('renders the report in Traditional Chinese', async () => {
+    const report = await collectQuota({
+      provider: 'deepseek',
+      env: {},
+      now: NOW,
+      language: 'zh-TW',
+    });
+
+    expect(report.language).toBe('zh-TW');
+    expect(report.providers[0]?.stateLabel).toBe('未設定');
+    expect(renderMarkdown(report)).toContain('未設定');
+  });
+
+  it('defaults to English when no language is given', async () => {
+    const report = await collectQuota({ provider: 'deepseek', env: {}, now: NOW });
+
+    expect(report.language).toBe('en-US');
+  });
+
   it('carries the selected range and time zone into the report', async () => {
     const report = await collectQuota({
       provider: 'deepseek',

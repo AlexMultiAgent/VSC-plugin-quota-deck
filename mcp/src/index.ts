@@ -2,11 +2,9 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { parseArgs } from 'node:util';
 import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { isProviderId, type ProviderId } from '../../src/core/types';
-import type { ResolvedLanguage } from '../../src/localization';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
+import { LANGUAGES, parseLanguage, unknownLanguageMessage } from './languages';
 import { createServer, EXTENSION_VERSION } from './server';
-
-const LANGUAGES = ['en-US', 'zh-CN'] as const;
 
 function printHelp(): void {
   process.stderr.write(
@@ -15,7 +13,7 @@ function printHelp(): void {
       '',
       `Version ${EXTENSION_VERSION} of the QuotaDeck CN extension.`,
       '',
-      'Usage: quota-deck-mcp [--once] [--provider <id>] [--range <range>] [--language <en-US|zh-CN>] [--time-zone <IANA>]',
+      `Usage: quota-deck-mcp [--once] [--provider <id>] [--range <range>] [--language <${LANGUAGES.join('|')}>] [--time-zone <IANA>]`,
       '',
       'Without --once the server speaks MCP over stdio.',
       'Credentials are read from MINIMAX_CN_TOKEN_PLAN, MINIMAX_GLOBAL_TOKEN_PLAN,',
@@ -65,9 +63,10 @@ async function main(): Promise<void> {
     process.exitCode = 2;
     return;
   }
-  const language = parsed.values.language;
-  if (language !== undefined && !(LANGUAGES as readonly string[]).includes(language)) {
-    process.stderr.write(`Unknown language: ${language}\n`);
+  const requestedLanguage = parsed.values.language;
+  const language = requestedLanguage === undefined ? undefined : parseLanguage(requestedLanguage);
+  if (requestedLanguage !== undefined && language === undefined) {
+    process.stderr.write(`${unknownLanguageMessage(requestedLanguage)}\n`);
     process.exitCode = 2;
     return;
   }
@@ -75,9 +74,7 @@ async function main(): Promise<void> {
   const options: CollectQuotaOptions = {
     ...(provider !== undefined && isProviderId(provider) ? { provider } : {}),
     ...(range !== undefined ? { range: range as RangeId } : {}),
-    ...(language === 'en-US' || language === 'zh-CN'
-      ? { language: language as ResolvedLanguage }
-      : {}),
+    ...(language !== undefined ? { language } : {}),
     ...(parsed.values['time-zone'] !== undefined ? { timeZone: parsed.values['time-zone'] } : {}),
   };
 
