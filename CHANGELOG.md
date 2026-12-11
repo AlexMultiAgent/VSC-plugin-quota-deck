@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.22 — 2026-12-11
+
+- 仪表盘新增设置按钮：齿轮图标，位于「配置服务商」之后，点击直接打开本插件的设置页（`@ext:alexmultiagent.quota-deck`）。此前要改语言、刷新间隔或警告阈值，必须从命令面板另找入口。
+- `quotaDeck.language` 新增繁体中文（台湾）。界面全部 44 条文案都有繁体版本，`auto` 会把 `zh-TW` / `zh-HK` / `zh-Mo` / `zh-Hant` 识别为繁体，其余中文仍为简体。
+- 扩展列表里的名称与简介也随显示语言切换：新增 `package.nls.zh-tw.json`，`npm run check:locales` 现在会校验每一个 `package.nls*.json` 的键与默认包完全一致，新增语言不会再悄悄缺键。
+- 关键词按实测重新取舍：删掉 5 个在商店搜索结果里完全命不中的词（`status bar`、`balance monitor`、`reset countdown`、`api quota`、`balance`），换成 4 个高意图长尾（`deepseek api`、`minimax api`、`qwen api`、`千问 api`）与 DeepSeek 的中文公司名 `深度求索`。实测 `深度求索` 只有 2 个结果、我们此前完全不在其中。
+- 说明：单个品牌词的排名主要由安装量决定。实测一个 3067 次安装、标题含全部三个品牌的同类扩展，在 `deepseek` 上排第 107，而本插件 9 次安装排第 125 —— 元数据已接近该路径的上限，`minimax`（第 16）与 `qwen`（第 12）已在首页。
+
 ## 0.4.21 — 2026-12-11
 
 - 标题改成产品名与品类词前置：Marketplace 的搜索排序主要由标题决定，实测同一查询词下「标题里含有该短语」的扩展整体排在前面，与安装量无关（安装量只有 2 次的同类扩展排在 9 次的我们前面）。原标题把自造品牌词放在最前，牺牲了最贵的曝光位；新标题为「MiniMax DeepSeek Qwen Quota Monitor & Usage Tracker — QuotaDeck CN」，三个产品名开头保住品牌词检索，「Quota Monitor」与「Usage Tracker」两段连续短语覆盖两个品类词。
