@@ -47,7 +47,11 @@ Pushing a `v*` tag runs `.github/workflows/publish.yml`, which re-runs typecheck
 (`npx @vscode/vsce@4.1.1 publish --oidc`, no PAT) and attaches the same VSIX to a GitHub Release named
 after the tag. The publisher's Trusted Publishing policy must name this repository and workflow.
 The same job also publishes the VSIX to Open VSX with the namespace-scoped, publishing-only
-`OVSX_PAT` secret (Open VSX has no OIDC exchange). Its post-publish scanner can quarantine a
+`OVSX_PAT` secret. `ovsx` reads it from the environment, so the workflow passes it only through
+`env:` and never on the command line. `ovsx` ≥ 1.4.0 also supports Open VSX's OIDC trusted
+publishing (`--trusted-publishing`, enabled automatically when the CI system provides an ID token
+and no access token is given), but the PAT path stays the default until the Open VSX namespace
+has a trusted publisher registered. Its post-publish scanner can quarantine a
 version without failing the CLI — a new namespace/extension pair stays inactive until the
 namespace has an OWNER — so verify the Open VSX listing, not the command's exit code.
 Publishing by hand is `npx vsce publish --packagePath quota-deck-<version>.vsix` with a Marketplace
@@ -87,7 +91,10 @@ src/
                  endpoints.json is the single source for every endpoint and credential env var
                  endpoints.ts = typed view over that JSON; registry.ts = buildProviders()
                  shape.ts = vendor-neutral primitives; <vendor>/shape.ts = raw payload shapes
-                 only deepseek/ splits raw (usage.ts) from higher-level (aggregate.ts); minimax/ and
+                 deepseek/ also has usage.ts (raw) and aggregate.ts (higher level), but they are no
+                 longer wired into the provider — DeepSeek fetches deepseek.balance only, and the
+                 usage/accountSummary capabilities are retired and stripped from old caches. They
+                 are kept for their own unit tests; minimax/ and
                  qwen/ parse and assemble inside shape.ts + provider.ts; qwen/auth.ts parses the
                  management device flow and stored token, qwen/login.ts runs it
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
@@ -145,7 +152,10 @@ The MiniMax status-bar segment labels both windows — `5h` / `周` in zh, `5h` 
 takes its icon and colour from the tighter of the two. The `5h` form matches the compact countdown
 style and saves space; the tooltip and dashboard keep the spelled-out `5 小时` / `每周`. Each
 displayed window carries its own reset countdown after the percentage, using the tooltip's clock
-glyph (`$(clock) 4m`); the same countdown also lives in the tooltip, the dashboard and the tree. It
+glyph (`$(clock) 4m`). The same compact countdown lives in the hover card
+(`src/presentation/tooltip.ts`); the dashboard spells the remaining time out instead
+(`下次重置 <instant> · 剩余 4小时26分钟`, `dashboard/viewModel.ts`), and the Activity Bar tree keeps the
+absolute reset instant only (`overview/model.ts`) — the tree is not a countdown surface. It
 is computed from the paint-time `now` (tests pass a fixed clock), so its precision follows
 `refreshIntervalSeconds`. The **weekly** window is the exception: it resets on a fixed calendar
 boundary, so its countdown would only widen the segment — the tooltip, the dashboard and the tree
@@ -181,8 +191,8 @@ status bar item. The hover tooltip paints the same period orange (`pricingPeriod
 `hoursState`; a peak must never read as green on one surface and orange on another.
 
 The status bar carries a **short marker**, never a sentence: a failed capability shows one of the
-`statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 密钥不匹配) and
-the full reason stays in the tooltip and in the Activity Bar tree. `SHORT_ERROR_LABEL` in
+`statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 错误 / 无权限 /
+密钥不匹配) and the full reason stays in the tooltip and in the Activity Bar tree. `SHORT_ERROR_LABEL` in
 `src/presentation/statusBar.ts` maps an error message key to its marker, and an unmapped error
 falls back to `state.failed`. A sentence in a status bar item is a sixty-character item that
 crowds out every other extension's item.
@@ -222,6 +232,14 @@ correctly when the cache is painted at startup. `withAvailability()` in
 `src/providers/minimax/shape.ts` is the pattern. Snapshot data is also partial at runtime —
 hand-built test data and old caches omit fields the type declares — so a reader must tolerate a
 missing field instead of trusting the type.
+
+The cache also expires by **age**, not only by failure. `SnapshotCache.load()` reads a snapshot
+older than `DEFAULT_SNAPSHOT_MAX_AGE_MS` (ten minutes) back as `stale`, keeping the value and the
+original `fetchedAt`. Without it a snapshot from a previous session is painted in green as if it
+were live, which is a claim the data cannot support. The age is judged when the snapshot is
+**read**, so an old cache on disk reads correctly without a rule per parsing change. The floor in
+`src/extension.ts` keeps the limit above twice the refresh interval, so a user who slowed the
+refresh down does not watch every snapshot expire.
 
 `src/providers/shape.ts` holds the vendor-neutral parsing primitives. Use `requireNumber` when the
 provider must have supplied a number (a missing one is contract drift and throws) and
@@ -317,6 +335,31 @@ The dashboard panel registers a `WebviewPanelSerializer` (`onWebviewPanel:quotaD
 and `DashboardPanel.restore()` reattaches the restored tab, repaints it from the current snapshot,
 and refreshes. Without it a window reload leaves the restored DOM showing pre-reload values with
 no host listener, while the status bar and other surfaces keep updating.
+
+### Marketplace discovery
+
+The Marketplace's search ranking is dominated by the **displayName**, and the keywords contribute
+far less than they look like they should. Measured against the live `extensionquery` API: for
+`quota monitor`, the 21 extensions whose title contains that phrase occupy the first 21 slots, and
+extensions with 2 installs outrank ones with 40 — so a competitor whose title carries the phrase
+beats us regardless of its install count. Two of our own queries are decisive: `quwen quota` and
+`minimax quota` rank us first because our title names those products, while `usage tracker` and
+`balance monitor` rank us nowhere because our title said neither. Keep the displayName's three
+product names at the front and the category phrases (`Quota Monitor`, `Usage Tracker`) contiguous
+in it; the brand name goes last, where it costs nothing.
+
+The keyword list is capped at **30 entries**, and the cap is real: a 31st keyword is dropped, not
+truncated. Every Chinese keyword earns its place — `额度监控`, `国产大模型`, `千问` and `百炼` each
+rank this extension first for their phrase — but the English ones that only echoed generic words
+(`api key balance`, `coding plan`, `model studio`, `alibaba cloud`) ranked nowhere and were
+removed. Add a keyword only when a measurement shows the phrase finds us.
+
+The Marketplace renders **one** README and does not localize it: the `Details` asset returns the
+same `README.md` whatever `Accept-Language` says, and `README.en.md` is never used there. That is
+why `README.md` is one bilingual file with the English half first — the English keywords bring
+international search traffic, and a Chinese-only landing page loses it. The screenshots carry the
+same lesson: their editor background is a source file, not prose, so no screenshot mixes one
+language's chrome with another language's prose.
 
 ## Invariants
 
