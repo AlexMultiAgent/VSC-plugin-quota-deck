@@ -15,6 +15,7 @@ import { providerDisplayName } from '../../src/presentation/display';
 import { pricingState } from '../../src/providers/deepseek/pricing';
 import { buildProviders } from '../../src/providers/registry';
 import { credentialEnvNames, envSecretReader } from './credentials';
+import { parseLanguage, unknownLanguageMessage } from './languages';
 
 export interface CollectQuotaOptions {
   readonly provider?: ProviderId;
@@ -71,6 +72,13 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
   const env = options.env ?? process.env;
   const now = options.now ?? Date.now();
   const language = options.language ?? 'en-US';
+  // The tool schema and the CLI both reject a language that names no bundle,
+  // but this is the last gate before the labels are picked, and a value that
+  // reached `translatorFor()` silently would render an English report under
+  // a Chinese request.
+  if (parseLanguage(language) === undefined) {
+    throw new Error(unknownLanguageMessage(language));
+  }
   const range = options.range ?? 'last7';
   const timeZone = resolveTimeZone(options.timeZone ?? env.QUOTA_DECK_TIME_ZONE);
   const t: Translator = translatorFor(language);

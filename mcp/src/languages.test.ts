@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import type { ResolvedLanguage } from '../../src/localization';
 import { LANGUAGES, languageSchema, parseLanguage, unknownLanguageMessage } from './languages';
+import type { McpLanguage } from './languages';
+
+/**
+ * The MCP's list and the extension's bundles must stay the same union. A
+ * bundle the extension ships but the MCP does not list is exactly the drift
+ * this change exists to prevent, and no runtime check can see it — the two
+ * unions have to be the same type, checked when the code is compiled.
+ */
+type SameUnion<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
+  ? true
+  : false;
+
+const _theSameUnionAsTheExtension: SameUnion<McpLanguage, ResolvedLanguage> = true;
 
 describe('the MCP language list', () => {
   it('accepts exactly the three bundles the extension ships', () => {

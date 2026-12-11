@@ -12,7 +12,8 @@ export type McpLanguage = (typeof LANGUAGES)[number];
 export const languageSchema = z.enum(LANGUAGES);
 
 export function parseLanguage(value: string): McpLanguage | undefined {
-  return (LANGUAGES as readonly string[]).includes(value) ? (value as McpLanguage) : undefined;
+  const parsed = languageSchema.safeParse(value);
+  return parsed.success ? parsed.data : undefined;
 }
 
 export function unknownLanguageMessage(value: string): string {

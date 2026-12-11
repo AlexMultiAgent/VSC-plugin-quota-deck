@@ -2,7 +2,6 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { PROVIDER_IDS, type ProviderId } from '../../src/core/types';
-import type { ResolvedLanguage } from '../../src/localization';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
 import { languageSchema } from './languages';
 
@@ -31,7 +30,12 @@ export const TOOL_INPUT_SCHEMA = {
     .enum(RANGE_IDS)
     .optional()
     .describe('MiniMax usage range; defaults to last7.'),
-  language: languageSchema.optional().describe('Report label language; defaults to en-US.'),
+  language: languageSchema
+    .optional()
+    .describe(
+      'Report label language; defaults to en-US. A bundle identifier, not a locale: ' +
+        'zh-HK, zh-MO and zh-Hant are not accepted.',
+    ),
 };
 
 export function createServer(): McpServer {
@@ -53,7 +57,7 @@ export function createServer(): McpServer {
       const options: CollectQuotaOptions = {
         ...(provider !== undefined ? { provider: provider as ProviderId } : {}),
         ...(range !== undefined ? { range: range as RangeId } : {}),
-        ...(language !== undefined ? { language: language as ResolvedLanguage } : {}),
+        ...(language !== undefined ? { language } : {}),
       };
       const report = await collectQuota(options);
       return {

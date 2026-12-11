@@ -80,7 +80,7 @@ Storage, never logs a value it reads, and never accepts a credential as a tool a
 | --- | --- | --- | --- |
 | `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` | all | Limit the report to one provider. |
 | `range` | `today` \| `yesterday` \| `last7` \| `last30` \| `thisMonth` \| `lastMonth` | `last7` | MiniMax usage range; other providers ignore it. Not shown when there is no usage history. |
-| `language` | `en-US` \| `zh-CN` \| `zh-TW` | `en-US` | Label language. |
+| `language` | `en-US` \| `zh-CN` \| `zh-TW` | `en-US` | Label language. A bundle identifier, not a locale: `zh-HK`, `zh-MO` and `zh-Hant` are not accepted. |
 
 The tool returns a Markdown summary and the same data as JSON. Each provider reports its state
 (`ok`, `partial`, `stale`, `failed`, `not-configured`, `unsupported`), account value, quota meters,

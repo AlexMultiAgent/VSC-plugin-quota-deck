@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ResolvedLanguage } from '../../src/localization';
 import { collectQuota, renderMarkdown } from './quota';
 
 const NOW = Date.parse('2026-11-21T12:00:00Z');
@@ -97,6 +98,17 @@ describe('collectQuota', () => {
     const report = await collectQuota({ provider: 'deepseek', env: {}, now: NOW });
 
     expect(report.language).toBe('en-US');
+  });
+
+  it('rejects a language that names no bundle', async () => {
+    await expect(
+      collectQuota({
+        provider: 'deepseek',
+        env: {},
+        now: NOW,
+        language: 'de-DE' as ResolvedLanguage,
+      }),
+    ).rejects.toThrow(/Unknown language/);
   });
 
   it('carries the selected range and time zone into the report', async () => {

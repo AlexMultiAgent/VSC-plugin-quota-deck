@@ -9,4 +9,11 @@ describe('the get_quota input schema', () => {
   it('rejects a locale that names no bundle', () => {
     expect(TOOL_INPUT_SCHEMA.language.safeParse('zh-HK').success).toBe(false);
   });
+
+  it('tells the client that the value is a bundle identifier', () => {
+    const description = String(TOOL_INPUT_SCHEMA.language.description);
+
+    expect(description).toContain('bundle');
+    expect(description).toContain('zh-HK');
+  });
 });
