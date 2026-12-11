@@ -20,5 +20,5 @@
 
 - [ ] A test covers the new behaviour, next to the source it covers.
 - [ ] No provider payload was invented; a real response was captured and the contract updated.
-- [ ] No hardcoded UI text; every label is in `messages.ts` and both bundles.
+- [ ] No hardcoded UI text; every label is in `messages.ts` and every bundle.
 - [ ] No version bump and no `Co-Authored-By:` trailer.

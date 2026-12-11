@@ -107,7 +107,7 @@ src/
   presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, welcome, commands,
                  credentials, qwenLogin, switcher, help, health, labels, display, quotaTone,
                  quickPickFallback, timeZonePicker, dashboard/
-  localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts bundles + index.ts (resolver)
+  localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts / zh-tw.ts bundles + index.ts (resolver)
   test/          __mocks__/vscode.ts, fixtures/, helpers/
 ```
 
@@ -309,10 +309,15 @@ JSON side by side. It is excluded from the VSIX by
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
 `DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
 stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
-build if one appears. The npm package is `quota-deck-mcp`, not on the registry yet: the first
-version has to be published by hand, because npm requires the package to exist before a trusted
-publisher can be configured (see Gotchas). The published tarball carries only `dist/index.js`, the
-README and the LICENSE, so a source map must never be re-included.
+build if one appears. Its `language` input is `en-US | zh-CN` only — the extension's
+`ResolvedLanguage` has carried `zh-TW` since 0.4.22, and the MCP server's `LANGUAGES` list has not
+followed, so the MCP report has no Traditional Chinese yet. The bundle also records the extension
+release it was built from: `mcp/build.mjs` defines `__QUOTA_DECK_EXTENSION_VERSION__` from the root
+`package.json`, and `mcp/src/server.ts` exports it as `EXTENSION_VERSION`, so the two packages are
+never mistaken for the same build. The npm package is `quota-deck-mcp`, not on the registry yet:
+the first version has to be published by hand, because npm requires the package to exist before a
+trusted publisher can be configured (see Gotchas). The published tarball carries only
+`dist/index.js`, the README and the LICENSE, so a source map must never be re-included.
 `npm publish` reads the package in the **current** directory — `npm --prefix mcp publish` would
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
@@ -514,6 +519,11 @@ These are product and security rules, not implementation details — do not trad
 - **A git pathspec in a job with `working-directory:` resolves relative to that directory.**
   `publish-npm.yml` runs in `mcp`, so `git diff -- src/core` matched `mcp/src/core` and the
   "bundled sources changed" guard never fired. Anchor such pathspecs with `:(top)`.
+- **A new presentation module in the MCP bundle must join the watched list.** `publish-npm.yml`
+  fails the publish when a module that entered `mcp/dist/index.js` is missing from its explicit
+  `watched` list (`display.ts labels.ts quotaTone.ts dashboard/viewModel.ts`) — the whole
+  `src/presentation` directory is too wide to watch, because the webview's renderer and its
+  panel are not in the bundle. Add the module to that list in the same change that pulls it in.
 - **The dashboard webview only trusts same-origin messages.** The extension host's message reaches
   the webview carrying the webview's own origin — `vscode-webview://<id>` on the desktop,
   `https://<id>.vscode-cdn.net` in vscode.dev — because the frame that relays it shares that
@@ -746,6 +756,10 @@ repository contributor.
 
 Commit messages use the conventional prefixes the history already uses: `feat:`, `fix:`,
 `docs:`, `refactor:`, and `chore(release): vX.Y.Z` for the version bump.
+
+`CHANGELOG.md` opens each release section with an English summary from 0.4.24 on; the entries
+before that are Chinese-only. The release gate reads the newest `## X.Y.Z` heading, so the
+heading has to match the version exactly.
 
 Release tags are annotated, named `vX.Y.Z`, and placed on the commit that writes that version's
 `CHANGELOG.md` section. The version bump is `npm version X --no-git-tag-version`, which moves

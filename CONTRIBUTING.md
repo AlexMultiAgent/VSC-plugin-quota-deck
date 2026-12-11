@@ -19,8 +19,8 @@ Two rules cause most rejected pull requests:
   (Qwen), keep the confirmed semantics in `docs/contracts/`, and read the contract before
   touching a parser.
 - **No UI text may be hardcoded.** Every label lives in `src/localization/messages.ts` and in
-  both bundles, `en-us.ts` and `zh-cn.ts`. `npm run check:i18n` fails the build on a Chinese
-  string literal in a production source.
+  every bundle, `en-us.ts`, `zh-cn.ts` and `zh-tw.ts`. `npm run check:i18n` fails the build on a
+  Chinese string literal in a production source.
 
 ## Development
 
