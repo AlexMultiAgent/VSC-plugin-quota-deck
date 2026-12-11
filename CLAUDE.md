@@ -42,6 +42,10 @@ node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 
 **not** a standalone check — run `npm run build` first. `npm run package` does this for you.
 
 `npm run package` writes `quota-deck-<version>.vsix` to the repo root; it does not publish.
+`node scripts/release-gate.mjs --static` runs every gate check except the tag comparison; CI runs
+that form, because on `main` the tag is always behind HEAD. The full gate runs inside
+`npm run package`. Test files and `src/test/**` do not count as shipping, so a fixture or test-only
+change needs no version bump.
 Pushing a `v*` tag runs `.github/workflows/publish.yml`, which re-runs typecheck, tests and
 `npm run package`, then publishes that VSIX through Marketplace Trusted Publishing
 (`npx @vscode/vsce@4.1.1 publish --oidc`, no PAT) and attaches the same VSIX to a GitHub Release named
@@ -439,16 +443,22 @@ These are product and security rules, not implementation details — do not trad
   template tokens with `createScanner` — note `SyntaxKind.EndOfFileToken` is now
   `SyntaxKind.EndOfFile`. The root `tsconfig.json` needs `"types": ["node"]` because TypeScript 7 no
   longer auto-includes Node globals. Do not reintroduce a `typescript` 5.x import in `scripts/`.
-- **Localization is a three-file edit, and no UI text may be hardcoded.** Add the key to
-  `src/localization/messages.ts`, then to both `en-us.ts` and `zh-cn.ts`. `MessageBundle =
-  Record<MessageKey, string>` makes a missing bundle key a compile error. `quotaDeck.language`
-  selects the bundle (`auto` follows `vscode.env.language`); any `quotaDeck.*` configuration change
-  re-resolves the translator and re-runs `refreshAll()`. `npm run check:i18n`
-  fails the build on any Chinese string literal in a production source, so a label written straight
-  into `tooltip.ts` breaks the build. Manifest strings live separately in `package.nls.json` /
-  `package.nls.zh-cn.json` and must stay key-identical; `displayName` and `description` are
-  `%extension.displayName%` / `%extension.description%` placeholders resolved from them and pinned
-  by `scripts/locales.test.ts`.
+- **The checkout is CRLF although the committed blobs are LF.** `core.autocrlf` is on, so a script
+  that regex-extracts from a source file must allow `\r?\n`. `capture-screenshots.mjs` required
+  `` `;\n `` and `npm run screenshots` failed until it accepted `\r?\n`.
+- **Localization is a multi-file edit, and no UI text may be hardcoded.** Add the key to
+  `src/localization/messages.ts`, then to every bundle: `en-us.ts`, `zh-cn.ts`, `zh-tw.ts`.
+  `MessageBundle = Record<MessageKey, string>` makes a missing bundle key a compile error.
+  `quotaDeck.language` selects the bundle (`auto` follows `vscode.env.language`; `zh-TW`, `zh-HK`,
+  `zh-Mo` and `zh-Hant` resolve to Traditional); any `quotaDeck.*` configuration change re-resolves
+  the translator and re-runs `refreshAll()`. **Adding a language** also touches `core/settings.ts`
+  (`Language`), `localization/index.ts` (`ResolvedLanguage`, `resolveLanguage`),
+  `dashboard/protocol.ts` and `webview/main.ts` (the language union), the `package.json` enum and a
+  new `package.nls.<locale>.json`. `npm run check:i18n` fails the build on any Chinese string
+  literal in a production source, so a label written straight into `tooltip.ts` breaks the build.
+  `npm run check:locales` validates **every** `package.nls*.json` against the default bundle, and
+  `displayName` / `description` are `%extension.displayName%` / `%extension.description%`
+  placeholders pinned by `scripts/locales.test.ts`.
 - **The DeepSeek pricing calendar expires.** `scripts/release-gate.mjs` fails the build when
   `coverageEnd` in `src/providers/deepseek/pricing-calendar.json` is under 30 days out. Extend
   `coverageEnd` and `holidays` before it lapses. `.github/workflows/calendar.yml` warns at 60 days
@@ -475,6 +485,10 @@ These are product and security rules, not implementation details — do not trad
   (GHSA-3924-r96c-gp9w) is low severity and `--audit-level=moderate` would pass the very tree
   it exists to protect. `scripts/dependencies.test.ts` pins the floor, the resolved lockfile
   version, and the `@vscode/vsce` range so none of the three can drift silently.
+- **`npm audit` needs a registry that implements the advisories API.** A mirror such as
+  `registry.npmmirror.com` answers `[NOT_IMPLEMENTED]` for `/-/npm/v1/security/advisories/bulk`;
+  both CI workflows pass `--registry=https://registry.npmjs.org`, and a local run needs the same
+  flag.
 - **The VSIX exclusion lists are manual.** A git-ignored directory is still packaged unless
   `.vscodeignore` excludes it *and* `scripts/package-contents.mjs` rejects it — the two lists are
   independent. The 0.4.7 build shipped 12 `tmp/` probe scripts because `.vscodeignore` lacked
@@ -496,6 +510,9 @@ These are product and security rules, not implementation details — do not trad
   action; merging `init` or `analyze` alone fails the CodeQL job with `Loaded a configuration file
   for version X, but running version Y`. `.github/dependabot.yml` groups the `github-actions`
   ecosystem so all steps move in one PR — keep that group.
+- **A git pathspec in a job with `working-directory:` resolves relative to that directory.**
+  `publish-npm.yml` runs in `mcp`, so `git diff -- src/core` matched `mcp/src/core` and the
+  "bundled sources changed" guard never fired. Anchor such pathspecs with `:(top)`.
 - **The dashboard webview only trusts same-origin messages.** The extension host's message reaches
   the webview carrying the webview's own origin — `vscode-webview://<id>` on the desktop,
   `https://<id>.vscode-cdn.net` in vscode.dev — because the frame that relays it shares that
@@ -634,6 +651,10 @@ These are product and security rules, not implementation details — do not trad
   regenerates the marketplace PNG and nothing else. The Activity Bar glyph is theme-aware
   (`currentColor`) and `scripts/activity-bar.test.ts` pins the viewBox, the two path fragments and
   the bounds rule, so editing those paths breaks that test until the pinned strings are updated.
+- **`contributes.welcome` is not a contribution point.** VS Code registers `viewsWelcome` and
+  `walkthroughs`; an unknown point logs "Unknown contribution point" and is ignored. The empty
+  Activity Bar tree uses `viewsWelcome` gated on the `quotaDeck.unconfigured` context key (set in
+  `src/extension.ts`); the welcome page uses `walkthroughs`.
 - **User-supplied time zones must be validated.** `Intl.DateTimeFormat` throws `RangeError` for
   an unknown IANA zone, and `quotaDeck.timeZone` is user-editable — route it through
   `resolveTimeZone()` in `src/core/time.ts` before it reaches `Intl`. It maps the `auto`
