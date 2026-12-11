@@ -17,6 +17,11 @@ const SECRET_PATTERNS = [
   CREDENTIAL_FIELD_PATTERN,
   COOKIE_HEADER_PATTERN,
 ];
+// Every file that ships in the VSIX and can carry text: the two bundles, the
+// manifest, the localization bundles and the documents the Marketplace
+// renders. The documents are scanned too -- they are plain text files that
+// end up in the listing, so a credential pasted into one of them would ship
+// just as surely as one in the bundle.
 const SCANNED = [
   'dist/extension.js',
   'dist/webview.js',
@@ -24,6 +29,9 @@ const SCANNED = [
   'package.nls.json',
   'package.nls.zh-cn.json',
   'README.md',
+  'README.en.md',
+  'CHANGELOG.md',
+  'SUPPORT.md',
   'LICENSE',
 ];
 const offenders = [];

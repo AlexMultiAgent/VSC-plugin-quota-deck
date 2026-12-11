@@ -26,6 +26,9 @@ export function checkIcon(buffer) {
  * and the rest are the manifest, the assets and the packaged documents. A
  * commit that touches none of them leaves the VSIX byte-identical, so it does
  * not need a new version number.
+ *
+ * Both READMEs ship: `README.md` and `README.en.md` are the two documents the
+ * Marketplace renders, so a change to either one is a change to the listing.
  */
 const PACKAGE_AFFECTING = [
   /^src\//,
@@ -33,7 +36,7 @@ const PACKAGE_AFFECTING = [
   /^package\.json$/,
   /^package-lock\.json$/,
   /^package\.nls(\.zh-cn)?\.json$/,
-  /^README\.md$/i,
+  /^README(\.en)?\.md$/i,
   /^CHANGELOG\.md$/i,
   /^LICENSE$/,
   /^esbuild\.mjs$/,
@@ -42,6 +45,34 @@ const PACKAGE_AFFECTING = [
 
 export function shipsInVsix(file) {
   return PACKAGE_AFFECTING.some((pattern) => pattern.test(file));
+}
+
+/**
+ * The release-time half of the version check: the tag that carries the
+ * current version number has to sit on the commit that is being packaged.
+ *
+ * It only means something while a release is being cut. On `main` the tag is
+ * always behind the branch, and on a feature branch the version has not been
+ * bumped yet, so this check is deliberately kept out of the pull-request
+ * run -- see `contentFailures()` and the `--static` flag.
+ */
+export function checkTagConsistency({ version, tagCommit, headCommit, changedFiles }) {
+  if (tagCommit === undefined || headCommit === undefined || tagCommit === headCommit) {
+    return [];
+  }
+  if (changedFiles === undefined) {
+    return [
+      `Version ${version} is already tagged at ${tagCommit} but HEAD is ${headCommit}; ` +
+      'the changed files could not be determined, so bump the version before packaging.',
+    ];
+  }
+  const shipping = changedFiles.filter((file) => shipsInVsix(file));
+  if (shipping.length === 0) return [];
+  return [
+    `Version ${version} is already tagged at ${tagCommit} but HEAD is ${headCommit}; ` +
+    `${shipping.join(', ')} changed and ships in the VSIX. ` +
+    'Bump the version before packaging.',
+  ];
 }
 
 export function checkVersionConsistency({
@@ -69,27 +100,98 @@ export function checkVersionConsistency({
       `${changelogVersion ?? '(missing)'}.`,
     );
   }
-  if (
-    tagCommit !== undefined &&
-    headCommit !== undefined &&
-    tagCommit !== headCommit
-  ) {
-    if (changedFiles === undefined) {
-      failures.push(
-        `Version ${version} is already tagged at ${tagCommit} but HEAD is ${headCommit}; ` +
-        'the changed files could not be determined, so bump the version before packaging.',
-      );
-    } else {
-      const shipping = changedFiles.filter((file) => shipsInVsix(file));
-      if (shipping.length > 0) {
-        failures.push(
-          `Version ${version} is already tagged at ${tagCommit} but HEAD is ${headCommit}; ` +
-          `${shipping.join(', ')} changed and ships in the VSIX. ` +
-          'Bump the version before packaging.',
-        );
-      }
+  failures.push(...checkTagConsistency({ version, tagCommit, headCommit, changedFiles }));
+  return failures;
+}
+
+/**
+ * The manifest checks: the fields `@vscode/vsce` needs, the telemetry
+ * promise, and the rule that no setting may look like a credential.
+ */
+export function checkManifest(manifest) {
+  const failures = [];
+  const required = [
+    'name', 'displayName', 'description', 'version', 'publisher', 'license', 'engines',
+    'categories', 'keywords', 'icon', 'repository', 'bugs', 'homepage', 'pricing',
+    'contributes', 'main',
+  ];
+  for (const key of required) {
+    if (manifest[key] === undefined) failures.push(`package.json is missing "${key}"`);
+  }
+  if (manifest.telemetry !== null) failures.push('package.json must declare "telemetry": null');
+
+  const settings = Object.keys(manifest.contributes?.configuration?.properties ?? {});
+  const credentialSetting = /cookie|secret|password|token|apikey|session/i;
+  for (const key of settings) {
+    if (credentialSetting.test(key)) failures.push(`package.json declares a credential setting: "${key}"`);
+  }
+  return failures;
+}
+
+/**
+ * The DeepSeek pricing calendar has to reach 30 days past today, or a release
+ * would ship a period the extension cannot classify as peak or off-peak.
+ */
+export function checkPricingCalendar(root) {
+  const calendar = JSON.parse(
+    readFileSync(resolve(root, 'src', 'providers', 'deepseek', 'pricing-calendar.json'), 'utf8'),
+  );
+  const daysLeft = (Date.parse(calendar.coverageEnd) - Date.now()) / 86_400_000;
+  if (daysLeft < 30) {
+    return [`pricing calendar ${calendar.version} covers only ${Math.floor(daysLeft)} more days`];
+  }
+  return [];
+}
+
+/** The documents that ship in the VSIX have to exist. */
+export function checkPackagedDocuments(root) {
+  const failures = [];
+  for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md']) {
+    try {
+      readFileSync(resolve(root, file));
+    } catch {
+      failures.push(`${file} is missing`);
     }
   }
+  return failures;
+}
+
+function readIcon(root) {
+  try {
+    return readFileSync(resolve(root, 'media', 'icon.png'));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Every check that does not depend on where the release tag sits in the git
+ * history: the manifest, the agreement between the three version numbers,
+ * the pricing calendar, the packaged documents and the icon.
+ *
+ * These are the checks a pull request can break, so they run in CI. The tag
+ * comparison does not: on `main` the tag is behind the branch by design, and
+ * on a feature branch the version has not been bumped yet -- it is only
+ * meaningful in the moment a release is cut, which is what `npm run package`
+ * does.
+ */
+export function contentFailures(root) {
+  const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+  const packageLock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8'));
+  const changelog = readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8');
+
+  const failures = [];
+  failures.push(...checkManifest(manifest));
+  failures.push(...checkVersionConsistency({
+    version: manifest.version,
+    packageLockVersion: packageLock.version,
+    changelog,
+  }));
+  failures.push(...checkPricingCalendar(root));
+  failures.push(...checkPackagedDocuments(root));
+
+  const iconFailure = checkIcon(readIcon(root));
+  if (iconFailure !== undefined) failures.push(iconFailure);
   return failures;
 }
 
@@ -120,73 +222,41 @@ function gitChangedFiles(root, from, to) {
   }
 }
 
-function main() {
-  const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-  const failures = [];
+/**
+ * The tag comparison, on its own: where the release tag sits relative to
+ * HEAD, and which files that gap puts into the VSIX.
+ */
+function tagFailures(root) {
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
-  const packageLock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8'));
-  const changelog = readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8');
-  const required = [
-    'name', 'displayName', 'description', 'version', 'publisher', 'license', 'engines',
-    'categories', 'keywords', 'icon', 'repository', 'bugs', 'homepage', 'pricing',
-    'contributes', 'main',
-  ];
-  for (const key of required) {
-    if (manifest[key] === undefined) failures.push(`package.json is missing "${key}"`);
-  }
-  if (manifest.telemetry !== null) failures.push('package.json must declare "telemetry": null');
-
   const tagCommit = gitCommit(root, `v${manifest.version}^{commit}`);
   const headCommit = gitCommit(root, 'HEAD');
-
-  failures.push(...checkVersionConsistency({
+  return checkTagConsistency({
     version: manifest.version,
-    packageLockVersion: packageLock.version,
-    changelog,
     tagCommit,
     headCommit,
     changedFiles:
       tagCommit !== undefined && headCommit !== undefined
         ? gitChangedFiles(root, tagCommit, headCommit)
         : undefined,
-  }));
+  });
+}
 
-  const settings = Object.keys(manifest.contributes?.configuration?.properties ?? {});
-  const credentialSetting = /cookie|secret|password|token|apikey|session/i;
-  for (const key of settings) {
-    if (credentialSetting.test(key)) failures.push(`package.json declares a credential setting: "${key}"`);
-  }
+function main() {
+  const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+  // `--static` runs the checks that do not depend on the release tag, so a
+  // pull request can be gated without the tag comparison that only makes
+  // sense while a release is being cut.
+  const staticOnly = process.argv.slice(2).includes('--static');
 
-  const calendar = JSON.parse(
-    readFileSync(resolve(root, 'src', 'providers', 'deepseek', 'pricing-calendar.json'), 'utf8'),
-  );
-  const daysLeft = (Date.parse(calendar.coverageEnd) - Date.now()) / 86_400_000;
-  if (daysLeft < 30) {
-    failures.push(`pricing calendar ${calendar.version} covers only ${Math.floor(daysLeft)} more days`);
-  }
-  for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md']) {
-    try {
-      readFileSync(resolve(root, file));
-    } catch {
-      failures.push(`${file} is missing`);
-    }
-  }
-
-  let icon;
-  try {
-    icon = readFileSync(resolve(root, 'media', 'icon.png'));
-  } catch {
-    icon = undefined;
-  }
-  const iconFailure = checkIcon(icon);
-  if (iconFailure !== undefined) failures.push(iconFailure);
+  const failures = contentFailures(root);
+  if (!staticOnly) failures.push(...tagFailures(root));
 
   if (failures.length > 0) {
     console.error('Release gate failed:');
     for (const failure of failures) console.error(`  ${failure}`);
     process.exit(1);
   }
-  console.log('Release gate OK.');
+  console.log(staticOnly ? 'Release gate (static checks) OK.' : 'Release gate OK.');
 }
 
 if (process.argv[1]?.endsWith('release-gate.mjs')) main();

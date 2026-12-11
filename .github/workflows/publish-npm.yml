@@ -51,12 +51,18 @@ jobs:
         run: npm install -g npm@^11.15.0
 
       - name: Check the tag matches the package version
+        # The dispatch input reaches the shell through the environment, not
+        # through the script: a value interpolated into the script itself
+        # would be expanded by the shell before it ran.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_VERSION: ${{ inputs.version }}
         run: |
           version="$(node -p "require('./package.json').version")"
-          if [ "${{ github.event_name }}" = "push" ]; then
+          if [ "$EVENT_NAME" = "push" ]; then
             expected="${GITHUB_REF_NAME#mcp-v}"
           else
-            expected="${{ inputs.version }}"
+            expected="$DISPATCH_VERSION"
           fi
           if [ "$version" != "$expected" ]; then
             echo "::error::Ref $expected does not match mcp/package.json version $version."
@@ -66,9 +72,15 @@ jobs:
       - name: Check the bundled sources since the last publish
         run: |
           # The bundle carries the extension's core, provider and localization
-          # sources. npm refuses to republish a version, so if those sources
+          # sources, plus the four presentation modules the report is built
+          # from. npm refuses to republish a version, so if those sources
           # moved since the last publish, the MCP version has to move too —
           # otherwise one npm version would carry two different bundles.
+          #
+          # The paths are anchored with `:(top)`: this step runs in the `mcp`
+          # directory, and a plain path would be read relative to it, so
+          # `src/core` would mean `mcp/src/core` and match nothing at all.
+          version="$(node -p "require('./package.json').version")"
           last="$(git describe --tags --abbrev=0 --match 'mcp-v*' 2>/dev/null || true)"
           if [ -z "$last" ]; then
             echo "No earlier mcp-v* tag; nothing to compare against."
@@ -79,7 +91,15 @@ jobs:
             echo "::error::Version $version was already published as $last."
             exit 1
           fi
-          if ! git diff --quiet "$last"..HEAD -- src/core src/providers src/localization mcp/src; then
+          if ! git diff --quiet "$last"..HEAD -- \
+            ':(top)src/core' \
+            ':(top)src/providers' \
+            ':(top)src/localization' \
+            ':(top)src/presentation/display.ts' \
+            ':(top)src/presentation/labels.ts' \
+            ':(top)src/presentation/quotaTone.ts' \
+            ':(top)src/presentation/dashboard/viewModel.ts' \
+            ':(top)mcp/src'; then
             echo "::error::The bundled sources changed since $last; bump the MCP version to publish them."
             exit 1
           fi
@@ -99,6 +119,26 @@ jobs:
             echo "::error::mcp/dist/index.js imports vscode; the MCP bundle must stay extension-free."
             exit 1
           fi
+
+      - name: Ensure the watched sources cover the bundle
+        run: |
+          # The bundled-source check watches an explicit list of presentation
+          # modules, because the whole `src/presentation` directory is too
+          # wide -- the webview's renderer and its panel are not in the
+          # bundle. A module that enters the bundle without joining that list
+          # would slip past the check, so the bundle is compared with it. A
+          # bundle without the module comments says nothing and is not an
+          # error.
+          watched="display.ts labels.ts quotaTone.ts dashboard/viewModel.ts"
+          bundled="$(grep -oE '// \.\./src/presentation/[A-Za-z0-9_./-]+\.ts' dist/index.js \
+            | sed 's|.*src/presentation/||' | sort -u)"
+          [ -n "$bundled" ] || exit 0
+          missing="$(comm -23 <(printf '%s\n' "$bundled") <(printf '%s\n' $watched | sort -u))"
+          if [ -n "$missing" ]; then
+            echo "::error::The bundle now carries src/presentation/$missing, which the bundled-source check does not watch; add it to the pathspec list."
+            exit 1
+          fi
+          echo "The watched sources cover the bundle."
 
       - name: Publish to npm
         run: npm publish

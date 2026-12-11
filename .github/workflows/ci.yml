@@ -7,6 +7,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# One run per ref: a new push supersedes the run that is still testing the
+# previous commit. The ref keeps a pull request's runs from cancelling the
+# runs of the branch it targets.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -34,7 +41,9 @@ jobs:
       # The default threshold is `low`, and it must stay that low: the advisory
       # that motivated the override (GHSA-3924-r96c-gp9w) is low severity, so
       # `--audit-level=moderate` would pass the very tree it exists to protect.
-      - run: npm audit
+      # The registry is named explicitly, because a runner whose npm points at
+      # a mirror without the advisories API answers 404 instead of a report.
+      - run: npm audit --registry=https://registry.npmjs.org
 
       - run: npm run typecheck
 
@@ -49,3 +58,22 @@ jobs:
       - run: npm run guard:fixtures
 
       - run: npm run guard:package
+
+      - name: Release gate (static checks)
+        # The full gate also compares the release tag with HEAD, and that
+        # comparison only means something while a release is being cut: on
+        # `main` the tag is always behind the branch, and on a feature branch
+        # the version has not been bumped yet. The checks run here are the
+        # ones a pull request can break -- the manifest, the agreement between
+        # the three version numbers, the pricing calendar, the packaged
+        # documents and the icon -- so a broken icon or a pricing calendar
+        # that is about to lapse fails the pull request instead of the tag
+        # push.
+        run: node scripts/release-gate.mjs --static
+
+      - name: Package the VSIX
+        # Packaging is what the release does, so a manifest or asset problem
+        # has to fail here rather than when the tag is pushed. The VSIX goes
+        # to the runner's temporary directory: the repository root must not
+        # collect stray build artifacts.
+        run: npx vsce package --no-dependencies --out "${{ runner.temp }}/quota-deck.vsix"

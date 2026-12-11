@@ -32,6 +32,12 @@ jobs:
 
       - run: npm ci
 
+      # The MCP package has its own lockfile, so the root `npm audit` never
+      # sees this dependency tree. The registry is named explicitly, because a
+      # runner whose npm points at a mirror without the advisories API answers
+      # 404 instead of a report.
+      - run: npm audit --registry=https://registry.npmjs.org
+
       - run: npm run typecheck
 
       - run: npm test

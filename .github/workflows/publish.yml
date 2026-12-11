@@ -2,12 +2,21 @@ name: Publish
 
 # Tag pushes only: `git push origin v0.3.10`. The Marketplace publisher's Trusted
 # Publishing policy must name this repository and this workflow file; no PAT is
-# stored for it. Open VSX has no OIDC exchange, so its namespace-scoped,
-# publishing-only token is stored in the OVSX_PAT secret.
+# stored for it. Open VSX publishes with the namespace-scoped, publishing-only
+# token in the OVSX_PAT secret, and falls back to Open VSX's own trusted
+# publishing -- an OIDC exchange, since ovsx 1.4 -- when that secret is absent.
 on:
   push:
     tags:
       - 'v[0-9]*'
+
+# Releases must not overlap: a second tag push waits for the first one to
+# finish. The group is the workflow rather than the ref, so two different
+# tags cannot publish at the same time either. `cancel-in-progress` stays
+# false, so a queued release is never killed halfway through.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 # The workflow-level block stays read-only. The publish job is the only job,
 # and it needs the two write permissions, so they are declared on the job --
@@ -98,29 +107,46 @@ jobs:
               --notes "${notes:-QuotaDeck CN $GITHUB_REF_NAME}"
           fi
 
-      - name: Check for the Open VSX token
+      - name: Check the Open VSX credentials
         id: ovsx
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           if [ -n "$OVSX_PAT" ]; then
+            # The namespace-scoped, publishing-only token is configured, so it
+            # stays the way the Open VSX account is set up today.
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Open VSX publishes with the OVSX_PAT token."
+          elif [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] && [ -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]; then
+            # No token, but the runner can mint an OIDC ID token -- the job
+            # already asks for `id-token: write` for the Marketplace -- so
+            # ovsx exchanges it for a short-lived publishing token.
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::OVSX_PAT is not configured; Open VSX publishes through OIDC trusted publishing."
           else
+            # Neither path is available. ovsx would ask for a token on the
+            # terminal, which in a runner means a hanging job.
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::OVSX_PAT is not configured; skipping the Open VSX publish."
+            echo "::notice::Neither OVSX_PAT nor an OIDC ID token is available; skipping the Open VSX publish."
           fi
 
       - name: Publish to Open VSX
-        # Open VSX has no OIDC exchange, so this uses a namespace-scoped,
-        # publishing-only token. It runs after the GitHub Release so a registry
-        # failure cannot leave the tag without its primary release assets. The
-        # post-publish scanner can quarantine a version without failing the CLI,
-        # so the Open VSX listing -- not the exit code -- is the source of truth.
+        # Two paths, and ovsx picks between them: the namespace-scoped,
+        # publishing-only token in OVSX_PAT, or -- when that secret is absent
+        # -- Open VSX's trusted publishing, which exchanges the runner's OIDC
+        # ID token for a short-lived publishing token. The token travels in
+        # the environment only; ovsx reads OVSX_PAT itself, and a command-line
+        # argument would put the secret in the runner's process list. The OIDC
+        # path needs a trusted publisher registered for this repository on
+        # the Open VSX side, the same registration the namespace owner needs.
+        # It runs after the GitHub Release so a registry failure cannot leave
+        # the tag without its primary release assets. The post-publish
+        # scanner can quarantine a version without failing the CLI, so the
+        # Open VSX listing -- not the exit code -- is the source of truth.
         if: steps.ovsx.outputs.enabled == 'true'
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: >-
-          npx --yes ovsx@1.4.0 publish
+          npx --yes ovsx@1.5.0 publish
           --skip-duplicate
           "quota-deck-${{ steps.version.outputs.version }}.vsix"
-          -p "$OVSX_PAT"

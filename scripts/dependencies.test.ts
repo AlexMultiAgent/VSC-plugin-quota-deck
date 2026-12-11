@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { shipsInVsix } from './release-gate.mjs';
 
 /**
  * `@vscode/vsce` asks for `minimatch@^10.2.6`, which carries the ReDoS
@@ -86,5 +87,56 @@ describe('the CI workflow', () => {
     const workflow = readFileSync(resolve(ROOT, '.github/workflows/ci.yml'), 'utf8');
 
     expect(workflow).toMatch(/npm audit/);
+  });
+
+  it('points npm audit at the registry that serves the advisories', () => {
+    // A runner whose npm points at a mirror without the advisories API
+    // answers 404 instead of a report, so the audit names the registry.
+    for (const file of ['.github/workflows/ci.yml', '.github/workflows/mcp.yml']) {
+      const workflow = readFileSync(resolve(ROOT, file), 'utf8');
+
+      expect(workflow, file).toMatch(
+        /npm audit --registry=https:\/\/registry\.npmjs\.org/,
+      );
+    }
+  });
+
+  it('audits the MCP dependency tree, which the root lockfile cannot see', () => {
+    // The MCP package keeps its own lockfile, so the root `npm audit` never
+    // looks at it.
+    const workflow = readFileSync(resolve(ROOT, '.github/workflows/mcp.yml'), 'utf8');
+
+    expect(workflow).toMatch(/npm audit/);
+  });
+
+  it('runs the release gate and packages the VSIX before a tag is pushed', () => {
+    // Both used to happen only in `npm run package`, which the release
+    // workflow runs after the tag is pushed -- so a broken icon or a
+    // manifest that cannot be packaged surfaced at release time.
+    const workflow = readFileSync(resolve(ROOT, '.github/workflows/ci.yml'), 'utf8');
+
+    expect(workflow).toMatch(/release-gate\.mjs --static/);
+    expect(workflow).toMatch(/vsce package --no-dependencies --out "\$\{\{ runner\.temp \}\}\//);
+  });
+});
+
+describe('the documents that ship in the VSIX', () => {
+  it('counts both READMEs and the changelog as a change to the package', () => {
+    // The release gate asks for a new version number when a shipped file
+    // changes. `README.en.md` is rendered by the Marketplace next to
+    // `README.md`, so a change to either one changes the listing.
+    expect(shipsInVsix('README.md')).toBe(true);
+    expect(shipsInVsix('README.en.md')).toBe(true);
+    expect(shipsInVsix('CHANGELOG.md')).toBe(true);
+    expect(shipsInVsix('README.zh-cn.md')).toBe(false);
+  });
+
+  it('scans the shipped documents for credentials', () => {
+    // They are plain text files that end up in the listing, so a credential
+    // pasted into one of them would ship just as surely as one in a bundle.
+    const guard = readFileSync(resolve(ROOT, 'scripts/guard-package.mjs'), 'utf8');
+
+    expect(guard).toMatch(/'README\.en\.md'/);
+    expect(guard).toMatch(/'CHANGELOG\.md'/);
   });
 });
