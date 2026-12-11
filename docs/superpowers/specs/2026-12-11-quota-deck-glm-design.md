@@ -321,7 +321,7 @@ is what the vendor documents, so it is what the extension sends.
 
 ```json
 {
-  "origins": { "glm-cn": "https://open.bigmodel.cn" },
+  "origins": { "glm": "https://open.bigmodel.cn" },
   "endpoints": { "glm.plan": "/api/monitor/usage/quota/limit" },
   "credentials": { "glm": { "apiKeyEnv": "GLM_API_KEY" } }
 }
@@ -633,6 +633,9 @@ are the marketplace's ranking surface:
 - `extension.description` — names the providers in prose, in all three bundles.
 - `walkthrough.description` and `walkthrough.step.connect.description` — name the providers in
   the getting-started flow, in all three bundles.
+- `viewsWelcome.contents` and the `quotaDeck.step.connect` walkthrough content — hardcoded English
+  prose in the manifest that names the providers. Neither is a `%placeholder%`, so
+  `npm run check:locales` will not flag them; they are edited by hand.
 
 ### 7.2 The listing art
 
@@ -653,8 +656,13 @@ phrase finds the extension; the pure-Chinese word 智谱 is indexed normally (as
 are), while a mixed Chinese-Latin phrase is not. `token plan` is the one to displace, since GLM's
 product is a Coding Plan and the phrase is already covered by the plan-related entries.
 
-The `displayName` keeps its three product names at the front and its category phrases contiguous;
-GLM is appended after them.
+The `displayName` keeps the product names at the front and the category phrases contiguous, so
+GLM goes **after "Qwen" and before "Quota Monitor"**:
+`MiniMax DeepSeek Qwen GLM Quota Monitor & Usage Tracker — QuotaDeck CN`. Appending it at the end
+instead would push the product names off the front and break the category phrases' contiguity.
+
+`command.showHelp.message` names the providers in prose and gains GLM in all three bundles, as
+does the walkthrough text.
 
 ### 7.4 Message keys
 
@@ -691,8 +699,10 @@ where the balance *is* readable instead, in `dashboard.glm.balanceConsoleOnly`.
 
 `mcp/src/credentials.ts` maps every provider id to its environment variables, so it gains a `glm`
 entry pointing at `GLM_API_KEY`. The MCP server then reports GLM quota through the same
-`get_quota` tool, with no other change: `buildProviders()` picks the new provider up, and the
-dashboard model it renders is the one §6.5 extends.
+`get_quota` tool: `buildProviders()` picks the new provider up, and the dashboard model it renders
+is the one §6.5 extends. The tool's own description in `mcp/src/server.ts` enumerates the
+environment variables it reads, so it gains `GLM_API_KEY`, and `mcp/README.md` gains the
+environment row and the credentials table row.
 
 The published bundle's watched-source list covers `display.ts`, `labels.ts`, `quotaTone.ts` and
 `dashboard/viewModel.ts`. The new shared module `src/presentation/quotaWindow.ts` enters the
@@ -702,7 +712,8 @@ intended. `src/providers` is already covered by the bundle-wide pathspec in `pub
 
 ## 9. Documentation
 
-- `docs/contracts/glm.md` records the measured contract: the envelope, the three authentication
+- `docs/contracts/glm.md` records the measured contract — and it is a **prerequisite** for the
+  parser, not a follow-up to it: the envelope, the three authentication
   codes, the absence of a balance endpoint, the behaviour of each host, and — stated plainly — that
   the success payload's shape is cross-checked from the vendor document and two third-party
   implementations rather than observed on this account.
