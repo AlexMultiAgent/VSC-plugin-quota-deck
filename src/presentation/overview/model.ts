@@ -855,6 +855,7 @@ export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
       return miniMaxItem(id, options);
     }
     if (id === 'deepseek') return deepSeekItem(options);
-    return qwenItem(options);
+    if (id === 'qwen') return qwenItem(options);
+    throw new Error(`no overview item for provider ${id}`);
   });
 }
