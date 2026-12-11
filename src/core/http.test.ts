@@ -7,6 +7,7 @@ const realFetch = globalThis.fetch;
 
 afterEach(() => {
   globalThis.fetch = realFetch;
+  vi.useRealTimers();
 });
 
 function jsonResponse(body: unknown, init: { status?: number; headers?: Record<string, string> } = {}) {
@@ -165,6 +166,137 @@ describe('HttpClient', () => {
     const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1 });
     const result = await client.getJson('https://api.example.com/v1/thing');
     expect(failure(result).kind).toBe('malformed');
+  });
+
+  it('refuses a response body that is larger than the limit', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      text: () => Promise.resolve('x'.repeat(2_000)),
+    } as unknown as Response);
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({
+      timeoutMs: 1_000,
+      maxAttempts: 3,
+      backoffBaseMs: 1,
+      maxResponseBytes: 1_000,
+    });
+
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    // A body that does not fit is a broken response, and it is not retried.
+    expect(failure(result).kind).toBe('malformed');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a response that declares a body larger than the limit', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Map([['content-length', '5000000']]),
+      text: () => Promise.resolve('{}'),
+    } as unknown as Response);
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1, maxResponseBytes: 1_000 });
+
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(failure(result).kind).toBe('malformed');
+  });
+
+  it('drops a streamed body that grows past the limit instead of reading it whole', async () => {
+    const encoder = new TextEncoder();
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('x'.repeat(600)));
+        controller.enqueue(encoder.encode('x'.repeat(600)));
+        // The stream stays open, so the reader's cancel reaches the source
+        // and the rest of the body is never delivered.
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      body,
+      text: () => Promise.resolve('x'.repeat(1_200)),
+    } as unknown as Response);
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1, maxResponseBytes: 1_000 });
+
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(failure(result).kind).toBe('malformed');
+    expect(cancelled).toBe(true);
+  });
+
+  it('reads a streamed body inside the limit', async () => {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('{"hello":'));
+        controller.enqueue(encoder.encode('"world"}'));
+        controller.close();
+      },
+    });
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Map(),
+      body,
+      text: () => Promise.resolve('{"hello":"world"}'),
+    } as unknown as Response);
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1, maxResponseBytes: 1_000 });
+
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(result).toEqual({ ok: true, body: { hello: 'world' } });
+  });
+
+  it('ends the backoff as soon as the caller aborts', async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const fetchMock = vi.fn().mockRejectedValue(new Error('fetch failed'));
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 3, backoffBaseMs: 10_000 });
+
+    const pending = client.getJson('https://api.example.com/v1/thing', {
+      signal: controller.signal,
+    });
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    controller.abort();
+    await vi.advanceTimersByTimeAsync(1);
+
+    // The wait ends with the abort, not with the ten-second backoff.
+    const result = await pending;
+    expect(failure(result).kind).toBe('timeout');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not retry a failed request when the caller aborted meanwhile', async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      headers: {
+        get: () => {
+          controller.abort();
+          return null;
+        },
+      },
+      text: () => Promise.resolve(''),
+    } as unknown as Response);
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 3, backoffBaseMs: 1 });
+
+    const result = await client.getJson('https://api.example.com/v1/thing', {
+      signal: controller.signal,
+    });
+    expect(failure(result).kind).toBe('network');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

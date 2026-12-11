@@ -20,5 +20,19 @@ export const CREDENTIAL_FIELD_PATTERN =
 /** A cookie header value in a JSON payload. */
 export const COOKIE_HEADER_PATTERN = /"Cookie"\s*:\s*"[^"]{8,}"/i;
 
+/**
+ * Fields whose *name* contains a credential word but that carry a
+ * measurement, not a credential.
+ *
+ * MiniMax's `/account/amount` reports `consume_token` — a token **count** —
+ * next to `api_token_name`, a credential name. The name-based rule redacted
+ * both, so the committed fixture could not prove how the count is parsed.
+ *
+ * The exclusion is an exact field name, so `api_token_name` and every other
+ * credential keep their redaction, and the value patterns still run on the
+ * excluded fields: a value that looks like a credential is still redacted.
+ */
+export const NON_SECRET_FIELDS = ['consume_token', 'consume_token_sum'];
+
 /** A local path that must never be shipped. */
 export const LOCAL_PATH_PATTERN = /[A-Za-z]:\\Users\\|\/home\/[a-z0-9_-]+\//i;

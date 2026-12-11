@@ -13,7 +13,6 @@ import type {
 import { withAvailability } from '../../providers/minimax/shape';
 import type {
   QwenAccountBalance,
-  QwenTokenPlan,
   QwenTokenPlanSubscription,
 } from '../../providers/qwen/shape';
 import {
@@ -25,8 +24,10 @@ import {
   pickTightestWindow,
   providerDisplayName,
   quotaStateText,
+  qwenTokenPlanWindows,
   selectPrimaryCurrency,
   staleStateLabel,
+  type QwenTokenPlanWindowView,
 } from '../display';
 import { pricingPeriodLongLabel } from '../labels';
 import { quotaTone, type QuotaTone } from '../quotaTone';
@@ -558,23 +559,6 @@ function deepSeekItem(options: OverviewOptions): OverviewItem {
     options,
     status.detail,
   );
-}
-
-interface QwenTokenPlanWindowView {
-  readonly cycle: 'monthly' | 'weekly';
-  readonly remainingPercent: number;
-  readonly resetAt: number | null;
-}
-
-function qwenTokenPlanWindows(
-  snapshot: ProviderSnapshot | undefined,
-): QwenTokenPlanWindowView[] {
-  const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
-  return (plan?.windows ?? []).map((window) => ({
-    cycle: window.cycle,
-    remainingPercent: (1 - window.usedRatio) * 100,
-    resetAt: window.resetAt,
-  }));
 }
 
 function tokenPlanWindowLabel(

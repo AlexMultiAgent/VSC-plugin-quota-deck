@@ -66,9 +66,18 @@ export interface MiniMaxSubscription {
 
 export interface MiniMaxTokenUsage {
   readonly rangeId: RangeId;
-  readonly tokens: number;
-  /** Cash consumed by non-purchase records in the selected range. */
-  readonly cash: number;
+  /**
+   * The token count consumed in the range, or `null` when a record in the
+   * range carried no usable count. A missing number is contract drift, not a
+   * zero: a zero would read as "nothing was consumed".
+   */
+  readonly tokens: number | null;
+  /**
+   * Cash consumed by non-purchase records in the selected range, or `null`
+   * when a record in the range carried no usable amount. Cash is an amount,
+   * so a missing one must never reach the UI as `¥0.00`.
+   */
+  readonly cash: number | null;
   readonly currency: string | null;
   readonly hasUsageRecords: boolean;
 }
@@ -134,8 +143,14 @@ export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
   }
 
   const records = rows.map((row) => asRecord(row, 'model_remains[]'));
-  const general =
-    records.find((row) => String(row.model_name ?? '') === 'general') ?? records[0]!;
+  // `model_name` tells the coding plan (`general`) apart from the media
+  // allowance (`video`). Falling back to the first row would show the video
+  // counts as the coding plan's — a plausible-looking number for the wrong
+  // window — so a renamed or missing model is a contract error instead.
+  const general = records.find((row) => String(row.model_name ?? '') === 'general');
+  if (general === undefined) {
+    throw new Error('unknown response shape: model_remains has no general row');
+  }
   const interval = readQuota(
     numberOrNull(general.current_interval_total_count),
     numberOrNull(general.current_interval_usage_count),
@@ -364,6 +379,12 @@ export function readMiniMaxTokenUsage(
   const range = rangeFor(rangeId, now, timeZone);
   let tokens = 0;
   let cash = 0;
+  // Every record in the range contributes its own consumption, so a record
+  // without a usable number leaves the whole total unknown: adding the
+  // others would silently drop that record's share, and a missing number is
+  // not a zero.
+  let tokensUnknown = false;
+  let cashUnknown = false;
   let hasUsageRecords = false;
 
   for (const raw of records) {
@@ -381,14 +402,18 @@ export function readMiniMaxTokenUsage(
     const timestamp = recordTime(record.created_at);
     if (timestamp === null) continue;
     if (timestamp < range.start || timestamp > range.end) continue;
-    tokens += numberOrNull(record.consume_token) ?? 0;
-    cash += numberOrNull(record.consume_cash) ?? 0;
+    const consumedTokens = numberOrNull(record.consume_token);
+    if (consumedTokens === null) tokensUnknown = true;
+    else tokens += consumedTokens;
+    const consumedCash = numberOrNull(record.consume_cash);
+    if (consumedCash === null) cashUnknown = true;
+    else cash += consumedCash;
   }
 
   return {
     rangeId,
-    tokens,
-    cash,
+    tokens: tokensUnknown ? null : tokens,
+    cash: cashUnknown ? null : cash,
     currency:
       typeof root.currency === 'string'
         ? root.currency

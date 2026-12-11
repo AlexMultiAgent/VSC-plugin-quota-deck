@@ -6,7 +6,37 @@ export interface StorageBackend {
   set(key: string, value: unknown): unknown;
 }
 
+export interface SnapshotCacheOptions {
+  /** How old a cached snapshot may be before it reads as out of date. */
+  readonly maxAgeMs?: number;
+  /** The clock, injected so a test can place a snapshot in the past. */
+  readonly now?: () => number;
+}
+
 const KEY_PREFIX = 'quotaDeck.snapshot';
+
+/**
+ * How old a cached snapshot may be before it reads as out of date.
+ *
+ * The default refresh interval is 30 seconds, so ten minutes is twenty
+ * refresh cycles: a healthy install never reaches it, while a snapshot from
+ * an earlier session — minutes, hours or weeks old — is never painted as
+ * current. The ceiling is absolute rather than a multiple of the refresh
+ * interval, because a user who raises the interval to an hour would
+ * otherwise watch every snapshot turn stale; the wiring in `extension.ts`
+ * lifts the ceiling to twice the interval for those users.
+ */
+export const DEFAULT_SNAPSHOT_MAX_AGE_MS = 10 * 60_000;
+
+/**
+ * The reason a snapshot that is simply too old carries.
+ *
+ * It is the message key for "the data is out of date", so every surface
+ * words it the way it words a value a failed refresh left behind. It is not
+ * the expired-sign-in reason, so the surfaces keep their generic wording
+ * and no surface suggests a re-login for a snapshot that is merely old.
+ */
+const EXPIRED_REASON = 'state.stale';
 const SENSITIVE_KEY =
   /^(?:authorization|cookie|set-cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|session[-_]?token|token[-_]?plan[-_]?key|web[-_]?cookie|password|secret|csrf[-_]?token)$/i;
 const RETIRED_DEEPSEEK_CAPABILITIES = new Set([
@@ -100,13 +130,22 @@ function withoutLegacyMiniMaxPlan(snapshot: ProviderSnapshot): ProviderSnapshot 
 }
 
 export class SnapshotCache {
-  constructor(private readonly storage: StorageBackend) {}
+  private readonly maxAgeMs: number;
+  private readonly now: () => number;
+
+  constructor(
+    private readonly storage: StorageBackend,
+    options: SnapshotCacheOptions = {},
+  ) {
+    this.maxAgeMs = options.maxAgeMs ?? DEFAULT_SNAPSHOT_MAX_AGE_MS;
+    this.now = options.now ?? Date.now;
+  }
 
   async load(providerId: ProviderId, range: RangeId): Promise<ProviderSnapshot | undefined> {
     const raw = this.storage.get(this.key(providerId, range));
-    return isSnapshot(raw)
-      ? withoutLegacyMiniMaxPlan(withoutRetiredCapabilities(raw))
-      : undefined;
+    if (!isSnapshot(raw)) return undefined;
+    const snapshot = withoutLegacyMiniMaxPlan(withoutRetiredCapabilities(raw));
+    return this.withExpiry(snapshot, this.now());
   }
 
   async save(snapshot: ProviderSnapshot, range: RangeId): Promise<void> {
@@ -114,6 +153,51 @@ export class SnapshotCache {
     await this.storage.set(this.key(snapshot.providerId, range), sanitized);
   }
 
+  /**
+   * Mark the capabilities of a snapshot that is too old as out of date.
+   *
+   * The value stays: an out-of-date reading is still the last thing the
+   * provider said, and the surfaces show it with the stale marker rather
+   * than hiding it. Only the state changes, so a snapshot that is weeks old
+   * can never be painted as current.
+   *
+   * The age is derived when the snapshot is *read*, not when it is parsed,
+   * so a cache written by an older version of the extension reads correctly
+   * too. A state that is already stale keeps its own reason — a failed
+   * refresh names the failure, which is more specific than "too old".
+   */
+  private withExpiry(snapshot: ProviderSnapshot, now: number): ProviderSnapshot {
+    let changed = false;
+    const capabilities: Record<string, CapabilityState> = {};
+    for (const [id, state] of Object.entries(snapshot.capabilities)) {
+      if (state.kind !== 'ok' || !this.isExpired(state.fetchedAt, snapshot.fetchedAt, now)) {
+        capabilities[id] = state;
+        continue;
+      }
+      capabilities[id] = {
+        kind: 'stale',
+        fetchedAt: state.fetchedAt,
+        data: state.data,
+        reason: EXPIRED_REASON,
+      };
+      changed = true;
+    }
+    return changed ? { ...snapshot, capabilities } : snapshot;
+  }
+
+  /**
+   * Whether a capability was fetched long enough ago to be out of date.
+   *
+   * The capability's own timestamp wins; the snapshot's is the fallback for
+   * a payload that does not carry one. A timestamp that cannot be read at
+   * all cannot show the data as current, so it counts as expired.
+   */
+  private isExpired(fetchedAt: string, fallbackFetchedAt: string, now: number): boolean {
+    const parsed = Date.parse(fetchedAt);
+    const stamp = Number.isFinite(parsed) ? parsed : Date.parse(fallbackFetchedAt);
+    if (!Number.isFinite(stamp)) return true;
+    return now - stamp > this.maxAgeMs;
+  }
 
   private key(providerId: ProviderId, range: RangeId): string {
     return `${KEY_PREFIX}.${providerId}.${range}`;

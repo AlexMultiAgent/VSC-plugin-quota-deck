@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { translatorFor } from '../localization';
 import {
+  escapeHtml,
   formatCompactDuration,
   formatDateTime,
   formatDateTimeWithSeconds,
@@ -12,9 +13,11 @@ import {
   formatWeeklyTotal,
   pickTightestWindow,
   providerDisplayName,
+  qwenTokenPlanWindows,
   quotaStateText,
   selectPrimaryCurrency,
 } from './display';
+import { makeSnapshot } from '../test/helpers/snapshot';
 
 describe('formatMoney', () => {
   it('renders CNY with the yuan symbol', () => {
@@ -183,5 +186,47 @@ describe('quotaStateText', () => {
 
   it('says nothing about a spendable window', () => {
     expect(quotaStateText(false, 42, zh)).toBe('');
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes the characters that could break out of markup', () => {
+    expect(escapeHtml('<script>alert("x")</script>')).toBe(
+      '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;',
+    );
+  });
+
+  it('escapes an ampersand', () => {
+    expect(escapeHtml('a & b')).toBe('a &amp; b');
+  });
+
+  it('escapes a single quote', () => {
+    expect(escapeHtml("it's")).toBe('it&#39;s');
+  });
+});
+
+describe('qwenTokenPlanWindows', () => {
+  const snapshot = (windows: Array<{ cycle: 'monthly' | 'weekly'; usedRatio: number }>) =>
+    makeSnapshot('qwen', {
+      'qwen.tokenPlan': {
+        kind: 'ok',
+        fetchedAt: '2026-11-16T00:00:00.000Z',
+        data: { windows: windows.map((window) => ({ ...window, resetAt: null })) },
+      },
+    });
+
+  it('turns the used ratio into the remaining share', () => {
+    const windows = qwenTokenPlanWindows(snapshot([{ cycle: 'weekly', usedRatio: 0.25 }]));
+    expect(windows[0]?.remainingPercent).toBe(75);
+  });
+
+  it('clamps a share that falls outside 0-100', () => {
+    // A cached snapshot bypasses the parser, so the ratio can be out of range.
+    const windows = qwenTokenPlanWindows(snapshot([{ cycle: 'weekly', usedRatio: 1.5 }]));
+    expect(windows[0]?.remainingPercent).toBe(0);
+  });
+
+  it('returns no windows when the plan is missing', () => {
+    expect(qwenTokenPlanWindows(undefined)).toEqual([]);
   });
 });

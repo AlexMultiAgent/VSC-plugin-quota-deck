@@ -1,23 +1,12 @@
 import * as vscode from 'vscode';
 import { randomBytes } from 'node:crypto';
 import { isWebviewMessage } from './protocol';
+import { escapeHtml } from '../display';
 import type { RangeId } from '../../core/time';
 import type { DashboardModel } from './viewModel';
 import type { DashboardLocalization } from './locale';
 
 export const DASHBOARD_VIEW_TYPE = 'quotaDeck.dashboard';
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    switch (character) {
-      case '&': return '&amp;';
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '"': return '&quot;';
-      default: return '&#39;';
-    }
-  });
-}
 
 function nonce(): string {
   return randomBytes(24).toString('base64');

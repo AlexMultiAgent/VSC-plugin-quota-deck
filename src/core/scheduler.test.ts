@@ -100,4 +100,94 @@ describe('Scheduler', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     scheduler.stop();
   });
+
+  it('joins the run that is already in flight for an unforced refresh', async () => {
+    const releases: Array<() => void> = [];
+    const refresh = vi.fn().mockImplementation(
+      () => new Promise<void>((resolve) => { releases.push(resolve); }),
+    );
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
+    scheduler.start(refresh);
+
+    const first = scheduler.refreshNow();
+    const second = scheduler.refreshNow();
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    releases.forEach((release) => release());
+    await first;
+    await second;
+    scheduler.stop();
+  });
+
+  it('starts a new run for a forced refresh while one is in flight', async () => {
+    const releases: Array<() => void> = [];
+    const refresh = vi.fn().mockImplementation(
+      () => new Promise<void>((resolve) => { releases.push(resolve); }),
+    );
+    const scheduler = new Scheduler({ refreshIntervalSeconds: 300, pauseWhenUnfocused: false });
+    scheduler.start(refresh);
+
+    const first = scheduler.refreshNow();
+    await Promise.resolve();
+    const forced = scheduler.refreshNow(true);
+
+    // The click is not swallowed: it produces a run of its own.
+    expect(refresh).toHaveBeenCalledTimes(2);
+
+    releases.forEach((release) => release());
+    await first;
+    await forced;
+    scheduler.stop();
+  });
+
+  it('reports a scheduled refresh that fails instead of leaving a rejection', async () => {
+    const errors: unknown[] = [];
+    const refresh = vi.fn().mockRejectedValue(new Error('boom'));
+    const scheduler = new Scheduler({
+      refreshIntervalSeconds: 300,
+      pauseWhenUnfocused: false,
+      onError: (error) => { errors.push(error); },
+    });
+    scheduler.start(refresh);
+
+    await vi.advanceTimersByTimeAsync(300_000);
+
+    expect(errors).toHaveLength(1);
+    expect((errors[0] as Error).message).toBe('boom');
+    scheduler.stop();
+  });
+
+  it('reports a focus catch-up that fails', async () => {
+    const errors: unknown[] = [];
+    const refresh = vi.fn().mockRejectedValue(new Error('boom'));
+    const scheduler = new Scheduler({
+      refreshIntervalSeconds: 300,
+      pauseWhenUnfocused: true,
+      onError: (error) => { errors.push(error); },
+    });
+    scheduler.start(refresh);
+    scheduler.setFocused(false);
+    await vi.advanceTimersByTimeAsync(360_000);
+    scheduler.setFocused(true);
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(errors).toHaveLength(1);
+    scheduler.stop();
+  });
+
+  it('keeps the timer alive when the error reporter itself fails', async () => {
+    const refresh = vi.fn().mockRejectedValue(new Error('boom'));
+    const scheduler = new Scheduler({
+      refreshIntervalSeconds: 300,
+      pauseWhenUnfocused: false,
+      onError: () => { throw new Error('reporter failed'); },
+    });
+    scheduler.start(refresh);
+
+    await vi.advanceTimersByTimeAsync(300_000);
+    await vi.advanceTimersByTimeAsync(300_000);
+
+    expect(refresh).toHaveBeenCalledTimes(2);
+    scheduler.stop();
+  });
 });

@@ -292,4 +292,68 @@ describe('Coordinator', () => {
     coordinator.dispose();
     expect(p.dispose).toHaveBeenCalled();
   });
+
+  describe('the cached snapshot it paints at startup', () => {
+    const cached: ProviderSnapshot = {
+      providerId: 'deepseek',
+      fetchedAt: '2026-11-16T00:00:00.000Z',
+      capabilities: {
+        'deepseek.balance': {
+          kind: 'ok',
+          fetchedAt: '2026-11-16T00:00:00.000Z',
+          data: { total: 12 },
+        },
+      },
+    };
+
+    it('paints a cached snapshot that is inside the age limit as current', async () => {
+      const storage = new Map<string, unknown>();
+      const cache = new SnapshotCache(storage, {
+        now: () => Date.parse('2026-11-16T00:05:00.000Z'),
+      });
+      await cache.save(cached, 'last7');
+      const coordinator = new Coordinator({
+        providers: [provider('deepseek', makeSnapshot('deepseek', {}))],
+        cache,
+      });
+
+      const loaded = await coordinator.loadCached();
+      expect(loaded['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
+    });
+
+    it('paints a cached snapshot that is too old as stale, keeping the value', async () => {
+      const storage = new Map<string, unknown>();
+      const cache = new SnapshotCache(storage, {
+        now: () => Date.parse('2026-11-16T01:00:00.000Z'),
+      });
+      await cache.save(cached, 'last7');
+      const coordinator = new Coordinator({
+        providers: [provider('deepseek', makeSnapshot('deepseek', {}))],
+        cache,
+      });
+
+      const loaded = await coordinator.loadCached();
+      const state = loaded['deepseek']?.capabilities['deepseek.balance'];
+      expect(state?.kind).toBe('stale');
+      expect(state?.kind === 'stale' ? state.data : undefined).toEqual({ total: 12 });
+    });
+
+    it('carries a cached value that is too old into a failed refresh as stale', async () => {
+      const failing: QuotaProvider = {
+        ...provider('deepseek', makeSnapshot('deepseek', {})),
+        fetchSnapshot: async () => { throw new Error('boom'); },
+      };
+      const storage = new Map<string, unknown>();
+      const cache = new SnapshotCache(storage, {
+        now: () => Date.parse('2026-11-16T01:00:00.000Z'),
+      });
+      await cache.save(cached, 'last7');
+      const coordinator = new Coordinator({ providers: [failing], cache });
+
+      const snapshots = await coordinator.refreshAll();
+      const state = snapshots['deepseek']?.capabilities['deepseek.balance'];
+      expect(state?.kind).toBe('stale');
+      expect(state?.kind === 'stale' ? state.data : undefined).toEqual({ total: 12 });
+    });
+  });
 });

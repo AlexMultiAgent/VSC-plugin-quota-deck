@@ -1,7 +1,7 @@
 import type { Translator } from '../../localization';
 import type { CapabilityState, ProviderId, ProviderSnapshot } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
-import { capabilityValue } from '../../core/capability';
+import { capabilityValue, clampPercent } from '../../core/capability';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
 import type {
@@ -249,7 +249,7 @@ function qwenTokenPlanMeters(
 ): QuotaMeter[] {
   const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
   return (plan?.windows ?? []).map((window) => {
-    const percent = Math.max(0, Math.min(100, (1 - window.usedRatio) * 100));
+    const percent = clampPercent((1 - window.usedRatio) * 100);
     return {
       key: `qwen-token-plan:${window.cycle}`,
       label:
@@ -437,18 +437,22 @@ function providerDetails(
     const balance = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
     if (balance !== undefined) {
       const group = t('dashboard.accountBalanceDetails');
-      details.push(
-        {
+      // Every amount is checked: a cached snapshot may predate a field, and
+      // `undefined.toFixed()` would take the whole dashboard down.
+      if (typeof balance.availableCashAmount === 'number') {
+        details.push({
           label: t('dashboard.qwen.availableCash'),
           value: formatMoney(balance.availableCashAmount, balance.currency),
           group,
-        },
-        {
+        });
+      }
+      if (typeof balance.creditAmount === 'number') {
+        details.push({
           label: t('dashboard.qwen.credit'),
           value: formatMoney(balance.creditAmount, balance.currency),
           group,
-        },
-      );
+        });
+      }
       if (typeof balance.availableCreditAmount === 'number') {
         details.push({
           label: t('dashboard.qwen.availableCredit'),
@@ -702,7 +706,9 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     historyTiles.push({
       key: 'minimaxTokens',
       label: t('capability.minimax.tokenUsage'),
-      value: usage.tokens.toLocaleString('en-US'),
+      // A count the provider did not send is unknown, not zero. Showing `0`
+      // would claim the account spent nothing.
+      value: usage.tokens === null ? '—' : usage.tokens.toLocaleString('en-US'),
       tone: 'neutral',
       scope: providerDisplayName(id),
     });

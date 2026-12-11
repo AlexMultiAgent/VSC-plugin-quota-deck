@@ -11,7 +11,7 @@
     "charge_records": [
       {
         "method": "openplatform_purchase",
-        "consume_cash": "0.0000",
+        "consume_cash": "0.00",
         "consume_token": "<redacted>",
         "created_at": 1794848400,
         "status": "SUCCESS",
@@ -23,12 +23,12 @@
         "creator_name": "主账号",
         "ymd": "",
         "consume_time": "2026-11-17 01:00-02:00",
-        "consume_cash_after_voucher": "0.0000",
+        "consume_cash_after_voucher": "0.00",
         "api_key_id": "<redacted>"
       },
       {
         "method": "openplatform_purchase",
-        "consume_cash": "0.0000",
+        "consume_cash": "0.00",
         "consume_token": "<redacted>",
         "created_at": 1794819600,
         "status": "SUCCESS",
@@ -40,12 +40,12 @@
         "creator_name": "主账号",
         "ymd": "",
         "consume_time": "2026-11-16 17:00-18:00",
-        "consume_cash_after_voucher": "0.0000",
+        "consume_cash_after_voucher": "0.00",
         "api_key_id": "<redacted>"
       },
       {
         "method": "code_plan_purchase",
-        "consume_cash": "0.0000",
+        "consume_cash": "0.00",
         "consume_token": "<redacted>",
         "created_at": 1783314000,
         "status": "SUCCESS",
@@ -57,14 +57,14 @@
         "creator_name": "主账号",
         "ymd": "",
         "consume_time": "2026-07-06 13:00-14:00",
-        "consume_cash_after_voucher": "0.0000",
+        "consume_cash_after_voucher": "0.00",
         "api_key_id": "<redacted>"
       }
     ],
     "total_cnt": 3,
-    "consume_cash_sum": "0.0000",
+    "consume_cash_sum": "0.00",
     "consume_token_sum": "<redacted>",
-    "consume_cash_after_voucher_sum": "0.0000",
+    "consume_cash_after_voucher_sum": "0.00",
     "base_resp": {
       "status_code": 0,
       "status_msg": "success"

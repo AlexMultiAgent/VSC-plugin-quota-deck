@@ -2,7 +2,7 @@ import type { Translator } from '../localization';
 import type { ProviderId, ProviderSnapshot } from '../core/types';
 import type { MessageKey } from '../localization/messages';
 import { SHANGHAI } from '../core/time';
-import { capabilityValue } from '../core/capability';
+import { capabilityValue, clampPercent } from '../core/capability';
 import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
@@ -17,6 +17,7 @@ import type {
 } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
+  escapeHtml,
   formatCompactDuration,
   formatDateTime,
   formatDateTimeWithSeconds,
@@ -29,18 +30,6 @@ import {
   staleStateMessage,
 } from './display';
 import { quotaTone, type QuotaTone } from './quotaTone';
-
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
-}
 
 const REGION: Record<ProviderId, MessageKey | ''> = {
   'minimax-cn': 'tooltip.region.domestic',
@@ -252,7 +241,7 @@ function qwenTokenPlanRows(
   if (plan !== undefined && plan.windows.length > 0) {
     rows += `<tr><td colspan="4">${escapeHtml(t('dashboard.qwen.tokenPlanSection'))}</td></tr>`;
     for (const window of plan.windows) {
-      const remaining = Math.max(0, Math.min(100, (1 - window.usedRatio) * 100));
+      const remaining = clampPercent((1 - window.usedRatio) * 100);
       const label = tokenPlanWindowLabel(window.cycle, t);
       rows +=
         `<tr><td>${escapeHtml(label)}</td>` +

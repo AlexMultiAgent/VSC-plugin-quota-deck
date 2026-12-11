@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { __reset } from '../test/__mocks__/vscode';
-import { SnapshotCache } from './cache';
+import { DEFAULT_SNAPSHOT_MAX_AGE_MS, SnapshotCache } from './cache';
+import type { StorageBackend } from './cache';
 import type { ProviderSnapshot } from './types';
 
 const snapshot: ProviderSnapshot = {
@@ -10,6 +11,17 @@ const snapshot: ProviderSnapshot = {
     'deepseek.balance': { kind: 'ok', fetchedAt: '2026-11-16T00:00:00.000Z', data: { cny: 12 } },
   },
 };
+
+/**
+ * The clock the cache reads. Five minutes after the snapshot above, so the
+ * snapshot is inside the default age limit and the tests that are not about
+ * the age rule keep testing what they mean to test.
+ */
+const NOW = Date.parse('2026-11-16T00:05:00.000Z');
+
+function cacheWith(storage: StorageBackend): SnapshotCache {
+  return new SnapshotCache(storage, { now: () => NOW });
+}
 
 describe('SnapshotCache', () => {
   beforeEach(() => __reset());
@@ -21,14 +33,14 @@ describe('SnapshotCache', () => {
 
   it('round-trips a snapshot through the storage backend', async () => {
     const storage = new Map<string, unknown>();
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
     await cache.save(snapshot, 'last7');
     expect(await cache.load('deepseek', 'last7')).toEqual(snapshot);
   });
 
   it('keeps each range in its own slot', async () => {
     const storage = new Map<string, unknown>();
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
     await cache.save(snapshot, 'thisMonth');
     expect(await cache.load('deepseek', 'last7')).toBeUndefined();
     expect(await cache.load('deepseek', 'thisMonth')).toEqual(snapshot);
@@ -47,7 +59,7 @@ describe('SnapshotCache', () => {
         },
       },
     ]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
 
     expect(await cache.load('deepseek', 'last7')).toEqual(snapshot);
   });
@@ -67,7 +79,7 @@ describe('SnapshotCache', () => {
         },
       },
     ]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
 
     expect(await cache.load('minimax-cn', 'last7')).toEqual({
       providerId: 'minimax-cn',
@@ -113,7 +125,7 @@ describe('SnapshotCache', () => {
         },
       },
     ]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
 
     expect(await cache.load('minimax-cn', 'last7')).toEqual({
       providerId: 'minimax-cn',
@@ -124,7 +136,7 @@ describe('SnapshotCache', () => {
 
   it('keeps a MiniMax plan cached under the current count rule', async () => {
     const storage = new Map<string, unknown>();
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
     await cache.save(
       {
         providerId: 'minimax-cn',
@@ -191,7 +203,7 @@ describe('SnapshotCache', () => {
         },
       },
     ]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
 
     // 126 % was the boosted reading; the cache must not paint it at startup.
     expect(await cache.load('minimax-cn', 'last7')).toEqual({
@@ -229,7 +241,7 @@ describe('SnapshotCache', () => {
         },
       },
     ]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
 
     expect(
       (await cache.load('minimax-cn', 'last7'))?.capabilities['minimax.plan'],
@@ -238,7 +250,7 @@ describe('SnapshotCache', () => {
 
   it('strips credential fields before persisting a snapshot', async () => {
     const storage = new Map<string, unknown>();
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
     await cache.save(
       {
         ...snapshot,
@@ -265,7 +277,7 @@ describe('SnapshotCache', () => {
 
   it('returns undefined when the stored payload is not a snapshot', async () => {
     const storage = new Map<string, unknown>([['quotaDeck.snapshot.deepseek.last7', { garbage: true }]]);
-    const cache = new SnapshotCache(storage);
+    const cache = cacheWith(storage);
     expect(await cache.load('deepseek', 'last7')).toBeUndefined();
   });
 
@@ -289,5 +301,111 @@ describe('SnapshotCache', () => {
       },
     });
     await expect(cache.save(snapshot, 'last7')).rejects.toThrow(/storage full/);
+  });
+
+  describe('the age limit', () => {
+    it('reads a snapshot that is inside the age limit as current', async () => {
+      const storage = new Map<string, unknown>();
+      const cache = cacheWith(storage);
+      await cache.save(snapshot, 'last7');
+
+      const loaded = await cache.load('deepseek', 'last7');
+      expect(loaded?.capabilities['deepseek.balance']?.kind).toBe('ok');
+    });
+
+    it('reads a snapshot that is past the age limit as stale, keeping the value', async () => {
+      const storage = new Map<string, unknown>();
+      const cache = new SnapshotCache(storage, {
+        now: () => NOW + DEFAULT_SNAPSHOT_MAX_AGE_MS + 1,
+      });
+      await cache.save(snapshot, 'last7');
+
+      const loaded = await cache.load('deepseek', 'last7');
+      const state = loaded?.capabilities['deepseek.balance'];
+      expect(state?.kind).toBe('stale');
+      // The value survives: an out-of-date reading is still the last thing
+      // the provider said, and the surface labels it as out of date.
+      expect(state?.kind === 'stale' ? state.data : undefined).toEqual({ cny: 12 });
+      expect(state?.kind === 'stale' ? state.reason : undefined).toBe('state.stale');
+      // The original fetch time is kept, so the surface can say how old it is.
+      expect(state?.kind === 'stale' ? state.fetchedAt : undefined).toBe(
+        '2026-11-16T00:00:00.000Z',
+      );
+    });
+
+    it('honours a custom age limit', async () => {
+      const storage = new Map<string, unknown>();
+      const cache = new SnapshotCache(storage, { maxAgeMs: 60_000, now: () => NOW });
+      await cache.save(snapshot, 'last7');
+
+      expect((await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance']?.kind)
+        .toBe('stale');
+    });
+
+    it('keeps the reason a failed refresh left behind', async () => {
+      const storage = new Map<string, unknown>([[
+        'quotaDeck.snapshot.deepseek.last7',
+        {
+          providerId: 'deepseek',
+          fetchedAt: '2026-11-16T00:00:00.000Z',
+          capabilities: {
+            'deepseek.balance': {
+              kind: 'stale',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: { cny: 12 },
+              reason: 'error.network',
+            },
+          },
+        },
+      ]]);
+      const cache = new SnapshotCache(storage, {
+        now: () => NOW + DEFAULT_SNAPSHOT_MAX_AGE_MS + 1,
+      });
+
+      const state = (await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance'];
+      // A failed refresh names the failure, which is more specific than
+      // "too old"; the age rule must not overwrite it.
+      expect(state?.kind === 'stale' ? state.reason : undefined).toBe('error.network');
+    });
+
+    it('reads a snapshot whose timestamp cannot be parsed as out of date', async () => {
+      const storage = new Map<string, unknown>([[
+        'quotaDeck.snapshot.deepseek.last7',
+        {
+          providerId: 'deepseek',
+          fetchedAt: 'not a timestamp',
+          capabilities: {
+            'deepseek.balance': {
+              kind: 'ok',
+              fetchedAt: 'not a timestamp',
+              data: { cny: 12 },
+            },
+          },
+        },
+      ]]);
+      const cache = cacheWith(storage);
+
+      expect((await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance']?.kind)
+        .toBe('stale');
+    });
+
+    it('leaves a capability that carries no value alone', async () => {
+      const storage = new Map<string, unknown>([[
+        'quotaDeck.snapshot.deepseek.last7',
+        {
+          providerId: 'deepseek',
+          fetchedAt: '2026-11-16T00:00:00.000Z',
+          capabilities: {
+            'deepseek.balance': { kind: 'unconfigured', reason: 'missing credential' },
+          },
+        },
+      ]]);
+      const cache = new SnapshotCache(storage, {
+        now: () => NOW + DEFAULT_SNAPSHOT_MAX_AGE_MS + 1,
+      });
+
+      const state = (await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance'];
+      expect(state?.kind).toBe('unconfigured');
+    });
   });
 });

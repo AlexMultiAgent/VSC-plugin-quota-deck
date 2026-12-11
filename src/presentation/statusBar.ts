@@ -6,14 +6,16 @@ import { capabilityValue } from '../core/capability';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
-import type { QwenAccountBalance, QwenTokenPlan } from '../providers/qwen/shape';
+import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
   formatCompactDuration,
   formatMoney,
   isSignInExpired,
   pickTightestWindow,
+  qwenTokenPlanWindows,
   selectPrimaryCurrency,
+  type QwenTokenPlanWindowView,
 } from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
@@ -146,23 +148,6 @@ function qwenBalance(snapshot: ProviderSnapshot | undefined): BalanceView | unde
     : { currency: balance.currency, amount: balance.availableAmount };
 }
 
-interface QwenTokenPlanWindowView {
-  readonly cycle: 'monthly' | 'weekly';
-  readonly remainingPercent: number;
-  readonly resetAt: number | null;
-}
-
-function qwenTokenPlanWindows(
-  snapshot: ProviderSnapshot | undefined,
-): QwenTokenPlanWindowView[] {
-  const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
-  return (plan?.windows ?? []).map((window) => ({
-    cycle: window.cycle,
-    remainingPercent: (1 - window.usedRatio) * 100,
-    resetAt: window.resetAt,
-  }));
-}
-
 function tightestQwenWindow(
   snapshot: ProviderSnapshot | undefined,
 ): QwenTokenPlanWindowView | undefined {
@@ -211,7 +196,11 @@ function segmentTone(
   pricing: PricingState,
 ): QuotaTone {
   if (id === 'deepseek') {
-    if (snapshot?.capabilities['deepseek.balance']?.kind === 'failed') return 'warning';
+    const balance = snapshot?.capabilities['deepseek.balance'];
+    // No balance at all means the provider is unconfigured or its fetch
+    // failed. Either way the segment is not healthy, and a green one beside a
+    // grey "not configured" glyph would say two contradictory things.
+    if (balance === undefined || balance.kind === 'failed') return 'warning';
     // Peak hours cost more per token, so a green segment there would claim
     // everything is fine at the most expensive moment of the day. The tooltip
     // paints the same period orange.
@@ -222,11 +211,11 @@ function segmentTone(
     return quotaTone(window.remainingPercent, warningThresholdPercent);
   }
   // A failed quota with no percentage is not "healthy": colouring the segment
-  // green would contradict the error icon and text next to it.
-  const primary = id === 'qwen'
-    ? snapshot?.capabilities['qwen.tokenPlan']
-    : snapshot?.capabilities['minimax.plan'];
-  return primary?.kind === 'failed' ? 'warning' : 'positive';
+  // green would contradict the error icon and text next to it. Neither is a
+  // provider that was never configured, or one whose value is out of date —
+  // a grey "not configured" glyph beside a green segment says two things at
+  // once, and the green one says "everything is fine".
+  return 'warning';
 }
 
 export function visibleProviderIds(
@@ -301,7 +290,10 @@ export function renderStatusBarSegments(
       return {
         id,
         text: `${label} ${STATUS_ICON.muted} ${t('state.unconfigured')}`,
-        tone: 'positive',
+        // Not green: a muted "not configured" glyph beside a green segment
+        // would say two contradictory things, and the green one says
+        // "everything is fine".
+        tone: 'warning',
       };
     }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { escapeHtml, renderTooltip } from './tooltip';
+import { renderTooltip } from './tooltip';
 import { translatorFor } from '../localization';
 import { readMiniMaxPlan, readMiniMaxSubscription } from '../providers/minimax/shape';
 import { loadFixture } from '../test/helpers/fixture';
@@ -7,18 +7,6 @@ import { makeSnapshot } from '../test/helpers/snapshot';
 
 const t = translatorFor('en-US');
 const zh = translatorFor('zh-CN');
-
-describe('escapeHtml', () => {
-  it('escapes the characters that could break out of markup', () => {
-    expect(escapeHtml('<script>alert("x")</script>')).toBe(
-      '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;',
-    );
-  });
-
-  it('escapes an ampersand', () => {
-    expect(escapeHtml('a & b')).toBe('a &amp; b');
-  });
-});
 
 describe('renderTooltip', () => {
   it('shows the brand header and badge', () => {

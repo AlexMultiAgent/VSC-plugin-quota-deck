@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { SnapshotCache } from './core/cache';
+import { SnapshotCache, DEFAULT_SNAPSHOT_MAX_AGE_MS } from './core/cache';
 import { Coordinator } from './core/coordinator';
 import { HttpClient } from './core/http';
 import { Scheduler } from './core/scheduler';
@@ -40,10 +40,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   let settings = readSettings();
   let language = resolveLanguage(settings.language, vscode.env.language);
   let t = translatorFor(language);
-  const cache = new SnapshotCache({
-    get: (key) => context.globalState.get(key),
-    set: (key, value) => context.globalState.update(key, value),
-  });
+  const cache = new SnapshotCache(
+    {
+      get: (key) => context.globalState.get(key),
+      set: (key, value) => context.globalState.update(key, value),
+    },
+    {
+      // A snapshot older than this is read as stale, so a value from a
+      // previous session is never painted as if it were live. The floor keeps
+      // a user who slowed the refresh down to an hour from seeing every
+      // snapshot expire.
+      maxAgeMs: Math.max(
+        DEFAULT_SNAPSHOT_MAX_AGE_MS,
+        settings.refreshIntervalSeconds * 2_000,
+      ),
+    },
+  );
   const http = new HttpClient({ timeoutMs: 15_000, maxAttempts: 3 });
   const providers = buildProviders(http);
   const statusBar = new StatusBarPresenter(t);
@@ -57,6 +69,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const scheduler = new Scheduler({
     refreshIntervalSeconds: settings.refreshIntervalSeconds,
     pauseWhenUnfocused: settings.pauseWhenUnfocused,
+    // The extension writes no console output, so a credential can never reach
+    // a log. The connection-check channel is the project's existing
+    // diagnostic outlet, and it is where a failed background refresh is
+    // reported.
+    onError: (error) => healthChannel.appendLine(`[scheduler] ${String(error)}`),
   });
   const coordinator = new Coordinator({
     providers,
@@ -81,7 +98,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }, () => {
     void configureProviders();
   }, () => {
-    void scheduler.refreshNow(true);
+    // An explicit click is allowed to fail, but the failure must not become an
+    // unhandled rejection: the scheduler's own error channel already reports
+    // it, and the panel shows the state that arrived.
+    void scheduler.refreshNow(true).catch((error: unknown) => {
+      healthChannel.appendLine(`[refresh] ${String(error)}`);
+    });
   });
 
   context.subscriptions.push(
@@ -116,6 +138,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   function anyConfigured(): boolean {
     return Object.values(configuredProviders()).some((value) => value === true);
+  }
+
+  /**
+   * The Activity Bar tree is empty until a credential exists, which reads as a
+   * broken view. The `viewsWelcome` contribution in the manifest shows a
+   * "configure a provider" message instead, gated on this context key.
+   */
+  function updateConfiguredContext(): void {
+    void vscode.commands.executeCommand('setContext', 'quotaDeck.unconfigured', !anyConfigured());
   }
 
   function currentModel(
@@ -196,6 +227,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     dashboard.update(currentModel(snapshots, pricing));
     refreshTooltip(pricing);
     updateOverview(snapshots, pricing);
+    updateConfiguredContext();
   }
 
   async function selectRange(next: RangeId): Promise<void> {
@@ -208,6 +240,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (provider === undefined) return;
     provider.dispose();
     connectionState.set(providerId, await provider.connect(secrets));
+    updateConfiguredContext();
   }
 
   const writer = {
@@ -379,7 +412,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         refreshIntervalSeconds: settings.refreshIntervalSeconds,
         pauseWhenUnfocused: settings.pauseWhenUnfocused,
       });
-      void refreshAll();
+      void refreshAll().catch((error: unknown) => {
+        healthChannel.appendLine(`[refresh] ${String(error)}`);
+      });
     }),
   );
 
@@ -399,7 +434,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   dashboard.update(currentModel(cached, pricing));
   refreshTooltip(pricing);
   updateOverview(cached, pricing);
-  void refreshAll();
+  updateConfiguredContext();
+  void refreshAll().catch((error: unknown) => {
+        healthChannel.appendLine(`[refresh] ${String(error)}`);
+      });
   showFirstRunWelcome(
     {
       get: (key) => context.globalState.get(key),

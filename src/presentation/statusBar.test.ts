@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 import { __reset, state } from '../test/__mocks__/vscode';
-import type { ProviderId } from '../core/types';
+import type { ProviderId, ProviderSnapshot } from '../core/types';
 import { translatorFor } from '../localization';
 import { makeSnapshot } from '../test/helpers/snapshot';
 import {
@@ -210,6 +210,41 @@ describe('renderStatusBarText', () => {
     expect(toneAt('peak')).toBe('warning');
     expect(toneAt('offPeak')).toBe('positive');
     expect(toneAt('unavailable')).toBe('positive');
+  });
+
+  it('never paints an unconfigured or failed provider green', () => {
+    // No snapshot at all means the provider was never configured; the tree
+    // shows a grey "not configured" glyph beside this segment, so a green
+    // segment would contradict it.
+    const toneOf = (snapshots: Record<string, ProviderSnapshot | undefined>) =>
+      renderStatusBarSegments(
+        snapshots,
+        ['minimax-cn', 'deepseek'],
+        t,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        'offPeak',
+      ).map((segment) => segment.tone);
+
+    expect(toneOf({})).toEqual(['warning', 'warning']);
+
+    const failed = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'failed',
+          error: { kind: 'network', message: 'error.network' },
+        },
+      }),
+      deepseek: makeSnapshot('deepseek', {
+        'deepseek.balance': {
+          kind: 'failed',
+          error: { kind: 'network', message: 'error.network' },
+        },
+      }),
+    };
+    expect(toneOf(failed)).toEqual(['warning', 'warning']);
   });
 
   it('shows the Qwen account balance without turning a negative value into zero', () => {

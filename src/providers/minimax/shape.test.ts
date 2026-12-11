@@ -114,13 +114,18 @@ describe('readMiniMaxPlan', () => {
     const plan = readMiniMaxPlan({
       model_remains: [
         {
+          model_name: 'general',
+          current_interval_total_count: 0,
+          current_interval_remaining_percent: 90,
+        },
+        {
           model_name: 'video',
           current_interval_total_count: 10,
           current_interval_usage_count: 4,
         },
       ],
     });
-    expect(plan.models[0]).toMatchObject({
+    expect(plan.models.find((model) => model.model === 'video')).toMatchObject({
       total: 10,
       remaining: 4,
       used: 6,
@@ -130,6 +135,49 @@ describe('readMiniMaxPlan', () => {
 
   it('does not invent a percentage for an unknown shape', () => {
     expect(() => readMiniMaxPlan({ unexpected: true })).toThrow(/unknown response shape/);
+  });
+
+  it('fails when the plan has no general row instead of borrowing another model', () => {
+    expect(() =>
+      readMiniMaxPlan({
+        model_remains: [
+          {
+            model_name: 'video',
+            current_interval_total_count: 3,
+            current_interval_usage_count: 3,
+            current_interval_remaining_percent: 100,
+            current_weekly_remaining_percent: 100,
+          },
+        ],
+      }),
+    ).toThrow(/unknown response shape: model_remains has no general row/);
+  });
+
+  it('reads the general row even when the media row comes first', () => {
+    const plan = readMiniMaxPlan({
+      model_remains: [
+        {
+          model_name: 'video',
+          current_interval_total_count: 3,
+          current_interval_usage_count: 3,
+          current_interval_remaining_percent: 100,
+          current_weekly_remaining_percent: 100,
+        },
+        {
+          model_name: 'general',
+          current_interval_total_count: 0,
+          current_interval_usage_count: 0,
+          current_interval_remaining_percent: 90,
+          current_weekly_total_count: 0,
+          current_weekly_usage_count: 0,
+          current_weekly_remaining_percent: 14,
+        },
+      ],
+    });
+
+    // The video row carries the media allowance; reading it as the coding
+    // plan would show its counts in the 5-hour and weekly windows.
+    expect(plan.windows.map((window) => window.remainingPercent)).toEqual([90, 14]);
   });
 });
 
@@ -200,6 +248,7 @@ describe('weekly availability', () => {
   it('blocks a media model whose own weekly pool is empty', () => {
     const plan = readMiniMaxPlan({
       model_remains: [
+        { model_name: 'general', current_interval_remaining_percent: 80 },
         {
           model_name: 'video',
           current_interval_total_count: 3,
@@ -210,12 +259,13 @@ describe('weekly availability', () => {
       ],
     });
 
-    expect(plan.models[0]?.blocked).toBe(true);
+    expect(plan.models.find((model) => model.model === 'video')?.blocked).toBe(true);
   });
 
   it('keeps a media model usable while its own weekly pool has quota', () => {
     const plan = readMiniMaxPlan({
       model_remains: [
+        { model_name: 'general', current_interval_remaining_percent: 80 },
         {
           model_name: 'video',
           current_interval_total_count: 3,
@@ -226,7 +276,7 @@ describe('weekly availability', () => {
       ],
     });
 
-    expect(plan.models[0]?.blocked).toBe(false);
+    expect(plan.models.find((model) => model.model === 'video')?.blocked).toBe(false);
   });
 
   it('derives the flags for a snapshot cached before the rule existed', () => {
@@ -307,24 +357,114 @@ describe('readMiniMaxAccountBalance', () => {
 });
 
 describe('readMiniMaxTokenUsage', () => {
+  const now = Date.parse('2026-03-15T07:30:00Z');
+  const inRange = Date.parse('2026-03-14T10:00:00Z') / 1000;
+  const alsoInRange = Date.parse('2026-03-10T17:00:00Z') / 1000;
+
   it('aggregates the records inside the requested range', () => {
-    const now = Date.parse('2026-03-15T07:30:00Z');
     const records = [
-      { consume_token: 10, created_at: Date.parse('2026-03-14T10:00:00Z') / 1000 },
-      { consume_token: 20, created_at: Date.parse('2026-03-10T17:00:00Z') / 1000 },
+      { consume_token: 10, created_at: inRange },
+      { consume_token: 20, created_at: alsoInRange },
       { consume_token: 30, created_at: Date.parse('2026-02-20T17:00:00Z') / 1000 },
     ];
     expect(readMiniMaxTokenUsage({ charge_records: records }, 'last7', now)).toEqual({
       rangeId: 'last7',
       tokens: 30,
-      cash: 0,
+      // No record in the range carried a cash amount, so the total is unknown
+      // rather than a zero that would read as "nothing was spent".
+      cash: null,
       currency: null,
       hasUsageRecords: true,
     });
   });
 
+  it('sums the cash amounts of the records inside the requested range', () => {
+    const records = [
+      { consume_token: 10, consume_cash: '1.50', created_at: inRange },
+      { consume_token: 20, consume_cash: '0.25', created_at: alsoInRange },
+    ];
+    expect(readMiniMaxTokenUsage({ charge_records: records }, 'last7', now)).toMatchObject({
+      tokens: 30,
+      cash: 1.75,
+    });
+  });
+
+  it('does not read a missing token count as a zero', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [
+          { consume_token: 10, consume_cash: '1.50', created_at: inRange },
+          { consume_cash: '2.00', created_at: alsoInRange },
+        ],
+      },
+      'last7',
+      now,
+    );
+
+    // The second record's share is unknown, so the total is unknown too.
+    expect(usage.tokens).toBeNull();
+    expect(usage.cash).toBe(3.5);
+  });
+
+  it('does not read a missing cash amount as a zero', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [
+          { consume_token: 10, consume_cash: '1.50', created_at: inRange },
+          { consume_token: 20, created_at: alsoInRange },
+        ],
+      },
+      'last7',
+      now,
+    );
+
+    expect(usage.cash).toBeNull();
+    expect(usage.tokens).toBe(30);
+  });
+
+  it('does not read a count of an unknown type as a zero', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [
+          { consume_token: 'many', consume_cash: '1.50', created_at: inRange },
+        ],
+      },
+      'last7',
+      now,
+    );
+
+    expect(usage.tokens).toBeNull();
+    expect(usage.cash).toBe(1.5);
+  });
+
+  it('keeps a zero the server reported', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [{ consume_token: 0, consume_cash: '0.0000', created_at: inRange }],
+      },
+      'last7',
+      now,
+    );
+
+    expect(usage).toMatchObject({ tokens: 0, cash: 0 });
+  });
+
+  it('ignores a record outside the range when deciding what is known', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [
+          { consume_token: 10, consume_cash: '1.50', created_at: inRange },
+          { created_at: Date.parse('2026-02-20T17:00:00Z') / 1000 },
+        ],
+      },
+      'last7',
+      now,
+    );
+
+    expect(usage).toMatchObject({ tokens: 10, cash: 1.5 });
+  });
+
   it('reports only the records inside the current month for a month range', () => {
-    const now = Date.parse('2026-03-15T07:30:00Z');
     const records = [
       { consume_token: 10, created_at: Date.parse('2026-03-14T10:00:00Z') / 1000 },
       { consume_token: 30, created_at: Date.parse('2026-02-20T17:00:00Z') / 1000 },
@@ -352,5 +492,25 @@ describe('readMiniMaxTokenUsage', () => {
       Date.parse('2026-03-15T07:30:00Z'),
     );
     expect(usage).toMatchObject({ tokens: 0, hasUsageRecords: false });
+  });
+
+  it('reads the captured charge records without counting a purchase as usage', () => {
+    const fixture = loadFixture('minimax-cn', 'minimax.tokenUsage', 'standard') as {
+      response: unknown;
+    };
+
+    const usage = readMiniMaxTokenUsage(
+      fixture.response,
+      'last30',
+      Date.parse('2026-11-18T16:57:05.798Z'),
+    );
+
+    // Every captured record is a purchase, so the range holds no usage.
+    expect(usage).toMatchObject({
+      rangeId: 'last30',
+      tokens: 0,
+      cash: 0,
+      hasUsageRecords: false,
+    });
   });
 });

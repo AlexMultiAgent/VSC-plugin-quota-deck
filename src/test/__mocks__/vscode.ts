@@ -184,6 +184,7 @@ export const state = {
   informationMessageOffered: [] as string[][],
   outputChannels: [] as OutputChannel[],
   registeredCommands: new Map<string, (...args: never[]) => unknown>(),
+  contextKeys: new Map<string, unknown>(),
   statusBarItems: [] as StatusBarItem[],
   webviewPanels: [] as WebviewPanel[],
   webviewPanelSerializers: new Map<
@@ -210,6 +211,7 @@ export function __reset(): void {
   state.informationMessageOffered = [];
   state.outputChannels = [];
   state.registeredCommands.clear();
+  state.contextKeys.clear();
   state.statusBarItems = [];
   state.webviewPanels = [];
   state.webviewPanelSerializers.clear();
@@ -254,6 +256,12 @@ export const commands = {
     return { dispose: () => { state.registeredCommands.delete(id); } };
   },
   executeCommand(id: string, ...args: unknown[]): Promise<unknown> {
+    // `setContext` is a built-in, not a contributed command, so the real
+    // extension calls it without registering a handler.
+    if (id === 'setContext') {
+      state.contextKeys.set(String(args[0]), args[1]);
+      return Promise.resolve(undefined);
+    }
     const handler = state.registeredCommands.get(id);
     if (!handler) return Promise.reject(new Error(`command not found: ${id}`));
     return Promise.resolve(handler(...(args as never[])));

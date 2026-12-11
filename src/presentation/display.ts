@@ -1,9 +1,30 @@
-import type { CapabilityState, ProviderId } from '../core/types';
+import type { CapabilityState, ProviderId, ProviderSnapshot } from '../core/types';
+import { capabilityValue, clampPercent } from '../core/capability';
 import { zonedParts } from '../core/time';
+import type { QwenTokenPlan } from '../providers/qwen/shape';
 import type { Translator } from '../localization';
 
 /** Currencies shown first when the account holds more than one. */
 const CURRENCY_PRIORITY = ['CNY', 'USD', 'EUR'];
+
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * Escape the five characters that can break out of HTML text.
+ *
+ * Both the hover card and the dashboard panel render vendor-supplied strings
+ * into markup, so they share one implementation — a second copy is a second
+ * set of characters to keep in sync.
+ */
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character] ?? character);
+}
 
 export function formatMoney(amount: number, currency: string): string {
   return currency === 'CNY' ? `¥${amount.toFixed(2)}` : `${currency} ${amount.toFixed(2)}`;
@@ -200,4 +221,33 @@ export function staleStateMessage(
   t: Translator,
 ): string {
   return signInExpired(states) ? t('state.loginExpiredHint') : t('state.stale');
+}
+
+/**
+ * A Qianwen token plan window, as the surfaces show it.
+ */
+export interface QwenTokenPlanWindowView {
+  readonly cycle: 'monthly' | 'weekly';
+  readonly remainingPercent: number;
+  readonly resetAt: number | null;
+}
+
+/**
+ * The Qianwen token plan windows of a snapshot.
+ *
+ * `usedRatio` is validated when the plan is parsed, but a cached snapshot
+ * bypasses the parser, so the percentage is clamped here — in the one place
+ * every surface goes through. Otherwise the status bar and the Activity Bar
+ * would print a share outside 0–100 that the dashboard and the hover card
+ * had already clamped away.
+ */
+export function qwenTokenPlanWindows(
+  snapshot: ProviderSnapshot | undefined,
+): QwenTokenPlanWindowView[] {
+  const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
+  return (plan?.windows ?? []).map((window) => ({
+    cycle: window.cycle,
+    remainingPercent: clampPercent((1 - window.usedRatio) * 100),
+    resetAt: window.resetAt,
+  }));
 }
