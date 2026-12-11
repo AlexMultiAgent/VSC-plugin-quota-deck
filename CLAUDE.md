@@ -31,6 +31,7 @@ npm --prefix mcp run start    # run the MCP server over stdio
 (cd mcp && npm publish --registry=https://registry.npmjs.org)   # first publish only; see Gotchas
 
 node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 days left)
+node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
 
 # CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
 # locale/i18n checks, fixture and package guards), `mcp.yml` (the MCP package, including a live
@@ -647,6 +648,11 @@ These are product and security rules, not implementation details — do not trad
   Marketplace has **no per-extension banner asset** — `galleryBanner` takes only `color` and
   `theme`, and the listing's media carousel is built from the images in the README — so a hero
   image has to live there.
+- **The GitHub social preview is generated but uploaded by hand.** `node scripts/make-social-preview.mjs`
+  writes `.github/assets/social-preview.png` (1280×640, GitHub's 2:1 card). GitHub exposes **no API**
+  for this image, so it only takes effect after Settings → General → Social preview uploads it.
+  The layout is its own, not a crop of the 1200×800 banner; both share the mark and palette from
+  `scripts/make-banner.mjs`.
 - **`media/activity-bar.svg` is hand-authored; only `media/icon.png` is generated.** `npm run icon`
   regenerates the marketplace PNG and nothing else. The Activity Bar glyph is theme-aware
   (`currentColor`) and `scripts/activity-bar.test.ts` pins the viewBox, the two path fragments and

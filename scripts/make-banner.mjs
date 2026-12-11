@@ -352,7 +352,7 @@ function chunk(type, data) {
 }
 
 /** Splits a PNG into its chunks and inflates the image data. */
-function parsePng(buffer) {
+export function parsePng(buffer) {
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (buffer.length < 24 || !buffer.subarray(0, 8).equals(signature)) {
     throw new Error('screenshot is not a PNG');
