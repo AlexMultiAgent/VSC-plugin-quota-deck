@@ -131,7 +131,7 @@ never echoed back to the settings page or the logs.
 | MiniMax CN / Global | 5-hour and weekly quota, remaining video generations, plan details, voice slots, renewal price, weekly allowance cap, account balance (cash / voucher / credit / owed), reset countdown | Token Plan Key |
 | DeepSeek | Balance per currency, granted balance, topped-up balance, peak / off-peak status | API Key |
 | Qwen / Model Studio | Qianwen AI platform account balance (available balance / cash / credit limit / available credit / quota limit / quota used / uncleared / unpaid / account status); personal Token Plan quota, reset time, plan, expiry, remaining days, start time, auto-renewal | Qianwen AI platform device-code sign-in (shared by the balance and the Token Plan) |
-| GLM | Coding Plan 5-hour and weekly credit pools, the monthly MCP tool allowance, the plan tier, and reset times | API Key |
+| GLM | Coding Plan 5-hour and weekly credit pools, the monthly MCP tool allowance, the plan tier, the billing period (peak Mon–Fri 14:00–18:00 Beijing; half-cost off-peak, weekends included), and reset times | API Key |
 
 Qwen queries the account balance and the personal Token Plan quota with a single Qianwen AI platform
 device-code sign-in; model-level quota and consumption detail stay in the corresponding console.
@@ -145,7 +145,9 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   DeepSeek also marks whether the current period is peak or off-peak.
   GLM shows the same pair (`GLM ⚠ 58% ⌚ 1h15m · 周 88%`), and only the 5-hour (rolling) window
   carries the reset countdown; the monthly MCP tool allowance never appears in the status bar
-  segment. The hover details carry the same compact countdown (`$(clock) 4m`) next
+  segment. GLM's segment turns orange with a `峰时` marker during its peak window (Monday–Friday
+  14:00–18:00 Beijing time; off-peak settles at half the credits, weekends included). The hover
+  details carry the same compact countdown (`$(clock) 4m`) next
   to each window. The
   dashboard prints the absolute reset time together with the remaining span in words
   (`Next reset 2026-12-10 04:45 · Reset in 2h 15m`). The Activity Bar tree row itself shows the
@@ -497,7 +499,7 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 
 ## 功能
 
-- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示紧凑重置倒计时（`$(clock) 4m`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 同时标注忙时或闲时。GLM 并排显示 5 小时与每周额度池（`5h 62%` · `周 74%`），只有 5 小时（滚动）窗口在百分比后显示重置倒计时；每月 MCP 工具额度不会出现在状态栏片段中。悬停详情里每个窗口旁是同样的紧凑倒计时；仪表盘显示绝对重置时刻加上文字时长（`下次重置 2026-12-10 04:45 · 剩余 2小时15分钟`）；Activity Bar 树的那一行本身只显示剩余与已用百分比，悬停该行才显示绝对重置时刻。
+- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示紧凑重置倒计时（`$(clock) 4m`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 同时标注忙时或闲时。GLM 并排显示 5 小时与每周额度池（`5h 62%` · `周 74%`），只有 5 小时（滚动）窗口在百分比后显示重置倒计时；每月 MCP 工具额度不会出现在状态栏片段中。GLM 在高峰时段（周一至周五 14:00–18:00，北京时间；非高峰按基础积分的 50% 抵扣，周末全天按非高峰计）整段转橙并标注 `峰时`。悬停详情里每个窗口旁是同样的紧凑倒计时；仪表盘显示绝对重置时刻加上文字时长（`下次重置 2026-12-10 04:45 · 剩余 2小时15分钟`）；Activity Bar 树的那一行本身只显示剩余与已用百分比，悬停该行才显示绝对重置时刻。
 - 状态栏只显示已配置的服务商，避免未配置项占据空间。
 - 状态栏默认每 30 秒自动刷新（可在设置中调整到 15–3600 秒）；可在仪表盘“立即刷新”或命令面板手动刷新。
 - 单击状态栏打开仪表盘时会立即重新获取数据，并同步刷新状态栏、悬浮详情和仪表盘。
