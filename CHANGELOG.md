@@ -2,6 +2,18 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.27 — 2026-12-14
+
+**English summary** — the status bar got shorter: the five-hour pool is the segment's headline
+number and no longer carries a `5h` label, and GLM's segment names itself `GLM` instead of `GL`.
+The GLM quota windows are reported in a fixed order, so the headline number stays the five-hour
+pool whatever order the server sends.
+
+- 状态栏的 MiniMax 段去掉 `5h` 标签：5 小时额度池就是该段的头号数字，段本身已经在回答「现在还能用多少」，再给它起个名字只会把段拉宽。每周窗口保留 `周` / `Week`，后面的第二个数字需要说明自己属于哪个池。GLM 段同理。
+- GLM 在状态栏的标签由 `GL` 改为 `GLM`，与其余界面（悬停详情、Activity Bar、仪表盘）使用的名称一致。
+- 修复：GLM 额度窗口改为固定顺序（5 小时、每周、MCP 工具额度）。服务端按自己的顺序返回 `data.limits[]`，而状态栏把窗口列表当作有序列表读取——去掉标签后，一次服务端重排就会把每周窗口顶到最前面，改变该段回答的问题。
+- 同步重新生成商店截图的四张图（状态栏文案有变），并更新契约文档：记录智谱 2026-10-16 的密钥分类规则——套餐额度跟随**密钥**而非仅跟随账户，非套餐密钥即使账户有 Coding Plan 也会读到 `code:500`；补充按量付费余额不可由 API 密钥读取的复核结果。
+
 ## 0.4.26 — 2026-12-14
 
 **English summary** — A provider added in a later release is no longer silently invisible. The
