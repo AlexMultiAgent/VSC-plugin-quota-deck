@@ -21,6 +21,10 @@ SECURITY.md
 SUPPORT.md
 .vscode-test/**
 tmp/**
+tmp-*
+tmp-*/**
+tmp.*
+tmp.*/**
 esbuild.mjs
 tsconfig.json
 vitest.config.ts
