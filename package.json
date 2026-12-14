@@ -213,13 +213,15 @@
             "minimax-cn",
             "minimax-global",
             "deepseek",
-            "qwen"
+            "qwen",
+            "glm"
           ],
           "enumDescriptions": [
             "%config.primaryProvider.minimaxCn%",
             "%config.primaryProvider.minimaxGlobal%",
             "%config.primaryProvider.deepseek%",
-            "%config.primaryProvider.qwen%"
+            "%config.primaryProvider.qwen%",
+            "%config.primaryProvider.glm%"
           ],
           "default": "minimax-cn",
           "scope": "window",
@@ -373,7 +375,7 @@
             "title": "%walkthrough.step.connect.title%",
             "description": "%walkthrough.step.connect.description%",
             "media": "media/icon.png",
-            "content": "Configure MiniMax, DeepSeek or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers](command:quotaDeck.configureProviders)"
+            "content": "Configure MiniMax, DeepSeek or GLM, or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers](command:quotaDeck.configureProviders)"
           },
           {
             "id": "quotaDeck.step.statusBar",
