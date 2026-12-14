@@ -393,6 +393,23 @@ and the dashboard show the refill instant for every window, rolling or not.
 ### 6.1 The shared window view (`src/presentation/quotaWindow.ts`)
 
 ```ts
+/**
+ * An allowance counted in calls rather than in a share of a quota.
+ *
+ * GLM's monthly MCP allowance is "12 of 500 calls left", not a percentage of
+ * anything. It is printed as a count and never drawn as a track, so it
+ * carries the ready-made text — the surfaces would otherwise have to format
+ * the unit differently per locale, and a unit is a word.
+ */
+export interface QuotaWindowQuantity {
+  /** How much is left. */
+  readonly remaining: number;
+  /** How much there was in total. */
+  readonly total: number;
+  /** The value as it should be printed, e.g. `120/500 次`. */
+  readonly label: string;
+}
+
 export interface QuotaWindowView {
   /** Stable identity of the window within its provider. */
   readonly key: string;
@@ -402,6 +419,8 @@ export interface QuotaWindowView {
   readonly shortLabel: string;
   /** The share that is left, 0..100, or null when the provider did not say. */
   readonly remainingPercent: number | null;
+  /** The allowance, when this window is counted rather than shared. */
+  readonly quantity: QuotaWindowQuantity | null;
   /** A window with no limit has no percentage and no track. */
   readonly unlimited: boolean;
   /** Another window's empty quota holds this one back. */
@@ -412,6 +431,23 @@ export interface QuotaWindowView {
   readonly rolling: boolean;
 }
 ```
+
+**A window is either a share or a count, never both.** `remainingPercent` and `quantity` are
+mutually exclusive: a share window carries a percentage and no quantity, a count window carries a
+quantity and no percentage, and a window the provider said nothing about carries neither. A count
+window has no share, so it is omitted from the status bar and excluded from
+`pickTightestWindow` by construction.
+
+**The shared builders are defensive about the percentage.** Two rules, both learned from the audit:
+
+- **A missing field is unknown, not zero.** The check is `Number.isFinite`, not `=== null`, because
+  a snapshot cached by an older version may omit the field entirely. `Math.round(undefined)` is
+  `NaN`, and `quotaTone(undefined)` is `positive` — an unknown share would render as "NaN %" on a
+  green bar, which is the worst possible answer.
+- **The printed share is clamped, not only the track.** `bar()` clamps its input, so a share of 150
+  drew a full green bar; the number beside it printed "150 %". The share is clamped once, after
+  the null check, so the number and the bar always agree. `clampPercent(null)` returns `0`, so the
+  clamp must never run on the unknown branch.
 
 `glmQuotaWindows(snapshot, t)` builds the GLM windows and `miniMaxQuotaWindows(snapshot, t)`
 builds MiniMax's. Each lives in its own provider module, so the shared module stays free of
@@ -567,6 +603,11 @@ same separation the three existing families have from each other (94–114). A v
   Its key is prefixed `count:`, and the `liveQuotas` filter in `buildDashboardModel()` — which
   today excludes only `model:` — is extended to exclude `count:` as well. Without that, the
   "lowest remaining quota" hero would compete a share of tool calls against a share of credits.
+- a meter with no share draws **no track at all**. The webview currently draws one whenever
+  `unlimited !== true` and fills it with `meter.percent ?? 0`, so a window whose share is unknown
+  drew an empty bar beside its "—" — which reads as "0 %", the one thing the whole null discipline
+  exists to prevent. The meter carries an explicit `trackless` flag, the webview honours it, and
+  `dashboard/protocol.ts`'s allowed-key list gains it.
 - the two credit meters carry no `group`, as MiniMax's plan meters do, so they render in the
   provider's unheaded section like every other MiniMax meter.
 
