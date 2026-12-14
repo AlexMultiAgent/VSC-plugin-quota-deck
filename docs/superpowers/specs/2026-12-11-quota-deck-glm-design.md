@@ -600,9 +600,9 @@ same separation the three existing families have from each other (94–114). A v
 
 - the **MCP allowance's meter has `percent: null`** and a `valueLabel` of its call counts
   (`12/50 次`). It is a count, not a share of a quota, so it must not be drawn as a quota bar.
-  Its key is prefixed `count:`, and the `liveQuotas` filter in `buildDashboardModel()` — which
-  today excludes only `model:` — is extended to exclude `count:` as well. Without that, the
-  "lowest remaining quota" hero would compete a share of tool calls against a share of credits.
+  A count meter carries `percent: null`, which is what keeps it out of the `liveQuotas` hero
+  computation — the filter already requires a non-null percentage. Without that, the "lowest
+  remaining quota" hero would compete a share of tool calls against a share of credits.
 - a meter with no share draws **no track at all**. The webview currently draws one whenever
   `unlimited !== true` and fills it with `meter.percent ?? 0`, so a window whose share is unknown
   drew an empty bar beside its "—" — which reads as "0 %", the one thing the whole null discipline

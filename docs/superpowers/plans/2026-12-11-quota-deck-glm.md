@@ -430,7 +430,7 @@ If `translatorFor` is not exported under that name from `../localization`, open 
 import { bar, quotaStateSuffix, quotaValue, quotaWindowRow, resetCell, RESET_ICON } from './quotaWindow';
 ```
 
-`resetCell` is also needed by the GLM branch in Task 9.
+`resetCell` is also needed by the GLM branch in Task 10.
 
 `src/presentation/dashboard/viewModel.ts`: delete `resetLabel`, `meterStateLabel` and the `QuotaMeter` interface, and import them from `../quotaWindow`; re-export `QuotaMeter` so nothing else has to change:
 
@@ -843,7 +843,286 @@ git commit -m "docs: record how to add a provider"
 
 ## Commit group 2 — GLM
 
-### Task 5: The message keys
+### Task 5: Harden the shared module for the count allowance
+
+**Files:**
+
+- Modify: `src/presentation/quotaWindow.ts`
+- Modify: `src/presentation/quotaWindow.test.ts`
+- Modify: `src/presentation/dashboard/protocol.ts`
+- Modify: `src/presentation/dashboard/webview/render.ts`
+- Modify: `src/presentation/overview/model.ts`
+- Modify: `.github/workflows/publish-npm.yml`
+
+**Why this comes before GLM:** GLM's monthly MCP allowance is a **count of calls**, not a share of a quota. The shared view carries only a percentage, so without this task the GLM adapter would either fake a percentage (drawing a quota bar over a call counter) or set the share to null (making every surface omit the row). Both are wrong, and both would force a change to the module that exists so that a new provider does not force a change.
+
+The same pass fixes two defects the module carries today, and adds the new shared module to the MCP bundle's watched list — that last one is not cosmetic: `.github/workflows/publish-npm.yml` fails the next `mcp-v*` publish as soon as `quotaWindow.ts` is in the bundle and not on the list, and the next `mcp-v*` publish is part of this release.
+
+**Interfaces:**
+
+- Produces: `QuotaWindowQuantity`, `QuotaWindowView.quantity`, `QuotaMeter.trackless`.
+
+- [ ] **Step 1: Write the failing tests**
+
+Add to `src/presentation/quotaWindow.test.ts`:
+
+```ts
+describe('a count allowance', () => {
+  const count = window({
+    remainingPercent: null,
+    quantity: { remaining: 120, total: 500, label: '120/500 次' },
+  });
+
+  it('is omitted from the status bar, which answers "how much can I use"', () => {
+    expect(quotaWindowParts([count], 0, t)).toEqual([]);
+  });
+
+  it('prints its count on the hover card, with no track', () => {
+    const row = quotaWindowRow(count, t, 20, 0);
+    expect(row).toContain('120/500 次');
+    expect(row).not.toContain('▰');
+    expect(row).not.toContain('▱');
+  });
+
+  it('gives the dashboard a trackless meter', () => {
+    const meter = quotaWindowMeter(count, t, 20, 'Asia/Shanghai', 0);
+    expect(meter.percent).toBeNull();
+    expect(meter.valueLabel).toBe('120/500 次');
+    expect(meter.trackless).toBe(true);
+  });
+});
+
+describe('an unknown share', () => {
+  it('treats a missing field as unknown, not as zero', () => {
+    const broken = { ...window(), remainingPercent: undefined } as unknown as QuotaWindowView;
+    expect(quotaWindowParts([broken], 0, t)).toEqual([]);
+    expect(quotaWindowRow(broken, t, 20, 0)).toBe('');
+    expect(quotaWindowMeter(broken, t, 20, 'Asia/Shanghai', 0).valueLabel).toBeNull();
+  });
+
+  it('draws no track on the dashboard', () => {
+    const meter = quotaWindowMeter(window({ remainingPercent: null }), t, 20, 'Asia/Shanghai', 0);
+    expect(meter.trackless).toBe(true);
+  });
+});
+
+describe('a share outside the scale', () => {
+  it('prints the clamped value beside a clamped track', () => {
+    expect(quotaWindowParts([window({ remainingPercent: 150 })], 0, t)).toEqual(['5h 100%']);
+    expect(quotaWindowRow(window({ remainingPercent: 150 }), t, 20, 0)).toContain('100%');
+    expect(
+      quotaWindowMeter(window({ remainingPercent: 150 }), t, 20, 'Asia/Shanghai', 0).percent,
+    ).toBe(100);
+  });
+});
+```
+
+The `window()` helper needs `quantity: null` added to its defaults, or every existing call breaks under `exactOptionalPropertyTypes`.
+
+- [ ] **Step 2: Run the tests to verify they fail**
+
+Run: `node scripts/run-vitest.mjs run src/presentation/quotaWindow.test.ts`
+Expected: FAIL — `quantity` and `trackless` do not exist yet.
+
+- [ ] **Step 3: Extend the view and the builders**
+
+In `src/presentation/quotaWindow.ts`:
+
+```ts
+import { clampPercent } from '../core/capability';
+
+/**
+ * An allowance counted in calls rather than in a share of a quota.
+ *
+ * GLM's monthly MCP allowance is "120 of 500 calls left", not a percentage
+ * of anything. It is printed as a count and never drawn as a track, so it
+ * carries the ready-made text — the unit is a word, and the surfaces should
+ * not each have to format it.
+ */
+export interface QuotaWindowQuantity {
+  readonly remaining: number;
+  readonly total: number;
+  /** The value as it should be printed, e.g. `120/500 次`. */
+  readonly label: string;
+}
+```
+
+`QuotaWindowView` gains:
+
+```ts
+  /** The allowance, when this window is counted rather than shared. */
+  readonly quantity: QuotaWindowQuantity | null;
+```
+
+Add one private helper and use it in all three builders:
+
+```ts
+/**
+ * The share, clamped to the scale the surfaces draw on, or null.
+ *
+ * `Number.isFinite` rather than `=== null`: a snapshot cached by an older
+ * version may omit the field, and `Math.round(undefined)` is `NaN` while
+ * `quotaTone(undefined)` is `positive` — an unknown share would read as
+ * "NaN %" on a green bar. `clampPercent(null)` is `0`, so the clamp must
+ * only run on a number that exists.
+ */
+function share(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? clampPercent(value) : null;
+}
+```
+
+`quotaWindowParts` becomes:
+
+```ts
+export function quotaWindowParts(
+  windows: readonly QuotaWindowView[],
+  now: number,
+  t: Translator,
+): string[] {
+  return windows.flatMap((window) => {
+    const countdown = window.rolling ? resetCountdown(window.resetAt, now) : '';
+    if (window.unlimited) return [`${window.shortLabel} ${t('tooltip.unlimited')}${countdown}`];
+    // A count window has no share; the segment answers "how much can I use".
+    if (window.quantity !== null) return [];
+    const percent = share(window.remainingPercent);
+    if (percent === null) return [];
+    if (window.blocked) return [];
+    return [`${window.shortLabel} ${Math.round(percent)}%${countdown}`];
+  });
+}
+```
+
+`quotaWindowRow` gains a branch before the percentage one:
+
+```ts
+  if (window.quantity !== null) {
+    return (
+      `<tr><td>${escapeHtml(window.label)}</td>` +
+      `<td>${escapeHtml(window.quantity.label)}</td>` +
+      `${resetCell(window.resetAt, now)}</tr>`
+    );
+  }
+```
+
+and its percentage branch uses `share(...)`.
+
+`quotaWindowMeter` becomes:
+
+```ts
+export function quotaWindowMeter(
+  window: QuotaWindowView,
+  t: Translator,
+  warningThresholdPercent: number,
+  timeZone: string,
+  now: number,
+): QuotaMeter {
+  const percent = window.unlimited ? null : share(window.remainingPercent);
+  const tone: QuotaMeter['tone'] = window.unlimited
+    ? 'positive'
+    : percent === null
+      ? 'muted'
+      : window.blocked
+        ? 'muted'
+        : quotaTone(percent, warningThresholdPercent);
+  const valueLabel = window.unlimited
+    ? t('tooltip.unlimited')
+    : window.quantity !== null
+      ? window.quantity.label
+      : percent === null
+        ? null
+        : `${Math.round(percent)}%` + meterStateLabel(window.blocked, percent, t);
+  return {
+    key: window.key,
+    label: window.label,
+    percent,
+    valueLabel,
+    resetLabel: window.resetAt === null ? null : resetLabel(window.resetAt, timeZone, now, t),
+    tone,
+    unlimited: window.unlimited,
+    // An unlimited window already renders without a track; a count or an
+    // unknown share needs the flag of its own.
+    ...(window.unlimited || (window.quantity === null && percent !== null)
+      ? {}
+      : { trackless: true }),
+  };
+}
+```
+
+`QuotaMeter` gains:
+
+```ts
+  /** No share, so no track: a count, or a share the provider did not send. */
+  readonly trackless?: boolean;
+```
+
+- [ ] **Step 4: Draw no track for a trackless meter**
+
+`src/presentation/dashboard/webview/render.ts`, where it decides to draw the track:
+
+```ts
+if (meter.unlimited !== true && meter.trackless !== true) {
+```
+
+The current code fills `meter.percent ?? 0`, so an unknown share drew a 0 % bar beside its "—" — the one reading the null discipline exists to prevent.
+
+`src/presentation/dashboard/protocol.ts`, `isMeters`:
+
+```ts
+      hasAllowedKeys(
+        meter,
+        ['key', 'label', 'percent', 'valueLabel', 'resetLabel', 'tone'],
+        ['group', 'unlimited', 'trackless'],
+      ) &&
+      ...
+      (meter.trackless === undefined || typeof meter.trackless === 'boolean'),
+```
+
+- [ ] **Step 5: Route the tree's summary through the adapter**
+
+In `src/presentation/overview/model.ts`, `miniMaxItem` still reads `plan?.windows ?? []` and labels through a local `windowLabel`, while its child rows go through `miniMaxQuotaWindows`. Make the summary read the shared view too:
+
+```ts
+  const windows = miniMaxQuotaWindows(snapshot, options.t);
+  const tightest = pickTightestWindow(windows);
+```
+
+and replace the two `windowLabel(tightest.window, options.t)` calls with `tightest.label`, and `(plan?.windows ?? []).some((window) => window.unlimited)` with `windows.some((window) => window.unlimited)`. Delete the now-unused `windowLabel` helper and any import only it used.
+
+The tree's own markup stays as it is — it is a different surface (absolute instant, remaining/used, tree badge) — but its decisions come from the shared view.
+
+- [ ] **Step 6: Put the shared module on the MCP bundle's watched list**
+
+`.github/workflows/publish-npm.yml` fails the next `mcp-v*` publish because `quotaWindow.ts` is in the bundle and not on the list. Two edits, both needed:
+
+The bundled-source pathspec:
+
+```yaml
+            ':(top)src/presentation/quotaWindow.ts' ```
+
+after `':(top)src/presentation/quotaTone.ts'`, and the watched list:
+
+```bash
+          watched="display.ts labels.ts quotaTone.ts dashboard/viewModel.ts quotaWindow.ts"
+```
+
+- [ ] **Step 7: Run the whole suite**
+
+Run: `npm test`
+Expected: PASS — every existing test, plus the new ones. MiniMax's rendered output must not change: the adapter's labels are the same strings the local helper produced, and the new branches only fire for a window MiniMax never produces.
+
+- [ ] **Step 8: Run the type check and the static gate**
+
+Run: `npm run typecheck && node scripts/release-gate.mjs --static`
+Expected: no errors.
+
+- [ ] **Step 9: Commit**
+
+```bash
+git add src/presentation/quotaWindow.ts src/presentation/quotaWindow.test.ts src/presentation/dashboard/protocol.ts src/presentation/dashboard/webview/render.ts src/presentation/overview/model.ts .github/workflows/publish-npm.yml
+git commit -m "feat: let the shared window view carry a count allowance"
+```
+
+### Task 6: The message keys
 
 **Files:**
 
@@ -936,7 +1215,7 @@ git add src/localization
 git commit -m "feat: add the GLM message keys"
 ```
 
-### Task 6: The contract document
+### Task 7: The contract document
 
 **Files:**
 
@@ -1131,7 +1410,7 @@ git add docs/contracts/glm.md docs/contracts/README.md
 git commit -m "docs: record the verified GLM contract"
 ```
 
-### Task 7: The GLM quota parser
+### Task 8: The GLM quota parser
 
 **Files:**
 
@@ -1421,7 +1700,7 @@ git add src/providers/glm/shape.ts src/providers/glm/shape.test.ts
 git commit -m "feat: parse the GLM Coding Plan quota"
 ```
 
-### Task 8: The GLM provider
+### Task 9: The GLM provider
 
 **Files:**
 
@@ -1688,11 +1967,11 @@ Expected: PASS — 8 tests.
 - [ ] **Step 6: Run the type check**
 
 Run: `npm run typecheck`
-Expected: **an error** — `'glm'` is not yet a `ProviderId`, so `GlmProvider` does not satisfy `QuotaProvider`. That is the expected state; Task 9 registers the id.
+Expected: **an error** — `'glm'` is not yet a `ProviderId`, so `GlmProvider` does not satisfy `QuotaProvider`. That is the expected state; Task 10 registers the id.
 
-**Do not commit in this state.** Leave `src/providers/glm/provider.ts`, `src/providers/glm/provider.test.ts` and the `endpoints.json` change in the working tree; Task 9 commits them together with the id registration.
+**Do not commit in this state.** Leave `src/providers/glm/provider.ts`, `src/providers/glm/provider.test.ts` and the `endpoints.json` change in the working tree; Task 10 commits them together with the id registration.
 
-### Task 9: Register GLM and wire it into every surface
+### Task 10: Register GLM and wire it into every surface
 
 **Files:**
 
@@ -1874,8 +2153,9 @@ import type { QuotaWindowView } from './quotaWindow';
 /**
  * GLM's quota windows, as the shared view.
  *
- * The MCP allowance counts tool calls, not credits, so it is not a share of a
- * quota pool and does not belong in the tone comparison.
+ * The two credit pools are shares. The MCP allowance is a count of tool
+ * calls, so it carries a `quantity` and no share: it never draws a quota
+ * bar and never competes with a credit pool for the tone.
  */
 export function glmQuotaWindows(
   snapshot: ProviderSnapshot | undefined,
@@ -1897,7 +2177,15 @@ export function glmQuotaWindows(
         : window.window === 'toolMonthly'
           ? t('dashboard.glm.mcpQuota')
           : t('statusBar.window.fiveHour'),
-    remainingPercent: window.remainingPercent,
+    remainingPercent: window.window === 'toolMonthly' ? null : window.remainingPercent,
+    quantity:
+      window.window === 'toolMonthly' && window.remaining !== null && window.total !== null
+        ? {
+            remaining: window.remaining,
+            total: window.total,
+            label: `${window.remaining}/${window.total} ${t('tooltip.times')}`,
+          }
+        : null,
     unlimited: false,
     blocked: false,
     resetAt: window.resetAt,
@@ -1910,15 +2198,7 @@ export function glmCreditWindows(
   snapshot: ProviderSnapshot | undefined,
   t: Translator,
 ): QuotaWindowView[] {
-  return glmQuotaWindows(snapshot, t).filter((window) => window.key !== 'toolMonthly');
-}
-
-/** The MCP allowance's call counts, or undefined when the server did not say. */
-export function glmToolCounts(snapshot: ProviderSnapshot | undefined): string | undefined {
-  const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
-  const tool = plan?.windows.find((window) => window.window === 'toolMonthly');
-  if (tool === undefined || tool.remaining === null || tool.total === null) return undefined;
-  return `${tool.remaining}/${tool.total}`;
+  return glmQuotaWindows(snapshot, t).filter((window) => window.quantity === null);
 }
 ```
 
@@ -1975,23 +2255,15 @@ In `src/presentation/tooltip.ts`, in `providerRows()`, before the MiniMax block:
           `<td>${escapeHtml(plan.level)}</td><td></td><td></td></tr>`;
       }
       for (const window of glmQuotaWindows(snapshot, t)) {
-        if (window.key === 'toolMonthly') {
-          // A count of tool calls is not a share of a quota, so this row has
-          // no track, no percentage and no state marker.
-          rows +=
-            `<tr><td>${escapeHtml(window.label)}</td>` +
-            `<td>${quotaValue(glmToolCounts(snapshot) ?? '—')}</td>` +
-            `${resetCell(window.resetAt, now)}</tr>`;
-          continue;
-        }
-        rows += quotaWindowRow(window, t, warningThresholdPercent, now);
+        // The shared row handles both kinds: a share draws the track, a
+        // count prints its value and draws nothing.
+        const row = quotaWindowRow(window, t, warningThresholdPercent, now);
+        if (row !== '') rows += row;
       }
     }
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
   }
 ```
-
-`resetCell` and `quotaValue` are private to `quotaWindow.ts` after Task 1 — export them from there and import them in `tooltip.ts`.
 
 - [ ] **Step 9: Make the hover card agree with the status bar**
 
@@ -2083,23 +2355,10 @@ function glmMeters(
   timeZone: string,
   now: number,
 ): QuotaMeter[] {
-  const tool = capabilityValue<GlmPlan>(snapshot, 'glm.plan')?.windows.find(
-    (window) => window.window === 'toolMonthly',
-  );
-  return glmQuotaWindows(snapshot, t).map((window): QuotaMeter =>
-    window.key === 'toolMonthly'
-      ? {
-          key: `count:${window.key}`,
-          label: window.label,
-          // A count of tool calls is not a share of a quota: no track, and no
-          // percentage that could compete with a credit pool's.
-          percent: null,
-          valueLabel: glmToolCounts(snapshot) ?? '—',
-          resetLabel:
-            window.resetAt === null ? null : resetLabel(window.resetAt, timeZone, now, t),
-          tone: 'muted',
-        }
-      : quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
+  // The shared meter handles both kinds: a share gets a track, a count gets
+  // `trackless: true` and no percentage to compete with a credit pool.
+  return glmQuotaWindows(snapshot, t).map((window) =>
+    quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
   );
 }
 ```
@@ -2110,16 +2369,8 @@ concat it in `buildDashboardModel()`:
       .concat(glmMeters(snapshot, t, warningThresholdPercent, timeZone, now));
 ```
 
-extend the `liveQuotas` filter so the count meter does not compete for the hero:
-
-```ts
-      .filter(
-        (meter) =>
-          !meter.key.startsWith('model:') &&
-          !meter.key.startsWith('count:') &&
-          meter.percent !== null,
-      )
-```
+The `liveQuotas` filter needs no change: a count meter has `percent: null`, and the filter already
+requires a non-null percentage.
 
 in `providerAccountValue()`:
 
@@ -2308,7 +2559,7 @@ git add src/core/types.ts src/core/settings.ts src/providers src/presentation sr
 git commit -m "feat: add the GLM Coding Plan quota"
 ```
 
-### Task 10: The manifest settings and the manifest strings
+### Task 11: The manifest settings and the manifest strings
 
 **Files:**
 
@@ -2367,7 +2618,7 @@ git commit -m "feat: add the GLM Coding Plan quota"
           ],
 ```
 
-`maxItems: 5` is the manifest's own number and it is not the status bar's segment cap, which is `MAX_STATUS_BAR_SEGMENTS` and moved from 3 to 4 in Task 9. Two different numbers in two different files.
+`maxItems: 5` is the manifest's own number and it is not the status bar's segment cap, which is `MAX_STATUS_BAR_SEGMENTS` and moved from 3 to 4 in Task 10. Two different numbers in two different files.
 
 - [ ] **Step 2: Add `config.primaryProvider.glm` to the three bundles**
 
@@ -2477,17 +2728,16 @@ git add package.json package.nls.json package.nls.zh-cn.json package.nls.zh-tw.j
 git commit -m "feat: list GLM in the manifest"
 ```
 
-### Task 11: The MCP package
+### Task 12: The MCP package
 
 **Files:**
 
 - Modify: `mcp/src/server.ts` (the tool description)
 - Modify: `mcp/README.md`
-- Modify: `.github/workflows/publish-npm.yml` (the watched list)
 
 **Interfaces:**
 
-- Produces: `GLM_API_KEY` as the MCP server's fourth way to configure a provider, and a watched list that covers the new shared module.
+- Produces: `GLM_API_KEY` as the MCP server's fourth way to configure a provider.
 
 - [ ] **Step 1: Extend the tool description**
 
@@ -2497,15 +2747,7 @@ In `mcp/src/server.ts`, the `get_quota` description enumerates the environment v
 
 `mcp/README.md` gains a `GLM_API_KEY` row in the JSON environment example and a row in the credentials table.
 
-- [ ] **Step 3: Add the shared module to the watched list**
-
-`src/presentation/quotaWindow.ts` enters `mcp/dist/index.js` through `dashboard/viewModel.ts`, so
-`.github/workflows/publish-npm.yml`'s `watched` list must name it. A module that enters the
-bundle without being on the list fails the publish — that is the check working as intended.
-
-In the `watched=` list, add `quotaWindow.ts` next to `display.ts`.
-
-- [ ] **Step 4: Verify**
+- [ ] **Step 3: Verify**
 
 Run: `npm --prefix mcp install && npm --prefix mcp run typecheck && npm --prefix mcp test && npm --prefix mcp run build`
 Expected: no errors. Then check the bundle carries no `vscode` import:
@@ -2514,14 +2756,14 @@ Expected: no errors. Then check the bundle carries no `vscode` import:
 grep -n "require('vscode')\|from 'vscode'" mcp/dist/index.js && echo "FAIL" || echo "OK"
 ```
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 4: Commit**
 
 ```bash
-git add mcp/src/server.ts mcp/README.md .github/workflows/publish-npm.yml
+git add mcp/src/server.ts mcp/README.md
 git commit -m "feat: report GLM quota through the MCP server"
 ```
 
-### Task 12: The capture script and the endpoints test
+### Task 13: The capture script and the endpoints test
 
 **Files:**
 
@@ -2628,7 +2870,7 @@ git add scripts/capture-fixture.mjs scripts/endpoints.test.ts
 git commit -m "feat: capture the GLM quota fixture"
 ```
 
-### Task 13: The README and CLAUDE.md
+### Task 14: The README and CLAUDE.md
 
 **Files:**
 
@@ -2681,7 +2923,7 @@ git add README.md CLAUDE.md
 git commit -m "docs: document the GLM Coding Plan quota"
 ```
 
-### Task 14: The listing art
+### Task 15: The listing art
 
 **Files:**
 
@@ -2746,7 +2988,7 @@ git add scripts/make-banner.mjs scripts/make-social-preview.mjs scripts/screensh
 git commit -m "feat: show GLM in the listing art"
 ```
 
-### Task 15: The version, the changelog and the keywords
+### Task 16: The version, the changelog and the keywords
 
 **Files:**
 
@@ -2823,7 +3065,7 @@ git add package.json package-lock.json CHANGELOG.md
 git commit -m "chore(release): v0.4.25"
 ```
 
-### Task 16: The full verification and the package
+### Task 17: The full verification and the package
 
 **Files:**
 
