@@ -195,10 +195,9 @@ export function miniMaxQuotaWindows(
       window.window === 'weekly'
         ? t('tooltip.window.weekly')
         : t('tooltip.window.fiveHour'),
-    shortLabel:
-      window.window === 'weekly'
-        ? t('statusBar.window.weekly')
-        : t('statusBar.window.fiveHour'),
+    // The five-hour pool is the segment's headline number and carries no
+    // short label; the weekly window behind it keeps its own.
+    ...(window.window === 'weekly' ? { shortLabel: t('statusBar.window.weekly') } : {}),
     remainingPercent: window.remainingPercent,
     quantity: null,
     unlimited: window.unlimited,
@@ -229,12 +228,13 @@ export function glmQuotaWindows(
         : window.window === 'toolMonthly'
           ? t('dashboard.glm.mcpQuota')
           : t('tooltip.window.fiveHour'),
-    shortLabel:
-      window.window === 'weekly'
-        ? t('statusBar.window.weekly')
-        : window.window === 'toolMonthly'
-          ? t('dashboard.glm.mcpQuota')
-          : t('statusBar.window.fiveHour'),
+    // The five-hour pool is the segment's headline number and carries no
+    // short label; the windows behind it keep their own.
+    ...(window.window === 'weekly'
+      ? { shortLabel: t('statusBar.window.weekly') }
+      : window.window === 'toolMonthly'
+        ? { shortLabel: t('dashboard.glm.mcpQuota') }
+        : {}),
     remainingPercent: window.window === 'toolMonthly' ? null : window.remainingPercent,
     quantity:
       window.window === 'toolMonthly' && window.remaining !== null && window.total !== null

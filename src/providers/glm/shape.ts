@@ -119,6 +119,17 @@ function readWindow(record: Record<string, unknown>, window: GlmWindow['window']
   };
 }
 
+/**
+ * The order the windows are reported in.
+ *
+ * The server sends `data.limits[]` in whatever order it likes, and the status
+ * bar reads the windows as a list: the first one leads the segment and the
+ * ones behind it carry their own names. A server that reorders the list would
+ * then put the weekly pool in front and change what the segment answers, so
+ * the order is fixed here instead.
+ */
+const WINDOW_ORDER: readonly GlmWindow['window'][] = ['fiveHour', 'weekly', 'toolMonthly'];
+
 export function readGlmPlan(body: unknown): GlmPlan {
   const envelope = asRecord(body, 'glm');
   const data = asRecord(envelope['data'], 'glm.data');
@@ -137,5 +148,8 @@ export function readGlmPlan(body: unknown): GlmPlan {
   // table does not match the server's plan shape. Silently painting an empty
   // quota card would be a wrong answer with no way to act on it.
   if (windows.length === 0 && limits.length > 0) throw new ShapeError('glm.data.limits');
+  windows.sort(
+    (a, b) => WINDOW_ORDER.indexOf(a.window) - WINDOW_ORDER.indexOf(b.window),
+  );
   return { level, windows };
 }

@@ -51,6 +51,17 @@ describe('readGlmPlan', () => {
     ]);
   });
 
+  it('reports the windows in a fixed order, whatever order the server sends', () => {
+    const plan = readGlmPlan(
+      envelope([limit({ unit: 5, number: 1 }), limit({ unit: 6, number: 1 }), limit({ unit: 3, number: 5 })]),
+    );
+    expect(plan.windows.map((window) => window.window)).toEqual([
+      'fiveHour',
+      'weekly',
+      'toolMonthly',
+    ]);
+  });
+
   it('inverts the percentage, which is the share already used', () => {
     const plan = readGlmPlan(envelope([limit({ percentage: 20 })]));
     expect(plan.windows[0]?.remainingPercent).toBe(80);

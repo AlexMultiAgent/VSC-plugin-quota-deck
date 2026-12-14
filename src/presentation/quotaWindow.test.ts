@@ -20,11 +20,29 @@ function window(overrides: Partial<QuotaWindowView> = {}): QuotaWindowView {
   };
 }
 
+/** A window the status bar prints without a name of its own. */
+function unlabelledWindow(overrides: Partial<QuotaWindowView> = {}): QuotaWindowView {
+  const { shortLabel: _dropped, ...rest } = window(overrides);
+  return rest;
+}
+
 describe('quotaWindowParts', () => {
   it('labels the window and rounds the share', () => {
     expect(quotaWindowParts([window({ rolling: false })], 1_799_999_000_000, t)).toEqual([
       '5h 42%',
     ]);
+  });
+
+  it('prints a window without a short label as a bare share', () => {
+    expect(quotaWindowParts([unlabelledWindow({ rolling: false })], 1_799_999_000_000, t)).toEqual([
+      '42%',
+    ]);
+  });
+
+  it('prints an unlimited window without a label as the bare word', () => {
+    expect(
+      quotaWindowParts([unlabelledWindow({ rolling: false, unlimited: true })], 1_799_999_000_000, t),
+    ).toEqual(['无限']);
   });
 
   it('adds the countdown only to a rolling window', () => {

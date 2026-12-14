@@ -52,8 +52,15 @@ export interface QuotaWindowView {
   readonly key: string;
   /** The spelled-out label the tooltip, the tree and the dashboard print. */
   readonly label: string;
-  /** The compact label the status bar prints. */
-  readonly shortLabel: string;
+  /**
+   * The compact label the status bar prints, when it prints one.
+   *
+   * A window without one is the segment's headline number: the status bar
+   * answers "how much can I use right now", and that number needs no name
+   * next to it. The windows behind it keep their labels, so the second number
+   * still says which pool it is.
+   */
+  readonly shortLabel?: string;
   /** The share that is left, 0..100, or null when the provider did not say. */
   readonly remainingPercent: number | null;
   /** The allowance, when this window is counted rather than shared. */
@@ -90,7 +97,7 @@ export function resetCountdown(resetAt: number | null, now: number): string {
 }
 
 /**
- * The status bar's parts for a list of windows: `5h 42%`, `周 88%`.
+ * The status bar's parts for a list of windows: `42%`, `周 88%`.
  *
  * A window the server did not report a share for is omitted rather than
  * printed as `0%`: an unknown share is not an exhausted one. A window
@@ -104,13 +111,14 @@ export function quotaWindowParts(
 ): string[] {
   return windows.flatMap((window) => {
     const countdown = window.rolling ? resetCountdown(window.resetAt, now) : '';
-    if (window.unlimited) return [`${window.shortLabel} ${t('tooltip.unlimited')}${countdown}`];
+    const label = window.shortLabel === undefined ? '' : `${window.shortLabel} `;
+    if (window.unlimited) return [`${label}${t('tooltip.unlimited')}${countdown}`];
     // A count window has no share; the segment answers "how much can I use".
     if (window.quantity !== null) return [];
     const percent = share(window.remainingPercent);
     if (percent === null) return [];
     if (window.blocked) return [];
-    return [`${window.shortLabel} ${Math.round(percent)}%${countdown}`];
+    return [`${label}${Math.round(percent)}%${countdown}`];
   });
 }
 

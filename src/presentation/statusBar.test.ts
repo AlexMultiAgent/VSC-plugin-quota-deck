@@ -364,7 +364,7 @@ describe('renderStatusBarText', () => {
       }),
     };
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
-    expect(text).toContain('5h 92%');
+    expect(text).toContain('92%');
     expect(text).toContain('Week 37%');
   });
 
@@ -384,11 +384,11 @@ describe('renderStatusBarText', () => {
 
     const segments = renderStatusBarSegments({ 'minimax-cn': snapshot }, ['minimax-cn'], zh);
 
-    expect(segments[0]?.text).toContain('5h 92%');
+    expect(segments[0]?.text).toContain('92%');
     expect(segments[0]?.text).toContain('周 37%');
     // The segment is built from the shared window view, not from a second copy.
     expect(miniMaxQuotaWindows(snapshot, zh).map((window) => window.shortLabel)).toEqual([
-      '5h',
+      undefined,
       '周',
     ]);
   });
@@ -410,7 +410,7 @@ describe('renderStatusBarText', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['minimax-cn'], zh)).toBe(
-      '$(pulse) MM $(check) 5h 100% · 周 81%',
+      '$(pulse) MM $(check) 100% · 周 81%',
     );
   });
 
@@ -455,7 +455,7 @@ describe('renderStatusBarText', () => {
         undefined,
         now,
       ),
-    ).toBe('$(pulse) MM $(check) 5h 100% $(clock) 4m · 周 87%');
+    ).toBe('$(pulse) MM $(check) 100% $(clock) 4m · 周 87%');
   });
 
   it('keeps the Qwen Token Plan segment free of a reset countdown', () => {
@@ -532,7 +532,7 @@ describe('renderStatusBarText', () => {
       }),
     };
     const text = renderStatusBarText(snapshots, ['minimax-cn'], t);
-    expect(text).toContain('5h 42%');
+    expect(text).toContain('42%');
     expect(text).not.toContain('Week');
     expect(text).not.toContain('0%');
   });
@@ -549,13 +549,13 @@ describe('renderStatusBarText', () => {
     });
 
     expect(renderStatusBarText(windowAt(50), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
-      .toContain('MM $(check) 5h 50%');
+      .toContain('MM $(check) 50%');
     expect(renderStatusBarText(windowAt(49), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
-      .toContain('MM $(check) 5h 49%');
+      .toContain('MM $(check) 49%');
     expect(renderStatusBarText(windowAt(19), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
-      .toContain('MM $(warning) 5h 19%');
+      .toContain('MM $(warning) 19%');
     expect(renderStatusBarText(windowAt(5), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
-      .toContain('MM $(error) 5h 5%');
+      .toContain('MM $(error) 5%');
   });
 
   it('hides providers that are not configured', () => {
@@ -625,7 +625,7 @@ describe('renderStatusBarText', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['minimax-cn'], zh)).toBe(
-      '$(pulse) MM $(check) 5h 无限 · 周 81%',
+      '$(pulse) MM $(check) 无限 · 周 81%',
     );
   });
 
