@@ -5,6 +5,7 @@ export const MESSAGES = {
   'statusBar.segment.minimaxGlobal': 'MG',
   'statusBar.segment.deepseek': 'DS',
   'statusBar.segment.qwen': 'QW',
+  'statusBar.segment.glm': 'GL',
   'statusBar.qwen.plan': '套餐',
   'statusBar.stale': '过期',
   'statusBar.staleLoginExpired': '🔑过期',
@@ -33,6 +34,7 @@ export const MESSAGES = {
   'error.foreignKey.minimax': '密钥属于 MiniMax，请改用「配置 MiniMax」',
   'error.foreignKey.deepseek': '密钥属于 DeepSeek，请改用「配置 DeepSeek」',
   'error.foreignKey.qwen': '密钥属于千问，请改用「登录千问AI平台」',
+  'error.foreignKey.glm': 'The key belongs to GLM. Use "Configure GLM".',
 
   'state.unconfigured': '未配置',
   'state.unsupported': '不支持',
@@ -69,6 +71,7 @@ export const MESSAGES = {
   'capability.qwen.accountBalance': '账户余额',
   'capability.qwen.tokenPlan': 'Token Plan 额度',
   'capability.qwen.tokenPlanSubscription': 'Token Plan 订阅',
+  'capability.glm.plan': 'GLM Coding Plan quota',
 
 
   'dashboard.title': 'QuotaDeck CN — 用量与洞察',
@@ -92,6 +95,9 @@ export const MESSAGES = {
   'dashboard.minimax.weeklyAllowance': '周额度上限',
   'dashboard.minimax.cost': '消费金额',
   'dashboard.minimax.planName': '套餐',
+  'dashboard.glm.planName': 'Plan',
+  'dashboard.glm.mcpQuota': 'MCP tool allowance',
+  'dashboard.glm.balanceConsoleOnly': 'The pay-as-you-go balance is available in the Zhipu console only.',
   'dashboard.liveQuotaNote': '范围只影响 MiniMax Token 历史用量；账户余额、5 小时与每周额度均为当前实时值。',
   'dashboard.lowestRemaining': '最低剩余额度',
   'dashboard.resetRemaining': '剩余',
@@ -177,9 +183,14 @@ export const MESSAGES = {
   'credentials.deepseek.apiKeyPlaceholder': '粘贴完整 API Key（必填，通常以 sk- 开头）',
   'credentials.deepseek.apiKeyPrompt': '在 platform.deepseek.com → API Keys 创建并复制。已保存值已预填，直接回车保留；Ctrl+A 后可重新输入。',
   'credentials.deepseek.apiKeyRequired': '请填写 API Key；它用于查询账户余额。',
+  'credentials.glm.apiKey': 'GLM — API key',
+  'credentials.glm.apiKeyPlaceholder': 'Paste the full API key (required, id.secret)',
+  'credentials.glm.apiKeyPrompt': 'Create and copy it at bigmodel.cn → API keys. The Coding Plan quota needs an account with GLM Coding Plan enabled. The saved value is pre-filled — press Enter to keep it, or Ctrl+A to type a new one.',
+  'credentials.glm.apiKeyRequired': 'Enter an API key; it is used to query the GLM Coding Plan quota.',
   'credentials.foreignKey.minimax': '这看起来是 MiniMax 的密钥（sk-cp- / sk-api- 开头）。请改用「配置 MiniMax」保存它。',
   'credentials.foreignKey.deepseek': '这看起来是 DeepSeek 的 API 密钥（sk- 开头）。请改用「配置 DeepSeek」保存它。',
   'credentials.foreignKey.qwen': '这看起来是千问的 Token Plan 密钥（sk-sp- 开头），本插件不读取这种密钥。请改用「登录千问AI平台」。',
+  'credentials.foreignKey.glm': 'This looks like a GLM API key (id.secret). Use "Configure GLM" to store it.',
   'credentials.qwen.accessKeyId': 'Qwen — 旧版阿里云 AccessKey ID（已停用）',
   'credentials.qwen.accessKeySecret': 'Qwen — 旧版阿里云 AccessKey Secret（已停用）',
   'credentials.qwen.managementToken': 'Qwen — 千问AI平台登录令牌',
@@ -204,7 +215,7 @@ export const MESSAGES = {
   'timeZone.system': '系统时区',
   'timeZone.current': '当前设置',
 
-  'command.showHelp.message': 'QuotaDeck CN — MiniMax、DeepSeek 与 Qwen 的大模型额度与余额监控。点击状态栏图标打开仪表盘。如果 QuotaDeck 帮到了你，欢迎在 GitHub 点个 Star，这对我们意义重大。',
+  'command.showHelp.message': 'QuotaDeck CN — MiniMax、DeepSeek、Qwen 与 GLM 的大模型额度与余额监控。点击状态栏图标打开仪表盘。如果 QuotaDeck 帮到了你，欢迎在 GitHub 点个 Star，这对我们意义重大。',
   'command.showHelp.star': '在 GitHub 点个 Star',
 } as const;
 
