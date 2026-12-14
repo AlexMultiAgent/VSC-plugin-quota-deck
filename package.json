@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.24",
+  "version": "0.4.25",
   "publisher": "alexmultiagent",
   "license": "MIT",
   "repository": {
@@ -36,7 +36,7 @@
     "百炼",
     "bailian",
     "深度求索",
-    "token plan",
+    "智谱",
     "quota",
     "quota monitor",
     "quota tracker",

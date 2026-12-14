@@ -2,6 +2,24 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.25 — 2026-12-14
+
+**English summary** — GLM (Zhipu BigModel) joins the monitored providers: the Coding Plan's
+5-hour pool, weekly pool and monthly MCP allowance, read with a plain API key. The window
+rendering that MiniMax and GLM share is extracted into one module, and a machine-checked
+provider contract makes the next provider a checklist rather than a hunt through four surfaces.
+
+- 新增 GLM（智谱）额度监测：Coding Plan 的 5 小时额度池、每周额度池与每月 MCP 工具额度，用普通 API 密钥即可查询，不需要浏览器会话。
+- GLM 没有可由 API 密钥读取的按量付费余额，因此不显示余额行；仪表盘写明余额需在智谱开放平台查看，而不是显示一个 0。
+- GLM 的 `percentage` 是**已用**比例，与 MiniMax 的**剩余**比例相反，解析时取反并钳到 0–100；两个额度池彼此独立，不套用 MiniMax「周额度用尽阻塞 5 小时」的规则。
+- GLM 的错误在 HTTP 200 里返回：`1000`/`1001` 是认证失败，`500` 表示账号未开通 Coding Plan，呈现为「不支持」而非「失败」；已存的外来密钥在发出请求前就被拒绝，不会把别家的密钥发给智谱。
+- 抽出「额度窗口型」服务商的共享渲染模块（状态栏段落、悬停详情行、Activity Bar 子节点、仪表盘计量条），MiniMax 与 GLM 共用；四个界面里重复的窗口渲染从四处收到一处。
+- 新增服务商契约守卫测试：每个服务商 id 必须出现在所有映射里，四个界面的派发不再有 `else` 兜底，漏掉一个界面由 CI 拦截而不是画成别家。
+- 状态栏段落上限由 3 段提升到 4 段（MiniMax 国内/国际本就共用一个位置），清单里的「最多 3 段」描述同步更新。
+- 未知百分比不再被画成 0：旧缓存缺字段时显示为「未知」而不是绿色 NaN% 或 0% 的空轨道；超出 0–100 的数值在数字与轨道上同时钳位。
+- 商店关键词按实测取舍：去掉 `token plan`，换成 `智谱`；`GLM` 本身进标题，不占关键词位。
+- MCP 服务器新增 `GLM_API_KEY`，`get_quota` 工具同时报告 GLM 额度。
+
 ## 0.4.24 — 2026-12-11
 
 **English summary** — the hover card stopped naming the same thing three times (the brand already
