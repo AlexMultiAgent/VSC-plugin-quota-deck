@@ -99,7 +99,7 @@ jobs:
             echo "::error::Version $version was already published as $last."
             exit 1
           fi
-          if ! git diff --quiet "$last"..HEAD -- \
+          if git diff --quiet "$last"..HEAD -- \
             ':(top)src/core' \
             ':(top)src/providers' \
             ':(top)src/localization' \
@@ -109,10 +109,16 @@ jobs:
             ':(top)src/presentation/quotaWindow.ts' \
             ':(top)src/presentation/dashboard/viewModel.ts' \
             ':(top)mcp/src'; then
-            echo "::error::The bundled sources changed since $last; bump the MCP version to publish them."
-            exit 1
+            echo "The bundled sources are unchanged since $last."
+          else
+            # The sources moved since the last publish, which is exactly the
+            # case the version gate above covers: the version differs from
+            # the last one, so this publish carries a new bundle under a new
+            # number and npm accepts it. The guard used to fail here even
+            # when the version had moved, which made a bumped version unable
+            # to publish any source change at all.
+            echo "The bundled sources changed since $last; version $version covers them."
           fi
-          echo "The bundled sources are unchanged since $last."
 
       - run: npm ci
 
