@@ -18,6 +18,7 @@ import type {
 } from '../src/providers/minimax/shape';
 import type { DeepSeekBalance } from '../src/providers/deepseek/shape';
 import type { QwenTokenPlan } from '../src/providers/qwen/shape';
+import type { GlmPlan } from '../src/providers/glm/shape';
 
 /** 2026-12-10 12:30 in Asia/Shanghai — a Thursday, outside the peak window. */
 export const DEMO_NOW = Date.UTC(2026, 11, 10, 4, 30, 0);
@@ -26,17 +27,30 @@ export const DEMO_WARNING_THRESHOLD_PERCENT = 20;
 export const DEMO_LAST_REFRESH_ISO = '2026-12-10T04:30:00Z';
 export const DEMO_RANGE = 'last7';
 
-/** The `quotaDeck.statusBar.providerOrder` the demo runs with. */
-export const DEMO_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen'];
+/**
+ * The `quotaDeck.statusBar.providerOrder` the demo runs with.
+ *
+ * Qwen is left out of this list on purpose: the status bar frame is 720 px
+ * wide, and a fourth segment overflows it. The dashboard still shows Qwen
+ * through `DEMO_DASHBOARD_ORDER`, so the listing keeps all five providers
+ * across its two screenshots. The two MiniMax regions collapse into one status
+ * bar segment.
+ */
+export const DEMO_ORDER: ProviderId[] = [
+  'minimax-cn',
+  'minimax-global',
+  'deepseek',
+  'glm',
+];
 
 /**
  * The providers the dashboard panel shows.
  *
- * The dashboard is a scrollable webview, and at 1100 px wide the four demo
- * providers need more height than a 1100 × 970 frame has. The screenshot
- * frames the panel the way the Marketplace page shows it, so it carries the
- * three providers that fit above the fold. The Activity Bar tree shows all
- * four.
+ * The dashboard is a scrollable webview, and at 1100 px wide the visible demo
+ * providers need more height than a 1100 × 970 frame has. The screenshot frames
+ * the panel the way the Marketplace page shows it, so it carries the three
+ * providers that fit above the fold. A fourth card does not fit. The Activity
+ * Bar tree shows every provider in `DEMO_ORDER`.
  */
 export const DEMO_DASHBOARD_ORDER: ProviderId[] = ['minimax-cn', 'deepseek', 'qwen'];
 
@@ -80,6 +94,7 @@ const CN_FETCHED_AT = '2026-12-10T04:29:52Z';
 const GLOBAL_FETCHED_AT = '2026-12-10T04:28:11Z';
 const DEEPSEEK_FETCHED_AT = '2026-12-10T04:29:58Z';
 const QWEN_FETCHED_AT = '2026-12-10T04:29:41Z';
+const GLM_FETCHED_AT = '2026-12-10T04:29:55Z';
 
 const cnPlan: MiniMaxPlan = {
   windows: [
@@ -210,6 +225,44 @@ const qwenTokenPlan: QwenTokenPlan = {
   ],
 };
 
+/**
+ * The GLM Coding Plan: two credit pools (shares) and the monthly MCP tool
+ * allowance (a count). The parser inverts the server's "used" share, so the
+ * demo is written in the same units the snapshot carries — what is left.
+ */
+const glmPlan: GlmPlan = {
+  level: 'pro',
+  windows: [
+    {
+      window: 'fiveHour',
+      remainingPercent: 58,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-10T05:45:00Z'),
+      total: 500,
+      used: 210,
+      remaining: 290,
+    },
+    {
+      window: 'weekly',
+      remainingPercent: 88,
+      remainingPercentSource: 'field',
+      resetAt: at('2026-12-14T16:00:00Z'),
+      total: 5000,
+      used: 600,
+      remaining: 4400,
+    },
+    {
+      window: 'toolMonthly',
+      remainingPercent: null,
+      remainingPercentSource: null,
+      resetAt: at('2027-01-01T00:00:00Z'),
+      total: 500,
+      used: 380,
+      remaining: 120,
+    },
+  ],
+};
+
 /** The one demo snapshot every surface renders. */
 export function demoSnapshots(language: DemoLanguage = 'zh-CN'): Partial<Record<ProviderId, ProviderSnapshot>> {
   return {
@@ -246,6 +299,13 @@ export function demoSnapshots(language: DemoLanguage = 'zh-CN'): Partial<Record<
         'qwen.tokenPlan': ok(qwenTokenPlan, QWEN_FETCHED_AT),
       },
     },
+    glm: {
+      providerId: 'glm',
+      fetchedAt: GLM_FETCHED_AT,
+      capabilities: {
+        'glm.plan': ok(glmPlan, GLM_FETCHED_AT),
+      },
+    },
   };
 }
 
@@ -256,5 +316,6 @@ export function demoConfigured(): Record<ProviderId, boolean> {
     'minimax-global': true,
     deepseek: true,
     qwen: true,
+    glm: true,
   };
 }

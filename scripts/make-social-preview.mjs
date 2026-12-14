@@ -38,6 +38,7 @@ const PROVIDERS = [
   { label: 'MiniMax', accent: PALETTE.brand, detail: '5-hour 89% · Week 13%' },
   { label: 'DeepSeek', accent: PALETTE.deepseek, detail: '¥48.94 · off-peak' },
   { label: 'Qwen', accent: PALETTE.qwen, detail: 'Token Plan 87%' },
+  { label: 'GLM', accent: PALETTE.glm, detail: '5-hour 42% · Week 88%' },
 ];
 
 export function buildSocialHtml(iconDataUri) {
@@ -132,7 +133,7 @@ export function buildSocialHtml(iconDataUri) {
     <h1>QuotaDeck CN</h1>
     <div class="rule"></div>
     <div class="lead">Quota, balance and reset countdowns<br>in your VS Code status bar.</div>
-    <div class="sub">One extension for MiniMax, DeepSeek and Qwen.</div>
+    <div class="sub">One extension for MiniMax, DeepSeek, Qwen and GLM.</div>
     <div class="badges">
       <span class="badge">Read-only</span>
       <span class="badge">No telemetry</span>

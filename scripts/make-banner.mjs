@@ -29,6 +29,7 @@ export const PALETTE = {
   brand: '#1baf7a',
   deepseek: '#3987e5',
   qwen: '#eb6834',
+  glm: '#d946ef',
   background: '#181818',
   panel: '#1f1f1f',
   text: '#f2f2f2',
@@ -184,7 +185,7 @@ export function buildHtml(iconDataUri) {
   .badge svg { display: block; }
 
   /* ---- right column ------------------------------------------------- */
-  .right { position: absolute; right: 90px; top: 126px; width: 440px; }
+  .right { position: absolute; right: 60px; top: 126px; width: 590px; }
   .gauge {
     position: relative;
     width: 400px;
@@ -226,7 +227,7 @@ export function buildHtml(iconDataUri) {
     align-items: center;
     justify-content: center;
     height: 58px;
-    margin-top: 42px;
+    margin-top: 64px;
     padding: 0 6px;
     border-radius: 13px;
     background: ${PALETTE.panel};
@@ -236,8 +237,8 @@ export function buildHtml(iconDataUri) {
   .seg {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 13px;
+    gap: 5px;
+    padding: 0 9px;
     font-size: 15px;
     color: #c9c9c9;
     white-space: nowrap;
@@ -251,6 +252,8 @@ export function buildHtml(iconDataUri) {
   .seg.deepseek .value { color: ${PALETTE.deepseek}; }
   .seg.qwen .dot { background: ${PALETTE.qwen}; }
   .seg.qwen .value { color: ${PALETTE.qwen}; }
+  .seg.glm .dot { background: ${PALETTE.glm}; }
+  .seg.glm .value { color: ${PALETTE.glm}; }
 </style>
 </head>
 <body>
@@ -268,7 +271,7 @@ export function buildHtml(iconDataUri) {
     <img class="mark" src="${iconDataUri}" alt="" />
     <h1>QuotaDeck CN</h1>
     <div class="rule"></div>
-    <div class="lead">MiniMax<span class="dot"> · </span>DeepSeek<span class="dot"> · </span>Qwen 额度与余额</div>
+    <div class="lead">MiniMax<span class="dot"> · </span>DeepSeek<span class="dot"> · </span>Qwen<span class="dot"> · </span>GLM 额度与余额</div>
     <div class="sub">状态栏 · 悬停提示 · 活动栏 · 仪表盘</div>
     <div class="badges">
       <span class="badge trust">
@@ -294,6 +297,7 @@ export function buildHtml(iconDataUri) {
       <span class="seg minimax"><i class="dot"></i>MiniMax <b class="value">5h ${GAUGE_PERCENT}%</b></span>
       <span class="seg deepseek"><i class="dot"></i>DeepSeek <b class="value">92%</b></span>
       <span class="seg qwen"><i class="dot"></i>Qwen <b class="value">周 45%</b></span>
+      <span class="seg glm"><i class="dot"></i>GLM <b class="value">5h 42% · 周 88%</b></span>
     </div>
   </section>
 </body>
