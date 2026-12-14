@@ -98,6 +98,8 @@ src/
                  endpoints.json is the single source for every endpoint and credential env var
                  endpoints.ts = typed view over that JSON; registry.ts = buildProviders()
                  shape.ts = vendor-neutral primitives; <vendor>/shape.ts = raw payload shapes
+                 glm/ also has period.ts (the Coding Plan peak window, Mon–Fri 14:00–18:00 Beijing,
+                 computed from the clock — the display counterpart of deepseek/pricing.ts)
                  deepseek/ also has usage.ts (raw) and aggregate.ts (higher level), but they are no
                  longer wired into the provider — DeepSeek fetches deepseek.balance only, and the
                  usage/accountSummary capabilities are retired and stripped from old caches. They
@@ -211,6 +213,19 @@ orange together with the 峰时 label — that is the price of not splitting the
 status bar item. The hover tooltip paints the same period orange (`pricingPeriod` in
 `src/presentation/tooltip.ts`) and the dashboard badge takes its colour from the model field
 `hoursState`; a peak must never read as green on one surface and orange on another.
+
+**The GLM segment follows its own billing period.** GLM Coding Plan peak is Monday–Friday
+14:00–18:00 Beijing time; off-peak settles at half the base credit deduction and weekends are
+entirely off-peak (`docs/contracts/glm.md`; `src/providers/glm/period.ts`, a pure clock
+computation — no calendar, no expiry, no release gate, unlike DeepSeek's pricing). The same
+surfaces light up the same way: the segment takes `warning` at peak **only when the severity tone
+would be positive** (a critical window stays critical) and gains a trailing `峰时` marker — peak-only,
+because off-peak is the default state of the day and the segment already carries two windows and
+their countdowns — while the tooltip paints the period row on the GLM card, the dashboard sets
+`hoursLabel`/`hoursState` from `glmPeriod`, and the Activity Bar tree lists a `provider:glm:pricing`
+row. The dashboard model carries GLM's period separately from DeepSeek's (`glmPeriod` in
+`DashboardOptions`): the two vendors' windows differ (DeepSeek adds holidays; GLM does not), so
+each surface takes both values and uses the one for the provider it renders.
 
 The status bar carries a **short marker**, never a sentence: a failed capability shows one of the
 `statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 错误 / 无权限 /
@@ -393,6 +408,17 @@ A **mixed Chinese-and-Latin query loses its Chinese part**: `千问 api` returns
 tools and no quota extension at all, so `千问 api` as a keyword changed nothing. A pure Chinese
 phrase is indexed normally (`深度求索` took the extension from absent to a result). Match the
 script of the query you want to win, and do not spend a keyword slot on a mixed-script phrase.
+
+Re-measured 2026-12-14 after GLM support: `glm quota` ranks **first on the title alone** — 13
+installs beat a 549-install competitor whose title lacks the pair, confirming the title rule for
+GLM — but `glm coding plan` ranked nowhere because two competitors carry it in their *titles*
+(`GLM Coding Plan Usage`), and `智谱额度` returned **zero results marketplace-wide**: no
+extension indexes the bigram, so the keyword makes us the only result for it, the way `深度求索`
+did. The 2026-12-09 audit's dead slots were dropped after re-measurement (`minimax api`,
+`deepseek api`, `状态栏` — each absent from the top 30 despite the keyword) and `glm coding
+plan`, `zhipu quota` and `智谱额度` took their places. `minimax quota` is now third
+(DenizhanDaklr's 22 k-install "MiniMax (coding)" title match took the first slot): a title match
+with real installs beats ours, so the ranking is not ours to win back with keywords.
 
 The Marketplace renders **one** README and does not localize it: the `Details` asset returns the
 same `README.md` whatever `Accept-Language` says, and `README.en.md` is never used there. That is

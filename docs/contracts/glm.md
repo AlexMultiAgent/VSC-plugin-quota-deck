@@ -119,6 +119,34 @@ The 5-hour pool and the weekly pool are separate allowances. Nothing in the
 vendor's documentation couples them, so the extension does **not** carry over
 MiniMax's rule that an empty weekly window holds the 5-hour window back.
 
+## Billing periods (peak / off-peak)
+
+The Coding Plan settles model calls against its credit pools at rates that
+depend on the time of day. From the vendor's plan overview
+(`docs.bigmodel.cn/cn/coding-plan/overview.md`, read 2026-12-14):
+
+- **高峰时段 (peak)**: Monday–Friday 14:00–18:00, Beijing time (UTC+8). A call
+  draws credits at the base coefficient.
+- **非高峰时段 (off-peak)**: everything else — evenings, nights, and **all of
+  Saturday and Sunday**. A call is settled at **50 % of the base** deduction,
+  so a credit pool lasts twice as long.
+- The rule names **no public-holiday exception**, so unlike DeepSeek's pricing
+  there is no holiday table, no coverage window, and nothing to expire: the
+  period is a pure clock computation in `src/providers/glm/period.ts`, not a
+  calendar file.
+- The revision notice (`coding-plan/notice/usage-revision.md`, the 2026-07-30
+  改版) additionally lists **per-model** coefficients — GLM-5.4 "非高峰 0.67 /
+  高峰 2", GLM-5.3 "1 / 3", GLM-5.3-Flash "0.2 / 0.6" — which rescale what one
+  call costs for that model. They are consumption policy per model, not quota
+  data, and the extension does not surface them: the pools' percentages are
+  already the server-side truth after whatever coefficient applied.
+- The quota API reports no period field. The period is computed from the clock
+  at paint time, the same way `providers/deepseek/pricing.ts` computes
+  DeepSeek's, and surfaces must not disagree: the status bar segment takes the
+  `warning` tone at peak (a green segment there would claim cheap consumption
+  at the most expensive time of the day), the tooltip paints the same period
+  on the GLM card, and the dashboard badge colours it through `hoursState`.
+
 ## What the API key can and cannot reach
 
 Probed 2026-12-11 and re-probed 2026-12-14. Every row below was measured with a
@@ -179,6 +207,32 @@ stopped at the same boundary.
 key-accessible and returns consumption; it is **not** a balance, and adding it
 would be a new capability with its own design (the two credit pools are the
 current surface).
+
+### Data completeness against the peers (2026-12-14)
+
+What the peers show that this extension does not, and what adopting it needs:
+
+| Data | Who shows it | Route | Adoption status |
+| --- | --- | --- | --- |
+| Per-model usage (credits/tokens per model over a range) | Safphere, sagez | `/api/monitor/usage/model-usage` | not adopted — answered `code: 500` to our standard key, so the shape is unverified; needs a capture with a **plan** key before any parser is written |
+| Per-tool usage (MCP/tool calls per tool) | Safphere, sagez | `/api/monitor/usage/tool-usage` | same as model-usage |
+| Daily consumption totals (credits/tokens/MCP calls per day) | sagez | `/api/monitor/credit-usage/activity` | reachable even with a standard key (200), but a capture is still the gate; it is consumption history, which the extension deliberately does not yet render for any provider |
+| Reset history (`lastFiveHourResetTime` / `lastWeekResetTime`) | RichardBeech | `/api/biz/customer-package-reset/list` | not adopted — the plan response already carries each window's next reset instant, so the history adds little |
+
+What this extension shows that none of the four peers do: the two credit
+pools **and** the MCP allowance in one normalized window model, per-provider
+status bar segments with per-provider tooltips, the Activity Bar overview, the
+dashboard, bilingual UI with a stale/failed state language (a failed fetch is
+a state, not a zero), the foreign-credential refusal at the input box, and the
+same snapshots exposed over MCP. The peers are single-provider surfaces that
+print one plan's numbers; none of them carries the state model.
+
+The design spec gates a new capability behind a captured fixture and a
+verified contract update (§4.5). The account that held the probe key had no
+Coding Plan at probe time, so the plan-key-only routes above could not be
+captured; the moment an account with a plan is available,
+`scripts/capture-fixture.mjs` can record `model-usage` / `tool-usage` /
+`credit-usage` shapes and the capabilities can be scheduled.
 
 ## capability status
 
