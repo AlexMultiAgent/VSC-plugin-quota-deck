@@ -119,11 +119,18 @@ The 5-hour pool and the weekly pool are separate allowances. Nothing in the
 vendor's documentation couples them, so the extension does **not** carry over
 MiniMax's rule that an empty weekly window holds the 5-hour window back.
 
-## What the API key can and cannot reach (probed 2026-12-11)
+## What the API key can and cannot reach
+
+Probed 2026-12-11 and re-probed 2026-12-14. Every row below was measured with a
+standard (pay-as-you-go) key.
 
 | Route | Result with the API key |
 | --- | --- |
-| `GET /api/monitor/usage/quota/limit` | 200 with the envelope above |
+| `GET /api/monitor/usage/quota/limit` | 200 with the envelope above (`code: 500` on a standard key) |
+| `GET /api/monitor/usage/model-usage?startTime=…&endTime=…` | 200, `code: 500` on a standard key |
+| `GET /api/monitor/usage/tool-usage?startTime=…&endTime=…` | 200, `code: 500` on a standard key |
+| `GET /api/monitor/credit-usage/activity?type=1&startTime=…&endTime=…` | **200**, daily `totalCredits` / `totalTokens` / `mcpCalls` — consumption, not a balance |
+| `GET /api/biz/customer-package-reset/list?targetType=PERSONAL` | **200**, `lastFiveHourResetTime` / `lastWeekResetTime` and reset history |
 | `GET /api/paas/v4/models` | 200, 13 model descriptors — the key itself is valid |
 | `GET /api/paas/v4/users/me/balance` | 404 |
 | `GET /api/paas/v4/user/balance` | 404 |
@@ -140,11 +147,38 @@ MiniMax's rule that an empty weekly window holds the 5-hour window back.
 | `GET /api/monitor/usage/balance` | 404 |
 | `GET /api/v1/balance`, `GET /api/balance` | 404 |
 
-The console's own `bigmodel.cn/api/biz/*` namespace answers only for a browser
-session; to an API key it answers `{"code":404,"msg":"接口不存在: …"}`. The
-extension never requests a browser session, so **there is no balance row for
-GLM at all** — not a zero, not a dash. The dashboard says where the
-pay-as-you-go balance is readable instead.
+The `/api/biz/*` namespace is **partially** reachable: `customer-package-reset`
+answers 200 to an API key, while a balance route under the same prefix was not
+found (`/customer/account/balance`, `/account/get-balance`, `/customer/finance/balance`
+all answer `{"code":404,"msg":"接口不存在: …"}`). So "the console namespace is
+browser-only" is not a blanket rule — each route has to be tried. What is
+consistent is that **no route returns the pay-as-you-go balance**: the key-
+accessible data is plan quota, consumption and reset history. The extension
+never requests a browser session, so **there is no balance row for GLM at all**
+— not a zero, not a dash. The dashboard says where the pay-as-you-go balance is
+readable instead.
+
+### What peer extensions do (surveyed 2026-12-14)
+
+Four Marketplace extensions that monitor GLM, unpacked from their VSIX and read:
+
+| Extension | Installs | Routes it calls | Balance? |
+| --- | --- | --- | --- |
+| `Safphere.glm-usage-vscode` | 1634 | `/api/monitor/usage/quota/limit`, `/usage/model-usage`, `/usage/tool-usage` | no |
+| `sagez.glm-plan-usage` | 549 | the same three plus `/api/monitor/credit-usage/activity` | no |
+| `RichardBeech.quota-monitor-glm` | 7 | `/api/monitor/usage/quota/limit`, `/api/biz/customer-package-reset/list` | no |
+| `demartis.vscode-zai-usage-plus` | 58 | `api.z.ai/api/monitor/usage/quota/limit` (Bearer) | no |
+
+None of them reads a balance. Their whole surface is the plan quota, token
+consumption and reset history — the same routes listed above. This is the
+strongest available confirmation that the balance is not reachable with an API
+key: four independent implementations, one of them with 1600+ installs, all
+stopped at the same boundary.
+
+`credit-usage/activity` is the one route this extension does not use yet. It is
+key-accessible and returns consumption; it is **not** a balance, and adding it
+would be a new capability with its own design (the two credit pools are the
+current surface).
 
 ## capability status
 

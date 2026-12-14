@@ -663,7 +663,10 @@ These are product and security rules, not implementation details — do not trad
   `unsupported`, not `failed`; ask for a plan key before treating it as a contract failure.
   There is no key-accessible pay-as-you-go
   balance endpoint, so GLM has no balance row at all — the dashboard says where the balance is
-  readable instead. GLM also refuses a stored foreign credential **before** sending it, so a
+  readable instead. The key reaches plan quota, consumption
+  (`/api/monitor/credit-usage/activity`) and reset history
+  (`/api/biz/customer-package-reset/list`), and four peer GLM extensions checked in 2026-12-14
+  use the same routes and none of them reads a balance — see `docs/contracts/glm.md`. GLM also refuses a stored foreign credential **before** sending it, so a
   MiniMax key stored under GLM never reaches bigmodel.cn.
 - **The npm package is published by OIDC, not by a token.** `mcp/` reaches npm through npm's
   trusted publishing: `.github/workflows/publish-npm.yml` runs on an `mcp-v*` tag, exchanges the
