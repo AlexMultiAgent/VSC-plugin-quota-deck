@@ -857,6 +857,9 @@ gate compares the tag with `HEAD`.
   semantics (§4–§5 wording superseded in v0.4.2; the rest still holds)
 - `docs/superpowers/specs/2026-12-04-quota-display-fixes-design.md` — why the weekly percentage is
   the share of the weekly total and where the status-bar countdowns come from
+- `docs/superpowers/specs/2026-12-11-quota-deck-glm-design.md` — the GLM Coding Plan integration
+- `docs/superpowers/specs/2026-12-11-mcp-zh-tw-language-design.md` — the MCP Traditional Chinese
+  input route: the `language` input names a bundle, not a locale
 - `docs/contracts/` — the verified response contract per provider; read it before changing a parser
 - `docs/superpowers/plans/` — the historical implementation plans (structure has since drifted)
 - `MiniMax-AI/cli` (`src/output/quota-table.ts`, `src/utils/quota.ts`) — upstream reference for the
