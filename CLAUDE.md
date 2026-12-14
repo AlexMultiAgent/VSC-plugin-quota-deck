@@ -163,11 +163,16 @@ primary only when `providerOrder` still lists it, and the `Switch Provider` pick
 the providers in that order. `visibleProviderIds()` in `src/presentation/statusBar.ts` owns the
 display rules.
 
-The MiniMax status-bar segment labels both windows — `5h` / `周` in zh, `5h` / `Week` in en — and
-takes its icon and colour from the tighter of the two. The `5h` form matches the compact countdown
-style and saves space; the tooltip and dashboard keep the spelled-out `5 小时` / `每周`. Each
-displayed window carries its own reset countdown after the percentage, using the tooltip's clock
-glyph (`$(clock) 4m`). The same compact countdown lives in the hover card
+The MiniMax status-bar segment prints the five-hour pool as the segment's headline number
+(`MM ⚠ 12% ⌚ 3h0m · 周 81%`) and takes its icon and colour from the tighter of the two windows. The
+five-hour pool carries **no** short label: the segment already answers "how much can I use right
+now", and naming the obvious number only widens it. The weekly window keeps `周` / `Week`, because
+the second number needs to say which pool it is. A window view without a `shortLabel` is printed as
+a bare share (`quotaWindowParts`); a window order that the status bar reads positionally is fixed in
+the parser — GLM's `data.limits[]` arrives in server order, so `readGlmPlan` sorts it into
+`fiveHour, weekly, toolMonthly`. The tooltip and dashboard keep the spelled-out `5 小时` / `每周`.
+Each displayed window carries its own reset countdown after the percentage, using the tooltip's
+clock glyph (`$(clock) 4m`). The same compact countdown lives in the hover card
 (`src/presentation/tooltip.ts`); the dashboard spells the remaining time out instead
 (`下次重置 <instant> · 剩余 4小时26分钟`, `dashboard/viewModel.ts`), and the Activity Bar tree keeps the
 absolute reset instant only (`overview/model.ts`) — the tree is not a countdown surface. It

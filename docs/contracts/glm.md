@@ -1,7 +1,7 @@
 # GLM verified contract
 
-Probed 2026-12-11 against `https://open.bigmodel.cn` with a real GLM API key
-(`GLM_API_KEY`).
+Probed 2026-12-11 and re-probed 2026-12-14 against `https://open.bigmodel.cn`
+with a real GLM API key (`GLM_API_KEY`).
 
 **What was measured.** The response envelope, the three authentication codes,
 and the absence of any key-accessible pay-as-you-go balance endpoint.
@@ -12,6 +12,42 @@ Its shape comes from the vendor's ZCode integration document and from two
 independent third-party implementations that agree with each other. The parser
 is written against that cross-check, and the values below are the ones to
 re-verify the moment an account with a plan is available.
+
+## Which key is which
+
+The vendor's own announcement of 2026-10-16 (*API Key 分类管理说明*, in
+`docs.bigmodel.cn/cn/coding-plan/notice/api-key-management`) names three key
+classes, and the class decides which pool a call is charged against:
+
+| Key class | Charged against |
+| --- | --- |
+| 标准 API Key (standard) | the account balance or an ordinary resource pack — **never** a Coding Plan allowance |
+| 个人套餐 API Key (personal plan) | the personal plan's credits |
+| 团队套餐 API Key (team plan) | the team plan's seats |
+
+Keys created before that date stay as **兼容 Key**, and for those the *endpoint*
+decides the pool. The announcement's own example: a standard key used inside a
+coding tool still bills the account balance even when the account owns a
+Coding Plan.
+
+Two consequences for this contract:
+
+- The plan entitlement reported by `glm.plan` follows the **key**, not only the
+  account. A key that is not a plan key reads `code: 500`
+  (`当前用户不存在coding plan`) even on an account that owns a plan, because the
+  plan's credits are not what that key draws on.
+- The Coding Plan's model calls use a different base path — the quick-start page
+  documents `/api/coding/paas/v4` (and an Anthropic-compatible `/api/anthropic`)
+  — while the quota endpoint stays on `/api/monitor/usage/quota/limit`. Probed
+  2026-12-14: `/api/coding/monitor/usage/quota/limit` and
+  `/api/coding/usage/quota/limit` both answer
+  `{"code":500,"msg":"404 NOT_FOUND"}`, and `/api/coding/paas/v4/models` answers
+  the model list. So there is one quota endpoint, and it is account-scoped.
+
+The detailed billing — 用量统计, 费用明细 — lives in the console
+(`docs.bigmodel.cn/cn/coding-plan/usage-notes` sends the reader to 套餐概览,
+用量统计 and 费用账单), which the extension never reaches: it holds no browser
+session.
 
 ## glm.plan
 

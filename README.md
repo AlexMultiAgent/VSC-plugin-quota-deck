@@ -138,13 +138,14 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 
 ### Features
 
-- The status bar shows each provider's remaining quota and balance. MiniMax shows the 5-hour and
-  weekly windows side by side, and the 5-hour window carries its reset countdown after the
-  percentage (`$(clock) 4m`); the weekly window resets on a fixed calendar boundary, so it has no
-  countdown in the status bar. DeepSeek also marks whether the current period is peak or off-peak.
-  GLM shows its 5-hour and weekly credit pools side by side (`5h 62%` · `Week 74%`), and only the
-  5-hour (rolling) window carries the reset countdown; the monthly MCP tool allowance never appears
-  in the status bar segment. The hover details carry the same compact countdown (`$(clock) 4m`) next
+- The status bar shows each provider's remaining quota and balance. MiniMax's segment leads with
+  the 5-hour pool as its headline number and keeps the weekly window behind it
+  (`MM ⚠ 89% ⌚ 2h15m · 周 13%`); only the 5-hour window carries its reset countdown after the
+  percentage (`$(clock) 4m`), because the weekly window resets on a fixed calendar boundary.
+  DeepSeek also marks whether the current period is peak or off-peak.
+  GLM shows the same pair (`GLM ⚠ 58% ⌚ 1h15m · 周 88%`), and only the 5-hour (rolling) window
+  carries the reset countdown; the monthly MCP tool allowance never appears in the status bar
+  segment. The hover details carry the same compact countdown (`$(clock) 4m`) next
   to each window. The
   dashboard prints the absolute reset time together with the remaining span in words
   (`Next reset 2026-12-10 04:45 · Reset in 2h 15m`). The Activity Bar tree row itself shows the
