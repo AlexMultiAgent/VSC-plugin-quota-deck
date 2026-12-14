@@ -62,13 +62,15 @@ namespace has an OWNER — so verify the Open VSX listing, not the command's exi
 Publishing by hand is `npx vsce publish --packagePath quota-deck-<version>.vsix` with a Marketplace
 PAT (`VSCE_PAT`). A successful "Publish to the Visual Studio Marketplace" step does not mean the
 version is visible: the public listing lags the publish by several minutes while the gallery
-validates the VSIX. Verify with `npx --yes @vscode/vsce@4.1.1 show alexmultiagent.quota-deck` (or the
+validates the VSIX (measured 4–5 minutes; Open VSX appears in about 2). Verify with
+`npx --yes @vscode/vsce@4.1.1 show alexmultiagent.quota-deck` (or the
 gallery `extensionquery` API) before announcing the release.
 
 `gh` talks to `api.github.com`, so `gh run list --workflow=publish.yml` and
 `gh run watch <id> --exit-status` work and are how to confirm the publish job succeeded.
-This machine's git transport is flaky over HTTPS; the workaround and the local
-paths live in `CLAUDE.local.md`, which is not checked in.
+This machine's git route to `github.com` changes with the office network: try HTTPS first and fall
+back through the SSH forms. The order, the fallbacks and the local paths live in
+`CLAUDE.local.md`, which is not checked in.
 
 ## Architecture
 
@@ -544,9 +546,13 @@ These are product and security rules, not implementation details — do not trad
   "bundled sources changed" guard never fired. Anchor such pathspecs with `:(top)`.
 - **A new presentation module in the MCP bundle must join the watched list.** `publish-npm.yml`
   fails the publish when a module that entered `mcp/dist/index.js` is missing from its explicit
-  `watched` list (`display.ts labels.ts quotaTone.ts dashboard/viewModel.ts`) — the whole
+  `watched` list (`display.ts labels.ts quotaTone.ts dashboard/viewModel.ts quotaWindow.ts`) —
+  the whole
   `src/presentation` directory is too wide to watch, because the webview's renderer and its
   panel are not in the bundle. Add the module to that list in the same change that pulls it in.
+  The workflow also compares the bundled sources against the previous `mcp-v*` tag, so any change
+  to `src/core`, `src/providers` or a watched module requires an `mcp/package.json` bump before
+  the next publish — the watched-list entry alone does not satisfy it.
 - **The dashboard webview only trusts same-origin messages.** The extension host's message reaches
   the webview carrying the webview's own origin — `vscode-webview://<id>` on the desktop,
   `https://<id>.vscode-cdn.net` in vscode.dev — because the frame that relays it shares that
@@ -651,8 +657,11 @@ These are product and security rules, not implementation details — do not trad
   plausible. The two credit pools are also independent — MiniMax's rule that an empty weekly
   window holds the 5-hour window back is not carried over.
 - **GLM reports its errors inside an HTTP 200.** The envelope carries `code`, `msg` and
-  `success`; `1000` and `1001` are the authentication codes and `500` means the account has no
-  Coding Plan, which is `unsupported`, not `failed`. There is no key-accessible pay-as-you-go
+  `success`; `1000` and `1001` are the authentication codes and `500` means **this key draws on no
+  Coding Plan allowance** — not necessarily that the account has no plan, because since 2026-10-16
+  standard and plan keys are separate and a standard key still bills the account balance. It is
+  `unsupported`, not `failed`; ask for a plan key before treating it as a contract failure.
+  There is no key-accessible pay-as-you-go
   balance endpoint, so GLM has no balance row at all — the dashboard says where the balance is
   readable instead. GLM also refuses a stored foreign credential **before** sending it, so a
   MiniMax key stored under GLM never reaches bigmodel.cn.
