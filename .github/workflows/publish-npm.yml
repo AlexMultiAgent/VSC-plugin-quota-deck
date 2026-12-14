@@ -81,14 +81,15 @@ jobs:
           # directory, and a plain path would be read relative to it, so
           # `src/core` would mean `mcp/src/core` and match nothing at all.
           #
-          # The tag being published is excluded from the search. The checkout
-          # fetches every tag, so the tag this run was triggered by is in the
-          # list; looking it up would find the version it is about to publish
-          # and report it as already published, which fails the very first
-          # release of the package.
+          # The tag for the version being published is excluded from the
+          # search. The checkout fetches every tag, so the tag this run was
+          # triggered by is in the list; looking it up would find the version
+          # it is about to publish and report it as already published, which
+          # fails the very first release of the package. The exclusion is by
+          # version rather than by tag name, so it also covers a manual
+          # dispatch, where the ref is the branch and not the tag.
           version="$(node -p "require('./package.json').version")"
-          current_tag="${GITHUB_REF_NAME:-}"
-          last="$(git tag --list 'mcp-v*' --sort=-v:refname | grep -v "^${current_tag}$" | head -1)"
+          last="$(git tag --list 'mcp-v*' --sort=-v:refname | grep -v "^mcp-v${version}$" | head -1)"
           if [ -z "$last" ]; then
             echo "No earlier mcp-v* tag; nothing to compare against."
             exit 0
