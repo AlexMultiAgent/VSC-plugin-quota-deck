@@ -3,6 +3,7 @@ import type { MessageKey } from '../../localization/messages';
 import { capabilityValue } from '../../core/capability';
 import type { ProviderId, ProviderSnapshot } from '../../core/types';
 import type { PricingState } from '../../providers/deepseek/pricing';
+import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
 import type { GlmPlan } from '../../providers/glm/shape';
 import type {
@@ -64,6 +65,8 @@ export interface OverviewOptions {
   readonly order: ProviderId[];
   readonly t: Translator;
   readonly pricing: PricingState;
+  /** GLM's own billing period, computed from the clock when omitted. */
+  readonly glmPeriod?: GlmPeriodState;
   readonly timeZone: string;
   readonly warningThresholdPercent: number;
   readonly lastRefreshIso?: string | undefined;
@@ -848,6 +851,18 @@ function glmItem(options: OverviewOptions): OverviewItem {
       children: [],
     });
   }
+  const glmPeriod = options.glmPeriod ?? glmPricingState(options.now ?? Date.now());
+  const period = pricingPeriodLongLabel(glmPeriod, options.t);
+  children.push({
+    id: 'provider:glm:pricing',
+    label: period,
+    description: '',
+    tooltip: period,
+    state: 'muted',
+    stateLabel: '',
+    action: null,
+    children: [],
+  });
   children.push(...quotaWindowChildren('glm', windows, options));
 
   let state = status.state;

@@ -15,6 +15,7 @@ import { buildDashboardModel } from '../src/presentation/dashboard/viewModel';
 import { dashboardLocalization } from '../src/presentation/dashboard/locale';
 import { buildOverviewItems } from '../src/presentation/overview/model';
 import { pricingState } from '../src/providers/deepseek/pricing';
+import { glmPricingState } from '../src/providers/glm/period';
 import type { RangeId } from '../src/core/time';
 import {
   DEMO_DASHBOARD_ORDER,
@@ -74,6 +75,10 @@ export const DEMO_TOOLTIP_PROVIDER = 'minimax-cn';
 export function buildArtifacts(): Artifacts {
   const configured = demoConfigured();
   const pricing = pricingState(DEMO_NOW);
+  // GLM's period is computed from the clock at paint time, so it is pinned to
+  // the demo clock here: a regeneration at another hour of day must not flip
+  // the demo's GLM badge between 高峰时段 and 空闲时段.
+  const glmPeriod = glmPricingState(DEMO_NOW);
   const languages: Record<string, LanguageArtifact> = {};
 
   for (const language of LANGUAGES) {
@@ -93,6 +98,7 @@ export function buildArtifacts(): Artifacts {
         pricing,
         DEMO_NOW,
         DEMO_WARNING_THRESHOLD_PERCENT,
+        glmPeriod,
       ),
       dashboardModel: buildDashboardModel({
         snapshots,
@@ -100,6 +106,7 @@ export function buildArtifacts(): Artifacts {
         t,
         range: DEMO_RANGE as RangeId,
         pricing,
+        glmPeriod,
         timeZone: DEMO_TIME_ZONE,
         warningThresholdPercent: DEMO_WARNING_THRESHOLD_PERCENT,
         now: DEMO_NOW,
@@ -111,6 +118,7 @@ export function buildArtifacts(): Artifacts {
         order: DEMO_ORDER,
         t,
         pricing,
+        glmPeriod,
         timeZone: DEMO_TIME_ZONE,
         warningThresholdPercent: DEMO_WARNING_THRESHOLD_PERCENT,
         lastRefreshIso: DEMO_LAST_REFRESH_ISO,
@@ -126,6 +134,7 @@ export function buildArtifacts(): Artifacts {
         configured,
         pricing,
         DEMO_NOW,
+        glmPeriod,
       ).map((segment) => ({
         id: segment.id,
         text: segment.text,

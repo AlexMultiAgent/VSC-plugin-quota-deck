@@ -17,6 +17,7 @@ import type {
   QwenTokenPlanSubscription,
 } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
+import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
   escapeHtml,
   formatDateTime,
@@ -387,6 +388,7 @@ export function renderTooltip(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   warningThresholdPercent: number = 20,
+  glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): string {
   const providerCards = order
     .filter((id) => hasUsableConfiguration(snapshots[id]))
@@ -396,7 +398,9 @@ export function renderTooltip(
       const period =
         id === 'deepseek'
           ? `<tr><td colspan="4">${pricingPeriod(pricing, t)}</td></tr>`
-          : '';
+          : id === 'glm'
+            ? `<tr><td colspan="4">${pricingPeriod(glmPeriod, t)}</td></tr>`
+            : '';
       return (
         '<table class="t-card">' +
         `<tr><td class="t-title"><strong>${escapeHtml(providerDisplayName(id))}</strong></td>` +
