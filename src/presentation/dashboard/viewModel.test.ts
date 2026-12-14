@@ -1149,3 +1149,62 @@ describe('groupHistoryTiles', () => {
     expect(model.providers[0]!.meters[0]!.valueLabel).toBe('0% Exhausted');
     expect(model.providers[0]!.meters[0]!.tone).toBe('critical');
   });
+
+describe('glm pricing period', () => {
+  const glmPlan = {
+    kind: 'ok' as const,
+    fetchedAt: '2026-12-14T06:00:00.000Z',
+    data: {
+      level: 'pro',
+      windows: [
+        {
+          window: 'fiveHour' as const,
+          remainingPercent: 100,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+        {
+          window: 'weekly' as const,
+          remainingPercent: 99,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+      ],
+    },
+  };
+  const snapshots = { glm: makeSnapshot('glm', { 'glm.plan': glmPlan }) };
+
+  it('carries the GLM period in hoursLabel and hoursState at peak', () => {
+    const model = buildDashboardModel(
+      options({
+        snapshots,
+        order: ['glm'],
+        pricing: 'offPeak',
+        glmPeriod: 'peak',
+        now: Date.parse('2026-12-14T06:00:00.000Z'),
+      }),
+    );
+    expect(model.providers[0].hoursLabel).toBe(t('hours.peakPeriod'));
+    expect(model.providers[0].hoursState).toBe('peak');
+  });
+
+  it('carries the GLM period at off-peak too', () => {
+    const model = buildDashboardModel(
+      options({
+        snapshots,
+        order: ['glm'],
+        pricing: 'peak',
+        glmPeriod: 'offPeak',
+        now: Date.parse('2026-12-14T06:00:00.000Z'),
+      }),
+    );
+    expect(model.providers[0].hoursLabel).toBe(t('hours.offPeakPeriod'));
+    expect(model.providers[0].hoursState).toBe('offPeak');
+  });
+});

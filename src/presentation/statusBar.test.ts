@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as vscode from 'vscode';
 import { __reset, state } from '../test/__mocks__/vscode';
-import type { ProviderId, ProviderSnapshot } from '../core/types';
+import type { CapabilityState, ProviderId, ProviderSnapshot } from '../core/types';
 import { translatorFor } from '../localization';
 import { makeSnapshot } from '../test/helpers/snapshot';
 import { miniMaxQuotaWindows } from './display';
@@ -1251,3 +1251,79 @@ describe('StatusBarPresenter', () => {
       '$(pulse) QW $(check) Plan 38%',
     );
   });
+
+describe('glm pricing period', () => {
+  const FIXED_NOW = Date.parse('2026-12-14T06:00:00.000Z');
+  const glmPlan = (fiveHour: number, weekly: number): CapabilityState => ({
+    kind: 'ok',
+    fetchedAt: '2026-12-14T06:00:00.000Z',
+    data: {
+      level: 'pro',
+      windows: [
+        {
+          window: 'fiveHour',
+          remainingPercent: fiveHour,
+          remainingPercentSource: 'field',
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+        {
+          window: 'weekly',
+          remainingPercent: weekly,
+          remainingPercentSource: 'field',
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+      ],
+    },
+  });
+  const glmSnapshot = (fiveHour: number, weekly: number): ProviderSnapshot =>
+    makeSnapshot('glm', { 'glm.plan': glmPlan(fiveHour, weekly) });
+  const segmentsFor = (
+    fiveHour: number,
+    weekly: number,
+    glmPeriod: 'peak' | 'offPeak',
+  ) =>
+    renderStatusBarSegments(
+      { glm: glmSnapshot(fiveHour, weekly) },
+      ['glm'],
+      t,
+      'all',
+      'minimax-cn',
+      20,
+      { glm: true },
+      // DeepSeek's period is irrelevant here; it is pinned off-peak so any
+      // change below comes from GLM's own period.
+      'offPeak',
+      FIXED_NOW,
+      glmPeriod,
+    );
+
+  it('takes the warning tone at peak even with healthy windows', () => {
+    const segments = segmentsFor(100, 100, 'peak');
+    expect(segments[0].tone).toBe('warning');
+    expect(segments[0].text).toContain(` · ${t('hours.peak')}`);
+  });
+
+  it('keeps the severity tone and no period label off-peak', () => {
+    const segments = segmentsFor(100, 100, 'offPeak');
+    expect(segments[0].tone).toBe('positive');
+    expect(segments[0].text).not.toContain(t('hours.peak'));
+    expect(segments[0].text).not.toContain(t('hours.offPeak'));
+  });
+
+  it('keeps a critical window critical at peak', () => {
+    const segments = segmentsFor(3, 100, 'peak');
+    expect(segments[0].tone).toBe('critical');
+    expect(segments[0].text).toContain(` · ${t('hours.peak')}`);
+  });
+
+  it('keeps a warning window warning at peak', () => {
+    const segments = segmentsFor(15, 100, 'peak');
+    expect(segments[0].tone).toBe('warning');
+  });
+});

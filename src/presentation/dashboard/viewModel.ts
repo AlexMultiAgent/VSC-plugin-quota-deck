@@ -3,6 +3,7 @@ import type { CapabilityState, ProviderId, ProviderSnapshot } from '../../core/t
 import { SHANGHAI, type RangeId } from '../../core/time';
 import { capabilityValue, clampPercent } from '../../core/capability';
 import type { PricingState } from '../../providers/deepseek/pricing';
+import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
 import type { GlmPlan } from '../../providers/glm/shape';
 import type {
@@ -122,6 +123,8 @@ export interface DashboardOptions {
   readonly t: Translator;
   readonly range: RangeId;
   readonly pricing: PricingState;
+  /** GLM's own billing period, computed from the clock when omitted. */
+  readonly glmPeriod?: GlmPeriodState;
   readonly timeZone?: string;
   readonly warningThresholdPercent?: number;
   readonly now?: number;
@@ -599,6 +602,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   const timeZone = options.timeZone ?? SHANGHAI;
   const warningThresholdPercent = options.warningThresholdPercent ?? 20;
   const now = options.now ?? Date.now();
+  const glmPeriod = options.glmPeriod ?? glmPricingState(now);
   const providers: DashboardProvider[] = order.flatMap((id) => {
     const snapshot = snapshots[id];
     const state = health(snapshot);
@@ -626,8 +630,13 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       meters,
       accountValue: providerAccountValue(id, snapshot, t),
       details: providerDetails(id, snapshot, t, timeZone, now),
-      hoursLabel: id === 'deepseek' ? pricingPeriodLongLabel(pricing, t) : null,
-      hoursState: id === 'deepseek' ? pricing : null,
+      hoursLabel:
+        id === 'deepseek'
+          ? pricingPeriodLongLabel(pricing, t)
+          : id === 'glm'
+            ? pricingPeriodLongLabel(glmPeriod, t)
+            : null,
+      hoursState: id === 'deepseek' ? pricing : id === 'glm' ? glmPeriod : null,
       note: snapshot === undefined
         ? null
         : id === 'minimax-cn' || id === 'minimax-global'

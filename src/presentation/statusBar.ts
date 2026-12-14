@@ -6,6 +6,7 @@ import { capabilityValue } from '../core/capability';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
+import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
   formatMoney,
   glmCreditWindows,
@@ -163,6 +164,7 @@ function segmentTone(
   warningThresholdPercent: number,
   pricing: PricingState,
   t: Translator,
+  glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): QuotaTone {
   if (id === 'deepseek') {
     const balance = snapshot?.capabilities['deepseek.balance'];
@@ -177,10 +179,16 @@ function segmentTone(
   }
   if (id === 'glm') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
-    if (window !== undefined && window.remainingPercent !== null) {
-      return quotaTone(window.remainingPercent, warningThresholdPercent);
-    }
-    return 'warning';
+    const tone =
+      window !== undefined && window.remainingPercent !== null
+        ? quotaTone(window.remainingPercent, warningThresholdPercent)
+        : 'warning';
+    // GLM's peak window (Mon–Fri 14:00–18:00 Beijing) draws the plan's
+    // credits at the base coefficient — twice the off-peak rate — so the
+    // same argument that turns DeepSeek orange at peak applies here: a green
+    // segment at peak claims cheap consumption at the most expensive time of
+    // the day. A window that is already warning or critical stays as it is.
+    return glmPeriod === 'peak' && tone === 'positive' ? 'warning' : tone;
   }
   const window =
     id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot, t);
@@ -258,6 +266,7 @@ export function renderStatusBarSegments(
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
+  glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -274,7 +283,7 @@ export function renderStatusBarSegments(
       };
     }
 
-    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing, t);
+    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing, t, glmPeriod);
 
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
@@ -337,7 +346,12 @@ export function renderStatusBarSegments(
           ? STATUS_ICON.positive
           : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
       const stale = staleMarker([snapshot.capabilities['glm.plan']], t);
-      return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
+      // The period label joins the segment only at peak. The segment already
+      // carries two windows and their countdowns, and off-peak is the default
+      // state of the day — naming it would widen the item without adding
+      // information. The tooltip and the dashboard spell both periods out.
+      const period = glmPeriod === 'peak' ? ` · ${pricingPeriodLabel(glmPeriod, t)}` : '';
+      return { id, text: `${label} ${icon} ${parts.join(' · ')}${period}${stale}`, tone };
     }
 
     const parts = miniMaxWindowParts(snapshot, t, now);
@@ -365,6 +379,7 @@ export function renderStatusBarText(
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
+  glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -376,6 +391,7 @@ export function renderStatusBarText(
     configured,
     pricing,
     now,
+    glmPeriod,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -464,6 +480,7 @@ export class StatusBarPresenter {
     configured?: Partial<Record<ProviderId, boolean>>,
     pricing: PricingState = pricingState(Date.now()),
     now: number = Date.now(),
+    glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -475,6 +492,7 @@ export class StatusBarPresenter {
       configured,
       pricing,
       now,
+      glmPeriod,
     );
     if (segments.length === 0) {
       this.segmentIds = [];

@@ -31,10 +31,10 @@ export const DEMO_RANGE = 'last7';
  * The `quotaDeck.statusBar.providerOrder` the demo runs with.
  *
  * Qwen is left out of this list on purpose: the status bar frame is 720 px
- * wide, and a fourth segment overflows it. The dashboard still shows Qwen
- * through `DEMO_DASHBOARD_ORDER`, so the listing keeps all five providers
- * across its two screenshots. The two MiniMax regions collapse into one status
- * bar segment.
+ * wide, and a fourth segment overflows it (the two MiniMax regions collapse
+ * into one segment, so three remain). The dashboard shows the three providers
+ * that fit above the fold through `DEMO_DASHBOARD_ORDER`, and the Activity Bar
+ * tree shows the providers in this list.
  */
 export const DEMO_ORDER: ProviderId[] = [
   'minimax-cn',

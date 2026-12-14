@@ -725,3 +725,48 @@ it('keeps a stale Qwen balance explicit when Token Plan windows are present', ()
   expect(items[0]?.stateLabel).toBe('Stale');
   expect(items[0]?.description).toBe('Stale');
 });
+
+describe('glm pricing period row', () => {
+  const glmPlan = {
+    kind: 'ok' as const,
+    fetchedAt: '2026-12-14T06:00:00.000Z',
+    data: {
+      level: 'pro',
+      windows: [
+        {
+          window: 'fiveHour' as const,
+          remainingPercent: 100,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+        {
+          window: 'weekly' as const,
+          remainingPercent: 99,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+      ],
+    },
+  };
+
+  it('lists the GLM billing period as a child row', () => {
+    const items = buildOverviewItems({
+      snapshots: { glm: makeSnapshot('glm', { 'glm.plan': glmPlan }) },
+      configured: { glm: true },
+      order: ['glm'],
+      t,
+      pricing: 'offPeak',
+      glmPeriod: 'peak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const row = items[0].children.find((child) => child.id === 'provider:glm:pricing');
+    expect(row?.label).toBe(t('hours.peakPeriod'));
+  });
+});

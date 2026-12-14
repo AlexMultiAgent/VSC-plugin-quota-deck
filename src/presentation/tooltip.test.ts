@@ -1385,3 +1385,65 @@ describe('renderTooltip', () => {
       'The Qianwen AI sign-in expired',
     );
   });
+
+describe('glm pricing period row', () => {
+  const glmPlan = {
+    kind: 'ok' as const,
+    fetchedAt: '2026-12-14T06:00:00.000Z',
+    data: {
+      level: 'pro',
+      windows: [
+        {
+          window: 'fiveHour' as const,
+          remainingPercent: 100,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+        {
+          window: 'weekly' as const,
+          remainingPercent: 99,
+          remainingPercentSource: 'field' as const,
+          resetAt: null,
+          total: null,
+          used: null,
+          remaining: null,
+        },
+      ],
+    },
+  };
+  const snapshots = { glm: makeSnapshot('glm', { 'glm.plan': glmPlan }) };
+
+  it('shows the peak row on the GLM card', () => {
+    const html = renderTooltip(
+      snapshots,
+      ['glm'],
+      t,
+      undefined,
+      'Asia/Shanghai',
+      'offPeak',
+      Date.parse('2026-12-14T06:00:00.000Z'),
+      20,
+      'peak',
+    );
+    expect(html).toContain(t('hours.peakDetail'));
+  });
+
+  it('shows the off-peak row on the GLM card', () => {
+    const html = renderTooltip(
+      snapshots,
+      ['glm'],
+      t,
+      undefined,
+      'Asia/Shanghai',
+      'offPeak',
+      Date.parse('2026-12-14T06:00:00.000Z'),
+      20,
+      'offPeak',
+    );
+    expect(html).toContain(t('hours.offPeakDetail'));
+    expect(html).not.toContain(t('hours.peakDetail'));
+  });
+});
