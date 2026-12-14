@@ -1305,25 +1305,25 @@ describe('glm pricing period', () => {
 
   it('takes the warning tone at peak even with healthy windows', () => {
     const segments = segmentsFor(100, 100, 'peak');
-    expect(segments[0].tone).toBe('warning');
-    expect(segments[0].text).toContain(` · ${t('hours.peak')}`);
+    expect(segments[0]?.tone).toBe('warning');
+    expect(segments[0]?.text).toContain(` · ${t('hours.peak')}`);
   });
 
   it('keeps the severity tone and no period label off-peak', () => {
     const segments = segmentsFor(100, 100, 'offPeak');
-    expect(segments[0].tone).toBe('positive');
-    expect(segments[0].text).not.toContain(t('hours.peak'));
-    expect(segments[0].text).not.toContain(t('hours.offPeak'));
+    expect(segments[0]?.tone).toBe('positive');
+    expect(segments[0]?.text).not.toContain(t('hours.peak'));
+    expect(segments[0]?.text).not.toContain(t('hours.offPeak'));
   });
 
   it('keeps a critical window critical at peak', () => {
     const segments = segmentsFor(3, 100, 'peak');
-    expect(segments[0].tone).toBe('critical');
-    expect(segments[0].text).toContain(` · ${t('hours.peak')}`);
+    expect(segments[0]?.tone).toBe('critical');
+    expect(segments[0]?.text).toContain(` · ${t('hours.peak')}`);
   });
 
   it('keeps a warning window warning at peak', () => {
     const segments = segmentsFor(15, 100, 'peak');
-    expect(segments[0].tone).toBe('warning');
+    expect(segments[0]?.tone).toBe('warning');
   });
 });

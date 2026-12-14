@@ -1190,8 +1190,8 @@ describe('glm pricing period', () => {
         now: Date.parse('2026-12-14T06:00:00.000Z'),
       }),
     );
-    expect(model.providers[0].hoursLabel).toBe(t('hours.peakPeriod'));
-    expect(model.providers[0].hoursState).toBe('peak');
+    expect(model.providers[0]?.hoursLabel).toBe(t('hours.peakPeriod'));
+    expect(model.providers[0]?.hoursState).toBe('peak');
   });
 
   it('carries the GLM period at off-peak too', () => {
@@ -1204,7 +1204,7 @@ describe('glm pricing period', () => {
         now: Date.parse('2026-12-14T06:00:00.000Z'),
       }),
     );
-    expect(model.providers[0].hoursLabel).toBe(t('hours.offPeakPeriod'));
-    expect(model.providers[0].hoursState).toBe('offPeak');
+    expect(model.providers[0]?.hoursLabel).toBe(t('hours.offPeakPeriod'));
+    expect(model.providers[0]?.hoursState).toBe('offPeak');
   });
 });

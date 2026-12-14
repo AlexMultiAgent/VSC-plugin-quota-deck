@@ -766,7 +766,7 @@ describe('glm pricing period row', () => {
       timeZone: 'Asia/Shanghai',
       warningThresholdPercent: 20,
     });
-    const row = items[0].children.find((child) => child.id === 'provider:glm:pricing');
+    const row = items[0]?.children.find((child) => child.id === 'provider:glm:pricing');
     expect(row?.label).toBe(t('hours.peakPeriod'));
   });
 });
