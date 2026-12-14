@@ -28,7 +28,7 @@ npm --prefix mcp run build
 npm --prefix mcp run typecheck
 npm --prefix mcp test
 npm --prefix mcp run start    # run the MCP server over stdio
-(cd mcp && npm publish --registry=https://registry.npmjs.org)   # first publish only; see Gotchas
+(cd mcp && npm publish --registry=https://registry.npmjs.org)   # see Gotchas
 
 node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 days left)
 node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
@@ -318,18 +318,17 @@ copies it replaced are why the extension's `zh-TW` never reached the MCP. `zh-HK
 `resolveLanguage()` maps all of them to `zh-TW`. The bundle also records the extension
 release it was built from: `mcp/build.mjs` defines `__QUOTA_DECK_EXTENSION_VERSION__` from the root
 `package.json`, and `mcp/src/server.ts` exports it as `EXTENSION_VERSION`, so the two packages are
-never mistaken for the same build. The npm package is `quota-deck-mcp`, not on the registry yet:
-the first version has to be published by hand, because npm requires the package to exist before a
-trusted publisher can be configured (see Gotchas). The published tarball carries only
+never mistaken for the same build. The npm package is `quota-deck-mcp`; its first version was
+published by hand, because npm requires the package to exist before a trusted publisher can be
+configured (see Gotchas). The published tarball carries only
 `dist/index.js`, the README and the LICENSE, so a source map must never be re-included.
 `npm publish` reads the package in the **current** directory — `npm --prefix mcp publish` would
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
 
-`mcp/README.md` carries the same "not on the registry yet" note as the root READMEs, because it is
-the package's own landing page: `npm install -g quota-deck-mcp` and `npx -y quota-deck-mcp` fail
-with `E404` until the first version is on the registry. That note has to be removed in the same
-change that publishes it.
+`mcp/README.md` is the package's own landing page, so it carries the install instructions for the
+published package. While the first version was still pending it said the package was not on the
+registry; that note was removed in the same change that published it.
 
 The MCP package has its own version line and its own tag prefix: `mcp-v<version>` publishes
 `quota-deck-mcp@<version>`, and the tag must equal the version in `mcp/package.json` (the workflow

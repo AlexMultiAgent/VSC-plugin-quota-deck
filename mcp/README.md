@@ -10,25 +10,22 @@ VS Code extension and never proxies model requests.
 
 ## Install
 
-> The npm package is not on the registry yet — the first release is still pending, so
-> `npm install` and `npx` fail with `E404` today. Build it from a clone meanwhile:
+```bash
+npm install -g quota-deck-mcp
+```
+
+or run it without installing:
+
+```bash
+npx -y quota-deck-mcp
+```
+
+To build it from a clone instead:
 
 ```bash
 npm --prefix mcp install
 npm --prefix mcp run build
 node mcp/dist/index.js
-```
-
-Once it is published, the package installs on its own:
-
-```bash
-npm install -g quota-deck-mcp
-```
-
-or runs without installing:
-
-```bash
-npx -y quota-deck-mcp
 ```
 
 The server speaks MCP over stdio. Without credentials every provider is reported as
