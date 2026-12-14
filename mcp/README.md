@@ -1,6 +1,6 @@
 # QuotaDeck MCP
 
-Read-only MCP server for MiniMax CN/Global, DeepSeek and Qwen account balances, quota windows,
+Read-only MCP server for MiniMax CN/Global, DeepSeek, Qwen and GLM account balances, quota windows,
 reset times and MiniMax usage. It reuses the parsing code of the
 [QuotaDeck CN](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 VS Code extension and never proxies model requests.
@@ -53,7 +53,8 @@ Claude Code (`~/.claude.json`, a project `.mcp.json`, or `claude mcp add`):
         "MINIMAX_CN_TOKEN_PLAN": "...",
         "MINIMAX_GLOBAL_TOKEN_PLAN": "...",
         "DEEPSEEK_API_KEY": "...",
-        "QWEN_MANAGEMENT_TOKEN": "{\"accessToken\":\"...\",\"expiresAt\":\"...\"}"
+        "QWEN_MANAGEMENT_TOKEN": "{\"accessToken\":\"...\",\"expiresAt\":\"...\"}",
+        "GLM_API_KEY": "..."
       }
     }
   }
@@ -70,6 +71,7 @@ Only set the variables for the accounts you actually use.
 | MiniMax Global | `MINIMAX_GLOBAL_TOKEN_PLAN` | Token Plan key for the international host. |
 | DeepSeek | `DEEPSEEK_API_KEY` | Public balance endpoint only. |
 | Qwen | `QWEN_MANAGEMENT_TOKEN` | JSON `{"accessToken":"…","expiresAt":"…"}` from the official Qianwen AI device flow. Optional; without it Qwen is reported as `not-configured`. |
+| GLM | `GLM_API_KEY` | API key (`<id>.<secret>`) created at bigmodel.cn → API keys. The account needs the GLM Coding Plan enabled to read the Coding Plan quota. |
 
 Credentials are read from the process environment only. The server never touches VS Code Secret
 Storage, never logs a value it reads, and never accepts a credential as a tool argument.
@@ -81,7 +83,7 @@ Storage, never logs a value it reads, and never accepts a credential as a tool a
 
 | Input | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` | all | Limit the report to one provider. |
+| `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` \| `glm` | all | Limit the report to one provider. |
 | `range` | `today` \| `yesterday` \| `last7` \| `last30` \| `thisMonth` \| `lastMonth` | `last7` | MiniMax usage range; other providers ignore it. Not shown when there is no usage history. |
 | `language` | `en-US` \| `zh-CN` \| `zh-TW` | `en-US` | Label language. A bundle identifier, not a locale: `zh-HK`, `zh-MO` and `zh-Hant` are not accepted. |
 

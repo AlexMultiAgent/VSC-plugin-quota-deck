@@ -46,11 +46,11 @@ export function createServer(): McpServer {
     {
       title: 'Get AI quota, balance and reset windows',
       description:
-        'Read MiniMax CN/Global, DeepSeek and Qwen account balances, quota windows and reset ' +
+        'Read MiniMax CN/Global, DeepSeek, Qwen and GLM account balances, quota windows and reset ' +
         'times. Credentials are read from the server environment (MINIMAX_CN_TOKEN_PLAN, ' +
-        'MINIMAX_GLOBAL_TOKEN_PLAN, DEEPSEEK_API_KEY, QWEN_MANAGEMENT_TOKEN); this tool never ' +
-        'accepts or returns secrets. A provider without a configured credential is reported as ' +
-        'not-configured instead of a zero value.',
+        'MINIMAX_GLOBAL_TOKEN_PLAN, DEEPSEEK_API_KEY, QWEN_MANAGEMENT_TOKEN, GLM_API_KEY); ' +
+        'this tool never accepts or returns secrets. A provider without a configured ' +
+        'credential is reported as not-configured instead of a zero value.',
       inputSchema: TOOL_INPUT_SCHEMA,
     },
     async ({ provider, range, language }) => {
