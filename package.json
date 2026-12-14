@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.25",
+  "version": "0.4.26",
   "publisher": "alexmultiagent",
   "license": "MIT",
   "repository": {

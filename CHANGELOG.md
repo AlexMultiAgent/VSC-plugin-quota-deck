@@ -2,6 +2,18 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.26 — 2026-12-14
+
+**English summary** — A provider added in a later release is no longer silently invisible. The
+stored provider order is reconciled with the registered providers: a provider the order does not
+mention is appended once and written back to the level the user set it at, and a provider the user
+removes afterwards stays removed.
+
+- 修复：升级后新增的服务商不再被静默隐藏。`quotaDeck.statusBar.providerOrder` 决定哪些服务商出现在哪些界面，而这份清单是用户自己保存的 —— 清单早于某个服务商注册时，那份清单里就没有它，于是它在状态栏、悬停详情、Activity Bar 概览与仪表盘里**全部消失**：没有段落、没有行、没有报错，密钥明明躺在 Secret Storage 里，刷新还报健康。用户无法从界面判断发生了什么。现在清单里缺失的服务商会被追加一次，并写回用户设置的那一层。
+- 追加记录同时是被拒记录：被追加的服务商若又被用户从清单里移除，就不会再回来 —— 第二次移除是最后一次，隐藏的规则没有被削弱。
+- 因此，后续版本新增的服务商对从未动过该设置的用户同样是可见的；而此前被用户手动移除的服务商会回来一次，用户再移除一次即保持隐藏。
+- 设置说明同步更新（英/简中/繁中），说明这条追加规则与再次移除即可隐藏。
+
 ## 0.4.25 — 2026-12-14
 
 **English summary** — GLM (Zhipu BigModel) joins the monitored providers: the Coding Plan's
