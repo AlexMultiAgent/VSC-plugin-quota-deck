@@ -1,7 +1,7 @@
 {
   "name": "quota-deck-mcp",
-  "version": "0.1.0",
-  "description": "MCP server exposing MiniMax, DeepSeek and Qwen quota, balance and reset windows.",
+  "version": "0.1.1",
+  "description": "MCP server exposing MiniMax, DeepSeek, Qwen and GLM quota, balance and reset windows.",
   "type": "module",
   "bin": {
     "quota-deck-mcp": "dist/index.js"
@@ -31,6 +31,9 @@
     "qwen",
     "qianwen",
     "bailian",
+    "glm",
+    "zhipu",
+    "bigmodel",
     "quota",
     "quota-monitor",
     "balance",
