@@ -144,6 +144,16 @@ that clears when that state arrives.
 four painted surfaces and the connection-check report filter by it, so removing a provider from
 the list hides it everywhere. It is not an ordering-only preference.
 
+A stored order that predates a provider would hide that provider silently, so the extension
+reconciles the two: a registered provider the order does not mention is appended once, and the
+order is written back to the level the user set it at. The appended list is persisted in
+`globalState` (`quotaDeck.providerOrder.appended`) and doubles as the list of rejected providers —
+a provider the user removes after it was appended is not offered again, so the second removal is
+the last one. `reconcileProviderOrder()` in `src/core/providerOrder.ts` owns the rule; the state
+is read in `src/extension.ts`. A provider that arrives in a later release therefore shows up even
+for a user who never touched the setting, and one that the user had removed on purpose comes
+back once — the user removes it again and it stays hidden.
+
 `quotaDeck.statusBar.primaryProvider` re-orders one surface only: in `all` mode its segment is
 moved to the front of the status bar, while the tooltip, the tree and the dashboard keep
 `providerOrder`. It also picks which MiniMax region occupies the single MiniMax slot, but only

@@ -114,3 +114,18 @@ export function <provider>QuotaWindows(
 A provider that reports a *balance* rather than windows — DeepSeek — keeps its
 own branch; a balance is a different shape from a window and the two do not
 merge.
+
+## 8. The stored order
+
+`quotaDeck.statusBar.providerOrder` decides which providers appear at all, so a
+user who saved that list before a provider existed keeps a list without it —
+and the provider is then invisible in every surface, with no error and no
+row. `src/core/providerOrder.ts` reconciles the two: a registered provider the
+list does not mention is appended once, and the list is written back to the
+level the user set it at. The appended list is persisted in `globalState`
+(`quotaDeck.providerOrder.appended`) and doubles as the list of rejected
+providers, so a provider the user removes after it was appended stays removed.
+
+An integrator therefore does not have to migrate anyone's stored order: the new
+provider appears on its own, and a user who had deliberately hidden an older
+provider sees it once and can remove it again.
