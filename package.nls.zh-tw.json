@@ -42,7 +42,7 @@
   "config.primaryProvider.deepseek": "DeepSeek 帳戶餘額。",
   "config.primaryProvider.qwen": "Qwen / 百煉 阿里雲帳戶餘額。",
   "config.primaryProvider.glm": "GLM Coding Plan 額度。",
-  "config.providerOrder.description": "決定哪些供應商出現、以及出現順序，涵蓋狀態列、懸停詳情、Activity Bar 概覽與儀表板。未知與重複的 ID 會被忽略；空清單會退回預設順序。MiniMax 國內/國際共用一個狀態列位置。",
+  "config.providerOrder.description": "決定哪些供應商出現、以及出現順序，涵蓋狀態列、懸停詳情、Activity Bar 概覽與儀表板。未知與重複的 ID 會被忽略；空清單會退回預設順序。MiniMax 國內/國際共用一個狀態列位置。後續版本新增的供應商會自動追加到清單末尾一次，避免新供應商完全不可見；再次從清單中移除即可隱藏。",
   "config.warningThresholdPercent.description": "低於此百分比的額度會以橘色警告顯示，5% 以下一律為紅色嚴重警告，其餘維持綠色。顏色只套用在該供應商自己的狀態列區段，不會影響相鄰的供應商。支援 11 到 99。它適用於擴充功能顯示的每個百分比：MiniMax 的五小時與每週視窗，以及 Qwen Token Plan 視窗。DeepSeek 餘額與 Qwen 帳戶餘額是金額而非百分比，因此不套用此門檻。額度查詢失敗、或額度沒有可用百分比的區段，也會以橘色搭配錯誤圖示顯示。",
   "config.timeZone.description": "儀表板與 Activity Bar 的日期時間、重置倒數，以及 MiniMax 歷史用量的日/月界線所使用的時區。`auto` 跟隨作業系統時區。執行 `QuotaDeck CN: 選擇額度時區` 可從可搜尋的 IANA 時區清單（含 UTC 偏移與當地時間）挑選，或在此輸入時區名稱。它不會改變供應商回傳的重置時刻，也不會改變 DeepSeek 固定的尖峰時段排程。"
 }

@@ -2,9 +2,14 @@ import * as vscode from 'vscode';
 import { SnapshotCache, DEFAULT_SNAPSHOT_MAX_AGE_MS } from './core/cache';
 import { Coordinator } from './core/coordinator';
 import { HttpClient } from './core/http';
+import {
+  applyProviderOrder,
+  parseProviderOrderState,
+  type ProviderOrderState,
+} from './core/providerOrder';
 import { Scheduler } from './core/scheduler';
 import { SecretStore } from './core/secrets';
-import { readSettings } from './core/settings';
+import { readSettings, type Settings } from './core/settings';
 import { AUTO_TIME_ZONE } from './core/time';
 import type { RangeId } from './core/time';
 import type { ConnectionState, ProviderId } from './core/types';
@@ -37,10 +42,63 @@ import { buildTimeZoneItems } from './presentation/timeZonePicker';
 import { renderTooltip } from './presentation/tooltip';
 import { showFirstRunWelcome } from './presentation/welcome';
 
+/**
+ * The providers this extension has appended to the user's provider order.
+ * The record is also the record of what the user rejected, so a provider
+ * removed after it was appended is not offered again.
+ */
+const PROVIDER_ORDER_STATE_KEY = 'quotaDeck.providerOrder.appended';
+
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  let settings = readSettings();
+  let orderState: ProviderOrderState = parseProviderOrderState(
+    context.globalState.get(PROVIDER_ORDER_STATE_KEY),
+  );
+  let settings = currentSettings();
   let language = resolveLanguage(settings.language, vscode.env.language);
   let t = translatorFor(language);
+
+  /**
+   * The provider order decides which providers appear at all, in every
+   * surface. A user who set the list before a provider was registered keeps
+   * a list without it, and that provider is then invisible everywhere: no
+   * segment, no row, no error, while the credential sits in Secret Storage
+   * and the refresh reports itself healthy.
+   *
+   * A missing provider is therefore appended once, and the appended list is
+   * persisted: the user's own removal of that provider afterwards is
+   * honoured from then on.
+   */
+  function currentSettings(): Settings {
+    const raw = readSettings();
+    const providerOrder = applyProviderOrder(raw.providerOrder, orderState, {
+      saveSetting: (order) => writeProviderOrder(order),
+      saveState: (next) => {
+        orderState = next;
+        void context.globalState.update(PROVIDER_ORDER_STATE_KEY, next.appended);
+      },
+      onError: (error) => {
+        healthChannel.appendLine(`[provider order] ${String(error)}`);
+      },
+    });
+    return { ...raw, providerOrder };
+  }
+
+  /**
+   * Writes the reconciled order back to the level the user set it at, so the
+   * setting and the surfaces agree and the provider can be removed again.
+   */
+  async function writeProviderOrder(order: ProviderId[]): Promise<void> {
+    const config = vscode.workspace.getConfiguration('quotaDeck');
+    const inspected = config.inspect<unknown[]>('statusBar.providerOrder');
+    const target =
+      inspected?.workspaceFolderValue !== undefined
+        ? vscode.ConfigurationTarget.WorkspaceFolder
+        : inspected?.workspaceValue !== undefined
+          ? vscode.ConfigurationTarget.Workspace
+          : vscode.ConfigurationTarget.Global;
+    await config.update('statusBar.providerOrder', order, target);
+  }
+
   const cache = new SnapshotCache(
     {
       get: (key) => context.globalState.get(key),
@@ -422,7 +480,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (!event.affectsConfiguration('quotaDeck')) return;
-      settings = readSettings();
+      settings = currentSettings();
       language = resolveLanguage(settings.language, vscode.env.language);
       t = translatorFor(language);
       statusBar.setTranslator(t);
@@ -440,7 +498,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   scheduler.start(refreshAll);
   const cached = await coordinator.loadCached();
-  const current = readSettings();
+  const current = currentSettings();
   const pricing = pricingState(Date.now());
   statusBar.update(
     cached,

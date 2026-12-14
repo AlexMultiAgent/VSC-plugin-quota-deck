@@ -14,6 +14,8 @@ export const StatusBarAlignment = { Left: 1, Right: 2 } as const;
 export const ViewColumn = { Active: -1, Beside: -2, One: 1 } as const;
 export const TreeItemCollapsibleState = { None: 0, Collapsed: 1, Expanded: 2 } as const;
 export const ProgressLocation = { SourceControl: 1, Window: 10, Notification: 15 } as const;
+export const ConfigurationTarget = { Global: 1, Workspace: 2, WorkspaceFolder: 3 } as const;
+export type ConfigurationTarget = (typeof ConfigurationTarget)[keyof typeof ConfigurationTarget];
 
 export class MarkdownString {
   value: string;
@@ -238,7 +240,23 @@ export const workspace = {
         const found = state.configuration.get(configKey(section, key));
         return found === undefined ? fallback : (found as T);
       },
-      update(key: string, value: unknown) {
+      /**
+       * The mock keeps one value per key, so a configured value is reported
+       * as the global one. That is enough to pick the target a write goes to.
+       */
+      inspect<T>(key: string):
+        | {
+            key: string;
+            defaultValue?: T | undefined;
+            globalValue?: T | undefined;
+            workspaceValue?: T | undefined;
+            workspaceFolderValue?: T | undefined;
+          }
+        | undefined {
+        const found = state.configuration.get(configKey(section, key));
+        return { key, globalValue: found as T | undefined };
+      },
+      update(key: string, value: unknown, _target?: ConfigurationTarget) {
         state.configuration.set(configKey(section, key), value);
         return Promise.resolve();
       },
