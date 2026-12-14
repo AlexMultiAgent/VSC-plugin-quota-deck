@@ -11,10 +11,11 @@ describe('provider endpoints', () => {
     const providerSources = [
       'src/providers/minimax/provider.ts',
       'src/providers/deepseek/provider.ts',
+      'src/providers/glm/provider.ts',
     ];
     for (const file of providerSources) {
       const source = readFileSync(join(root, file), 'utf8');
-      const ids = [...source.matchAll(/'(?:minimax|deepseek)\.[A-Za-z]+'/g)].map((match) =>
+      const ids = [...source.matchAll(/'(?:minimax|deepseek|glm)\.[A-Za-z]+'/g)].map((match) =>
         match[0].slice(1, -1),
       );
       for (const id of new Set(ids)) {
@@ -29,6 +30,7 @@ describe('provider endpoints', () => {
     expect(ENDPOINTS['minimax.accountBalance']).toBe('/account/query_balance');
     expect(ORIGINS['deepseek-api']).toMatch(/^https:\/\//);
     expect(ORIGINS).not.toHaveProperty('deepseek-platform');
+    expect(ORIGINS['glm']).toMatch(/^https:\/\//);
   });
 
   it('does not retain DeepSeek platform detail endpoints', () => {

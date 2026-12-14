@@ -28,11 +28,24 @@ function deepseekEndpoints(capability) {
   }];
 }
 
+function glmEndpoints(capability) {
+  const path = endpoints[capability];
+  if (path === undefined) throw new Error(`unknown GLM capability: ${capability}`);
+  if (capability !== 'glm.plan') {
+    throw new Error(`unsupported GLM capability: ${capability}`);
+  }
+  return [{
+    url: `${origins.glm}${path}`,
+    auth: { kind: 'raw', env: credentials.glm.apiKeyEnv },
+  }];
+}
+
 function specsFor(provider, capability) {
   if (provider === 'minimax-cn' || provider === 'minimax-global') {
     return minimaxEndpoints(provider, capability);
   }
   if (provider === 'deepseek') return deepseekEndpoints(capability);
+  if (provider === 'glm') return glmEndpoints(capability);
   throw new Error(`unknown provider: ${provider}`);
 }
 
@@ -42,6 +55,10 @@ function headersFor(spec) {
     const token = process.env[spec.auth.env];
     if (!token) throw new Error(`missing environment variable ${spec.auth.env}`);
     headers.Authorization = `Bearer ${token}`;
+  } else if (spec.auth.kind === 'raw') {
+    const token = process.env[spec.auth.env];
+    if (!token) throw new Error(`missing environment variable ${spec.auth.env}`);
+    headers.Authorization = token;
   } else {
     throw new Error(`unsupported auth kind: ${spec.auth.kind}`);
   }
@@ -77,6 +94,13 @@ for (const spec of specs) {
     console.error(`${spec.url} returned a non-JSON body`);
     process.exit(2);
   }
+}
+
+const body = bodies[0];
+if (provider === 'glm' && typeof body === 'object' && body !== null && body.code !== 200) {
+  console.error(`${specs[0].url} answered code ${body.code}: ${String(body.msg)}`);
+  console.error('GLM reports its errors inside an HTTP 200; refusing to write a failure as a fixture.');
+  process.exit(2);
 }
 
 const payload =
