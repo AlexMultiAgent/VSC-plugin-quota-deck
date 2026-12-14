@@ -11,6 +11,7 @@ function window(overrides: Partial<QuotaWindowView> = {}): QuotaWindowView {
     label: '5 小时',
     shortLabel: '5h',
     remainingPercent: 42,
+    quantity: null,
     unlimited: false,
     blocked: false,
     resetAt: 1_800_000_000_000,
@@ -91,5 +92,56 @@ describe('quotaWindowMeter', () => {
     const meter = quotaWindowMeter(window({ unlimited: true }), t, 20, 'Asia/Shanghai', 0);
     expect(meter.percent).toBeNull();
     expect(meter.valueLabel).toBe('无限');
+  });
+});
+
+describe('a count allowance', () => {
+  const count = window({
+    remainingPercent: null,
+    quantity: { remaining: 120, total: 500, label: '120/500 次' },
+  });
+
+  it('is omitted from the status bar, which answers "how much can I use"', () => {
+    expect(quotaWindowParts([count], 0, t)).toEqual([]);
+  });
+
+  it('prints its count on the hover card, with no track', () => {
+    const row = quotaWindowRow(count, t, 20, 0);
+    expect(row).toContain('120/500 次');
+    expect(row).not.toContain('▰');
+    expect(row).not.toContain('▱');
+  });
+
+  it('gives the dashboard a trackless meter', () => {
+    const meter = quotaWindowMeter(count, t, 20, 'Asia/Shanghai', 0);
+    expect(meter.percent).toBeNull();
+    expect(meter.valueLabel).toBe('120/500 次');
+    expect(meter.trackless).toBe(true);
+  });
+});
+
+describe('an unknown share', () => {
+  it('treats a missing field as unknown, not as zero', () => {
+    const broken = { ...window(), remainingPercent: undefined } as unknown as QuotaWindowView;
+    expect(quotaWindowParts([broken], 0, t)).toEqual([]);
+    expect(quotaWindowRow(broken, t, 20, 0)).toBe('');
+    expect(quotaWindowMeter(broken, t, 20, 'Asia/Shanghai', 0).valueLabel).toBeNull();
+  });
+
+  it('draws no track on the dashboard', () => {
+    const meter = quotaWindowMeter(window({ remainingPercent: null }), t, 20, 'Asia/Shanghai', 0);
+    expect(meter.trackless).toBe(true);
+  });
+});
+
+describe('a share outside the scale', () => {
+  it('prints the clamped value beside a clamped track', () => {
+    expect(
+      quotaWindowParts([window({ remainingPercent: 150, rolling: false })], 0, t),
+    ).toEqual(['5h 100%']);
+    expect(quotaWindowRow(window({ remainingPercent: 150 }), t, 20, 0)).toContain('100%');
+    expect(
+      quotaWindowMeter(window({ remainingPercent: 150 }), t, 20, 'Asia/Shanghai', 0).percent,
+    ).toBe(100);
   });
 });

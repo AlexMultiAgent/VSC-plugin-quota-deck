@@ -1,4 +1,5 @@
 import type { Translator } from '../localization';
+import { clampPercent } from '../core/capability';
 import {
   escapeHtml,
   formatCompactDuration,
@@ -7,6 +8,34 @@ import {
   quotaStateText,
 } from './display';
 import { quotaTone, type QuotaTone } from './quotaTone';
+
+/**
+ * An allowance counted in calls rather than in a share of a quota.
+ *
+ * GLM's monthly MCP allowance is "120 of 500 calls left", not a percentage
+ * of anything. It is printed as a count and never drawn as a track, so it
+ * carries the ready-made text — the unit is a word, and the surfaces should
+ * not each have to format it.
+ */
+export interface QuotaWindowQuantity {
+  readonly remaining: number;
+  readonly total: number;
+  /** The value as it should be printed, e.g. `120/500 次`. */
+  readonly label: string;
+}
+
+/**
+ * The share, clamped to the scale the surfaces draw on, or null.
+ *
+ * `Number.isFinite` rather than `=== null`: a snapshot cached by an older
+ * version may omit the field, and `Math.round(undefined)` is `NaN` while
+ * `quotaTone(undefined)` is `positive` — an unknown share would read as
+ * "NaN %" on a green bar. `clampPercent(null)` is `0`, so the clamp must
+ * only run on a number that exists.
+ */
+function share(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? clampPercent(value) : null;
+}
 
 /**
  * A quota window, as the four surfaces show it.
@@ -27,6 +56,8 @@ export interface QuotaWindowView {
   readonly shortLabel: string;
   /** The share that is left, 0..100, or null when the provider did not say. */
   readonly remainingPercent: number | null;
+  /** The allowance, when this window is counted rather than shared. */
+  readonly quantity: QuotaWindowQuantity | null;
   /** A window with no limit has no percentage and no track. */
   readonly unlimited: boolean;
   /** Another window's empty quota holds this one back. */
@@ -74,9 +105,12 @@ export function quotaWindowParts(
   return windows.flatMap((window) => {
     const countdown = window.rolling ? resetCountdown(window.resetAt, now) : '';
     if (window.unlimited) return [`${window.shortLabel} ${t('tooltip.unlimited')}${countdown}`];
-    if (window.remainingPercent === null) return [];
+    // A count window has no share; the segment answers "how much can I use".
+    if (window.quantity !== null) return [];
+    const percent = share(window.remainingPercent);
+    if (percent === null) return [];
     if (window.blocked) return [];
-    return [`${window.shortLabel} ${Math.round(window.remainingPercent)}%${countdown}`];
+    return [`${window.shortLabel} ${Math.round(percent)}%${countdown}`];
   });
 }
 
@@ -183,13 +217,21 @@ export function quotaWindowRow(
       `${resetCell(window.resetAt, now)}</tr>`
     );
   }
-  if (window.remainingPercent === null) return '';
-  const remaining = Math.round(window.remainingPercent);
+  if (window.quantity !== null) {
+    return (
+      `<tr><td>${escapeHtml(window.label)}</td>` +
+      `<td>${escapeHtml(window.quantity.label)}</td>` +
+      `${resetCell(window.resetAt, now)}</tr>`
+    );
+  }
+  const percent = share(window.remainingPercent);
+  if (percent === null) return '';
+  const remaining = Math.round(percent);
   return (
     `<tr><td>${escapeHtml(window.label)}</td>` +
-    `<td>${bar(window.remainingPercent, quotaTone(window.remainingPercent, warningThresholdPercent))}` +
+    `<td>${bar(percent, quotaTone(percent, warningThresholdPercent))}` +
     `${quotaValue(`${remaining}%`)}` +
-    `${quotaStateSuffix(window.blocked, window.remainingPercent, t)}</td>` +
+    `${quotaStateSuffix(window.blocked, percent, t)}</td>` +
     `${resetCell(window.resetAt, now)}</tr>`
   );
 }
@@ -203,6 +245,8 @@ export interface QuotaMeter {
   readonly tone: 'positive' | 'warning' | 'critical' | 'muted';
   /** An unlimited window has no percentage and renders without a track. */
   readonly unlimited?: boolean;
+  /** No share, so no track: a count, or a share the provider did not send. */
+  readonly trackless?: boolean;
   /** Optional section heading; consecutive meters with the same group share one. */
   readonly group?: string;
 }
@@ -242,7 +286,7 @@ export function quotaWindowMeter(
   timeZone: string,
   now: number,
 ): QuotaMeter {
-  const percent = window.unlimited ? null : window.remainingPercent;
+  const percent = window.unlimited ? null : share(window.remainingPercent);
   const tone: QuotaMeter['tone'] = window.unlimited
     ? 'positive'
     : percent === null
@@ -250,18 +294,26 @@ export function quotaWindowMeter(
       : window.blocked
         ? 'muted'
         : quotaTone(percent, warningThresholdPercent);
+  const valueLabel = window.unlimited
+    ? t('tooltip.unlimited')
+    : window.quantity !== null
+      ? window.quantity.label
+      : percent === null
+        ? null
+        : `${Math.round(percent)}%` + meterStateLabel(window.blocked, percent, t);
   return {
     key: window.key,
     label: window.label,
     percent,
-    valueLabel: window.unlimited
-      ? t('tooltip.unlimited')
-      : percent === null
-        ? null
-        : `${Math.round(percent)}%` + meterStateLabel(window.blocked, percent, t),
+    valueLabel,
     resetLabel:
       window.resetAt === null ? null : resetLabel(window.resetAt, timeZone, now, t),
     tone,
     unlimited: window.unlimited,
+    // An unlimited window already renders without a track; a count or an
+    // unknown share needs the flag of its own.
+    ...(window.unlimited || (window.quantity === null && percent !== null)
+      ? {}
+      : { trackless: true }),
   };
 }

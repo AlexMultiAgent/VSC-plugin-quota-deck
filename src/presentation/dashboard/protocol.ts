@@ -77,7 +77,7 @@ function isMeters(value: unknown): boolean {
       hasAllowedKeys(
         meter,
         ['key', 'label', 'percent', 'valueLabel', 'resetLabel', 'tone'],
-        ['group', 'unlimited'],
+        ['group', 'unlimited', 'trackless'],
       ) &&
       typeof meter.key === 'string' &&
       typeof meter.label === 'string' &&
@@ -86,7 +86,8 @@ function isMeters(value: unknown): boolean {
       isStringOrNull(meter.resetLabel) &&
       typeof meter.tone === 'string' &&
       (meter.group === undefined || typeof meter.group === 'string') &&
-      (meter.unlimited === undefined || typeof meter.unlimited === 'boolean'),
+      (meter.unlimited === undefined || typeof meter.unlimited === 'boolean') &&
+      (meter.trackless === undefined || typeof meter.trackless === 'boolean'),
   );
 }
 

@@ -146,7 +146,7 @@ export function renderDashboard(
             ),
           );
           row.appendChild(meterHead);
-          if (meter.unlimited !== true) {
+          if (meter.unlimited !== true && meter.trackless !== true) {
             const track = element('div', 'meter-track');
             const fill = element('div', 'meter-fill');
             fill.style.width = `${Math.max(0, Math.min(100, meter.percent ?? 0))}%`;

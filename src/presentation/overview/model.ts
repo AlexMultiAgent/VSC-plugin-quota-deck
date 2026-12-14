@@ -8,7 +8,6 @@ import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
   MiniMaxSubscription,
-  MiniMaxWindow,
 } from '../../providers/minimax/shape';
 import { withAvailability } from '../../providers/minimax/shape';
 import type {
@@ -97,12 +96,6 @@ function instantLabel(
   return withSeconds
     ? formatDateTimeWithSeconds(instant, timeZone)
     : formatDateTime(instant, timeZone);
-}
-
-function windowLabel(window: MiniMaxWindow['window'], t: Translator): string {
-  return window === 'weekly'
-    ? t('tooltip.window.weekly')
-    : t('tooltip.window.fiveHour');
 }
 
 function modelLabel(model: string, t: Translator): string {
@@ -488,8 +481,8 @@ function miniMaxItem(
 ): OverviewItem {
   const snapshot = options.snapshots[id];
   const status = primaryStatus(snapshot, 'minimax.plan', options.t);
-  const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
-  const tightest = pickTightestWindow(plan?.windows ?? []);
+  const windows = miniMaxQuotaWindows(snapshot, options.t);
+  const tightest = pickTightestWindow(windows);
   const children = miniMaxChildren(id, snapshot, options);
   let state = status.state;
   let stateLabel = status.label;
@@ -498,7 +491,7 @@ function miniMaxItem(
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
     const percent = Math.round(tightest.remainingPercent);
     const quota = quotaRow(
-      windowLabel(tightest.window, options.t),
+      tightest.label,
       percent,
       options.warningThresholdPercent,
       options.t,
@@ -506,11 +499,11 @@ function miniMaxItem(
     if (status.state === 'positive') {
       state = quota.state;
       stateLabel = quota.stateLabel;
-      description = `${windowLabel(tightest.window, options.t)} ${percent}%`;
+      description = `${tightest.label} ${percent}%`;
     }
   } else if (
     status.state === 'positive' &&
-    (plan?.windows ?? []).some((window) => window.unlimited)
+    windows.some((window) => window.unlimited)
   ) {
     description = options.t('tooltip.unlimited');
   }

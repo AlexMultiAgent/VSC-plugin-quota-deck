@@ -198,6 +198,7 @@ export function miniMaxQuotaWindows(
         ? t('statusBar.window.weekly')
         : t('statusBar.window.fiveHour'),
     remainingPercent: window.remainingPercent,
+    quantity: null,
     unlimited: window.unlimited,
     blocked: window.blocked,
     resetAt: window.resetAt,

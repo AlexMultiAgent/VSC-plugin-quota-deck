@@ -98,6 +98,7 @@ jobs:
             ':(top)src/presentation/display.ts' \
             ':(top)src/presentation/labels.ts' \
             ':(top)src/presentation/quotaTone.ts' \
+            ':(top)src/presentation/quotaWindow.ts' \
             ':(top)src/presentation/dashboard/viewModel.ts' \
             ':(top)mcp/src'; then
             echo "::error::The bundled sources changed since $last; bump the MCP version to publish them."
@@ -129,7 +130,7 @@ jobs:
           # would slip past the check, so the bundle is compared with it. A
           # bundle without the module comments says nothing and is not an
           # error.
-          watched="display.ts labels.ts quotaTone.ts dashboard/viewModel.ts"
+          watched="display.ts labels.ts quotaTone.ts dashboard/viewModel.ts quotaWindow.ts"
           bundled="$(grep -oE '// \.\./src/presentation/[A-Za-z0-9_./-]+\.ts' dist/index.js \
             | sed 's|.*src/presentation/||' | sort -u)"
           [ -n "$bundled" ] || exit 0
