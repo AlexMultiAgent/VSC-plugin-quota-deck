@@ -10,6 +10,10 @@ available.
 - [DeepSeek](deepseek.md): balance verified; detailed usage and billing stay on the official website.
 - [Qwen / Model Studio](qwen.md): account balance and personal Token Plan quota integrated through one Qianwen sign-in; public usage APIs remain candidates
   and `bl quota show` recorded as stronger candidate sources.
+- [GLM / Zhipu BigModel](glm.md): the quota envelope, the three authentication codes and the
+  absence of a key-accessible balance endpoint verified live; the success payload's shape is
+  cross-checked from the vendor's ZCode document and two third-party implementations, not
+  observed on the probe account.
 - [Adding a provider](provider-integration.md): the checklist every provider
   follows, in the order the type system forces.
 
