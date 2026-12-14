@@ -2,6 +2,22 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.28 — 2026-12-14
+
+**English summary** — GLM's segment now follows the vendor's own billing periods: peak
+(Monday–Friday 14:00–18:00 Beijing time) turns the segment orange with a `峰时` marker, because
+off-peak settles at half the base credit deduction and a green segment at peak would claim cheap
+consumption at the most expensive time of the day. The tooltip, dashboard and Activity Bar tree
+show the period on the GLM card the same way they already do for DeepSeek. The Marketplace
+listing's keywords are re-measured: three dead slots are dropped and GLM phrases take their
+place.
+
+- 新增 GLM 计费时段：高峰时段为周一至周五 14:00–18:00（北京时间），非高峰按基础积分的 50% 抵扣，周末全天按非高峰计（来源：智谱官方套餐文档，无节假日例外，因此不需要日历文件，也不存在过期问题）。高峰时段整段转橙并标注 `峰时`；严重水位在高峰时仍保持红色，不会被降级为橙色。非高峰时段不在状态栏加标签——默认状态不值得拉宽段落，时段详情在悬停卡片、仪表盘徽章与 Activity Bar 树的 `provider:glm:pricing` 行展示。
+- GLM 的时段与 DeepSeek 的时段相互独立（DeepSeek 有节假日表，GLM 没有），仪表盘模型分别携带 `pricing` 与 `glmPeriod`，每个界面渲染自己那一家的时段。
+- 契约文档记录计费时段规则与同行扩展的数据完整性对比：`model-usage`、`tool-usage`、`credit-usage/activity` 与重置历史是同行有而本插件没有的数据，均被设计规格的 fixture 门槛拦住——需要真实套餐密钥抓到响应形状后才能排期。
+- 商店关键词按实时测量置换 3 槽：移除 `minimax api`、`deepseek api`、`状态栏`（三个词在搜索结果前 30 名里都找不到本插件，是死槽）；加入 `glm coding plan`（此前完全缺席，竞品以标题占据前两位）、`智谱额度`（全市场零结果，加入后本插件是该词组唯一结果）、`zhipu quota`。实测确认 `glm quota` 仅凭标题即排第一。
+- MCP 包同步升版至 0.1.2（捆绑的 providers 源码有变）。
+
 ## 0.4.27 — 2026-12-14
 
 **English summary** — the status bar got shorter: the five-hour pool is the segment's headline
