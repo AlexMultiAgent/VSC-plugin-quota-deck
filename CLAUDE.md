@@ -1,7 +1,7 @@
 # QuotaDeck CN
 
-Read-only VS Code extension (`alexmultiagent.quota-deck`) that shows MiniMax / DeepSeek / Qwen
-quota, balance, usage and reset windows in the status bar, a hover tooltip, an Activity Bar
+Read-only VS Code extension (`alexmultiagent.quota-deck`) that shows MiniMax / DeepSeek / Qwen /
+GLM quota, balance, usage and reset windows in the status bar, a hover tooltip, an Activity Bar
 overview tree, and an optional dashboard. It never proxies model requests and never provides chat
 completion.
 
@@ -90,7 +90,7 @@ The webview script is loaded via `webview.asWebviewUri()` — never a raw `file:
 src/
   core/          provider-agnostic: types, coordinator, scheduler, http, cache, secrets, settings, time,
                  errors, capability (typed reader for capability data)
-  providers/     one folder per vendor class (three folders, four providers — MiniMaxProvider is
+  providers/     one folder per vendor class (four folders, five providers — MiniMaxProvider is
                  instantiated for both minimax-cn and minimax-global); each owns its endpoints,
                  credentials, request signing and parsers
                  endpoints.json is the single source for every endpoint and credential env var
@@ -99,9 +99,9 @@ src/
                  deepseek/ also has usage.ts (raw) and aggregate.ts (higher level), but they are no
                  longer wired into the provider — DeepSeek fetches deepseek.balance only, and the
                  usage/accountSummary capabilities are retired and stripped from old caches. They
-                 are kept for their own unit tests; minimax/ and
-                 qwen/ parse and assemble inside shape.ts + provider.ts; qwen/auth.ts parses the
-                 management device flow and stored token, qwen/login.ts runs it
+                 are kept for their own unit tests; minimax/, qwen/ and glm/ parse and assemble
+                 inside shape.ts + provider.ts, and glm/ owns the Coding Plan quota; qwen/auth.ts
+                 parses the management device flow and stored token, qwen/login.ts runs it
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
                  wrong provider's prompt is refused at the input box and named in the failure message
   presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, welcome, commands,
@@ -307,9 +307,9 @@ JSON side by side. It is excluded from the VSIX by
 `.vscodeignore`, keeps its own lockfile, tests and esbuild config, and is not covered by the root
 `typecheck`/`test` commands — run `npm --prefix mcp …` for it. It reads credentials from
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
-`DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`), never from Secret Storage, and its bundle must
-stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and fails the
-build if one appears. Its `language` input names a bundle rather than a locale:
+`DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`, `GLM_API_KEY`), never from Secret Storage, and its
+bundle must stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and
+fails the build if one appears. Its `language` input names a bundle rather than a locale:
 `en-US | zh-CN | zh-TW`, the three bundles the extension ships, and a value that names no bundle
 is rejected with the accepted ones listed rather than falling back to English.
 `mcp/src/languages.ts` owns that list, and both the tool's schema and the CLI read it — the two
@@ -400,14 +400,14 @@ These are product and security rules, not implementation details — do not trad
   `management-token` kind is an OAuth access token from the platform's official device flow, not a
   browser cookie, and it is obtained only by the `quotaDeck.loginQwen` command.
 - **A credential belongs to one provider, and a foreign one is refused.** The providers issue
-  distinguishable keys (`sk-cp-` / `sk-api-` for MiniMax, `sk-` + 32 hex for DeepSeek, `sk-sp-` for
-  Qianwen), so a key pasted into the wrong prompt is caught at the input box by
-  `src/providers/credentialShape.ts` instead of being stored and later reported as an
-  authentication failure for a provider the user never configured — while the provider the key
-  really belongs to stays invisible, because it has no credential of its own. A key whose shape
-  nobody recognises is always accepted. A stored foreign credential is named in the failure
-  message (`error.foreignKey.*`), so an install that already holds one says which provider it
-  belongs to.
+  distinguishable keys (`sk-cp-` / `sk-api-` for MiniMax, `sk-` + 32 hex for DeepSeek, `sk-sp-`
+  for Qianwen, 32 hex + `.` + a secret for GLM), so a key pasted into the wrong prompt is caught
+  at the input box by `src/providers/credentialShape.ts` instead of being stored and later
+  reported as an authentication failure for a provider the user never configured — while the
+  provider the key really belongs to stays invisible, because it has no credential of its own.
+  A key whose shape nobody recognises is always accepted. A stored foreign credential is named in
+  the failure message (`error.foreignKey.*`), so an install that already holds one says which
+  provider it belongs to.
 - **A failed fetch is a state, not a number.** Capability states are `ok | stale | unconfigured |
   unsupported | failed`. Never substitute `0` or `0.00` for missing data — the UI must say why.
   A refresh that fails while a previous value survives becomes `stale`, which keeps the value
@@ -630,6 +630,18 @@ These are product and security rules, not implementation details — do not trad
 - **The MiniMax expiry has an epoch field.** `current_subscribe_end_time` is a locale date
   string such as `"07/06/2027"`, which `Date.parse` resolves to local midnight; read
   `current_subscribe_end_time_ts` instead and render it in `quotaDeck.timeZone`.
+- **GLM's `percentage` is the share already used.** MiniMax's
+  `current_interval_remaining_percent` is the share *left*; GLM's `percentage` is the share
+  *spent*, so `remainingPercent = 100 - percentage`. Copying a parser from another provider
+  without inverting it renders a 20%-used pool as "20% remaining", which looks entirely
+  plausible. The two credit pools are also independent — MiniMax's rule that an empty weekly
+  window holds the 5-hour window back is not carried over.
+- **GLM reports its errors inside an HTTP 200.** The envelope carries `code`, `msg` and
+  `success`; `1000` and `1001` are the authentication codes and `500` means the account has no
+  Coding Plan, which is `unsupported`, not `failed`. There is no key-accessible pay-as-you-go
+  balance endpoint, so GLM has no balance row at all — the dashboard says where the balance is
+  readable instead. GLM also refuses a stored foreign credential **before** sending it, so a
+  MiniMax key stored under GLM never reaches bigmodel.cn.
 - **The npm package is published by OIDC, not by a token.** `mcp/` reaches npm through npm's
   trusted publishing: `.github/workflows/publish-npm.yml` runs on an `mcp-v*` tag, exchanges the
   runner's GitHub OIDC identity for a short-lived publish credential, and npm generates the
@@ -730,10 +742,11 @@ npm run guard:fixtures
 ```
 
 Credentials come from environment variables only (`DEEPSEEK_API_KEY`, `MINIMAX_CN_TOKEN_PLAN`,
-`MINIMAX_GLOBAL_TOKEN_PLAN`) — never from a file or a command-line argument.
+`MINIMAX_GLOBAL_TOKEN_PLAN`, `GLM_API_KEY`) — never from a file or a command-line argument.
 `scripts/capture-fixture.mjs` is dev-only and must never be imported from `src/`.
-It covers MiniMax and DeepSeek only. The script sends a bearer Token Plan key for `minimax.plan`,
-`minimax.subscription` and `minimax.tokenUsage`; `headersFor()` supports bearer auth only.
+It covers MiniMax, DeepSeek and GLM. The script sends a bearer Token Plan key for `minimax.plan`,
+`minimax.subscription` and `minimax.tokenUsage`, and the bare API key (no `Bearer` prefix, the form
+the vendor's client sends) for `glm.plan`; `headersFor()` supports both `bearer` and `raw` auth.
 Qwen fixtures come from `scripts/capture-qwen-fixtures.mjs`, which runs the official OAuth device
 flow once, opens the verification URL, and writes the fund-account and both Token Plan fixtures; the
 access token stays in memory and the console token is redacted in the fixture. Never hand-write a
