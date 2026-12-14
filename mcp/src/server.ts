@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { PROVIDER_IDS, type ProviderId } from '../../src/core/types';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
+import { allCredentialEnvNames } from './credentials';
 import { languageSchema } from './languages';
 
 export const SERVER_NAME = 'quota-deck-mcp';
@@ -47,8 +48,7 @@ export function createServer(): McpServer {
       title: 'Get AI quota, balance and reset windows',
       description:
         'Read MiniMax CN/Global, DeepSeek, Qwen and GLM account balances, quota windows and reset ' +
-        'times. Credentials are read from the server environment (MINIMAX_CN_TOKEN_PLAN, ' +
-        'MINIMAX_GLOBAL_TOKEN_PLAN, DEEPSEEK_API_KEY, QWEN_MANAGEMENT_TOKEN, GLM_API_KEY); ' +
+        `times. Credentials are read from the server environment (${allCredentialEnvNames().join(', ')}); ` +
         'this tool never accepts or returns secrets. A provider without a configured ' +
         'credential is reported as not-configured instead of a zero value.',
       inputSchema: TOOL_INPUT_SCHEMA,

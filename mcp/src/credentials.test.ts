@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { credentialEnvNames, envSecretReader } from './credentials';
+import {
+  allCredentialEnvNames,
+  credentialEnvNames,
+  envSecretReader,
+} from './credentials';
+import { PROVIDER_IDS } from '../../src/core/types';
 
 describe('envSecretReader', () => {
   it('maps each provider credential to its documented environment variable', async () => {
@@ -29,5 +34,22 @@ describe('envSecretReader', () => {
     expect(credentialEnvNames('minimax-global')).toContain('MINIMAX_GLOBAL_TOKEN_PLAN');
     expect(credentialEnvNames('deepseek')).toContain('DEEPSEEK_API_KEY');
     expect(credentialEnvNames('qwen')).toContain('QWEN_MANAGEMENT_TOKEN');
+    expect(credentialEnvNames('glm')).toContain('GLM_API_KEY');
+  });
+});
+
+describe('allCredentialEnvNames', () => {
+  it('names a variable for every provider', () => {
+    const all = allCredentialEnvNames();
+    for (const id of PROVIDER_IDS) {
+      for (const name of credentialEnvNames(id)) {
+        expect(all).toContain(name);
+      }
+    }
+  });
+
+  it('has no duplicate entries', () => {
+    const all = allCredentialEnvNames();
+    expect(new Set(all).size).toBe(all.length);
   });
 });

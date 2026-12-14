@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { RANGE_IDS, type RangeId } from '../../src/core/time';
 import { isProviderId, type ProviderId } from '../../src/core/types';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
+import { allCredentialEnvNames } from './credentials';
 import { LANGUAGES, parseLanguage, unknownLanguageMessage } from './languages';
 import { createServer, EXTENSION_VERSION } from './server';
 
@@ -16,8 +17,8 @@ function printHelp(): void {
       `Usage: quota-deck-mcp [--once] [--provider <id>] [--range <range>] [--language <${LANGUAGES.join('|')}>] [--time-zone <IANA>]`,
       '',
       'Without --once the server speaks MCP over stdio.',
-      'Credentials are read from MINIMAX_CN_TOKEN_PLAN, MINIMAX_GLOBAL_TOKEN_PLAN,',
-      'DEEPSEEK_API_KEY and QWEN_MANAGEMENT_TOKEN. They are never logged or returned.',
+      `Credentials are read from ${allCredentialEnvNames().join(', ')}.`,
+      'They are never logged or returned.',
       '',
     ].join('\n'),
   );

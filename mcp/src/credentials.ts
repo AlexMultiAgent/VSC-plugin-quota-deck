@@ -20,6 +20,20 @@ export function credentialEnvNames(providerId: ProviderId): string[] {
   );
 }
 
+/**
+ * Every environment variable the server reads, in one list.
+ *
+ * The CLI's help text and the tool's description both name these variables,
+ * and a hand-written copy of the list in either place goes stale the moment a
+ * provider is added — the CLI help kept listing four providers long after the
+ * tool description knew about the fifth. Both read this instead.
+ */
+export function allCredentialEnvNames(): string[] {
+  return Object.values(ENV_KEYS).flatMap((entry) =>
+    Object.values(entry).filter((name): name is string => typeof name === 'string'),
+  );
+}
+
 export function envSecretReader(env: NodeJS.ProcessEnv = process.env): SecretReader {
   return {
     async read(providerId: ProviderId, credential: CredentialKind): Promise<string | undefined> {
