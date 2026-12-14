@@ -16,6 +16,7 @@
   "command.configureMiniMax.title": "設定 MiniMax 額度（Token Plan 金鑰）",
   "command.configureDeepSeek.title": "設定 DeepSeek 餘額（API 金鑰）",
   "command.loginQwen.title": "登入千問AI平台（千問/百煉）",
+  "command.configureGlm.title": "設定 GLM 額度（API 金鑰）",
   "command.configureProviders.title": "設定額度供應商",
   "command.showHelp.title": "QuotaDeck 說明",
   "command.checkConnection.title": "檢查額度連線",

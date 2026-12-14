@@ -16,7 +16,7 @@ export interface Settings {
   readonly timeZone: string;
 }
 
-const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen'];
+const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
 const DEFAULT_WARNING_THRESHOLD_PERCENT = 20;
 const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
 const MIN_REFRESH_INTERVAL_SECONDS = 15;

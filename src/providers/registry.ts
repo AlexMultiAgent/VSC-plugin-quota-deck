@@ -1,6 +1,7 @@
 import type { HttpClient } from '../core/http';
 import type { QuotaProvider } from '../core/types';
 import { DeepSeekProvider } from './deepseek/provider';
+import { GlmProvider } from './glm/provider';
 import { MiniMaxProvider } from './minimax/provider';
 import { QwenProvider } from './qwen/provider';
 import { ORIGINS } from './endpoints';
@@ -23,5 +24,6 @@ export function buildProviders(http: HttpClient): QuotaProvider[] {
       },
       http,
     ),
+    new GlmProvider(http),
   ];
 }

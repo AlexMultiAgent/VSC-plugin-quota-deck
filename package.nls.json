@@ -16,6 +16,7 @@
   "command.configureMiniMax.title": "Configure MiniMax Quota (Token Plan Key)",
   "command.configureDeepSeek.title": "Configure DeepSeek Balance (API Key)",
   "command.loginQwen.title": "Sign in to Qianwen AI (Qwen / Model Studio)",
+  "command.configureGlm.title": "Configure GLM Quota (API Key)",
   "command.configureProviders.title": "Configure Quota Providers",
   "command.showHelp.title": "QuotaDeck Help",
   "command.checkConnection.title": "Check Quota Connection",

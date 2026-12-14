@@ -7,6 +7,7 @@ export interface CommandHandlers {
   pickTimeZone(): Promise<void>;
   configureMiniMax(): Promise<void>;
   configureDeepSeek(): Promise<void>;
+  configureGlm(): Promise<void>;
   loginQwen(): Promise<void>;
   configureProviders(): Promise<void>;
   showHelp(): Promise<void>;
@@ -31,6 +32,9 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
   const configureDeepSeek = vscode.commands.registerCommand('quotaDeck.configureDeepSeek', () =>
     handlers.configureDeepSeek(),
   );
+  const configureGlm = vscode.commands.registerCommand('quotaDeck.configureGlm', () =>
+    handlers.configureGlm(),
+  );
   const loginQwen = vscode.commands.registerCommand('quotaDeck.loginQwen', () =>
     handlers.loginQwen(),
   );
@@ -52,6 +56,7 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
     pickTimeZone,
     configureMiniMax,
     configureDeepSeek,
+    configureGlm,
     loginQwen,
     configureProviders,
     showHelp,

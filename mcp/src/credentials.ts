@@ -10,6 +10,7 @@ const ENV_KEYS: Record<ProviderId, Partial<Record<CredentialKind, string>>> = {
   'minimax-global': { 'token-plan-key': CREDENTIAL_ENV['minimax-global'].tokenPlanEnv },
   deepseek: { 'api-key': CREDENTIAL_ENV.deepseek.apiKeyEnv },
   qwen: { 'management-token': 'QWEN_MANAGEMENT_TOKEN' },
+  glm: { 'api-key': CREDENTIAL_ENV.glm.apiKeyEnv },
 };
 
 /** The environment variables that can configure a provider, for messages. */

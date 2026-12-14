@@ -12,6 +12,7 @@ describe('buildProviders', () => {
       'minimax-global',
       'deepseek',
       'qwen',
+      'glm',
     ]);
   });
 

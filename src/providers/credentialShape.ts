@@ -20,7 +20,7 @@ import type { MessageKey } from '../localization/messages';
  * `sk-sp-…`, and a DeepSeek API key is `sk-` followed by 32 hex characters.
  */
 
-export type CredentialVendor = 'minimax' | 'deepseek' | 'qwen';
+export type CredentialVendor = 'minimax' | 'deepseek' | 'qwen' | 'glm';
 
 const CREDENTIAL_SHAPES: readonly {
   readonly vendor: CredentialVendor;
@@ -29,6 +29,7 @@ const CREDENTIAL_SHAPES: readonly {
   { vendor: 'minimax', pattern: /^sk-(?:cp|api)-/i },
   { vendor: 'qwen', pattern: /^sk-sp-/i },
   { vendor: 'deepseek', pattern: /^sk-[0-9a-f]{32}$/i },
+  { vendor: 'glm', pattern: /^[0-9a-f]{32}\.[A-Za-z0-9]{16,}$/i },
 ];
 
 /** What the credential prompt says when the pasted key belongs to another provider. */
@@ -36,6 +37,7 @@ export const FOREIGN_CREDENTIAL_PROMPT: Record<CredentialVendor, MessageKey> = {
   minimax: 'credentials.foreignKey.minimax',
   deepseek: 'credentials.foreignKey.deepseek',
   qwen: 'credentials.foreignKey.qwen',
+  glm: 'credentials.foreignKey.glm',
 };
 
 /** What a provider reports when the stored credential belongs to another provider. */
@@ -43,6 +45,7 @@ export const FOREIGN_CREDENTIAL_ERROR: Record<CredentialVendor, MessageKey> = {
   minimax: 'error.foreignKey.minimax',
   deepseek: 'error.foreignKey.deepseek',
   qwen: 'error.foreignKey.qwen',
+  glm: 'error.foreignKey.glm',
 };
 
 /**

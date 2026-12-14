@@ -13,6 +13,7 @@ describe('registerCommands', () => {
       pickTimeZone: async () => undefined,
       configureMiniMax: async () => undefined,
       configureDeepSeek: async () => undefined,
+      configureGlm: async () => undefined,
       loginQwen: async () => undefined,
       configureProviders: async () => undefined,
       showHelp: async () => undefined,
@@ -22,6 +23,7 @@ describe('registerCommands', () => {
     expect([...state.registeredCommands.keys()].sort()).toEqual([
       'quotaDeck.checkConnection',
       'quotaDeck.configureDeepSeek',
+      'quotaDeck.configureGlm',
       'quotaDeck.configureMiniMax',
       'quotaDeck.configureProviders',
       'quotaDeck.loginQwen',
@@ -43,6 +45,7 @@ describe('registerCommands', () => {
       pickTimeZone: async () => undefined,
       configureMiniMax: async () => undefined,
       configureDeepSeek: async () => undefined,
+      configureGlm: async () => undefined,
       loginQwen: async () => undefined,
       configureProviders: async () => undefined,
       showHelp: async () => undefined,

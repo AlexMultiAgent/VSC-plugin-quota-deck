@@ -3,7 +3,7 @@ import type { ProviderId, ProviderSnapshot } from '../core/types';
 import { capabilityValue } from '../core/capability';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
-import { formatMoney, pickTightestWindow, providerDisplayName, selectPrimaryCurrency } from './display';
+import { formatMoney, glmCreditWindows, pickTightestWindow, providerDisplayName, selectPrimaryCurrency } from './display';
 
 export interface FallbackItem {
   readonly label: string;
@@ -38,6 +38,13 @@ export function buildFallbackItems(
     const window = pickTightestWindow(windows(snapshot));
     if (window !== undefined) {
       return { label: providerDisplayName(id), description: `${Math.round(window.remainingPercent ?? 0)}%` };
+    }
+    const glmWindow = pickTightestWindow(glmCreditWindows(snapshot, t));
+    if (glmWindow !== undefined && glmWindow.remainingPercent !== null) {
+      return {
+        label: providerDisplayName(id),
+        description: `${Math.round(glmWindow.remainingPercent)}%`,
+      };
     }
     const failed = Object.values(snapshot.capabilities).find((state) => state.kind === 'failed');
     if (failed !== undefined && failed.kind === 'failed') {

@@ -6,6 +6,7 @@ import { providerDisplayName } from './display';
 export interface CredentialWriter {
   configureMiniMax(providerId: 'minimax-cn' | 'minimax-global'): Promise<void>;
   configureDeepSeek(): Promise<void>;
+  configureGlm(): Promise<void>;
   loginQwen(): Promise<void>;
 }
 
@@ -19,9 +20,10 @@ const CHOICES: ProviderChoice[] = [
   { id: 'minimax-global', label: providerDisplayName('minimax-global') },
   { id: 'deepseek', label: providerDisplayName('deepseek') },
   { id: 'qwen', label: providerDisplayName('qwen') },
+  { id: 'glm', label: providerDisplayName('glm') },
 ];
 
-const SUMMARY_PROVIDERS: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen'];
+const SUMMARY_PROVIDERS: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
 
 async function run(command: string): Promise<void> {
   try {
@@ -68,6 +70,8 @@ export async function runOnboarding(
     await writer.configureDeepSeek();
   } else if (picked.id === 'qwen') {
     await writer.loginQwen();
+  } else if (picked.id === 'glm') {
+    await writer.configureGlm();
   } else {
     await writer.configureMiniMax(picked.id);
   }

@@ -4,6 +4,7 @@ import { SHANGHAI, type RangeId } from '../../core/time';
 import { capabilityValue, clampPercent } from '../../core/capability';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
+import type { GlmPlan } from '../../providers/glm/shape';
 import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
@@ -22,6 +23,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatWeeklyAllowance,
+  glmQuotaWindows,
   miniMaxQuotaWindows,
   providerDisplayName,
   selectPrimaryCurrency,
@@ -145,6 +147,7 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
   'minimax-global': { light: '#1baf7a', dark: '#199e70' },
   deepseek: { light: '#2a78d6', dark: '#3987e5' },
   qwen: { light: '#eb6834', dark: '#d95926' },
+  glm: { light: '#c026d3', dark: '#d946ef' },
 };
 
 function mediaMeters(
@@ -243,6 +246,20 @@ function balanceRows(snapshot: ProviderSnapshot | undefined): DeepSeekBalance['e
   return capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance')?.entries ?? [];
 }
 
+function glmMeters(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+  warningThresholdPercent: number,
+  timeZone: string,
+  now: number,
+): QuotaMeter[] {
+  // The shared meter handles both kinds: a share gets a track, a count gets
+  // `trackless: true` and no percentage to compete with a credit pool.
+  return glmQuotaWindows(snapshot, t).map((window) =>
+    quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
+  );
+}
+
 function health(snapshot: ProviderSnapshot | undefined): ProviderHealth {
   if (snapshot === undefined) return 'not-configured';
   const states = Object.values(snapshot.capabilities);
@@ -292,7 +309,7 @@ function providerAccountValue(
   snapshot: ProviderSnapshot | undefined,
   t: Translator,
 ): ProviderAccountValue | null {
-  if (id === 'minimax-cn' || id === 'minimax-global') return null;
+  if (id === 'minimax-cn' || id === 'minimax-global' || id === 'glm') return null;
   const balance = providerBalance(snapshot);
   return balance === null
     ? null
@@ -509,6 +526,15 @@ function providerDetails(
       });
     }
   }
+  if (id === 'glm') {
+    const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
+    if (plan?.level != null) {
+      details.push({
+        label: t('dashboard.glm.planName'),
+        value: plan.level,
+      });
+    }
+  }
   if (id === 'deepseek') {
     const balance = capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance');
     if (balance !== undefined) {
@@ -581,7 +607,8 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
     )
       .concat(mediaMeters(snapshot, warningThresholdPercent, timeZone, now, t))
-      .concat(qwenTokenPlanMeters(snapshot, warningThresholdPercent, timeZone, now, t));
+      .concat(qwenTokenPlanMeters(snapshot, warningThresholdPercent, timeZone, now, t))
+      .concat(glmMeters(snapshot, t, warningThresholdPercent, timeZone, now));
     const capabilityStates = snapshot === undefined
       ? []
       : Object.values(snapshot.capabilities);
@@ -609,7 +636,9 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
             ? t('dashboard.deepseek.officialBilling')
             : id === 'qwen'
               ? t('dashboard.qwen.unsupportedDetail')
-              : null,
+              : id === 'glm'
+                ? t('dashboard.glm.balanceConsoleOnly')
+                : null,
       message: failed !== undefined && failed.kind === 'failed'
         ? t(failed.error.message)
         : stale !== undefined && stale.kind === 'stale'

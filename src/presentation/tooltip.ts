@@ -10,6 +10,7 @@ import type {
 } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
 import type { DeepSeekBalance } from '../providers/deepseek/shape';
+import type { GlmPlan } from '../providers/glm/shape';
 import type {
   QwenAccountBalance,
   QwenTokenPlan,
@@ -24,6 +25,7 @@ import {
   formatMoney,
   formatRemainingDays,
   formatWeeklyAllowance,
+  glmQuotaWindows,
   miniMaxQuotaWindows,
   providerDisplayName,
   staleStateMessage,
@@ -36,6 +38,7 @@ const REGION: Record<ProviderId, MessageKey | ''> = {
   'minimax-global': 'tooltip.region.international',
   deepseek: '',
   qwen: '',
+  glm: '',
 };
 
 interface BalanceEntry {
@@ -44,9 +47,12 @@ interface BalanceEntry {
 }
 
 function hasUsableConfiguration(snapshot: ProviderSnapshot | undefined): snapshot is ProviderSnapshot {
-  return snapshot !== undefined && Object.values(snapshot.capabilities).some(
-    (state) => state.kind !== 'unconfigured' && state.kind !== 'unsupported',
-  );
+  if (snapshot === undefined) return false;
+  const states = Object.values(snapshot.capabilities);
+  if (states.length === 0) return false;
+  // An unsupported capability still deserves a card: the status bar says
+  // "not supported", and the card has to agree with it.
+  return states.some((state) => state.kind !== 'unconfigured');
 }
 
 function balances(snapshot: ProviderSnapshot | undefined): BalanceEntry[] {
@@ -63,6 +69,7 @@ const TIP_CAPABILITIES: Record<ProviderId, readonly string[]> = {
   'minimax-global': ['minimax.plan', 'minimax.subscription', 'minimax.accountBalance'],
   deepseek: ['deepseek.balance'],
   qwen: ['qwen.accountBalance', 'qwen.tokenPlan', 'qwen.tokenPlanSubscription'],
+  glm: ['glm.plan'],
 };
 
 const CAPABILITY_TITLE: Record<string, MessageKey> = {
@@ -73,6 +80,7 @@ const CAPABILITY_TITLE: Record<string, MessageKey> = {
   'qwen.accountBalance': 'capability.qwen.accountBalance',
   'qwen.tokenPlan': 'capability.qwen.tokenPlan',
   'qwen.tokenPlanSubscription': 'capability.qwen.tokenPlanSubscription',
+  'glm.plan': 'capability.glm.plan',
 };
 
 function capabilityTitle(capability: string, t: Translator): string {
@@ -214,6 +222,26 @@ function providerRows(
         `<td class="t-muted">${escapeHtml(qwenBalance.currency)}</td><td></td></tr>`;
     }
     rows += qwenTokenPlanRows(snapshot, t, timeZone, now, warningThresholdPercent);
+    if (rows.length > 0) return rows + stateRows(id, snapshot, t);
+  }
+
+  if (id === 'glm') {
+    let rows = '';
+    const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
+    if (plan !== undefined) {
+      rows += `<tr><td colspan="4">${escapeHtml(t('capability.glm.plan'))}</td></tr>`;
+      if (plan.level !== null) {
+        rows +=
+          `<tr><td>${escapeHtml(t('dashboard.glm.planName'))}</td>` +
+          `<td>${escapeHtml(plan.level)}</td><td></td><td></td></tr>`;
+      }
+      for (const window of glmQuotaWindows(snapshot, t)) {
+        // The shared row handles both kinds: a share draws the track, a
+        // count prints its value and draws nothing.
+        const row = quotaWindowRow(window, t, warningThresholdPercent, now);
+        if (row !== '') rows += row;
+      }
+    }
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
   }
 

@@ -38,7 +38,7 @@ describe('renderTooltip', () => {
         },
       }),
       qwen: makeSnapshot('qwen', {
-        'qwen.accountBalance': { kind: 'unsupported' as const, reason: 'not available' },
+        'qwen.accountBalance': { kind: 'unconfigured' as const, reason: 'missing credential' },
       }),
     };
     const html = renderTooltip(snapshots, ['minimax-cn', 'deepseek', 'qwen'], t);

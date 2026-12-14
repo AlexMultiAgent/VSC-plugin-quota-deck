@@ -8,6 +8,7 @@ import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import {
   formatMoney,
+  glmCreditWindows,
   isSignInExpired,
   miniMaxQuotaWindows,
   pickTightestWindow,
@@ -29,6 +30,7 @@ const SEGMENT_LABEL: Record<ProviderId, MessageKey> = {
   'minimax-global': 'statusBar.segment.minimaxGlobal',
   deepseek: 'statusBar.segment.deepseek',
   qwen: 'statusBar.segment.qwen',
+  glm: 'statusBar.segment.glm',
 };
 
 /**
@@ -51,6 +53,7 @@ const SHORT_ERROR_LABEL: Partial<Record<MessageKey, MessageKey>> = {
   'error.foreignKey.minimax': 'statusBar.error.foreignKey',
   'error.foreignKey.deepseek': 'statusBar.error.foreignKey',
   'error.foreignKey.qwen': 'statusBar.error.foreignKey',
+  'error.foreignKey.glm': 'statusBar.error.foreignKey',
 };
 
 function shortErrorLabel(message: MessageKey, t: Translator): string {
@@ -125,7 +128,7 @@ function tightestQwenWindow(
   );
 }
 
-const MAX_STATUS_BAR_SEGMENTS = 3;
+const MAX_STATUS_BAR_SEGMENTS = 4;
 const STATUS_ICON = {
   positive: '$(check)',
   warning: '$(warning)',
@@ -171,6 +174,13 @@ function segmentTone(
     // everything is fine at the most expensive moment of the day. The tooltip
     // paints the same period orange.
     return pricing === 'peak' ? 'warning' : 'positive';
+  }
+  if (id === 'glm') {
+    const window = pickTightestWindow(glmCreditWindows(snapshot, t));
+    if (window !== undefined && window.remainingPercent !== null) {
+      return quotaTone(window.remainingPercent, warningThresholdPercent);
+    }
+    return 'warning';
   }
   const window =
     id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot, t);
@@ -313,6 +323,21 @@ export function renderStatusBarSegments(
       }
       const state = unavailableState(snapshot, t);
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
+    }
+
+    if (id === 'glm') {
+      const parts = quotaWindowParts(glmCreditWindows(snapshot, t), now, t);
+      if (parts.length === 0) {
+        const state = unavailableState(snapshot, t);
+        return { id, text: `${label} ${state.icon} ${state.label}`, tone };
+      }
+      const window = pickTightestWindow(glmCreditWindows(snapshot, t));
+      const icon =
+        window === undefined || window.remainingPercent === null
+          ? STATUS_ICON.positive
+          : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
+      const stale = staleMarker([snapshot.capabilities['glm.plan']], t);
+      return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
     }
 
     const parts = miniMaxWindowParts(snapshot, t, now);

@@ -30,6 +30,7 @@ describe('collectQuota', () => {
       'minimax-global',
       'deepseek',
       'qwen',
+      'glm',
     ]);
     expect(report.providers.every((provider) => provider.state === 'not-configured')).toBe(true);
     expect(report.providers[0]?.stateLabel).toBe('未配置');
@@ -38,6 +39,7 @@ describe('collectQuota', () => {
       'minimax-global',
       'deepseek',
       'qwen',
+      'glm',
     ]);
     expect(report.missingCredentials[0]?.env).toContain('MINIMAX_CN_TOKEN_PLAN');
     expect(report.generatedAt).toBe(new Date(NOW).toISOString());

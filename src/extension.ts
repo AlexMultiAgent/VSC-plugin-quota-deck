@@ -16,6 +16,7 @@ import { registerCommands } from './presentation/commands';
 import {
   clearCredential,
   configureDeepSeek,
+  configureGlm,
   configureMiniMax,
   pickStoredCredential,
 } from './presentation/credentials';
@@ -268,6 +269,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await reconnect('deepseek');
       await refreshAll();
     },
+    configureGlm: async (): Promise<void> => {
+      await configureGlm(secrets, t);
+      await reconnect('glm');
+      await refreshAll();
+    },
     loginQwen: async (): Promise<void> => {
       const signedIn = await loginQwen(secrets, context, t, http, {
         origin: QWEN_AUTH_ORIGIN,
@@ -361,6 +367,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
       configureDeepSeek: async () => {
         await writer.configureDeepSeek();
+      },
+      configureGlm: async () => {
+        await writer.configureGlm();
       },
       loginQwen: async () => {
         await writer.loginQwen();

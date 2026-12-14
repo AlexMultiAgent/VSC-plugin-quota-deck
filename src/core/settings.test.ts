@@ -14,7 +14,7 @@ describe('readSettings', () => {
     expect(settings.pauseWhenUnfocused).toBe(true);
     expect(settings.statusBarMode).toBe('all');
     expect(settings.primaryProvider).toBe('minimax-cn');
-    expect(settings.providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen']);
+    expect(settings.providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
     expect(settings.warningThresholdPercent).toBe(20);
     expect(settings.timeZone).toBe(systemTimeZone());
   });
@@ -75,7 +75,7 @@ describe('readSettings', () => {
 
   it('falls back to the default order when every id is invalid', () => {
     seedConfiguration({ 'statusBar.providerOrder': ['kimi', 'moonshot'] });
-    expect(readSettings().providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen']);
+    expect(readSettings().providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
   });
 
   it('keeps a valid time zone', () => {

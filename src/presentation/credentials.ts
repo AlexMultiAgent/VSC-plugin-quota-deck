@@ -86,6 +86,23 @@ export async function configureDeepSeek(store: SecretStore, t: Translator): Prom
   await store.delete('deepseek', 'web-cookie');
 }
 
+export async function configureGlm(store: SecretStore, t: Translator): Promise<void> {
+  const existingApiKey = await store.read('glm', 'api-key');
+  const apiKey = await askSecret({
+    title: t('credentials.glm.apiKey'),
+    placeHolder: t('credentials.glm.apiKeyPlaceholder'),
+    prompt: t('credentials.glm.apiKeyPrompt'),
+    ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
+    validateInput: (value) => {
+      if (value.trim().length === 0) return t('credentials.glm.apiKeyRequired');
+      return foreignCredentialMessage(value, 'glm', t);
+    },
+  });
+  if (apiKey !== undefined && apiKey.length > 0) {
+    await store.write('glm', 'api-key', apiKey);
+  }
+}
+
 export async function clearCredential(
   store: SecretStore,
   providerId: ProviderId,
@@ -118,6 +135,7 @@ const CLEARABLE_CREDENTIALS: readonly (StoredCredential & { readonly labelKey: M
     labelKey: 'credentials.minimax.global.tokenPlan',
   },
   { providerId: 'deepseek', credential: 'api-key', labelKey: 'credentials.deepseek.apiKey' },
+  { providerId: 'glm', credential: 'api-key', labelKey: 'credentials.glm.apiKey' },
   { providerId: 'qwen', credential: 'access-key-id', labelKey: 'credentials.qwen.accessKeyId' },
   {
     providerId: 'qwen',

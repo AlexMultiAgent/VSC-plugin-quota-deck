@@ -100,6 +100,11 @@
         "category": "QuotaDeck CN"
       },
       {
+        "command": "quotaDeck.configureGlm",
+        "title": "%command.configureGlm.title%",
+        "category": "QuotaDeck CN"
+      },
+      {
         "command": "quotaDeck.configureProviders",
         "title": "%command.configureProviders.title%",
         "category": "QuotaDeck CN"
@@ -224,7 +229,7 @@
         "quotaDeck.statusBar.providerOrder": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 4,
+          "maxItems": 5,
           "uniqueItems": true,
           "items": {
             "type": "string",
@@ -232,14 +237,16 @@
               "minimax-cn",
               "minimax-global",
               "deepseek",
-              "qwen"
+              "qwen",
+              "glm"
             ]
           },
           "default": [
             "minimax-cn",
             "minimax-global",
             "deepseek",
-            "qwen"
+            "qwen",
+            "glm"
           ],
           "scope": "window",
           "order": 60,
@@ -295,6 +302,10 @@
         },
         {
           "command": "quotaDeck.loginQwen",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.configureGlm",
           "when": "true"
         },
         {

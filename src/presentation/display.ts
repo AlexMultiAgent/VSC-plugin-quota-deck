@@ -4,6 +4,7 @@ import { zonedParts } from '../core/time';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
 import type { QwenTokenPlan } from '../providers/qwen/shape';
+import type { GlmPlan } from '../providers/glm/shape';
 import type { Translator } from '../localization';
 import type { QuotaWindowView } from './quotaWindow';
 
@@ -46,6 +47,7 @@ const PROVIDER_DISPLAY_NAMES: Record<ProviderId, string> = {
   'minimax-global': 'MiniMax Global',
   deepseek: 'DeepSeek',
   qwen: 'Qwen',
+  glm: 'GLM',
 };
 
 export function providerDisplayName(id: ProviderId): string {
@@ -204,6 +206,57 @@ export function miniMaxQuotaWindows(
     resetAt: window.resetAt,
     rolling: window.window !== 'weekly',
   }));
+}
+
+/**
+ * GLM's quota windows, as the shared view.
+ *
+ * The two credit pools are shares. The MCP allowance is a count of tool
+ * calls, so it carries a `quantity` and no share: it never draws a quota
+ * bar and never competes with a credit pool for the tone.
+ */
+export function glmQuotaWindows(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView[] {
+  const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
+  if (plan === undefined) return [];
+  return plan.windows.map((window) => ({
+    key: window.window,
+    label:
+      window.window === 'weekly'
+        ? t('tooltip.window.weekly')
+        : window.window === 'toolMonthly'
+          ? t('dashboard.glm.mcpQuota')
+          : t('tooltip.window.fiveHour'),
+    shortLabel:
+      window.window === 'weekly'
+        ? t('statusBar.window.weekly')
+        : window.window === 'toolMonthly'
+          ? t('dashboard.glm.mcpQuota')
+          : t('statusBar.window.fiveHour'),
+    remainingPercent: window.window === 'toolMonthly' ? null : window.remainingPercent,
+    quantity:
+      window.window === 'toolMonthly' && window.remaining !== null && window.total !== null
+        ? {
+            remaining: window.remaining,
+            total: window.total,
+            label: `${window.remaining}/${window.total} ${t('tooltip.times')}`,
+          }
+        : null,
+    unlimited: false,
+    blocked: false,
+    resetAt: window.resetAt,
+    rolling: window.window === 'fiveHour',
+  }));
+}
+
+/** GLM's credit pools — the two windows whose share competes for the tone. */
+export function glmCreditWindows(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView[] {
+  return glmQuotaWindows(snapshot, t).filter((window) => window.quantity === null);
 }
 
 /**

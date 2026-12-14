@@ -4,6 +4,7 @@ import { capabilityValue } from '../../core/capability';
 import type { ProviderId, ProviderSnapshot } from '../../core/types';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
+import type { GlmPlan } from '../../providers/glm/shape';
 import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
@@ -20,6 +21,7 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
+  glmCreditWindows,
   miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
@@ -826,6 +828,52 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   );
 }
 
+function glmItem(options: OverviewOptions): OverviewItem {
+  const snapshot = options.snapshots.glm;
+  const status = primaryStatus(snapshot, 'glm.plan', options.t);
+  const windows = glmCreditWindows(snapshot, options.t);
+  const tightest = pickTightestWindow(windows);
+  const children: OverviewItem[] = [];
+
+  const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
+  if (plan?.level != null) {
+    children.push({
+      id: 'provider:glm:plan',
+      label: options.t('dashboard.glm.planName'),
+      description: plan.level,
+      tooltip: detailTooltip(options.t('dashboard.glm.planName'), plan.level),
+      state: 'muted',
+      stateLabel: '',
+      action: null,
+      children: [],
+    });
+  }
+  children.push(...quotaWindowChildren('glm', windows, options));
+
+  let state = status.state;
+  let stateLabel = status.label;
+  let description = stateDescription(status);
+  if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
+    const percent = Math.round(tightest.remainingPercent);
+    const quota = quotaRow(tightest.label, percent, options.warningThresholdPercent, options.t);
+    if (status.state === 'positive') {
+      state = quota.state;
+      stateLabel = quota.stateLabel;
+      description = `${tightest.label} ${percent}%`;
+    }
+  }
+  return providerItem(
+    'glm',
+    providerDisplayName('glm'),
+    state,
+    stateLabel,
+    description,
+    children,
+    options,
+    status.detail,
+  );
+}
+
 export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
   const selected = options.order.filter((id) => options.configured[id] === true);
   if (selected.length === 0) {
@@ -849,6 +897,7 @@ export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
     }
     if (id === 'deepseek') return deepSeekItem(options);
     if (id === 'qwen') return qwenItem(options);
+    if (id === 'glm') return glmItem(options);
     throw new Error(`no overview item for provider ${id}`);
   });
 }

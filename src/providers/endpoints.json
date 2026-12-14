@@ -5,7 +5,8 @@
     "deepseek-api": "https://api.deepseek.com",
     "qwen-auth": "https://t.qianwenai.com",
     "qwen-cli": "https://cli.qianwenai.com",
-    "qwen-data": "https://cs-data.qianwenai.com"
+    "qwen-data": "https://cs-data.qianwenai.com",
+    "glm": "https://open.bigmodel.cn"
   },
   "endpoints": {
     "minimax.plan": "/v1/api/openplatform/coding_plan/remains",
@@ -18,7 +19,8 @@
     "qwen.tokenPlanUsage": "/cli/api.json?action=BroadScopeAspnGateway&product=sfm_bailian&api=zeldaHttp.apikeyMgr.%2Ftokenplan%2Fpersonal%2Fapi%2Fv2%2Fusage",
     "qwen.tokenPlanSubscription": "/cli/api.json?action=BroadScopeAspnGateway&product=sfm_bailian&api=zeldaHttp.apikeyMgr.%2Ftokenplan%2Fpersonal%2Fapi%2Fv2%2Fsubscription",
     "qwen.fundBalance": "/data/v2/api.json",
-    "minimax.accountBalance": "/account/query_balance"
+    "minimax.accountBalance": "/account/query_balance",
+    "glm.plan": "/api/monitor/usage/quota/limit"
   },
   "credentials": {
     "minimax-cn": {
@@ -29,6 +31,9 @@
     },
     "deepseek": {
       "apiKeyEnv": "DEEPSEEK_API_KEY"
+    },
+    "glm": {
+      "apiKeyEnv": "GLM_API_KEY"
     }
   }
 }

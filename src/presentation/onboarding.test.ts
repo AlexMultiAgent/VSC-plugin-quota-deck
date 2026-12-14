@@ -9,6 +9,7 @@ function writer(): CredentialWriter {
   return {
     configureMiniMax: vi.fn().mockResolvedValue(undefined),
     configureDeepSeek: vi.fn().mockResolvedValue(undefined),
+    configureGlm: vi.fn().mockResolvedValue(undefined),
     loginQwen: vi.fn().mockResolvedValue(undefined),
   };
 }
@@ -25,6 +26,7 @@ describe('runOnboarding', () => {
       'MiniMax Global',
       'DeepSeek',
       'Qwen',
+      'GLM',
     ]);
   });
 
@@ -86,6 +88,7 @@ describe('runOnboarding', () => {
     const target: CredentialWriter = {
       configureMiniMax: vi.fn(async () => { configured = true; }),
       configureDeepSeek: vi.fn(async () => { configured = true; }),
+      configureGlm: vi.fn(async () => { configured = true; }),
       loginQwen: vi.fn(async () => { configured = true; }),
     };
     state.quickPickResults = ['MiniMax CN', 'Finish'];
