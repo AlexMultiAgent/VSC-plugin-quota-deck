@@ -140,6 +140,14 @@ into GLM's prompt is refused too.
 `FOREIGN_CREDENTIAL_PROMPT` and `FOREIGN_CREDENTIAL_ERROR` gain a `glm` entry, which requires the
 matching message keys in all three bundles.
 
+**GLM refuses a stored foreign credential before it sends anything.** The other three providers
+name the foreign key when the request fails, which means the key has already travelled to the wrong
+vendor's server. GLM checks the stored key against the shape table first and answers
+`error.foreignKey.*` without a request — a MiniMax key stored under GLM is never forwarded to
+bigmodel.cn. The prompt already refuses such a key, so this path only fires for a credential stored
+by an older build or synced in; it is a stricter reading of the same invariant, not a different
+behaviour the user sees in the normal flow.
+
 ## 4. Response contract
 
 ### 4.1 The envelope
@@ -482,7 +490,7 @@ The branch has three outcomes, in the order they are checked:
 | State | Segment |
 | --- | --- |
 | the plan is readable | `GL $(check) 5h 42% · 周 88%` |
-| the plan is out of date | the same, plus the ` 过期` marker — via `staleMarker([snapshot.capabilities['glm.plan']], t)`, as every other provider does |
+| the plan is out of date | the same, plus the `过期` marker — via `staleMarker([snapshot.capabilities['glm.plan']], t)`, as every other provider does |
 | the capability is `unsupported` (no plan) | `GL $(circle-slash) 不支持` — via `unavailableState()`, the same wording every other unsupported capability uses |
 | the capability is `failed` | `GL $(error) 认证失败` — via `shortErrorLabel()`, so the segment carries a marker and the full reason stays in the tooltip and the tree |
 
