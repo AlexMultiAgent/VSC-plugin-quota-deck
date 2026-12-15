@@ -20,6 +20,8 @@ or run it without installing:
 npx -y quota-deck-mcp
 ```
 
+Both forms need **Node ≥ 22.14** on the PATH — `npx` runs the system Node.
+
 To build it from a clone instead:
 
 ```bash
@@ -44,8 +46,8 @@ Claude Code (`~/.claude.json`, a project `.mcp.json`, or `claude mcp add`):
 {
   "mcpServers": {
     "quota-deck": {
-      "command": "node",
-      "args": ["/absolute/path/to/VSC-plugin-quota-deck/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "quota-deck-mcp"],
       "env": {
         "MINIMAX_CN_TOKEN_PLAN": "...",
         "MINIMAX_GLOBAL_TOKEN_PLAN": "...",
@@ -57,6 +59,28 @@ Claude Code (`~/.claude.json`, a project `.mcp.json`, or `claude mcp add`):
   }
 }
 ```
+
+Cursor (`~/.cursor/mcp.json` globally, or `<project>/.cursor/mcp.json` per project —
+Settings → MCP → Add server writes the same file):
+
+```json
+{
+  "mcpServers": {
+    "quota-deck": {
+      "command": "npx",
+      "args": ["-y", "quota-deck-mcp"],
+      "env": {
+        "MINIMAX_CN_TOKEN_PLAN": "...",
+        "DEEPSEEK_API_KEY": "...",
+        "GLM_API_KEY": "..."
+      }
+    }
+  }
+}
+```
+
+On Windows both clients spawn the command directly and `npx` is a `.cmd` shim there, so launch it
+through `cmd`: `"command": "cmd", "args": ["/c", "npx", "-y", "quota-deck-mcp"]`.
 
 Only set the variables for the accounts you actually use.
 

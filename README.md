@@ -350,10 +350,10 @@ pass a credential-shape and financial-amount anonymisation check.
 
 | Channel | Purpose |
 | --- | --- |
-| [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | Install the extension (VS Code, Cursor, Windsurf and other VS Code-compatible editors) |
-| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | Editors that do not read the Microsoft Marketplace, such as VSCodium, Gitpod and Eclipse Theia |
+| [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | Install the extension in VS Code |
+| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | Install in Cursor, Windsurf, VSCodium, Gitpod and Eclipse Theia — the editors that read Open VSX instead of the Microsoft Marketplace |
 | [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | Download the VSIX, for offline installation or manual updates |
-| [MCP server](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | Query the same quota data from MCP clients such as Claude Code; build it from source and run `node mcp/dist/index.js` (npm package pending) |
+| [MCP server](https://www.npmjs.com/package/quota-deck-mcp) | Query the same quota data from MCP clients such as Claude Code and Cursor — `npx -y quota-deck-mcp` (Node ≥ 22.14) |
 
 ### Support this project
 
@@ -637,10 +637,10 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 
 | 渠道 | 用途 |
 | --- | --- |
-| [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | 安装扩展（VS Code、Cursor、Windsurf 等 VS Code 兼容编辑器） |
-| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | VSCodium、Gitpod、Eclipse Theia 等不读取微软 Marketplace 的编辑器 |
+| [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) | 在 VS Code 安装扩展 |
+| [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) | 在 Cursor、Windsurf、VSCodium、Gitpod、Eclipse Theia 安装 —— 这些编辑器读取 Open VSX 而非微软 Marketplace |
 | [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) | 下载 VSIX，适用于离线安装或手动更新 |
-| [MCP server](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp) | 在 Claude Code 等 MCP 客户端查询同一份额度；从源码构建后运行 `node mcp/dist/index.js`（npm 包待发布） |
+| [MCP server](https://www.npmjs.com/package/quota-deck-mcp) | 在 Claude Code、Cursor 等 MCP 客户端查询同一份额度 —— `npx -y quota-deck-mcp`（需 Node ≥ 22.14） |
 
 ## 支持这个项目
 
