@@ -31,6 +31,7 @@ npm --prefix mcp run start    # run the MCP server over stdio
 (cd mcp && npm publish --registry=https://registry.npmjs.org)   # see Gotchas
 
 node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 days left)
+node scripts/marketplace-audit.mjs  # compare the live Marketplace listing with its search snapshot and rank keywords
 node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
 
 # CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
@@ -432,6 +433,21 @@ did. The 2026-12-09 audit's dead slots were dropped after re-measurement (`minim
 plan`, `zhipu quota` and `智谱额度` took their places. `minimax quota` is now third
 (DenizhanDaklr's 22 k-install "MiniMax (coding)" title match took the first slot): a title match
 with real installs beats ours, so the ranking is not ours to win back with keywords.
+
+Re-measured 2026-12-17 and the gallery's text search was serving a stale snapshot. Across
+`python`, `claude code`, `ai`, `quota` and `copilot` the newest `lastUpdated` any search result
+carried was 2026-12-03, while the detail query (`filterType: 7`) returned 2026-12-15 for
+`ms-python.python` and `anthropic.claude-code`; our own search entry still reported version
+0.4.6 (2026-11-23) with the old displayName and its 16 old tags, so `glm quota`,
+`quota monitor` and `智谱额度` showed no trace of us even though `npx vsce show` confirms the
+0.4.31 listing carries the four-provider title, 30 keywords and GLM tags. The notes above record
+the index tracking 0.4.22 on 12-11 (`深度求索`) and GLM on 12-14, so it appears to have rolled
+back or frozen at the 12-03 state after those measurements. Do not rotate keywords on ranks read
+from a stale index: every current slot was chosen from a live measurement (0.4.22–0.4.28), and a
+swap now would undo one of those decisions without being able to measure the replacement.
+`node scripts/marketplace-audit.mjs` compares the listing's detail record with its search
+snapshot and ranks the keyword set; run it before any keyword change and only trust the ranks
+when it reports the index as fresh.
 
 The Marketplace renders **one** README and does not localize it: the `Details` asset returns the
 same `README.md` whatever `Accept-Language` says, and `README.en.md` is never used there. That is

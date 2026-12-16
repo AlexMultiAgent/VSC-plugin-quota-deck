@@ -39,17 +39,20 @@ The screenshots below use demo data.
 
 ## English
 
-### What's new in 0.4.24
+### What's new in 0.4.31
 
-- **The hover card says what the plugin does, not where the models come from.** Its header used to
-  read `QuotaDeck CN · [国产模型] · 国产大模型额度` — the brand already says "CN", so the same thing
-  appeared three times in forty pixels. The badge is gone and the heading is `LLM quota & balance`.
+- **GLM (Zhipu BigModel) joins the status bar.** Add a GLM API key to track the Coding Plan's
+  5-hour and weekly credit pools, the monthly MCP tool allowance and the reset times, with the
+  peak billing window (Monday–Friday 14:00–18:00 Beijing time) marked wherever DeepSeek's is.
+- **One colour rule for every provider.** Status bar text colour now answers only how much quota
+  or balance is left — green, orange or red text, never a coloured background. GLM peak hours no
+  longer repaint the segment orange, and DeepSeek's colour follows two new balance thresholds
+  (`quotaDeck.statusBar.deepseekWarningAmount`, default 5, and `deepseekCriticalAmount`, default
+  2); both providers mark peak hours with a trailing `$(flame)` icon and add nothing off-peak.
 - **Traditional Chinese** — `quotaDeck.language` accepts `zh-TW`, and `auto` picks it up from a
   Traditional Chinese VS Code (Taiwan, Hong Kong, Macao, `zh-Hant`).
 - **A Settings button on the dashboard** — the action row now ends with a gear that opens this
   extension's own settings page.
-- **The hover card is shorter** — the note about the unreachable credit balance lives in the
-  dashboard, which is where it belongs.
 
 ### One plugin, many providers
 
@@ -121,6 +124,9 @@ never echoed back to the settings page or the logs.
   the account balance and the Token Plan.
 - **Which VS Code plugin can monitor MiniMax, DeepSeek, Qwen and GLM at the same time?** QuotaDeck CN
   shows each of them side by side in one status bar, so there is no switching between four consoles.
+- **How do I check GLM Coding Plan quota in VS Code?** Enter a GLM API key; the status bar shows
+  the 5-hour and weekly credit pools with the 5-hour reset countdown, and hovering shows the
+  monthly MCP tool allowance, plan tier and billing period.
 - **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
   Storage.
 
@@ -415,15 +421,18 @@ MIT
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
-## 0.4.24 更新内容
+## 0.4.31 更新内容
 
-- **悬停卡片说明插件做什么，而不是模型来自哪里** — 标题行原本是
-  `QuotaDeck CN · [国产模型] · 国产大模型额度`，品牌名已经含 "CN"，同一件事在 40 像素里出现了
-  三次。徽章已删除，标题改为「大模型额度与余额」。
+- **新增 GLM（智谱 BigModel）支持** — 填入 GLM API 密钥即可查看 Coding Plan 的 5 小时与每周额度池、
+  每月 MCP 工具额度与重置时间；高峰计费时段（周一至周五 14:00–18:00，北京时间）在状态栏、悬停
+  卡片、仪表盘与 Activity Bar 树中与 DeepSeek 的忙时一样标注。
+- **所有服务商统一配色规则** — 状态栏文字颜色只回答额度或余额还剩多少：绿色、橙色或红色文字，
+  不再使用红色警示背景。GLM 高峰时段不再整段转橙；DeepSeek 改为按剩余余额判断预警，新增
+  `quotaDeck.statusBar.deepseekWarningAmount`（默认 5）与 `deepseekCriticalAmount`（默认 2）；
+  DeepSeek 与 GLM 的高峰时段都只在段尾显示 `$(flame)` 图标，闲时不加图标。
 - **繁体中文** — `quotaDeck.language` 接受 `zh-TW`，`auto` 会从繁体的 VS Code 显示语言
   （台湾、香港、澳门、`zh-Hant`）自动选中。
 - **仪表盘新增设置按钮** — 动作行末尾的齿轮直接打开本插件的设置页。
-- **悬停卡片更紧凑** — 「积分余额需在控制台查看」的提示留在仪表盘，那才是它该在的地方。
 
 ## 一个插件，多家额度
 
@@ -493,6 +502,8 @@ code --install-extension alexmultiagent.quota-deck
 - **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
 - **千问 / 百炼 Token Plan 额度怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台`，一次设备码登录同时查询账户余额与 Token Plan。
 - **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在四个控制台之间切换。
+- **GLM（智谱）Coding Plan 额度怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
+  额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
 
 ## 支持范围
