@@ -2,6 +2,25 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.29 — 2026-12-16
+
+**English summary** — defensive hardening across the snapshot cache, the presentation surfaces and
+the MCP report: a partial or malformed cached payload no longer paints `undefined` / `NaN` or
+crashes a surface, stale values never stay green on the status bar, and the MCP report now uses the
+same localized wording as the extension.
+
+- 快照缓存读取时丢弃畸形或空的能力状态，保留仍可信的其余能力；`capabilityState()` 对非对象状态返回 `undefined`。刷新间隔变化时同步更新缓存最大时效，不再只在激活时计算一次。
+- 时间范围计算改为按本地日历日推进，修复跨夏令时的「昨天 / 近 7 天 / 近 30 天」边界。
+- MiniMax 解析：`hasUsageRecords` 仅统计时间戳有效且落在所选范围内的记录；`withAvailability()` 对残缺的窗口与模型字段做规范化，不再让缺字段的缓存产生 `NaN` / `undefined`。
+- 展示层容错：`formatMoney()`、DeepSeek 余额明细、Qwen Token Plan 窗口（继续限制在 0–100）与 MiniMax 余额/订阅字段均在读取时校验有限数值与类型；仪表盘、概览树与悬停卡片遇到残缺缓存不再崩溃或显示 `undefined` / `NaN`。
+- 状态栏：DeepSeek / Qwen / MiniMax / GLM 的过期数据不再显示为绿色；仅含无限制额度的 MiniMax 快照按文本显示为绿色，同时图标跟随最终色阶。
+- 千问登录：用户取消设备流程时静默退出，不再弹出错误；非 `https:` 的验证链接被拒绝，不会打开浏览器。
+- 凭据输入：MiniMax / DeepSeek 密钥保存前去除首尾空白，纯空白输入不会覆盖已有密钥。
+- `quotaDeck.configureMiniMax` 现在只提供 MiniMax CN / Global 两个区域选择，并写入所选区域。
+- 调度器 `reconfigure()` 合并配置时保留未传入的 `onError` 回调。
+- MCP 报告的「生成时间 / 无限制 / 缺少凭据」等文案接入本地化，按 `en-US` / `zh-CN` / `zh-TW` 输出。
+- 测试：为图标渲染用例显式设置超时，补齐上述回归用例。
+
 ## 0.4.28 — 2026-12-14
 
 **English summary** — GLM's segment now follows the vendor's own billing periods: peak

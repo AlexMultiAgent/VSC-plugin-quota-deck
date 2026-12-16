@@ -1,6 +1,6 @@
 {
   "name": "quota-deck-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "MCP server exposing MiniMax, DeepSeek, Qwen and GLM quota, balance and reset windows.",
   "type": "module",
   "bin": {
