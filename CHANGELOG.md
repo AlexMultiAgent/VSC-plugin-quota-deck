@@ -2,6 +2,16 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.32 — 2026-12-17
+
+**English summary** — the Marketplace listing copy is refreshed: the README "What's new" section moves from 0.4.24 to 0.4.31 (GLM support, unified status-bar colour rules, DeepSeek balance thresholds) and both FAQ lists gain a GLM Coding Plan question. A new `scripts/marketplace-audit.mjs` compares the live listing with its gallery search snapshot and ranks keywords; the 2026-12-17 measurements show the search index serving a stale ~2026-12-03 snapshot (0.4.6 for this extension) while the listing detail is current, so no keyword rotation was made. The UI-localization scan test gets an explicit 30 s timeout, and `@types/node` moves to 22.20.8 in the root and MCP lockfiles.
+
+- 刷新 README 商店页文案：中英文「最新更新」从 0.4.24 更新到 0.4.31，补充 GLM（智谱）支持、统一状态栏配色规则与 DeepSeek 余额阈值，并在中英文常见问题中加入 GLM Coding Plan 额度问答。
+- 新增 `scripts/marketplace-audit.mjs` 及单元测试：对比线上扩展详情与 Gallery 搜索快照、判断搜索索引是否新鲜并输出关键词排名（索引滞后时退出码为 2，支持 `--json`）。
+- 记录 2026-12-17 的 Marketplace 测量：搜索索引仍在提供约 2026-12-03 的旧快照（本扩展为 0.4.6，旧标题与 16 个旧标签），而详情接口已是 0.4.31，因此本轮不轮换关键词，待索引恢复新鲜后再用审计脚本复测。
+- 为 UI 本地化扫描测试「passes for the current production sources」显式设置 30 秒超时，避免并发运行时超过默认 5 秒导致偶发失败。
+- 开发依赖 `@types/node` 在根工程与 MCP 锁文件中升级到 22.20.8（#23、#24）。
+
 ## 0.4.31 — 2026-12-17
 
 **English summary** — the status bar now uses one three-colour font palette across every provider: text colour answers how much quota or balance is left and changes the text only, never the background. Critical segments show red text without the red warning background. GLM's peak window no longer repaints its segment in orange, and DeepSeek's colour now follows configurable balance thresholds (orange at or below ¥5, red at or below ¥2 by default) instead of the pricing period; both providers mark peak hours with a trailing flame codicon and add nothing off-peak.
