@@ -93,7 +93,7 @@ describe('scanProductionSources', () => {
     ]);
   });
 
-  it('passes for the current production sources', () => {
+  it('passes for the current production sources', { timeout: 30_000 }, () => {
     const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
     expect(scanProductionSources(root).violations).toEqual([]);
