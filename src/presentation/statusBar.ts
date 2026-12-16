@@ -8,6 +8,10 @@ import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
+  DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+  DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+} from '../core/settings';
+import {
   deepSeekBalanceEntries,
   formatMoney,
   glmCreditWindows,
@@ -140,6 +144,16 @@ const STATUS_ICON = {
   muted: '$(circle-slash)',
 } as const;
 
+/**
+ * A peak billing period is shown as a flame at the end of the segment, never
+ * by recolouring it: font colour answers "how much quota is left" for every
+ * provider, and the glyph carries the price period. Off-peak is the default
+ * state of the day and adds nothing. `flame` is a codicon; the status bar
+ * replaces `$(name)` with the glyph and colours it with the item's own
+ * foreground colour.
+ */
+const PEAK_ICON = '$(flame)';
+
 function unavailableState(
   snapshot: ProviderSnapshot,
   t: Translator,
@@ -156,6 +170,19 @@ function unavailableState(
 }
 
 /**
+ * DeepSeek's status bar tone follows the remaining balance the way the
+ * percentage providers follow their tightest window: at or below the
+ * critical amount red, at or below the warning amount orange, above both
+ * green. Peak pricing no longer repaints the segment — the flame glyph
+ * carries the period — so a font colour always answers how much is left.
+ */
+function balanceTone(amount: number, warningAmount: number, criticalAmount: number): QuotaTone {
+  if (amount <= criticalAmount) return 'critical';
+  if (amount <= warningAmount) return 'warning';
+  return 'positive';
+}
+
+/**
  * The tone of one provider's own segment. VS Code colours a whole status bar
  * item at once, so the presenter renders each provider as its own item; this
  * keeps a critical MiniMax window from painting DeepSeek and Qwen red too.
@@ -164,9 +191,9 @@ function segmentTone(
   id: ProviderId,
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
-  pricing: PricingState,
   t: Translator,
-  glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
+  deepseekWarningAmount: number,
+  deepseekCriticalAmount: number,
 ): QuotaTone {
   if (id === 'deepseek') {
     const balance = snapshot?.capabilities['deepseek.balance'];
@@ -174,10 +201,9 @@ function segmentTone(
     // segment beside a grey marker or an out-of-date value would say two
     // contradictory things.
     if (balance?.kind !== 'ok') return 'warning';
-    // Peak hours cost more per token, so a green segment there would claim
-    // everything is fine at the most expensive moment of the day. The tooltip
-    // paints the same period orange.
-    return pricing === 'peak' ? 'warning' : 'positive';
+    const view = deepSeekBalance(snapshot);
+    if (view === undefined) return 'warning';
+    return balanceTone(view.amount, deepseekWarningAmount, deepseekCriticalAmount);
   }
   if (id === 'glm') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
@@ -188,12 +214,11 @@ function segmentTone(
     // A stale plan is not healthy even when the cached share is high.
     const stale = snapshot?.capabilities['glm.plan']?.kind === 'stale';
     if (stale && tone === 'positive') return 'warning';
-    // GLM's peak window (Mon–Fri 14:00–18:00 Beijing) draws the plan's
-    // credits at the base coefficient — twice the off-peak rate — so the
-    // same argument that turns DeepSeek orange at peak applies here: a green
-    // segment at peak claims cheap consumption at the most expensive time of
-    // the day. A window that is already warning or critical stays as it is.
-    return glmPeriod === 'peak' && tone === 'positive' ? 'warning' : tone;
+    // The peak window (Mon–Fri 14:00–18:00 Beijing) never recolours the
+    // segment: the flame glyph at the end of the text carries the period, so
+    // green keeps meaning "quota healthy" and orange keeps meaning "quota
+    // running low".
+    return tone;
   }
   if (id === 'qwen') {
     const window = tightestQwenWindow(snapshot);
@@ -285,6 +310,8 @@ export function renderStatusBarSegments(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
+  deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+  deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -301,17 +328,33 @@ export function renderStatusBarSegments(
       };
     }
 
-    const tone = segmentTone(id, snapshot, warningThresholdPercent, pricing, t, glmPeriod);
+    const tone = segmentTone(
+      id,
+      snapshot,
+      warningThresholdPercent,
+      t,
+      deepseekWarningAmount,
+      deepseekCriticalAmount,
+    );
 
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
       if (balanceState?.kind === 'ok' || balanceState?.kind === 'stale') {
         const stale = staleMarker([balanceState], t);
+        // Peak carries a flame at the end; off-peak adds nothing. An unknown
+        // period still says so in words, so a missing flame cannot be read
+        // as off-peak while the pricing calendar is out of coverage.
+        const period =
+          pricing === 'peak'
+            ? ` ${PEAK_ICON}`
+            : pricing === 'unavailable'
+              ? ` · ${pricingPeriodLabel(pricing, t)}`
+              : '';
         return {
           id,
           text:
             `${label} ${STATUS_ICON.neutral} ${formatBalance(deepSeekBalance(snapshot))}` +
-            ` · ${pricingPeriodLabel(pricing, t)}${stale}`,
+            `${period}${stale}`,
           tone,
         };
       }
@@ -360,11 +403,11 @@ export function renderStatusBarSegments(
       }
       const icon = STATUS_ICON[tone];
       const stale = staleMarker([snapshot.capabilities['glm.plan']], t);
-      // The period label joins the segment only at peak. The segment already
-      // carries two windows and their countdowns, and off-peak is the default
-      // state of the day — naming it would widen the item without adding
-      // information. The tooltip and the dashboard spell both periods out.
-      const period = glmPeriod === 'peak' ? ` · ${pricingPeriodLabel(glmPeriod, t)}` : '';
+      // The period joins the segment only at peak, as a flame at the end.
+      // The segment already carries two windows and their countdowns;
+      // off-peak is the default state of the day, so it adds nothing. The
+      // tooltip and the dashboard spell both periods out.
+      const period = glmPeriod === 'peak' ? ` ${PEAK_ICON}` : '';
       return { id, text: `${label} ${icon} ${parts.join(' · ')}${period}${stale}`, tone };
     }
 
@@ -390,6 +433,8 @@ export function renderStatusBarText(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
+  deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+  deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -402,6 +447,8 @@ export function renderStatusBarText(
     pricing,
     now,
     glmPeriod,
+    deepseekWarningAmount,
+    deepseekCriticalAmount,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -462,13 +509,14 @@ export class StatusBarPresenter {
     index: number,
   ): void {
     item.text = text;
-    item.backgroundColor =
-      tone === 'critical'
-        ? new vscode.ThemeColor('statusBarItem.errorBackground')
-        : undefined;
+    // Severity is carried by the text colour alone. The item background is
+    // never tinted: a critical window must not flash a solid red block in
+    // the status bar, and the three tones stay one green / orange / red
+    // font palette across every provider.
+    item.backgroundColor = undefined;
     item.color =
       tone === 'critical'
-        ? '#ffffff'
+        ? new vscode.ThemeColor('charts.red')
         : tone === 'warning'
           ? new vscode.ThemeColor('charts.orange')
           : new vscode.ThemeColor('charts.green');
@@ -491,6 +539,8 @@ export class StatusBarPresenter {
     pricing: PricingState = pricingState(Date.now()),
     now: number = Date.now(),
     glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
+    deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+    deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -503,6 +553,8 @@ export class StatusBarPresenter {
       pricing,
       now,
       glmPeriod,
+      deepseekWarningAmount,
+      deepseekCriticalAmount,
     );
     if (segments.length === 0) {
       this.segmentIds = [];

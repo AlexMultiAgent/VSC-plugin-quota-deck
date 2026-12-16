@@ -16,6 +16,8 @@ describe('readSettings', () => {
     expect(settings.primaryProvider).toBe('minimax-cn');
     expect(settings.providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
     expect(settings.warningThresholdPercent).toBe(20);
+    expect(settings.deepseekWarningAmount).toBe(5);
+    expect(settings.deepseekCriticalAmount).toBe(2);
     expect(settings.timeZone).toBe(systemTimeZone());
   });
 
@@ -24,11 +26,40 @@ describe('readSettings', () => {
       refreshIntervalSeconds: 45,
       'statusBar.primaryProvider': 'minimax-global',
       'statusBar.warningThresholdPercent': 25,
+      'statusBar.deepseekWarningAmount': 8,
+      'statusBar.deepseekCriticalAmount': 3,
     });
     const settings = readSettings();
     expect(settings.refreshIntervalSeconds).toBe(45);
     expect(settings.primaryProvider).toBe('minimax-global');
     expect(settings.warningThresholdPercent).toBe(25);
+    expect(settings.deepseekWarningAmount).toBe(8);
+    expect(settings.deepseekCriticalAmount).toBe(3);
+  });
+
+  it('clamps DeepSeek balance thresholds at zero and keeps critical at or below warning', () => {
+    seedConfiguration({
+      'statusBar.deepseekWarningAmount': -4,
+      'statusBar.deepseekCriticalAmount': 3,
+    });
+    expect(readSettings().deepseekWarningAmount).toBe(0);
+    expect(readSettings().deepseekCriticalAmount).toBe(0);
+
+    seedConfiguration({
+      'statusBar.deepseekWarningAmount': 5,
+      'statusBar.deepseekCriticalAmount': 9,
+    });
+    expect(readSettings().deepseekWarningAmount).toBe(5);
+    expect(readSettings().deepseekCriticalAmount).toBe(5);
+  });
+
+  it('parses numeric strings and falls back for invalid DeepSeek thresholds', () => {
+    seedConfiguration({
+      'statusBar.deepseekWarningAmount': '6',
+      'statusBar.deepseekCriticalAmount': 'soon',
+    });
+    expect(readSettings().deepseekWarningAmount).toBe(6);
+    expect(readSettings().deepseekCriticalAmount).toBe(2);
   });
 
   it('ignores the removed legacy minutes setting', () => {

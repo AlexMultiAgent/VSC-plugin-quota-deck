@@ -263,6 +263,22 @@
           "order": 70,
           "markdownDescription": "%config.warningThresholdPercent.description%"
         },
+        "quotaDeck.statusBar.deepseekWarningAmount": {
+          "type": "number",
+          "minimum": 0,
+          "default": 5,
+          "scope": "window",
+          "order": 71,
+          "markdownDescription": "%config.deepseekWarningAmount.description%"
+        },
+        "quotaDeck.statusBar.deepseekCriticalAmount": {
+          "type": "number",
+          "minimum": 0,
+          "default": 2,
+          "scope": "window",
+          "order": 72,
+          "markdownDescription": "%config.deepseekCriticalAmount.description%"
+        },
         "quotaDeck.timeZone": {
           "type": "string",
           "default": "auto",

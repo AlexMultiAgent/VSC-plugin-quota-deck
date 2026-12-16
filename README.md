@@ -115,7 +115,7 @@ never echoed back to the settings page or the logs.
   key, the status bar shows the remaining 5-hour and weekly quota, and hovering shows the reset
   countdown.
 - **How do I see my DeepSeek balance in real time?** Enter a DeepSeek API key; the status bar shows
-  the balance per currency and marks whether the current period is peak or off-peak.
+  the balance per currency and appends a `$(flame)` marker during DeepSeek's peak hours.
 - **How do I monitor Qianwen / Model Studio Token Plan quota?** Run
   `QuotaDeck CN: 登录千问AI平台` / `Sign in to Qianwen AI` — one device-code sign-in queries both
   the account balance and the Token Plan.
@@ -142,11 +142,13 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   the 5-hour pool as its headline number and keeps the weekly window behind it
   (`MM ⚠ 89% ⌚ 2h15m · 周 13%`); only the 5-hour window carries its reset countdown after the
   percentage (`$(clock) 4m`), because the weekly window resets on a fixed calendar boundary.
-  DeepSeek also marks whether the current period is peak or off-peak.
+  DeepSeek marks its peak hours with a trailing `$(flame)` and adds nothing off-peak; its font
+  colour follows the remaining balance instead of the period.
   GLM shows the same pair (`GLM ⚠ 58% ⌚ 1h15m · 周 88%`), and only the 5-hour (rolling) window
   carries the reset countdown; the monthly MCP tool allowance never appears in the status bar
-  segment. GLM's segment turns orange with a `峰时` marker during its peak window (Monday–Friday
-  14:00–18:00 Beijing time; off-peak settles at half the credits, weekends included). The hover
+  segment. GLM marks its peak window (Monday–Friday 14:00–18:00 Beijing time; off-peak settles
+  at half the credits, weekends included) with the same trailing `$(flame)` and adds nothing
+  off-peak; the font colour keeps answering how much quota is left. The hover
   details carry the same compact countdown (`$(clock) 4m`) next
   to each window. The
   dashboard prints the absolute reset time together with the remaining span in words
@@ -158,9 +160,10 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   or from the Command Palette.
 - Clicking the status bar item to open the dashboard fetches data immediately and refreshes the
   status bar, the hover details and the dashboard together.
-- Quota uses three tiers by remaining share: green, orange and red. Each provider is an independent
-  status bar segment, so the red warning background covers only the provider whose quota is critical
-  — it never turns the whole status bar red.
+- Every status bar segment uses the same three-colour font palette: green when healthy, orange
+  below the warning threshold and red at or below the critical threshold. Only the text colour
+  changes — the segment background is never tinted. Each provider is an independent status bar
+  segment, so the red text covers only the provider whose quota or balance is critical.
 - The status bar shows only short markers (for example "Auth failed", "Sign-in expired"); the full
   reason stays in the hover details and the Activity Bar, so one long line cannot crowd out the
   space other extensions need.
@@ -276,12 +279,18 @@ The warning threshold can be found by searching for `QuotaDeck warning threshold
 settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `20`, and
 `11` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
 value, a red critical warning at or below `5%`, and everything else stays green.
-The colour applies only to that provider's own status bar segment — neighbouring providers are not
-tinted along with it.
+The colour changes only the text — never the background — and applies only to that provider's own
+status bar segment, so neighbouring providers are not tinted along with it.
 The threshold applies to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
-and the Qwen Token Plan monthly/weekly windows; the DeepSeek balance and the Qwen account balance
-are amounts rather than percentages, so they are not affected. A segment whose quota query failed and
-that has no percentage to show is marked in orange with an error icon instead of reading as green.
+and the Qwen Token Plan monthly/weekly windows. Peak hours no longer recolour a segment: they are
+marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
+DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
+`quotaDeck.statusBar.deepseekWarningAmount` (default `5`) turns the segment text orange and
+`quotaDeck.statusBar.deepseekCriticalAmount` (default `2`) turns it red when the remaining balance
+is at or below that amount in the displayed currency (yuan for a CNY balance); a critical value
+above the warning one is clamped to it. The Qwen account balance is not affected by either
+threshold. A segment whose quota query failed and that has no percentage to show is marked in
+orange with an error icon instead of reading as green.
 
 Quota windows, reset countdowns and usage ranges are computed in the time zone given by
 `quotaDeck.timeZone`, which defaults to `auto`, meaning it follows the operating system time zone; an
@@ -499,11 +508,11 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 
 ## 功能
 
-- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示紧凑重置倒计时（`$(clock) 4m`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 同时标注忙时或闲时。GLM 并排显示 5 小时与每周额度池（`5h 62%` · `周 74%`），只有 5 小时（滚动）窗口在百分比后显示重置倒计时；每月 MCP 工具额度不会出现在状态栏片段中。GLM 在高峰时段（周一至周五 14:00–18:00，北京时间；非高峰按基础积分的 50% 抵扣，周末全天按非高峰计）整段转橙并标注 `峰时`。悬停详情里每个窗口旁是同样的紧凑倒计时；仪表盘显示绝对重置时刻加上文字时长（`下次重置 2026-12-10 04:45 · 剩余 2小时15分钟`）；Activity Bar 树的那一行本身只显示剩余与已用百分比，悬停该行才显示绝对重置时刻。
+- 状态栏显示各服务商的剩余额度与余额，MiniMax 并排标注 5 小时与每周窗口，5 小时窗口在百分比后显示紧凑重置倒计时（`$(clock) 4m`）；每周窗口按固定周期重置，不在状态栏显示倒计时。DeepSeek 在高峰时段于段尾显示 `$(flame)` 图标，闲时不加图标；文字颜色跟随剩余余额而不是时段。GLM 并排显示 5 小时与每周额度池（`5h 62%` · `周 74%`），只有 5 小时（滚动）窗口在百分比后显示重置倒计时；每月 MCP 工具额度不会出现在状态栏片段中。GLM 在高峰时段（周一至周五 14:00–18:00，北京时间；非高峰按基础积分的 50% 抵扣，周末全天按非高峰计）同样只在段尾显示 `$(flame)` 图标，闲时不加图标，文字颜色始终只表示额度余量。悬停详情里每个窗口旁是同样的紧凑倒计时；仪表盘显示绝对重置时刻加上文字时长（`下次重置 2026-12-10 04:45 · 剩余 2小时15分钟`）；Activity Bar 树的那一行本身只显示剩余与已用百分比，悬停该行才显示绝对重置时刻。
 - 状态栏只显示已配置的服务商，避免未配置项占据空间。
 - 状态栏默认每 30 秒自动刷新（可在设置中调整到 15–3600 秒）；可在仪表盘“立即刷新”或命令面板手动刷新。
 - 单击状态栏打开仪表盘时会立即重新获取数据，并同步刷新状态栏、悬浮详情和仪表盘。
-- 额度按剩余比例使用绿色、橙色、红色三阶段；每个服务商是独立的状态栏片段，红色警示背景只覆盖额度告急的那个服务商，不会把整条状态栏染红。
+- 所有状态栏片段统一使用绿色、橙色、红色三种字体颜色：健康为绿色，低于预警阈值为橙色，达到或低于严重阈值为红色。只改变文字颜色，不改变底色；每个服务商是独立的状态栏片段，红色文字只覆盖额度或余额告急的那个服务商。
 - 状态栏只显示简短标记（例如「认证失败」「登录过期」），完整原因放在悬停详情和 Activity Bar 里，避免一行长句挤占其他插件的位置。
 - Qwen 同时显示账户余额与千问AI平台 Token Plan 窗口；两者共用登录令牌，查询失败时独立降级。悬浮详情只保留账户余额和 Token Plan 摘要，现金/信控/额度上限等明细在仪表盘和 Activity Bar 中查看。
 - MiniMax 展示套餐、声音槽位、续费价格与账户余额（可用/现金/代金券/信用/欠费）；控制台积分仅支持 Cookie 会话，API key 无法读取，插件改为提示前往控制台查看；无限额度窗口在四个界面统一显示为“无限”，不会显示为 0% 或“—”；每周额度显示服务器返回的剩余比例（0–100%），平台加成倍数单独标注为「周额度上限」，不再把百分比放大成超过 100%。
@@ -577,10 +586,13 @@ Qwen / 百炼余额与 Token Plan 获取方式：
 警告阈值可在 VS Code 设置中搜索 `QuotaDeck warning threshold`，或直接设置
 `quotaDeck.statusBar.warningThresholdPercent`。默认值为 `20`，支持 `11` 到 `99`；
 剩余额度严格低于该值时显示橙色警告，低于或等于 `5%` 时显示红色严重警告，其余保持绿色。
-颜色只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
+颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
 该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen Token Plan 的
-月度/每周窗口；DeepSeek 余额与 Qwen 账户余额是金额而非百分比，因此不适用。
-额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
+月度/每周窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
+DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
+（默认 `5`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
+（默认 `2`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值。
+Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
 
 额度窗口、重置倒计时与用量区间按 `quotaDeck.timeZone` 指定的时区计算，默认 `auto`，即跟随
 操作系统时区；无法识别的取值同样回退到系统时区。修改设置后立即生效，无需重启窗口。

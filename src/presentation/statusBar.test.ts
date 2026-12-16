@@ -126,7 +126,7 @@ describe('renderStatusBarText', () => {
     expect(text).toContain(t('statusBar.error.network'));
   });
 
-  it('shows the DeepSeek pricing period beside the balance', () => {
+  it('marks DeepSeek peak hours with a trailing flame and leaves off-peak unmarked', () => {
     const snapshots = {
       deepseek: makeSnapshot('deepseek', {
         'deepseek.balance': {
@@ -136,68 +136,28 @@ describe('renderStatusBarText', () => {
         },
       }),
     };
-    const text = renderStatusBarText(
-      snapshots,
-      ['deepseek'],
-      t,
-      'all',
-      'minimax-cn',
-      20,
-      undefined,
-      'offPeak',
-    );
+    const render = (pricing: 'peak' | 'offPeak' | 'unavailable') =>
+      renderStatusBarText(snapshots, ['deepseek'], zh, 'all', 'minimax-cn', 20, undefined, pricing);
 
-    expect(text).toBe('$(pulse) DS $(dashboard) ¥112.80 · Off-peak');
+    expect(render('offPeak')).toBe('$(pulse) DS $(dashboard) ¥112.80');
+    expect(render('peak')).toBe('$(pulse) DS $(dashboard) ¥112.80 $(flame)');
+    expect(render('unavailable')).toBe(
+      `$(pulse) DS $(dashboard) ¥112.80 · ${zh('hours.unavailable')}`,
+    );
   });
 
-  it('uses compact two-character DeepSeek periods in Chinese', () => {
-    const snapshots = {
-      deepseek: makeSnapshot('deepseek', {
-        'deepseek.balance': {
-          kind: 'ok',
-          fetchedAt: 'x',
-          data: { entries: [{ currency: 'CNY', total: 8.05 }] },
-        },
-      }),
-    };
-    const offPeak = renderStatusBarText(
-      snapshots,
-      ['deepseek'],
-      zh,
-      'all',
-      'minimax-cn',
-      20,
-      undefined,
-      'offPeak',
-    );
-    const peak = renderStatusBarText(
-      snapshots,
-      ['deepseek'],
-      zh,
-      'all',
-      'minimax-cn',
-      20,
-      undefined,
-      'peak',
-    );
-
-    expect(offPeak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 闲时');
-    expect(peak).toBe('$(pulse) DS $(dashboard) ¥8.05 · 峰时');
-  });
-
-  it('paints the DeepSeek segment by pricing period', () => {
-    const snapshots = {
-      deepseek: makeSnapshot('deepseek', {
-        'deepseek.balance': {
-          kind: 'ok',
-          fetchedAt: 'x',
-          data: { entries: [{ currency: 'CNY', total: 8.05 }] },
-        },
-      }),
-    };
-    const toneAt = (pricing: 'peak' | 'offPeak' | 'unavailable') =>
+  it('colours the DeepSeek segment by the remaining balance, not the pricing period', () => {
+    const toneFor = (total: number, pricing: 'peak' | 'offPeak' = 'peak') =>
       renderStatusBarSegments(
-        snapshots,
+        {
+          deepseek: makeSnapshot('deepseek', {
+            'deepseek.balance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { entries: [{ currency: 'CNY', total }] },
+            },
+          }),
+        },
         ['deepseek'],
         t,
         'all',
@@ -207,10 +167,46 @@ describe('renderStatusBarText', () => {
         pricing,
       )[0]!.tone;
 
-    // Peak hours cost more, so the segment must not read as healthy green.
-    expect(toneAt('peak')).toBe('warning');
-    expect(toneAt('offPeak')).toBe('positive');
-    expect(toneAt('unavailable')).toBe('positive');
+    // Peak no longer repaints a healthy balance: the flame marks the period
+    // and the font colour answers how much money is left. At or below 5 is
+    // orange, at or below 2 is red.
+    expect(toneFor(8.05, 'peak')).toBe('positive');
+    expect(toneFor(5.01, 'peak')).toBe('positive');
+    expect(toneFor(5, 'peak')).toBe('warning');
+    expect(toneFor(2.01, 'offPeak')).toBe('warning');
+    expect(toneFor(2, 'offPeak')).toBe('critical');
+    expect(toneFor(0, 'offPeak')).toBe('critical');
+  });
+
+  it('accepts custom DeepSeek balance thresholds', () => {
+    const segmentAt = (total: number, warning: number, critical: number) =>
+      renderStatusBarSegments(
+        {
+          deepseek: makeSnapshot('deepseek', {
+            'deepseek.balance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { entries: [{ currency: 'CNY', total }] },
+            },
+          }),
+        },
+        ['deepseek'],
+        t,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        'offPeak',
+        undefined,
+        undefined,
+        warning,
+        critical,
+      )[0]!;
+
+    expect(segmentAt(8, 10, 3).tone).toBe('warning');
+    expect(segmentAt(8, 10, 3).text).toContain('¥8.00');
+    expect(segmentAt(3, 10, 3).tone).toBe('critical');
+    expect(segmentAt(11, 10, 3).tone).toBe('positive');
   });
 
   it('never paints an unconfigured or failed provider green', () => {
@@ -894,7 +890,7 @@ describe('StatusBarPresenter', () => {
     presenter.dispose();
   });
 
-  it('uses an error background at the critical threshold', () => {
+  it('colors a critical segment red in the text without a background', () => {
     const presenter = new StatusBarPresenter(t);
     presenter.update(
       {
@@ -912,9 +908,8 @@ describe('StatusBarPresenter', () => {
       20,
       { 'minimax-cn': true },
     );
-    expect((state.statusBarItems[0]!.backgroundColor as { id: string }).id)
-      .toBe('statusBarItem.errorBackground');
-    expect(state.statusBarItems[0]!.color).toBe('#ffffff');
+    expect(state.statusBarItems[0]!.backgroundColor).toBeUndefined();
+    expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.red');
     presenter.dispose();
   });
 
@@ -1028,9 +1023,8 @@ describe('StatusBarPresenter', () => {
     const deepseek = state.statusBarItems[1]!;
     const qwen = state.statusBarItems[2]!;
     expect(minimax.text).toContain('MM');
-    expect((minimax.backgroundColor as { id: string }).id)
-      .toBe('statusBarItem.errorBackground');
-    expect(minimax.color).toBe('#ffffff');
+    expect(minimax.backgroundColor).toBeUndefined();
+    expect((minimax.color as { id: string }).id).toBe('charts.red');
     expect(deepseek.text).toContain('DS');
     expect(deepseek.backgroundColor).toBeUndefined();
     expect((deepseek.color as { id: string }).id).toBe('charts.green');
@@ -1074,28 +1068,43 @@ describe('StatusBarPresenter', () => {
     presenter.dispose();
   });
 
-  it('paints the DeepSeek segment orange during peak hours', () => {
+  it('colors the DeepSeek segment by the balance thresholds even at peak', () => {
     const presenter = new StatusBarPresenter(t);
-    presenter.update(
-      {
-        deepseek: makeSnapshot('deepseek', {
-          'deepseek.balance': {
-            kind: 'ok',
-            fetchedAt: 'x',
-            data: { entries: [{ currency: 'CNY', total: 49.26 }] },
-          },
-        }),
-      },
-      ['deepseek'],
-      'all',
-      'minimax-cn',
-      20,
-      { deepseek: true },
-      'peak',
-    );
+    const itemAt = (total: number, pricing: 'peak' | 'offPeak' = 'peak') => {
+      presenter.update(
+        {
+          deepseek: makeSnapshot('deepseek', {
+            'deepseek.balance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { entries: [{ currency: 'CNY', total }] },
+            },
+          }),
+        },
+        ['deepseek'],
+        'all',
+        'minimax-cn',
+        20,
+        { deepseek: true },
+        pricing,
+      );
+      return state.statusBarItems[0]!;
+    };
 
-    expect(state.statusBarItems[0]!.text).toContain('DS');
-    expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.orange');
+    const healthy = itemAt(49.26, 'peak');
+    expect(healthy.text).toContain('DS');
+    expect(healthy.text).toContain('$(flame)');
+    expect(healthy.backgroundColor).toBeUndefined();
+    expect((healthy.color as { id: string }).id).toBe('charts.green');
+
+    const warning = itemAt(4.5, 'offPeak');
+    expect(warning.text).not.toContain('$(flame)');
+    expect(warning.backgroundColor).toBeUndefined();
+    expect((warning.color as { id: string }).id).toBe('charts.orange');
+
+    const critical = itemAt(1.5, 'peak');
+    expect(critical.backgroundColor).toBeUndefined();
+    expect((critical.color as { id: string }).id).toBe('charts.red');
     presenter.dispose();
   });
 
@@ -1303,28 +1312,32 @@ describe('glm pricing period', () => {
       glmPeriod,
     );
 
-  it('takes the warning tone at peak even with healthy windows', () => {
+  it('keeps the healthy tone at peak and appends a flame instead of recolouring', () => {
     const segments = segmentsFor(100, 100, 'peak');
-    expect(segments[0]?.tone).toBe('warning');
-    expect(segments[0]?.text).toContain(` · ${t('hours.peak')}`);
+    expect(segments[0]?.tone).toBe('positive');
+    expect(segments[0]?.text).toBe('GLM $(check) 100% · Week 100% $(flame)');
+    expect(segments[0]?.text).not.toContain(t('hours.peak'));
   });
 
-  it('keeps the severity tone and no period label off-peak', () => {
+  it('adds no marker or period label off-peak', () => {
     const segments = segmentsFor(100, 100, 'offPeak');
     expect(segments[0]?.tone).toBe('positive');
+    expect(segments[0]?.text).toBe('GLM $(check) 100% · Week 100%');
+    expect(segments[0]?.text).not.toContain('$(flame)');
     expect(segments[0]?.text).not.toContain(t('hours.peak'));
     expect(segments[0]?.text).not.toContain(t('hours.offPeak'));
   });
 
-  it('keeps a critical window critical at peak', () => {
+  it('keeps a critical window critical at peak and still marks the period', () => {
     const segments = segmentsFor(3, 100, 'peak');
     expect(segments[0]?.tone).toBe('critical');
-    expect(segments[0]?.text).toContain(` · ${t('hours.peak')}`);
+    expect(segments[0]?.text).toBe('GLM $(error) 3% · Week 100% $(flame)');
   });
 
-  it('keeps a warning window warning at peak', () => {
+  it('keeps a warning window warning at peak and still marks the period', () => {
     const segments = segmentsFor(15, 100, 'peak');
     expect(segments[0]?.tone).toBe('warning');
+    expect(segments[0]?.text).toBe('GLM $(warning) 15% · Week 100% $(flame)');
   });
 });
 

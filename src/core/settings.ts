@@ -13,11 +13,17 @@ export interface Settings {
   readonly primaryProvider: ProviderId;
   readonly providerOrder: ProviderId[];
   readonly warningThresholdPercent: number;
+  readonly deepseekWarningAmount: number;
+  readonly deepseekCriticalAmount: number;
   readonly timeZone: string;
 }
 
 const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
 const DEFAULT_WARNING_THRESHOLD_PERCENT = 20;
+/** DeepSeek balance (displayed amount, yuan for a CNY balance) that turns the segment orange. */
+export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 5;
+/** DeepSeek balance at or below which the segment turns red. */
+export const DEFAULT_DEEPSEEK_CRITICAL_AMOUNT = 2;
 const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
 const MIN_REFRESH_INTERVAL_SECONDS = 15;
 const MAX_REFRESH_INTERVAL_SECONDS = 3600;
@@ -55,6 +61,26 @@ export function readSettings(): Settings {
     config.get<unknown>('statusBar.warningThresholdPercent'),
     DEFAULT_WARNING_THRESHOLD_PERCENT,
   );
+  // DeepSeek's balance is an amount, not a percentage, so it gets its own
+  // pair of thresholds. Both are clamped at zero; a critical threshold above
+  // the warning one is pulled down to it so the orange band never inverts.
+  const deepseekWarningAmount = Math.max(
+    0,
+    numberSetting(
+      config.get<unknown>('statusBar.deepseekWarningAmount'),
+      DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+    ),
+  );
+  const deepseekCriticalAmount = Math.min(
+    Math.max(
+      0,
+      numberSetting(
+        config.get<unknown>('statusBar.deepseekCriticalAmount'),
+        DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+      ),
+    ),
+    deepseekWarningAmount,
+  );
   const timeZone = resolveTimeZone(config.get<unknown>('timeZone', DEFAULT_TIME_ZONE));
 
   const validOrder = Array.isArray(order)
@@ -78,6 +104,8 @@ export function readSettings(): Settings {
     primaryProvider: isProviderId(primary) ? primary : 'minimax-cn',
     providerOrder,
     warningThresholdPercent: clamp(warningThreshold, 11, 99, DEFAULT_WARNING_THRESHOLD_PERCENT),
+    deepseekWarningAmount,
+    deepseekCriticalAmount,
     timeZone,
   };
 }

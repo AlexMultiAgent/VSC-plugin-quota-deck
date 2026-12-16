@@ -205,27 +205,39 @@ as well. Per-provider tooltips also keep hover identities distinct — VS Code k
 tooltip's `value`, so identical tooltips would make only one segment hoverable while that hover is
 open.
 
-The **DeepSeek segment's colour follows the pricing period**: peak hours cost more per token, so
-the segment takes the `warning` tone (orange) during them and the `positive` tone (green) off-peak.
-A green segment during the 09:00–12:00 and 14:00–18:00 Beijing peak windows would claim everything
-is fine at the most expensive moment of the day. One item carries one colour, so the balance turns
-orange together with the 峰时 label — that is the price of not splitting the period into a second
-status bar item. The hover tooltip paints the same period orange (`pricingPeriod` in
-`src/presentation/tooltip.ts`) and the dashboard badge takes its colour from the model field
-`hoursState`; a peak must never read as green on one surface and orange on another.
+**Status bar font colour answers "how much is left", never the billing period.** All segments use
+one three-colour font palette — `charts.green` (positive), `charts.orange` (warning), `charts.red`
+(critical) — and never set `backgroundColor`: a critical window must not flash a solid red block,
+so severity changes the text colour only (`StatusBarPresenter.apply` in `statusBar.ts`). Peak
+hours are carried by a trailing `$(flame)` codicon at the end of the segment, and off-peak adds
+nothing: off-peak is the default state of the day, and a codicon inherits the item's foreground
+colour, so the glyph carries the period while the colour keeps carrying quota health.
 
-**The GLM segment follows its own billing period.** GLM Coding Plan peak is Monday–Friday
+**The DeepSeek segment's colour follows the remaining balance.** DeepSeek has no quota
+percentage, so it gets its own amount thresholds: `quotaDeck.statusBar.deepseekWarningAmount`
+(default 5) turns the text orange at or below that amount and
+`quotaDeck.statusBar.deepseekCriticalAmount` (default 2) turns it red; above both it stays green.
+The amount is the primary-currency balance the segment prints (yuan for CNY); `readSettings()`
+clamps both at zero and pulls a critical value above the warning one down to it. Peak hours
+(09:00–12:00 and 14:00–18:00 Beijing on working days, from the pricing calendar) mark the segment
+with `$(flame)` instead of recolouring it; an `unavailable` period (calendar out of coverage)
+still prints its text label so a missing flame cannot read as off-peak. The hover tooltip keeps
+painting the period orange (`pricingPeriod` in `src/presentation/tooltip.ts`) and the dashboard
+badge takes its colour from `hoursState`; the amount thresholds apply to the status bar segment
+only.
+
+**GLM's billing period is marked the same way.** GLM Coding Plan peak is Monday–Friday
 14:00–18:00 Beijing time; off-peak settles at half the base credit deduction and weekends are
 entirely off-peak (`docs/contracts/glm.md`; `src/providers/glm/period.ts`, a pure clock
-computation — no calendar, no expiry, no release gate, unlike DeepSeek's pricing). The same
-surfaces light up the same way: the segment takes `warning` at peak **only when the severity tone
-would be positive** (a critical window stays critical) and gains a trailing `峰时` marker — peak-only,
-because off-peak is the default state of the day and the segment already carries two windows and
-their countdowns — while the tooltip paints the period row on the GLM card, the dashboard sets
-`hoursLabel`/`hoursState` from `glmPeriod`, and the Activity Bar tree lists a `provider:glm:pricing`
-row. The dashboard model carries GLM's period separately from DeepSeek's (`glmPeriod` in
-`DashboardOptions`): the two vendors' windows differ (DeepSeek adds holidays; GLM does not), so
-each surface takes both values and uses the one for the provider it renders.
+computation — no calendar, no expiry, no release gate, unlike DeepSeek's pricing). The segment
+keeps the quota severity tone at peak and only appends `$(flame)` (peak-only; off-peak adds
+nothing), so a healthy window at peak is still green with a flame rather than an orange warning
+that would be indistinguishable from a low-quota warning. The tooltip paints the period row on
+the GLM card, the dashboard sets `hoursLabel`/`hoursState` from `glmPeriod`, and the Activity Bar
+tree lists a `provider:glm:pricing` row. The dashboard model carries GLM's period separately from
+DeepSeek's (`glmPeriod` in `DashboardOptions`): the two vendors' windows differ (DeepSeek adds
+holidays; GLM does not), so each surface takes both values and uses the one for the provider it
+renders.
 
 The status bar carries a **short marker**, never a sentence: a failed capability shows one of the
 `statusBar.error.*` labels (认证失败 / 登录过期 / 限流 / 超时 / 网络错误 / 响应异常 / 错误 / 无权限 /
@@ -295,7 +307,8 @@ follows the user's `quotaDeck.statusBar.warningThresholdPercent` (the setting si
 hard-coded at 5 %. There is deliberately no fourth stage: the old 50 % yellow `caution` band was
 neither configurable nor described by the setting, so a window at 45 % read as a warning nobody
 could tune away. The threshold applies to every percentage the extension shows, including the
-Qwen Token Plan windows.
+Qwen Token Plan windows; the status bar's DeepSeek balance has its own amount thresholds and
+guards (see above) instead of a percentage.
 
 The hover tooltip draws its quota track as text, not CSS: VS Code strips much of the styling in a
 hover, and a bar that disappears is worse than a plain one. Every track is 16 cells wide — the

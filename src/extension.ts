@@ -304,6 +304,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       settings.warningThresholdPercent,
       configuredProviders(),
       pricing,
+      undefined,
+      undefined,
+      settings.deepseekWarningAmount,
+      settings.deepseekCriticalAmount,
     );
     dashboard.update(currentModel(snapshots, pricing));
     refreshTooltip(pricing);
@@ -404,6 +408,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           settings.warningThresholdPercent,
           configuredProviders(),
           pricing,
+          undefined,
+          undefined,
+          settings.deepseekWarningAmount,
+          settings.deepseekCriticalAmount,
         );
         refreshTooltip(pricing);
       },
@@ -525,6 +533,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     current.warningThresholdPercent,
     configuredProviders(),
     pricing,
+    undefined,
+    undefined,
+    current.deepseekWarningAmount,
+    current.deepseekCriticalAmount,
   );
   dashboard.update(currentModel(cached, pricing));
   refreshTooltip(pricing);
