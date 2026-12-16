@@ -59,10 +59,11 @@ export async function configureMiniMax(
     placeHolder: t('credentials.minimax.optionalPlaceholder'),
     prompt: t('credentials.minimax.optionalPlaceholder'),
     ...(existingTokenPlan !== undefined ? { existing: existingTokenPlan } : {}),
-    validateInput: (value) => foreignCredentialMessage(value, 'minimax', t),
+    validateInput: (value) => foreignCredentialMessage(value.trim(), 'minimax', t),
   });
-  if (tokenPlan !== undefined && tokenPlan.length > 0) {
-    await store.write(providerId, 'token-plan-key', tokenPlan);
+  const trimmedTokenPlan = tokenPlan?.trim();
+  if (trimmedTokenPlan !== undefined && trimmedTokenPlan.length > 0) {
+    await store.write(providerId, 'token-plan-key', trimmedTokenPlan);
   }
   await store.delete(providerId, 'web-cookie');
 }
@@ -75,12 +76,14 @@ export async function configureDeepSeek(store: SecretStore, t: Translator): Prom
     prompt: t('credentials.deepseek.apiKeyPrompt'),
     ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
     validateInput: (value) => {
-      if (value.trim().length === 0) return t('credentials.deepseek.apiKeyRequired');
-      return foreignCredentialMessage(value, 'deepseek', t);
+      const trimmed = value.trim();
+      if (trimmed.length === 0) return t('credentials.deepseek.apiKeyRequired');
+      return foreignCredentialMessage(trimmed, 'deepseek', t);
     },
   });
-  if (apiKey !== undefined && apiKey.length > 0) {
-    await store.write('deepseek', 'api-key', apiKey);
+  const trimmedApiKey = apiKey?.trim();
+  if (trimmedApiKey !== undefined && trimmedApiKey.length > 0) {
+    await store.write('deepseek', 'api-key', trimmedApiKey);
   }
   await store.delete('deepseek', 'session-token');
   await store.delete('deepseek', 'web-cookie');

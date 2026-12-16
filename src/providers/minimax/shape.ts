@@ -252,9 +252,49 @@ export interface MiniMaxPlanDraft {
  * refresh replaces it. Applying the rule at read time keeps an older cache
  * honest without a cache rule that would drop the whole plan capability.
  */
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
 export function withAvailability(plan: MiniMaxPlanDraft): MiniMaxPlan {
-  const windows = plan.windows ?? [];
-  const models = plan.models ?? [];
+  // A cached plan can carry any shape, so a missing or non-array list reads
+  // as empty and each entry is normalised before a surface dereferences it.
+  const windows: Omit<MiniMaxWindow, 'blocked'>[] = [];
+  for (const candidate of Array.isArray(plan.windows) ? plan.windows : []) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const window = candidate as Record<string, unknown>;
+    if (window.window !== 'fiveHour' && window.window !== 'weekly') continue;
+    const remainingPercentSource =
+      window.remainingPercentSource === 'computed' || window.remainingPercentSource === 'field'
+        ? window.remainingPercentSource
+        : null;
+    windows.push({
+      window: window.window,
+      remainingPercent: finiteOrNull(window.remainingPercent),
+      remainingPercentSource,
+      resetAt: finiteOrNull(window.resetAt),
+      unlimited: window.unlimited === true,
+    });
+  }
+  const models: Omit<MiniMaxModel, 'blocked'>[] = [];
+  for (const candidate of Array.isArray(plan.models) ? plan.models : []) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const model = candidate as Record<string, unknown>;
+    if (typeof model.model !== 'string' || model.model.length === 0) continue;
+    models.push({
+      model: model.model,
+      total: finiteOrNull(model.total),
+      remaining: finiteOrNull(model.remaining),
+      used: finiteOrNull(model.used),
+      remainingPercent: finiteOrNull(model.remainingPercent),
+      resetAt: finiteOrNull(model.resetAt),
+      weeklyTotal: finiteOrNull(model.weeklyTotal),
+      weeklyRemaining: finiteOrNull(model.weeklyRemaining),
+      weeklyUsed: finiteOrNull(model.weeklyUsed),
+      weeklyRemainingPercent: finiteOrNull(model.weeklyRemainingPercent),
+      weeklyResetAt: finiteOrNull(model.weeklyResetAt),
+    });
+  }
   const weekly = windows.find((window) => window.window === 'weekly');
   const weeklyExhausted =
     weekly !== undefined &&
@@ -398,10 +438,13 @@ export function readMiniMaxTokenUsage(
     ) {
       continue;
     }
-    hasUsageRecords = true;
     const timestamp = recordTime(record.created_at);
     if (timestamp === null) continue;
+    // A record outside the selected range (or one whose timestamp cannot be
+    // read) is not usage in this range. Marking the range populated before
+    // this check made a single old record render an empty 0-token tile.
     if (timestamp < range.start || timestamp > range.end) continue;
+    hasUsageRecords = true;
     const consumedTokens = numberOrNull(record.consume_token);
     if (consumedTokens === null) tokensUnknown = true;
     else tokens += consumedTokens;

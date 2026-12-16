@@ -31,7 +31,55 @@ export function escapeHtml(value: string): string {
 }
 
 export function formatMoney(amount: number, currency: string): string {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
+  if (typeof currency !== 'string' || currency.length === 0) return '—';
   return currency === 'CNY' ? `¥${amount.toFixed(2)}` : `${currency} ${amount.toFixed(2)}`;
+}
+
+/** Whether a value is an instant the Date machinery can actually format. */
+export function isFiniteTimestamp(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    Math.abs(value) <= 8_640_000_000_000_000
+  );
+}
+
+export interface DeepSeekBalanceEntryView {
+  readonly currency: string;
+  readonly total: number;
+  readonly granted: number | null;
+  readonly toppedUp: number | null;
+}
+
+/**
+ * The usable DeepSeek balance rows. A cached payload may be partial, so the
+ * entries array and each row are checked before a surface reads `currency`
+ * or `total`; a row without a usable currency and amount is dropped instead
+ * of painting `undefined` or throwing.
+ */
+export function deepSeekBalanceEntries(balance: unknown): DeepSeekBalanceEntryView[] {
+  if (typeof balance !== 'object' || balance === null || Array.isArray(balance)) return [];
+  const raw = (balance as { entries?: unknown }).entries;
+  if (!Array.isArray(raw)) return [];
+  const entries: DeepSeekBalanceEntryView[] = [];
+  for (const candidate of raw) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const entry = candidate as Record<string, unknown>;
+    if (typeof entry.currency !== 'string' || entry.currency.length === 0) continue;
+    if (typeof entry.total !== 'number' || !Number.isFinite(entry.total)) continue;
+    entries.push({
+      currency: entry.currency,
+      total: entry.total,
+      granted: typeof entry.granted === 'number' && Number.isFinite(entry.granted)
+        ? entry.granted
+        : null,
+      toppedUp: typeof entry.toppedUp === 'number' && Number.isFinite(entry.toppedUp)
+        ? entry.toppedUp
+        : null,
+    });
+  }
+  return entries;
 }
 
 /** Pick the currency to display. Never sums across currencies. */
@@ -339,9 +387,23 @@ export function qwenTokenPlanWindows(
   snapshot: ProviderSnapshot | undefined,
 ): QwenTokenPlanWindowView[] {
   const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
-  return (plan?.windows ?? []).map((window) => ({
-    cycle: window.cycle,
-    remainingPercent: clampPercent((1 - window.usedRatio) * 100),
-    resetAt: window.resetAt,
-  }));
+  const raw = plan?.windows;
+  if (!Array.isArray(raw)) return [];
+  const windows: QwenTokenPlanWindowView[] = [];
+  for (const candidate of raw) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const window = candidate as Partial<{
+      readonly cycle: unknown;
+      readonly usedRatio: unknown;
+      readonly resetAt: unknown;
+    }>;
+    if (window.cycle !== 'monthly' && window.cycle !== 'weekly') continue;
+    if (typeof window.usedRatio !== 'number' || !Number.isFinite(window.usedRatio)) continue;
+    windows.push({
+      cycle: window.cycle,
+      remainingPercent: clampPercent((1 - window.usedRatio) * 100),
+      resetAt: isFiniteTimestamp(window.resetAt) ? window.resetAt : null,
+    });
+  }
+  return windows;
 }

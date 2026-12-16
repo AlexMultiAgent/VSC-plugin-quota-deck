@@ -1208,3 +1208,83 @@ describe('glm pricing period', () => {
     expect(model.providers[0]?.hoursState).toBe('offPeak');
   });
 });
+
+describe('buildDashboardModel resilience', () => {
+  it('renders a partial cached Qwen balance without crashing', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['qwen'],
+        snapshots: {
+          qwen: makeSnapshot('qwen', {
+            'qwen.accountBalance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { availableAmount: 1, currency: 'CNY' },
+            },
+            'qwen.tokenPlan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { windows: [null, { cycle: 'weekly' }] },
+            },
+            'qwen.tokenPlanSubscription': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { status: 'active' },
+            },
+          }),
+        },
+      }),
+    );
+
+    expect(model.providers[0]?.accountValue?.value).toBe('¥1.00');
+    const details = model.providers[0]?.details ?? [];
+    expect(
+      details.some((detail) => detail.value.includes('undefined') || detail.value.includes('NaN')),
+    ).toBe(false);
+    expect(model.providers[0]?.meters).toEqual([]);
+  });
+
+  it('renders malformed DeepSeek entries and MiniMax fields without crashing', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['deepseek', 'minimax-cn'],
+        snapshots: {
+          deepseek: makeSnapshot('deepseek', {
+            'deepseek.balance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { available: true },
+            },
+          }),
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { windows: [null], models: [] },
+            },
+            'minimax.accountBalance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { availableAmount: 2, currency: 'CNY' },
+            },
+            'minimax.subscription': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { planName: 123 },
+            },
+          }),
+        },
+      }),
+    );
+
+    expect(model.providers.map((provider) => provider.id)).toEqual(['deepseek', 'minimax-cn']);
+    const minimax = model.providers[1]!;
+    expect(
+      minimax.details.find((detail) => detail.label === 'Available balance')?.value,
+    ).toBe('¥2.00');
+    expect(minimax.details.some((detail) => detail.label === 'Plan')).toBe(false);
+    expect(
+      model.providers[0]!.details.some((detail) => detail.value.includes('undefined')),
+    ).toBe(false);
+  });
+});

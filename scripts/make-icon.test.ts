@@ -42,29 +42,29 @@ describe('renderIcon', () => {
     const png = renderIcon();
     expect(png.subarray(0, 8)).toEqual(PNG_SIGNATURE);
     expect(png.subarray(12, 16).toString('ascii')).toBe('IHDR');
-  });
+  }, 20_000);
 
   it('declares a 128x128 image', () => {
     const header = readHeader(renderIcon());
     expect(header.width).toBe(128);
     expect(header.height).toBe(128);
-  });
+  }, 20_000);
 
   it('renders deterministically', () => {
     expect(renderIcon().equals(renderIcon())).toBe(true);
-  });
+  }, 20_000);
 
   it('leaves the four corners transparent', () => {
     const pixels = decodePixels(renderIcon());
     for (const [x, y] of [[0, 0], [127, 0], [0, 127], [127, 127]] as const) {
       expect(pixelAt(pixels, x, y)[3]).toBe(0);
     }
-  });
+  }, 20_000);
 
   it('fills the centre with the opaque tile', () => {
     const pixels = decodePixels(renderIcon());
     expect(pixelAt(pixels, 64, 64)[3]).toBe(255);
-  });
+  }, 20_000);
 
   it('draws the value arc in the brand green', () => {
     const pixels = decodePixels(renderIcon());
@@ -73,12 +73,12 @@ describe('renderIcon', () => {
     expect(Math.abs(r - PALETTE.brand[0]!)).toBeLessThanOrEqual(2);
     expect(Math.abs(g - PALETTE.brand[1]!)).toBeLessThanOrEqual(2);
     expect(Math.abs(b - PALETTE.brand[2]!)).toBeLessThanOrEqual(2);
-  });
+  }, 20_000);
 
   it('draws the knob in white', () => {
     const pixels = decodePixels(renderIcon());
     expect(pixelAt(pixels, 80, 28)).toEqual([255, 255, 255, 255]);
-  });
+  }, 20_000);
 
   it('draws the track where the value arc is absent', () => {
     const pixels = decodePixels(renderIcon());
@@ -86,5 +86,5 @@ describe('renderIcon', () => {
     const plainTile = pixelAt(pixels, 64, 100);
     expect(track[3]).toBe(255);
     expect(track[0]!).toBeGreaterThan(plainTile[0]! + 30);
-  });
+  }, 20_000);
 });

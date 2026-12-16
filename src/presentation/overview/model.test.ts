@@ -770,3 +770,84 @@ describe('glm pricing period row', () => {
     expect(row?.label).toBe(t('hours.peakPeriod'));
   });
 });
+
+describe('buildOverviewItems resilience', () => {
+  it('renders a partial cached Qwen balance without crashing', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        qwen: makeSnapshot('qwen', {
+          'qwen.accountBalance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { availableAmount: 1, currency: 'CNY' },
+          },
+          'qwen.tokenPlan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { windows: [null, { cycle: 'monthly' }] },
+          },
+          'qwen.tokenPlanSubscription': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { status: 'active' },
+          },
+        }),
+      },
+      configured: { qwen: true },
+      order: ['qwen'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    expect(items[0]?.label).toBe('Qwen');
+    expect(items[0]?.description).toContain('¥1.00');
+    expect(items[0]?.children.map((child) => child.id)).toEqual(['provider:qwen:balanceGroup']);
+  });
+
+  it('renders malformed DeepSeek entries and MiniMax balances without crashing', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { windows: [null], models: [] },
+          },
+          'minimax.accountBalance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { availableAmount: 2, currency: 'CNY' },
+          },
+          'minimax.subscription': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { planName: 123 },
+          },
+        }),
+        deepseek: makeSnapshot('deepseek', {
+          'deepseek.balance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { available: true },
+          },
+        }),
+      },
+      configured: { 'minimax-cn': true, deepseek: true },
+      order: ['minimax-cn', 'deepseek'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    expect(items.map((item) => item.id)).toEqual(['provider:minimax-cn', 'provider:deepseek']);
+    expect(
+      items[0]?.children.find((child) => child.id.endsWith('balanceGroup'))?.description,
+    ).toBe('¥2.00');
+    expect(
+      items[1]?.children.some((child) => child.id.startsWith('provider:deepseek:balance:')),
+    ).toBe(false);
+  });
+});

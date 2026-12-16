@@ -147,7 +147,7 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
       accountValue: null,
       meters: [],
       details: [],
-      message: `Missing ${credentialEnvNames(provider.id).join(' or ')}`,
+      message: `${t('mcp.missingCredential')} ${credentialEnvNames(provider.id).join(' or ')}`,
     });
   }
 
@@ -170,10 +170,11 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
 
 /** A compact human-readable rendering of the same report the tool returns as JSON. */
 export function renderMarkdown(report: QuotaReport): string {
+  const t = translatorFor(report.language);
   const lines: string[] = [
     `# QuotaDeck — ${report.rangeLabel} (${report.timeZone})`,
     '',
-    `Generated ${report.generatedAt}.`,
+    `${t('mcp.generated')} ${report.generatedAt}.`,
     '',
   ];
   for (const provider of report.providers) {
@@ -184,7 +185,7 @@ export function renderMarkdown(report: QuotaReport): string {
     for (const meter of provider.meters) {
       const value =
         meter.unlimited === true
-          ? 'unlimited'
+          ? t('mcp.unlimited')
           : meter.valueLabel ?? (meter.percent === null ? '—' : `${Math.round(meter.percent)}%`);
       const reset = meter.resetLabel === null ? '' : ` (${meter.resetLabel})`;
       lines.push(`- ${meter.label}: ${value}${reset}`);
@@ -194,7 +195,7 @@ export function renderMarkdown(report: QuotaReport): string {
   }
   if (report.missingCredentials.length > 0) {
     lines.push(
-      'Missing credentials: ' +
+      `${t('mcp.missingCredentials')}: ` +
         report.missingCredentials
           .map((missing) => `${missing.provider} (${missing.env.join(' or ')})`)
           .join(', '),

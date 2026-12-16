@@ -68,6 +68,22 @@ describe('rangeFor', () => {
     const range = rangeFor('thisMonth', now, 'America/New_York');
     expect(range.start).toBe(Date.parse('2026-03-01T05:00:00Z'));
   });
+
+  it('keeps calendar-day boundaries across a spring-forward transition', () => {
+    const now = Date.parse('2026-03-09T12:00:00Z');
+    const zone = 'America/New_York';
+    expect(toDayStart(now, zone)).toBe(Date.parse('2026-03-09T04:00:00Z'));
+    expect(rangeFor('yesterday', now, zone).start).toBe(Date.parse('2026-03-08T05:00:00Z'));
+    expect(rangeFor('last7', now, zone).start).toBe(Date.parse('2026-03-03T05:00:00Z'));
+    expect(rangeFor('last30', now, zone).start).toBe(Date.parse('2026-02-08T05:00:00Z'));
+  });
+
+  it('keeps calendar-day boundaries across a fall-back transition', () => {
+    const now = Date.parse('2026-11-02T12:00:00Z');
+    const zone = 'America/New_York';
+    expect(rangeFor('yesterday', now, zone).start).toBe(Date.parse('2026-11-01T04:00:00Z'));
+    expect(rangeFor('last7', now, zone).start).toBe(Date.parse('2026-10-27T04:00:00Z'));
+  });
 });
 
 describe('validTimeZone', () => {

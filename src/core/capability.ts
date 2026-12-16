@@ -4,7 +4,8 @@ export function capabilityState(
   snapshot: ProviderSnapshot | undefined,
   capabilityId: string,
 ): CapabilityState | undefined {
-  return snapshot?.capabilities[capabilityId];
+  const state = snapshot?.capabilities[capabilityId];
+  return typeof state === 'object' && state !== null ? state : undefined;
 }
 
 /**

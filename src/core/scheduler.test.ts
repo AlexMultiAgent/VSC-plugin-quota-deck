@@ -190,4 +190,22 @@ describe('Scheduler', () => {
     expect(refresh).toHaveBeenCalledTimes(2);
     scheduler.stop();
   });
+
+  it('keeps the error reporter when reconfigured without it', async () => {
+    const errors: unknown[] = [];
+    const refresh = vi.fn().mockRejectedValue(new Error('boom'));
+    const scheduler = new Scheduler({
+      refreshIntervalSeconds: 300,
+      pauseWhenUnfocused: false,
+      onError: (error) => { errors.push(error); },
+    });
+    scheduler.start(refresh);
+    scheduler.reconfigure({ refreshIntervalSeconds: 60, pauseWhenUnfocused: false });
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(errors).toHaveLength(1);
+    expect((errors[0] as Error).message).toBe('boom');
+    scheduler.stop();
+  });
 });

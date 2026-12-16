@@ -464,6 +464,34 @@ describe('readMiniMaxTokenUsage', () => {
     expect(usage).toMatchObject({ tokens: 10, cash: 1.5 });
   });
 
+  it('does not mark a range as populated when every record is outside it', () => {
+    const usage = readMiniMaxTokenUsage(
+      {
+        charge_records: [
+          {
+            consume_token: 10,
+            consume_cash: '1.00',
+            created_at: Date.parse('2026-02-20T17:00:00Z') / 1000,
+          },
+        ],
+      },
+      'last7',
+      now,
+    );
+
+    expect(usage).toMatchObject({ tokens: 0, cash: 0, hasUsageRecords: false });
+  });
+
+  it('does not mark a range as populated for a record with an unreadable timestamp', () => {
+    const usage = readMiniMaxTokenUsage(
+      { charge_records: [{ consume_token: 10, created_at: 'not a date' }] },
+      'last7',
+      now,
+    );
+
+    expect(usage.hasUsageRecords).toBe(false);
+  });
+
   it('reports only the records inside the current month for a month range', () => {
     const records = [
       { consume_token: 10, created_at: Date.parse('2026-03-14T10:00:00Z') / 1000 },

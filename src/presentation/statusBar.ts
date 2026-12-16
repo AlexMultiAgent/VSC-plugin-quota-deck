@@ -8,6 +8,7 @@ import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
+  deepSeekBalanceEntries,
   formatMoney,
   glmCreditWindows,
   isSignInExpired,
@@ -19,7 +20,7 @@ import {
 } from './display';
 import { pricingPeriodLabel } from './labels';
 import { quotaTone, type QuotaTone } from './quotaTone';
-import { quotaWindowParts, type QuotaWindowView } from './quotaWindow';
+import { quotaWindowParts } from './quotaWindow';
 
 export interface BalanceView {
   readonly currency: string;
@@ -85,13 +86,6 @@ function staleMarker(
     : ` ${t('statusBar.stale')}`;
 }
 
-function tightestWindow(
-  snapshot: ProviderSnapshot | undefined,
-  t: Translator,
-): QuotaWindowView | undefined {
-  return pickTightestWindow(miniMaxQuotaWindows(snapshot, t));
-}
-
 /** Both MiniMax windows, labelled so a 92% five-hour window cannot read as the weekly one. */
 function miniMaxWindowParts(
   snapshot: ProviderSnapshot | undefined,
@@ -102,7 +96,9 @@ function miniMaxWindowParts(
 }
 
 function deepSeekBalance(snapshot: ProviderSnapshot | undefined): BalanceView | undefined {
-  const entries = capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance')?.entries ?? [];
+  const entries = deepSeekBalanceEntries(
+    capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance'),
+  );
   if (entries.length === 0) return undefined;
   const currency = selectPrimaryCurrency(entries.map((entry) => entry.currency));
   if (currency === undefined) return undefined;
@@ -112,9 +108,15 @@ function deepSeekBalance(snapshot: ProviderSnapshot | undefined): BalanceView | 
 
 function qwenBalance(snapshot: ProviderSnapshot | undefined): BalanceView | undefined {
   const balance = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
-  return balance === undefined
-    ? undefined
-    : { currency: balance.currency, amount: balance.availableAmount };
+  if (
+    balance === undefined ||
+    typeof balance.availableAmount !== 'number' ||
+    !Number.isFinite(balance.availableAmount) ||
+    typeof balance.currency !== 'string'
+  ) {
+    return undefined;
+  }
+  return { currency: balance.currency, amount: balance.availableAmount };
 }
 
 function tightestQwenWindow(
@@ -168,10 +170,10 @@ function segmentTone(
 ): QuotaTone {
   if (id === 'deepseek') {
     const balance = snapshot?.capabilities['deepseek.balance'];
-    // No balance at all means the provider is unconfigured or its fetch
-    // failed. Either way the segment is not healthy, and a green one beside a
-    // grey "not configured" glyph would say two contradictory things.
-    if (balance === undefined || balance.kind === 'failed') return 'warning';
+    // A balance that is missing, failed or stale is not healthy: a green
+    // segment beside a grey marker or an out-of-date value would say two
+    // contradictory things.
+    if (balance?.kind !== 'ok') return 'warning';
     // Peak hours cost more per token, so a green segment there would claim
     // everything is fine at the most expensive moment of the day. The tooltip
     // paints the same period orange.
@@ -183,6 +185,9 @@ function segmentTone(
       window !== undefined && window.remainingPercent !== null
         ? quotaTone(window.remainingPercent, warningThresholdPercent)
         : 'warning';
+    // A stale plan is not healthy even when the cached share is high.
+    const stale = snapshot?.capabilities['glm.plan']?.kind === 'stale';
+    if (stale && tone === 'positive') return 'warning';
     // GLM's peak window (Mon–Fri 14:00–18:00 Beijing) draws the plan's
     // credits at the base coefficient — twice the off-peak rate — so the
     // same argument that turns DeepSeek orange at peak applies here: a green
@@ -190,17 +195,30 @@ function segmentTone(
     // the day. A window that is already warning or critical stays as it is.
     return glmPeriod === 'peak' && tone === 'positive' ? 'warning' : tone;
   }
-  const window =
-    id === 'qwen' ? tightestQwenWindow(snapshot) : tightestWindow(snapshot, t);
-  if (window !== undefined && window.remainingPercent !== null) {
-    return quotaTone(window.remainingPercent, warningThresholdPercent);
+  if (id === 'qwen') {
+    const window = tightestQwenWindow(snapshot);
+    const stale = [
+      snapshot?.capabilities['qwen.accountBalance'],
+      snapshot?.capabilities['qwen.tokenPlan'],
+    ].some((state) => state?.kind === 'stale');
+    let tone: QuotaTone = 'warning';
+    if (window !== undefined) {
+      tone = quotaTone(window.remainingPercent, warningThresholdPercent);
+    }
+    return stale && tone === 'positive' ? 'warning' : tone;
   }
-  // A failed quota with no percentage is not "healthy": colouring the segment
-  // green would contradict the error icon and text next to it. Neither is a
-  // provider that was never configured, or one whose value is out of date —
-  // a grey "not configured" glyph beside a green segment says two things at
-  // once, and the green one says "everything is fine".
-  return 'warning';
+  const windows = miniMaxQuotaWindows(snapshot, t);
+  const window = pickTightestWindow(windows);
+  const stale = snapshot?.capabilities['minimax.plan']?.kind === 'stale';
+  let tone: QuotaTone = 'warning';
+  if (window !== undefined && window.remainingPercent !== null) {
+    tone = quotaTone(window.remainingPercent, warningThresholdPercent);
+  } else if (windows.some((candidate) => candidate.unlimited)) {
+    // An unlimited window has no percentage to compare, but it is not a
+    // warning: the segment text says Unlimited and the icon must agree.
+    tone = 'positive';
+  }
+  return stale && tone === 'positive' ? 'warning' : tone;
 }
 
 export function visibleProviderIds(
@@ -340,11 +358,7 @@ export function renderStatusBarSegments(
         const state = unavailableState(snapshot, t);
         return { id, text: `${label} ${state.icon} ${state.label}`, tone };
       }
-      const window = pickTightestWindow(glmCreditWindows(snapshot, t));
-      const icon =
-        window === undefined || window.remainingPercent === null
-          ? STATUS_ICON.positive
-          : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
+      const icon = STATUS_ICON[tone];
       const stale = staleMarker([snapshot.capabilities['glm.plan']], t);
       // The period label joins the segment only at peak. The segment already
       // carries two windows and their countdowns, and off-peak is the default
@@ -359,11 +373,7 @@ export function renderStatusBarSegments(
       const state = unavailableState(snapshot, t);
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
-    const window = tightestWindow(snapshot, t);
-    const icon =
-      window === undefined || window.remainingPercent === null
-        ? STATUS_ICON.positive
-        : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
+    const icon = STATUS_ICON[tone];
     const stale = staleMarker([snapshot.capabilities['minimax.plan']], t);
     return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
   });

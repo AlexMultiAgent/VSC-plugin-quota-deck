@@ -11,6 +11,19 @@ import { serializeQwenManagementToken } from '../providers/qwen/auth';
 
 const CLIENT_ID_KEY = 'quotaDeck.qwen.clientId';
 
+/**
+ * Only an https verification page may be opened in the browser. The URL
+ * comes from the provider's init response, so a malformed `javascript:` or
+ * plain-http value must not be handed to `openExternal`.
+ */
+function isHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export interface QwenAuthEndpoints {
   readonly origin: string;
   readonly codePath: string;
@@ -51,6 +64,7 @@ export async function loginQwen(
           clientId,
           signal: controller.signal,
           onVerificationUrl: (url) => {
+            if (!isHttpsUrl(url)) throw new QwenDeviceLoginError('unexpected');
             void vscode.env.openExternal(vscode.Uri.parse(url));
           },
         });
@@ -66,6 +80,11 @@ export async function loginQwen(
     void vscode.window.showInformationMessage(t('credentials.qwen.loginSuccess'));
     return true;
   } catch (error) {
+    // Closing the progress notification is the user cancelling, not a
+    // failed sign-in; reporting it as an error would be noise.
+    if (error instanceof QwenDeviceLoginError && error.code === 'cancelled') {
+      return false;
+    }
     const message =
       error instanceof QwenDeviceLoginError &&
       (error.code === 'expired_token' || error.code === 'access_denied')

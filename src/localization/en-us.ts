@@ -210,4 +210,8 @@ export const enUs: MessageBundle = {
   'timeZone.current': 'Current setting',
   'command.showHelp.message': 'QuotaDeck CN — LLM quota & balance monitoring for MiniMax, DeepSeek, Qwen and GLM. Click the status bar icon to open the dashboard. If QuotaDeck has helped you, please star it on GitHub — it means a lot to us.',
   'command.showHelp.star': 'Star on GitHub',
+  'mcp.generated': 'Generated',
+  'mcp.unlimited': 'unlimited',
+  'mcp.missingCredential': 'Missing',
+  'mcp.missingCredentials': 'Missing credentials',
 };

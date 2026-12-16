@@ -6,7 +6,8 @@ import {
   ViewColumn,
   window as mockWindow,
 } from './test/__mocks__/vscode';
-import { activate } from './extension';
+import { DEFAULT_SNAPSHOT_MAX_AGE_MS } from './core/cache';
+import { activate, cacheMaxAgeMs } from './extension';
 
 function context(secrets: Readonly<Record<string, string>> = {}) {
   return {
@@ -301,5 +302,33 @@ describe('Activity Bar overview', () => {
       'workbench.action.openSettings',
       '@ext:alexmultiagent.quota-deck',
     );
+  });
+});
+
+describe('cacheMaxAgeMs', () => {
+  it('keeps the default floor for the default refresh interval', () => {
+    expect(cacheMaxAgeMs(30)).toBe(DEFAULT_SNAPSHOT_MAX_AGE_MS);
+  });
+
+  it('lifts the limit to twice a slow refresh interval', () => {
+    expect(cacheMaxAgeMs(3600)).toBe(7_200_000);
+  });
+});
+
+describe('MiniMax configuration command', () => {
+  beforeEach(() => __reset());
+
+  it('offers only the two MiniMax regions and configures the picked one', async () => {
+    state.configuration.set('quotaDeck.language', 'en-US');
+    state.quickPickResults = ['MiniMax Global'];
+    const ctx = context();
+    await activate(ctx as never);
+
+    await state.registeredCommands.get('quotaDeck.configureMiniMax')!();
+
+    const offered = state.quickPickOffered.at(-1) as Array<{ label: string }>;
+    expect(offered.map((item) => item.label)).toEqual(['MiniMax CN', 'MiniMax Global']);
+    expect(state.inputBoxOptions[0]?.title).toBe('MiniMax Global — Token Plan Key');
+    for (const subscription of ctx.subscriptions) subscription.dispose();
   });
 });

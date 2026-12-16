@@ -17,12 +17,14 @@ import type {
   QwenTokenPlanSubscription,
 } from '../../providers/qwen/shape';
 import {
+  deepSeekBalanceEntries,
   formatDateTime,
   formatDateTimeWithSeconds,
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
   glmCreditWindows,
+  isFiniteTimestamp,
   miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
@@ -97,7 +99,7 @@ function instantLabel(
   withSeconds = false,
 ): string | undefined {
   const instant = typeof value === 'number' ? value : Date.parse(value);
-  if (!Number.isFinite(instant)) return undefined;
+  if (!isFiniteTimestamp(instant)) return undefined;
   return withSeconds
     ? formatDateTimeWithSeconds(instant, timeZone)
     : formatDateTime(instant, timeZone);
@@ -139,7 +141,7 @@ function primaryStatus(
     return { state: 'muted', label: t('overview.state.loading') };
   }
   const capability = snapshot.capabilities[capabilityId];
-  if (capability === undefined || capability.kind === 'unconfigured') {
+  if (capability?.kind === undefined || capability.kind === 'unconfigured') {
     return { state: 'muted', label: t('state.unconfigured') };
   }
   if (capability.kind === 'unsupported') {
@@ -296,7 +298,7 @@ function miniMaxChildren(
   );
   const balanceChildren: OverviewItem[] = [];
   if (balance !== undefined) {
-    const fields: Array<{ id: string; label: string; amount: number }> = [
+    const fields: Array<{ id: string; label: string; amount: unknown }> = [
       {
         id: 'available',
         label: options.t('dashboard.minimax.availableBalance'),
@@ -324,6 +326,7 @@ function miniMaxChildren(
       },
     ];
     for (const field of fields) {
+      if (typeof field.amount !== 'number' || !Number.isFinite(field.amount)) continue;
       const amount = formatMoney(field.amount, balance.currency);
       balanceChildren.push({
         id: `provider:${id}:balance:${field.id}`,
@@ -338,7 +341,10 @@ function miniMaxChildren(
     }
   }
   if (balanceChildren.length > 0 && balance !== undefined) {
-    const amount = formatMoney(balance.availableAmount, balance.currency);
+    const amount =
+      typeof balance.availableAmount === 'number' && Number.isFinite(balance.availableAmount)
+        ? formatMoney(balance.availableAmount, balance.currency)
+        : '—';
     children.push({
       id: `provider:${id}:balanceGroup`,
       label: options.t('dashboard.accountBalance'),
@@ -448,7 +454,7 @@ function miniMaxChildren(
     snapshot,
     'minimax.subscription',
   );
-  if (subscription?.planName) {
+  if (typeof subscription?.planName === 'string' && subscription.planName.length > 0) {
     children.push({
       id: `provider:${id}:planName`,
       label: options.t('dashboard.minimax.planName'),
@@ -460,7 +466,7 @@ function miniMaxChildren(
       children: [],
     });
   }
-  if (typeof subscription?.expiresAt === 'number') {
+  if (isFiniteTimestamp(subscription?.expiresAt)) {
     const expiry = instantLabel(subscription.expiresAt, options.timeZone);
     if (expiry !== undefined) {
       const description =
@@ -531,7 +537,8 @@ function deepSeekItem(options: OverviewOptions): OverviewItem {
   const balance = capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance');
   const children: OverviewItem[] = [];
 
-  for (const entry of balance?.entries ?? []) {
+  const entries = deepSeekBalanceEntries(balance);
+  for (const entry of entries) {
     children.push({
       id: `provider:deepseek:balance:${entry.currency}`,
       label: entry.currency,
@@ -557,9 +564,9 @@ function deepSeekItem(options: OverviewOptions): OverviewItem {
   });
 
   const primaryCurrency = selectPrimaryCurrency(
-    balance?.entries.map((candidate) => candidate.currency) ?? [],
+    entries.map((candidate) => candidate.currency),
   );
-  const entry = balance?.entries.find((candidate) => candidate.currency === primaryCurrency);
+  const entry = entries.find((candidate) => candidate.currency === primaryCurrency);
   return providerItem(
     'deepseek',
     providerDisplayName('deepseek'),
@@ -592,7 +599,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   const planChildren: OverviewItem[] = [];
 
   if (balance !== undefined) {
-    const fields: Array<{ id: string; label: string; amount: number }> = [
+    const fields: Array<{ id: string; label: string; amount: unknown }> = [
       {
         id: 'available',
         label: options.t('dashboard.qwen.availableBalance'),
@@ -609,7 +616,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
         amount: balance.creditAmount,
       },
     ];
-    if (balance.quotaLimit !== null) {
+    if (typeof balance.quotaLimit === 'number' && Number.isFinite(balance.quotaLimit)) {
       fields.push({
         id: 'quota-limit',
         label: options.t('dashboard.qwen.quotaLimit'),
@@ -617,6 +624,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
       });
     }
     for (const field of fields) {
+      if (typeof field.amount !== 'number' || !Number.isFinite(field.amount)) continue;
       const amount = qwenAmount(field.amount, balance.currency);
       balanceChildren.push({
         id: `provider:qwen:${field.id}`,
@@ -661,7 +669,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     'qwen.tokenPlanSubscription',
   );
   if (subscription?.status === 'active') {
-    if (subscription.specCode !== null) {
+    if (typeof subscription.specCode === 'string' && subscription.specCode.length > 0) {
       planChildren.push({
         id: 'provider:qwen:plan',
         label: options.t('dashboard.qwen.planTier'),
@@ -676,13 +684,14 @@ function qwenItem(options: OverviewOptions): OverviewItem {
         children: [],
       });
     }
-    if (subscription.expiresAt !== null) {
+    if (isFiniteTimestamp(subscription.expiresAt)) {
       const expiry = instantLabel(subscription.expiresAt, options.timeZone);
       if (expiry !== undefined) {
         const remaining =
           subscription.expiresAt <= now
             ? options.t('tooltip.expired')
-            : typeof subscription.remainingDays === 'number'
+            : typeof subscription.remainingDays === 'number' &&
+                Number.isFinite(subscription.remainingDays)
               ? formatRemainingDays(subscription.remainingDays, options.t)
               : formatExpiryRemaining(subscription.expiresAt, now, options.t);
         const description = `${expiry} · ${remaining}`;

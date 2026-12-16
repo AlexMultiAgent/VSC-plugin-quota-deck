@@ -408,4 +408,39 @@ describe('SnapshotCache', () => {
       expect(state?.kind).toBe('unconfigured');
     });
   });
+
+  it('drops malformed capability states instead of crashing', async () => {
+    const storage = new Map<string, unknown>([[
+      'quotaDeck.snapshot.deepseek.last7',
+      {
+        providerId: 'deepseek',
+        fetchedAt: '2026-11-16T00:00:00.000Z',
+        capabilities: {
+          'deepseek.balance': null,
+          'deepseek.broken': { kind: 'mystery' },
+          'deepseek.good': {
+            kind: 'ok',
+            fetchedAt: '2026-11-16T00:00:00.000Z',
+            data: { ok: true },
+          },
+        },
+      },
+    ]]);
+    const loaded = await cacheWith(storage).load('deepseek', 'last7');
+
+    expect(Object.keys(loaded?.capabilities ?? {})).toEqual(['deepseek.good']);
+    expect(loaded?.capabilities['deepseek.good']?.kind).toBe('ok');
+  });
+
+  it('applies a raised age limit to later loads', async () => {
+    const storage = new Map<string, unknown>();
+    const cache = new SnapshotCache(storage, { now: () => NOW + 20 * 60_000 });
+    await cache.save(snapshot, 'last7');
+
+    expect((await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance']?.kind)
+      .toBe('stale');
+    cache.setMaxAgeMs(30 * 60_000);
+    expect((await cache.load('deepseek', 'last7'))?.capabilities['deepseek.balance']?.kind)
+      .toBe('ok');
+  });
 });

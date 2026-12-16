@@ -127,3 +127,30 @@ describe('collectQuota', () => {
     expect(report.timeZone).toBe('America/New_York');
   });
 });
+
+describe('renderMarkdown localization', () => {
+  it('renders the report scaffolding in the requested language', async () => {
+    const zhReport = await collectQuota({
+      provider: 'deepseek',
+      env: {},
+      now: NOW,
+      language: 'zh-CN',
+    });
+    const zhMarkdown = renderMarkdown(zhReport);
+
+    expect(zhMarkdown).toContain('生成时间');
+    expect(zhMarkdown).toContain('缺少凭据:');
+    expect(zhMarkdown).toContain('缺少 DEEPSEEK_API_KEY');
+    expect(zhMarkdown).not.toContain('Missing credentials:');
+
+    const enReport = await collectQuota({
+      provider: 'deepseek',
+      env: {},
+      now: NOW,
+      language: 'en-US',
+    });
+    const enMarkdown = renderMarkdown(enReport);
+    expect(enMarkdown).toContain('Generated');
+    expect(enMarkdown).toContain('Missing credentials:');
+  });
+});

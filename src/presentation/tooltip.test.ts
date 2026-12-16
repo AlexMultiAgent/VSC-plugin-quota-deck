@@ -1447,3 +1447,56 @@ describe('glm pricing period row', () => {
     expect(html).not.toContain(t('hours.peakDetail'));
   });
 });
+
+describe('renderTooltip resilience', () => {
+  it('renders partial cached payloads without crashing', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { availableAmount: 1, currency: 'CNY' },
+        },
+        'qwen.tokenPlan': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { windows: [null, { cycle: 'weekly' }] },
+        },
+        'qwen.tokenPlanSubscription': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { status: 'active' },
+        },
+      }),
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { windows: [null], models: [] },
+        },
+        'minimax.accountBalance': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { availableAmount: 2, currency: 'CNY' },
+        },
+        'minimax.subscription': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { planName: 123, expiresAt: 'bad' },
+        },
+      }),
+      deepseek: makeSnapshot('deepseek', {
+        'deepseek.balance': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { available: true },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['qwen', 'minimax-cn', 'deepseek'], t);
+    expect(html).toContain('Qwen');
+    expect(html).toContain('¥1.00');
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('NaN');
+  });
+});

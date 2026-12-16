@@ -53,8 +53,47 @@ function isSnapshot(value: unknown): value is ProviderSnapshot {
     typeof candidate.providerId === 'string' &&
     typeof candidate.fetchedAt === 'string' &&
     typeof candidate.capabilities === 'object' &&
-    candidate.capabilities !== null
+    candidate.capabilities !== null &&
+    !Array.isArray(candidate.capabilities)
   );
+}
+
+/**
+ * Whether a stored capability state still has the shape the surfaces read.
+ * A hand-edited or corrupted globalState entry may carry a null, a primitive
+ * or an unknown kind; dropping it keeps `withExpiry` and every reader from
+ * crashing on `state.kind`.
+ */
+function isValidCapabilityState(value: unknown): value is CapabilityState {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const state = value as Record<string, unknown>;
+  switch (state.kind) {
+    case 'ok':
+    case 'stale':
+      return typeof state.fetchedAt === 'string';
+    case 'failed': {
+      const error = state.error;
+      return (
+        typeof error === 'object' &&
+        error !== null &&
+        typeof (error as { message?: unknown }).message === 'string'
+      );
+    }
+    case 'unconfigured':
+    case 'unsupported':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function withoutInvalidCapabilities(snapshot: ProviderSnapshot): ProviderSnapshot {
+  const entries = Object.entries(snapshot.capabilities).filter(([, state]) =>
+    isValidCapabilityState(state),
+  );
+  return entries.length === Object.keys(snapshot.capabilities).length
+    ? snapshot
+    : { ...snapshot, capabilities: Object.fromEntries(entries) as Record<string, CapabilityState> };
 }
 
 function stripSensitive(value: unknown): unknown {
@@ -96,7 +135,9 @@ function withoutRetiredCapabilities(snapshot: ProviderSnapshot): ProviderSnapsho
  * either.
  */
 function isLegacyMiniMaxPlan(state: CapabilityState | undefined): boolean {
-  if (state === undefined || (state.kind !== 'ok' && state.kind !== 'stale')) return false;
+  if (state === undefined || state === null || (state.kind !== 'ok' && state.kind !== 'stale')) {
+    return false;
+  }
   const data: unknown = state.data;
   if (typeof data !== 'object' || data === null) return false;
   const plan = data as {
@@ -130,7 +171,7 @@ function withoutLegacyMiniMaxPlan(snapshot: ProviderSnapshot): ProviderSnapshot 
 }
 
 export class SnapshotCache {
-  private readonly maxAgeMs: number;
+  private maxAgeMs: number;
   private readonly now: () => number;
 
   constructor(
@@ -141,10 +182,20 @@ export class SnapshotCache {
     this.now = options.now ?? Date.now;
   }
 
+  /**
+   * Raise or lower the age limit after a settings change. The limit is tied
+   * to the refresh interval: slowing the refresh down must also keep the
+   * snapshot it produced from reading as expired before the next tick.
+   */
+  setMaxAgeMs(maxAgeMs: number): void {
+    this.maxAgeMs = maxAgeMs;
+  }
+
   async load(providerId: ProviderId, range: RangeId): Promise<ProviderSnapshot | undefined> {
     const raw = this.storage.get(this.key(providerId, range));
     if (!isSnapshot(raw)) return undefined;
-    const snapshot = withoutLegacyMiniMaxPlan(withoutRetiredCapabilities(raw));
+    const cleaned = withoutInvalidCapabilities(withoutRetiredCapabilities(raw));
+    const snapshot = withoutLegacyMiniMaxPlan(cleaned);
     return this.withExpiry(snapshot, this.now());
   }
 

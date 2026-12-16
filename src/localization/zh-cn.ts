@@ -208,4 +208,8 @@ export const zhCn: MessageBundle = {
   'timeZone.current': '当前设置',
   'command.showHelp.message': 'QuotaDeck CN — MiniMax、DeepSeek、Qwen 与 GLM 的大模型额度与余额监控。点击状态栏图标打开仪表盘。如果 QuotaDeck 帮到了你，欢迎在 GitHub 点个 Star，这对我们意义重大。',
   'command.showHelp.star': '在 GitHub 点个 Star',
+  'mcp.generated': '生成时间',
+  'mcp.unlimited': '无限',
+  'mcp.missingCredential': '缺少',
+  'mcp.missingCredentials': '缺少凭据',
 };

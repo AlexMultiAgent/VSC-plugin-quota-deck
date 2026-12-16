@@ -14,8 +14,6 @@ export interface DateRange {
   readonly bucket: Bucket;
 }
 
-const DAY = 86_400_000;
-
 const offsetFormatters = new Map<string, Intl.DateTimeFormat>();
 
 function offsetFormatter(timeZone: string): Intl.DateTimeFormat {
@@ -59,11 +57,32 @@ export function zonedParts(instant: number, timeZone: string): {
   };
 }
 
+/**
+ * The instant of local midnight for a calendar date. The offset is looked up
+ * twice so a date whose midnight crosses a daylight-saving boundary still
+ * lands on the first instant of that day rather than an hour off.
+ */
+function localDayStart(year: number, month: number, day: number, timeZone: string): number {
+  const wallMidnight = Date.UTC(year, month - 1, day);
+  const firstGuess = wallMidnight - offsetAt(wallMidnight, timeZone);
+  return wallMidnight - offsetAt(firstGuess, timeZone);
+}
+
 /** Midnight of the calendar day that contains the instant, in the given time zone. */
 export function toDayStart(instant: number, timeZone: string): number {
   const { year, month, day } = zonedParts(instant, timeZone);
-  const localMidnight = Date.UTC(year, month - 1, day);
-  return localMidnight - offsetAt(localMidnight, timeZone);
+  return localDayStart(year, month, day, timeZone);
+}
+
+/**
+ * Shift by whole calendar days in the zone, keeping local midnight across
+ * daylight-saving changes. Subtracting fixed 24-hour spans lands an hour
+ * early or late after a transition, so the date itself is advanced and then
+ * resolved back to an instant.
+ */
+function addCalendarDays(instant: number, days: number, timeZone: string): number {
+  const { year, month, day } = zonedParts(instant, timeZone);
+  return localDayStart(year, month, day + days, timeZone);
 }
 
 /** The UTC offset of the time zone at the given instant, in milliseconds. */
@@ -79,8 +98,7 @@ export function toShanghaiDayStart(instant: number): number {
 
 function startOfMonth(instant: number, monthOffset: number, timeZone: string): number {
   const { year, month } = zonedParts(instant, timeZone);
-  const localFirst = Date.UTC(year, month - 1 + monthOffset, 1);
-  return localFirst - offsetAt(localFirst, timeZone);
+  return localDayStart(year, month + monthOffset, 1, timeZone);
 }
 
 export function rangeFor(id: RangeId, now: number, timeZone: string = SHANGHAI): DateRange {
@@ -89,11 +107,11 @@ export function rangeFor(id: RangeId, now: number, timeZone: string = SHANGHAI):
     case 'today':
       return { id, start: dayStart, end: now, bucket: 'hour' };
     case 'yesterday':
-      return { id, start: dayStart - DAY, end: dayStart, bucket: 'day' };
+      return { id, start: addCalendarDays(now, -1, timeZone), end: dayStart, bucket: 'day' };
     case 'last7':
-      return { id, start: dayStart - 6 * DAY, end: now, bucket: 'day' };
+      return { id, start: addCalendarDays(now, -6, timeZone), end: now, bucket: 'day' };
     case 'last30':
-      return { id, start: dayStart - 29 * DAY, end: now, bucket: 'day' };
+      return { id, start: addCalendarDays(now, -29, timeZone), end: now, bucket: 'day' };
     case 'thisMonth':
       return { id, start: startOfMonth(now, 0, timeZone), end: now, bucket: 'day' };
     case 'lastMonth':

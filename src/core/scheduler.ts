@@ -40,9 +40,14 @@ export class Scheduler {
     }, this.options.refreshIntervalSeconds * 1_000);
   }
 
-  /** Apply new options and restart the timer so the new interval takes effect. */
+  /**
+   * Apply new options and restart the timer so the new interval takes effect.
+   * An option the caller did not mention keeps its current value — the
+   * extension reconfigures with only the two settings that changed, and
+   * dropping `onError` there would silently stop reporting failures.
+   */
   reconfigure(options: SchedulerOptions): void {
-    this.options = options;
+    this.options = { ...this.options, ...options };
     if (this.refresh !== undefined) this.start(this.refresh);
   }
 

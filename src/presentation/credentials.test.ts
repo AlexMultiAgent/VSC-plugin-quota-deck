@@ -62,6 +62,21 @@ describe('configureMiniMax', () => {
     expect(validate('sk-cp-token-plan-key')).toBeUndefined();
     expect(validate('')).toBeUndefined();
   });
+
+  it('trims surrounding whitespace before storing the token plan key', async () => {
+    state.inputBoxResults = ['  token-key  '];
+    const store = new SecretStore(SecretStorage);
+    await configureMiniMax(store, 'minimax-cn', t);
+    expect(await store.read('minimax-cn', 'token-plan-key')).toBe('token-key');
+  });
+
+  it('treats a whitespace-only optional key as empty and keeps the saved value', async () => {
+    const store = new SecretStore(SecretStorage);
+    await store.write('minimax-cn', 'token-plan-key', 'existing');
+    state.inputBoxResults = ['   '];
+    await configureMiniMax(store, 'minimax-cn', t);
+    expect(await store.read('minimax-cn', 'token-plan-key')).toBe('existing');
+  });
 });
 
 describe('configureDeepSeek', () => {
@@ -127,7 +142,23 @@ describe('configureDeepSeek', () => {
     await configureDeepSeek(store, t);
 
     expect(state.inputBoxOptions[0]!.validateInput?.('')).toBeDefined();
+    expect(state.inputBoxOptions[0]!.validateInput?.('   ')).toBeDefined();
     expect(state.inputBoxOptions[0]!.validateInput?.('sk-valid')).toBeUndefined();
+  });
+
+  it('trims surrounding whitespace before storing the api key', async () => {
+    state.inputBoxResults = ['  sk-valid  '];
+    const store = new SecretStore(SecretStorage);
+    await configureDeepSeek(store, t);
+    expect(await store.read('deepseek', 'api-key')).toBe('sk-valid');
+  });
+
+  it('does not overwrite the saved api key with whitespace', async () => {
+    const store = new SecretStore(SecretStorage);
+    await store.write('deepseek', 'api-key', 'sk-existing');
+    state.inputBoxResults = ['   '];
+    await configureDeepSeek(store, t);
+    expect(await store.read('deepseek', 'api-key')).toBe('sk-existing');
   });
 
   it('refuses a key that belongs to another provider', async () => {

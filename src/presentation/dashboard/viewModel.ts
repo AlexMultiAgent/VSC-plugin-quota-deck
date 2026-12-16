@@ -1,7 +1,7 @@
 import type { Translator } from '../../localization';
 import type { CapabilityState, ProviderId, ProviderSnapshot } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
-import { capabilityValue, clampPercent } from '../../core/capability';
+import { capabilityValue } from '../../core/capability';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
@@ -15,18 +15,20 @@ import type {
 import { withAvailability } from '../../providers/minimax/shape';
 import type {
   QwenAccountBalance,
-  QwenTokenPlan,
   QwenTokenPlanSubscription,
 } from '../../providers/qwen/shape';
 import {
+  deepSeekBalanceEntries,
   formatDateTime,
   formatDateTimeWithSeconds,
   formatExpiryRemaining,
   formatMoney,
   formatWeeklyAllowance,
   glmQuotaWindows,
+  isFiniteTimestamp,
   miniMaxQuotaWindows,
   providerDisplayName,
+  qwenTokenPlanWindows,
   selectPrimaryCurrency,
   staleStateLabel,
   staleStateMessage,
@@ -226,9 +228,8 @@ function qwenTokenPlanMeters(
   now: number,
   t: Translator,
 ): QuotaMeter[] {
-  const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
-  return (plan?.windows ?? []).map((window) => {
-    const percent = clampPercent((1 - window.usedRatio) * 100);
+  return qwenTokenPlanWindows(snapshot).map((window) => {
+    const percent = window.remainingPercent;
     return {
       key: `qwen-token-plan:${window.cycle}`,
       label:
@@ -245,8 +246,10 @@ function qwenTokenPlanMeters(
   });
 }
 
-function balanceRows(snapshot: ProviderSnapshot | undefined): DeepSeekBalance['entries'] {
-  return capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance')?.entries ?? [];
+function balanceRows(
+  snapshot: ProviderSnapshot | undefined,
+): ReturnType<typeof deepSeekBalanceEntries> {
+  return deepSeekBalanceEntries(capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance'));
 }
 
 function glmMeters(
@@ -267,12 +270,12 @@ function health(snapshot: ProviderSnapshot | undefined): ProviderHealth {
   if (snapshot === undefined) return 'not-configured';
   const states = Object.values(snapshot.capabilities);
   if (states.length === 0) return 'not-configured';
-  if (states.every((state) => state.kind === 'unsupported')) return 'unsupported';
-  if (states.every((state) => state.kind === 'unconfigured')) return 'not-configured';
-  const hasLiveValue = states.some((state) => state.kind === 'ok' || state.kind === 'stale');
-  if (states.some((state) => state.kind === 'failed') && !hasLiveValue) return 'failed';
-  if (states.every((state) => state.kind === 'stale')) return 'stale';
-  if (states.every((state) => state.kind === 'ok')) return 'ok';
+  if (states.every((state) => state?.kind === 'unsupported')) return 'unsupported';
+  if (states.every((state) => state?.kind === 'unconfigured')) return 'not-configured';
+  const hasLiveValue = states.some((state) => state?.kind === 'ok' || state?.kind === 'stale');
+  if (states.some((state) => state?.kind === 'failed') && !hasLiveValue) return 'failed';
+  if (states.every((state) => state?.kind === 'stale')) return 'stale';
+  if (states.every((state) => state?.kind === 'ok')) return 'ok';
   return 'partial';
 }
 
@@ -339,13 +342,13 @@ function providerDetails(
   const details: ProviderDetail[] = [];
   if (id === 'minimax-cn' || id === 'minimax-global') {
     const subscription = capabilityValue<MiniMaxSubscription>(snapshot, 'minimax.subscription');
-    if (subscription?.planName) {
+    if (typeof subscription?.planName === 'string' && subscription.planName.length > 0) {
       details.push({
         label: t('dashboard.minimax.planName'),
         value: subscription.planName,
       });
     }
-    if (typeof subscription?.expiresAt === 'number') {
+    if (isFiniteTimestamp(subscription?.expiresAt)) {
       details.push({
         label: t('tooltip.expires'),
         value:
@@ -353,13 +356,18 @@ function providerDetails(
           formatExpiryRemaining(subscription.expiresAt, now, t),
       });
     }
-    if (typeof subscription?.voiceSlotTotal === 'number' && typeof subscription.voiceSlotUsed === 'number') {
+    if (
+      typeof subscription?.voiceSlotTotal === 'number' &&
+      Number.isFinite(subscription.voiceSlotTotal) &&
+      typeof subscription.voiceSlotUsed === 'number' &&
+      Number.isFinite(subscription.voiceSlotUsed)
+    ) {
       details.push({
         label: t('dashboard.minimax.voiceSlots'),
         value: `${subscription.voiceSlotUsed}/${subscription.voiceSlotTotal}`,
       });
     }
-    if (typeof subscription?.renewalPrice === 'number') {
+    if (typeof subscription?.renewalPrice === 'number' && Number.isFinite(subscription.renewalPrice)) {
       details.push({
         label: t('dashboard.minimax.renewalPrice'),
         value: formatMoney(
@@ -370,8 +378,8 @@ function providerDetails(
     }
     const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
     if (
-      plan?.weeklyBoostPermille !== null &&
-      plan?.weeklyBoostPermille !== undefined &&
+      typeof plan?.weeklyBoostPermille === 'number' &&
+      Number.isFinite(plan.weeklyBoostPermille) &&
       plan.weeklyBoostPermille !== 1000
     ) {
       details.push({
@@ -385,33 +393,21 @@ function providerDetails(
     );
     if (balance !== undefined) {
       const group = t('dashboard.accountBalance');
-      details.push(
-        {
-          label: t('dashboard.minimax.availableBalance'),
-          value: formatMoney(balance.availableAmount, balance.currency),
+      const fields: Array<{ label: string; amount: unknown }> = [
+        { label: t('dashboard.minimax.availableBalance'), amount: balance.availableAmount },
+        { label: t('dashboard.minimax.cashBalance'), amount: balance.cashBalance },
+        { label: t('dashboard.minimax.voucherBalance'), amount: balance.voucherBalance },
+        { label: t('dashboard.minimax.creditBalance'), amount: balance.creditBalance },
+        { label: t('dashboard.minimax.owedAmount'), amount: balance.owedAmount },
+      ];
+      for (const field of fields) {
+        if (typeof field.amount !== 'number' || !Number.isFinite(field.amount)) continue;
+        details.push({
+          label: field.label,
+          value: formatMoney(field.amount, balance.currency),
           group,
-        },
-        {
-          label: t('dashboard.minimax.cashBalance'),
-          value: formatMoney(balance.cashBalance, balance.currency),
-          group,
-        },
-        {
-          label: t('dashboard.minimax.voucherBalance'),
-          value: formatMoney(balance.voucherBalance, balance.currency),
-          group,
-        },
-        {
-          label: t('dashboard.minimax.creditBalance'),
-          value: formatMoney(balance.creditBalance, balance.currency),
-          group,
-        },
-        {
-          label: t('dashboard.minimax.owedAmount'),
-          value: formatMoney(balance.owedAmount, balance.currency),
-          group,
-        },
-      );
+        });
+      }
     }
   }
   if (id === 'qwen') {
@@ -441,7 +437,7 @@ function providerDetails(
           group,
         });
       }
-      if (balance.quotaLimit !== null) {
+      if (typeof balance.quotaLimit === 'number' && Number.isFinite(balance.quotaLimit)) {
         details.push({
           label: t('dashboard.qwen.quotaLimit'),
           value: formatMoney(balance.quotaLimit, balance.currency),
@@ -486,28 +482,28 @@ function providerDetails(
     );
     const planGroup = t('dashboard.qwen.tokenPlanSection');
     if (tokenPlan?.status === 'active') {
-      if (tokenPlan.specCode !== null) {
+      if (typeof tokenPlan.specCode === 'string' && tokenPlan.specCode.length > 0) {
         details.push({
           label: t('dashboard.qwen.planTier'),
           value: tokenPlan.specCode,
           group: planGroup,
         });
       }
-      if (tokenPlan.expiresAt !== null) {
+      if (isFiniteTimestamp(tokenPlan.expiresAt)) {
         details.push({
           label: t('tooltip.expires'),
           value: zonedDateTime(tokenPlan.expiresAt, timeZone),
           group: planGroup,
         });
       }
-      if (tokenPlan.remainingDays !== null) {
+      if (typeof tokenPlan.remainingDays === 'number' && Number.isFinite(tokenPlan.remainingDays)) {
         details.push({
           label: t('dashboard.qwen.remainingDays'),
           value: String(tokenPlan.remainingDays),
           group: planGroup,
         });
       }
-      if (typeof tokenPlan.startedAt === 'number') {
+      if (isFiniteTimestamp(tokenPlan.startedAt)) {
         details.push({
           label: t('dashboard.qwen.startedAt'),
           value: zonedDateTime(tokenPlan.startedAt, timeZone),
@@ -551,8 +547,9 @@ function providerDetails(
           ),
         });
       }
-      const multiCurrency = balance.entries.length > 1;
-      for (const entry of balance.entries) {
+      const entries = deepSeekBalanceEntries(balance);
+      const multiCurrency = entries.length > 1;
+      for (const entry of entries) {
         const prefix = multiCurrency ? `${entry.currency} · ` : '';
         if (multiCurrency) {
           details.push({
@@ -560,13 +557,13 @@ function providerDetails(
             value: formatMoney(entry.total, entry.currency),
           });
         }
-        if (Number.isFinite(entry.granted)) {
+        if (entry.granted !== null) {
           details.push({
             label: `${prefix}${t('dashboard.deepseek.grantedBalance')}`,
             value: formatMoney(entry.granted, entry.currency),
           });
         }
-        if (Number.isFinite(entry.toppedUp)) {
+        if (entry.toppedUp !== null) {
           details.push({
             label: `${prefix}${t('dashboard.deepseek.toppedUpBalance')}`,
             value: formatMoney(entry.toppedUp, entry.currency),
@@ -579,7 +576,7 @@ function providerDetails(
     ? null
     : Object.values(snapshot.capabilities)
       .flatMap((state) =>
-        state.kind === 'ok' || state.kind === 'stale'
+        state?.kind === 'ok' || state?.kind === 'stale'
           ? [Date.parse(state.fetchedAt)]
           : [],
       )
@@ -616,8 +613,8 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     const capabilityStates = snapshot === undefined
       ? []
       : Object.values(snapshot.capabilities);
-    const failed = capabilityStates.find((entry) => entry.kind === 'failed');
-    const stale = capabilityStates.find((entry) => entry.kind === 'stale');
+    const failed = capabilityStates.find((entry) => entry?.kind === 'failed');
+    const stale = capabilityStates.find((entry) => entry?.kind === 'stale');
     return [{
       id,
       name: providerDisplayName(id),
@@ -675,17 +672,25 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   for (const id of order) {
     if (id !== 'minimax-cn' && id !== 'minimax-global') continue;
     const usage = capabilityValue<MiniMaxTokenUsage>(snapshots[id], 'minimax.tokenUsage');
-    if (usage === undefined || !usage.hasUsageRecords) continue;
+    if (usage === undefined || usage.hasUsageRecords !== true) continue;
     historyTiles.push({
       key: 'minimaxTokens',
       label: t('capability.minimax.tokenUsage'),
       // A count the provider did not send is unknown, not zero. Showing `0`
       // would claim the account spent nothing.
-      value: usage.tokens === null ? '—' : usage.tokens.toLocaleString('en-US'),
+      value:
+        typeof usage.tokens === 'number' && Number.isFinite(usage.tokens)
+          ? usage.tokens.toLocaleString('en-US')
+          : '—',
       tone: 'neutral',
       scope: providerDisplayName(id),
     });
-    if (usage.currency !== null && typeof usage.cash === 'number') {
+    if (
+      typeof usage.currency === 'string' &&
+      usage.currency.length > 0 &&
+      typeof usage.cash === 'number' &&
+      Number.isFinite(usage.cash)
+    ) {
       historyTiles.push({
         key: 'minimaxCost',
         label: t('dashboard.minimax.cost'),

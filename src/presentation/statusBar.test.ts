@@ -1327,3 +1327,77 @@ describe('glm pricing period', () => {
     expect(segments[0]?.tone).toBe('warning');
   });
 });
+
+it('paints an unlimited-only MiniMax snapshot green to match its text', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { window: 'weekly', remainingPercent: null, resetAt: null, unlimited: true },
+            ],
+            models: [],
+          },
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(snapshots, ['minimax-cn'], t);
+    expect(segment?.text).toContain('Unlimited');
+    expect(segment?.tone).toBe('positive');
+  });
+
+  it('does not paint a stale MiniMax value green', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ window: 'fiveHour', remainingPercent: 100, resetAt: null, unlimited: false }] },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(snapshots, ['minimax-cn'], t);
+    expect(segment?.tone).toBe('warning');
+  });
+
+  it('does not paint a stale DeepSeek balance green off-peak', () => {
+    const snapshots = {
+      deepseek: makeSnapshot('deepseek', {
+        'deepseek.balance': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { entries: [{ currency: 'CNY', total: 8.05 }] },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(
+      snapshots,
+      ['deepseek'],
+      t,
+      'all',
+      'minimax-cn',
+      20,
+      undefined,
+      'offPeak',
+    );
+    expect(segment?.tone).toBe('warning');
+  });
+
+  it('does not paint a stale Qwen window green', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0, resetAt: null }] },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(snapshots, ['qwen'], t);
+    expect(segment?.tone).toBe('warning');
+  });

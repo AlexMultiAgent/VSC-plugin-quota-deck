@@ -124,4 +124,64 @@ describe('loginQwen', () => {
     expect(await loginQwen(store, context(), t, http, AUTH)).toBe(false);
     expect(state.secrets.has('quotaDeck.qwen.managementToken')).toBe(false);
   });
+
+  it('stays silent when the user cancels the progress notification', async () => {
+    const info = vi.spyOn(vscode.window, 'showInformationMessage').mockResolvedValue(undefined);
+    const error = vi.spyOn(vscode.window, 'showErrorMessage').mockResolvedValue(undefined);
+    const progress = vi.spyOn(vscode.window, 'withProgress');
+    progress.mockImplementation((async (
+      _options: unknown,
+      task: (
+        progress: { report(value: unknown): void },
+        token: {
+          isCancellationRequested: boolean;
+          onCancellationRequested(listener: () => void): { dispose(): void };
+        },
+      ) => Promise<unknown>,
+    ) => {
+      let listener: (() => void) | undefined;
+      const token = {
+        isCancellationRequested: false,
+        onCancellationRequested: (next: () => void) => {
+          listener = next;
+          return { dispose: () => undefined };
+        },
+      };
+      const running = task({ report: () => undefined }, token);
+      listener?.();
+      return running;
+    }) as never);
+
+    const store = new SecretStore(SecretStorage);
+    const ok = await loginQwen(store, context(), t, httpFor(completeResponse()), AUTH);
+
+    expect(ok).toBe(false);
+    expect(error).not.toHaveBeenCalled();
+    expect(info).not.toHaveBeenCalled();
+    expect(state.secrets.has('quotaDeck.qwen.managementToken')).toBe(false);
+  });
+
+  it('refuses to open a verification URL that is not https', async () => {
+    const error = vi.spyOn(vscode.window, 'showErrorMessage').mockResolvedValue(undefined);
+    const http = {
+      postEmpty: vi.fn().mockResolvedValue({
+        ok: true,
+        body: {
+          Success: true,
+          Data: {
+            Token: 'device-token',
+            VerificationUrl: 'javascript:alert(1)',
+            ExpiresIn: 30,
+            Interval: 0.001,
+          },
+        },
+      }),
+    } as unknown as HttpClient;
+    const store = new SecretStore(SecretStorage);
+
+    expect(await loginQwen(store, context(), t, http, AUTH)).toBe(false);
+    expect(state.openedExternal).toEqual([]);
+    expect(error).toHaveBeenCalledWith('Qianwen AI sign-in failed.');
+    expect(state.secrets.has('quotaDeck.qwen.managementToken')).toBe(false);
+  });
 });

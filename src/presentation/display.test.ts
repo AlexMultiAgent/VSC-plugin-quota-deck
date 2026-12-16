@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { translatorFor } from '../localization';
 import {
+  deepSeekBalanceEntries,
   escapeHtml,
   formatCompactDuration,
   formatDateTime,
@@ -25,6 +26,12 @@ describe('formatMoney', () => {
   });
   it('renders every other currency with its ISO code', () => {
     expect(formatMoney(12.3, 'USD')).toBe('USD 12.30');
+  });
+
+  it('renders a dash for an amount that is not a finite number', () => {
+    expect(formatMoney(Number.NaN, 'CNY')).toBe('—');
+    expect(formatMoney(undefined as unknown as number, 'CNY')).toBe('—');
+    expect(formatMoney(1, undefined as unknown as string)).toBe('—');
   });
 });
 
@@ -228,5 +235,50 @@ describe('qwenTokenPlanWindows', () => {
 
   it('returns no windows when the plan is missing', () => {
     expect(qwenTokenPlanWindows(undefined)).toEqual([]);
+  });
+
+  it('drops malformed cached windows instead of crashing', () => {
+    const snapshot = makeSnapshot('qwen', {
+      'qwen.tokenPlan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            null,
+            {},
+            { cycle: 'weekly' },
+            { cycle: 'yearly', usedRatio: 0.5 },
+            { cycle: 'monthly', usedRatio: 0.25, resetAt: 'bad' },
+          ],
+        },
+      },
+    });
+
+    expect(qwenTokenPlanWindows(snapshot)).toEqual([
+      { cycle: 'monthly', remainingPercent: 75, resetAt: null },
+    ]);
+  });
+
+  it('returns no windows when the cached window list is not an array', () => {
+    const snapshot = makeSnapshot('qwen', {
+      'qwen.tokenPlan': { kind: 'ok', fetchedAt: 'x', data: { windows: 'bad' } },
+    });
+    expect(qwenTokenPlanWindows(snapshot)).toEqual([]);
+  });
+});
+
+describe('deepSeekBalanceEntries', () => {
+  it('drops malformed entries and keeps the usable rows', () => {
+    expect(deepSeekBalanceEntries(undefined)).toEqual([]);
+    expect(deepSeekBalanceEntries({ entries: null })).toEqual([]);
+    expect(
+      deepSeekBalanceEntries({
+        entries: [
+          null,
+          { currency: 'CNY' },
+          { currency: 'USD', total: 3, granted: 1, toppedUp: 2 },
+        ],
+      }),
+    ).toEqual([{ currency: 'USD', total: 3, granted: 1, toppedUp: 2 }]);
   });
 });

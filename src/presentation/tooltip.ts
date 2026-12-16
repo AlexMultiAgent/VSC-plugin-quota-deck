@@ -2,7 +2,7 @@ import type { Translator } from '../localization';
 import type { ProviderId, ProviderSnapshot } from '../core/types';
 import type { MessageKey } from '../localization/messages';
 import { SHANGHAI } from '../core/time';
-import { capabilityValue, clampPercent } from '../core/capability';
+import { capabilityValue } from '../core/capability';
 import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
@@ -13,12 +13,12 @@ import type { DeepSeekBalance } from '../providers/deepseek/shape';
 import type { GlmPlan } from '../providers/glm/shape';
 import type {
   QwenAccountBalance,
-  QwenTokenPlan,
   QwenTokenPlanSubscription,
 } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
+  deepSeekBalanceEntries,
   escapeHtml,
   formatDateTime,
   formatDateTimeWithSeconds,
@@ -27,8 +27,10 @@ import {
   formatRemainingDays,
   formatWeeklyAllowance,
   glmQuotaWindows,
+  isFiniteTimestamp,
   miniMaxQuotaWindows,
   providerDisplayName,
+  qwenTokenPlanWindows,
   staleStateMessage,
 } from './display';
 import { quotaTone } from './quotaTone';
@@ -52,12 +54,16 @@ function hasUsableConfiguration(snapshot: ProviderSnapshot | undefined): snapsho
   const states = Object.values(snapshot.capabilities);
   if (states.length === 0) return false;
   // An unsupported capability still deserves a card: the status bar says
-  // "not supported", and the card has to agree with it.
-  return states.some((state) => state.kind !== 'unconfigured');
+  // "not supported", and the card has to agree with it. A malformed cached
+  // state is ignored rather than treated as usable.
+  return states.some((state) => {
+    const kind = state?.kind;
+    return kind === 'ok' || kind === 'stale' || kind === 'failed' || kind === 'unsupported';
+  });
 }
 
 function balances(snapshot: ProviderSnapshot | undefined): BalanceEntry[] {
-  return capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance')?.entries ?? [];
+  return deepSeekBalanceEntries(capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance'));
 }
 
 /**
@@ -153,17 +159,17 @@ function qwenTokenPlanRows(
   now: number,
   warningThresholdPercent: number,
 ): string {
-  const plan = capabilityValue<QwenTokenPlan>(snapshot, 'qwen.tokenPlan');
+  const windows = qwenTokenPlanWindows(snapshot);
   const subscription = capabilityValue<QwenTokenPlanSubscription>(
     snapshot,
     'qwen.tokenPlanSubscription',
   );
   let rows = '';
 
-  if (plan !== undefined && plan.windows.length > 0) {
+  if (windows.length > 0) {
     rows += `<tr><td colspan="4">${escapeHtml(t('dashboard.qwen.tokenPlanSection'))}</td></tr>`;
-    for (const window of plan.windows) {
-      const remaining = clampPercent((1 - window.usedRatio) * 100);
+    for (const window of windows) {
+      const remaining = window.remainingPercent;
       const label = tokenPlanWindowLabel(window.cycle, t);
       rows +=
         `<tr><td>${escapeHtml(label)}</td>` +
@@ -175,17 +181,18 @@ function qwenTokenPlanRows(
   }
 
   if (subscription?.status === 'active') {
-    if (subscription.specCode !== null) {
+    if (typeof subscription.specCode === 'string' && subscription.specCode.length > 0) {
       rows +=
         `<tr><td>${escapeHtml(t('dashboard.qwen.planTier'))}</td>` +
         `<td>${escapeHtml(subscription.specCode)}</td><td></td><td></td></tr>`;
     }
-    if (subscription.expiresAt !== null) {
+    if (isFiniteTimestamp(subscription.expiresAt)) {
       const expiry = zonedTime(new Date(subscription.expiresAt).toISOString(), timeZone);
       const remaining =
         subscription.expiresAt <= now
           ? t('tooltip.expired')
-          : typeof subscription.remainingDays === 'number'
+          : typeof subscription.remainingDays === 'number' &&
+              Number.isFinite(subscription.remainingDays)
             ? formatRemainingDays(subscription.remainingDays, t)
             : formatExpiryRemaining(subscription.expiresAt, now, t);
       rows +=
@@ -216,7 +223,12 @@ function providerRows(
   if (id === 'qwen') {
     const qwenBalance = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
     let rows = '';
-    if (qwenBalance !== undefined) {
+    if (
+      qwenBalance !== undefined &&
+      typeof qwenBalance.availableAmount === 'number' &&
+      Number.isFinite(qwenBalance.availableAmount) &&
+      typeof qwenBalance.currency === 'string'
+    ) {
       rows +=
         `<tr><td>${escapeHtml(t('dashboard.accountBalance'))}</td>` +
         `<td>${escapeHtml(formatMoney(qwenBalance.availableAmount, qwenBalance.currency))}</td>` +
@@ -251,7 +263,10 @@ function providerRows(
     'minimax.accountBalance',
   );
   const miniMaxBalanceRow =
-    miniMaxBalance === undefined
+    miniMaxBalance === undefined ||
+    typeof miniMaxBalance.availableAmount !== 'number' ||
+    !Number.isFinite(miniMaxBalance.availableAmount) ||
+    typeof miniMaxBalance.currency !== 'string'
       ? ''
       : `<tr><td>${escapeHtml(t('dashboard.accountBalance'))}</td>` +
         `<td>${escapeHtml(formatMoney(miniMaxBalance.availableAmount, miniMaxBalance.currency))}</td>` +
@@ -318,8 +333,8 @@ function providerRows(
       );
     }
     if (
-      plan.weeklyBoostPermille !== null &&
-      plan.weeklyBoostPermille !== undefined &&
+      typeof plan.weeklyBoostPermille === 'number' &&
+      Number.isFinite(plan.weeklyBoostPermille) &&
       plan.weeklyBoostPermille !== 1000
     ) {
       rows.push(
@@ -329,14 +344,14 @@ function providerRows(
       );
     }
     const subscription = capabilityValue<MiniMaxSubscription>(snapshot, 'minimax.subscription');
-    if (subscription?.planName) {
+    if (typeof subscription?.planName === 'string' && subscription.planName.length > 0) {
       rows.push(
         `<tr><td>${escapeHtml(t('dashboard.minimax.planName'))}</td>` +
         `<td>${escapeHtml(subscription.planName)}</td>` +
         '<td></td><td></td></tr>',
       );
     }
-    if (typeof subscription?.expiresAt === 'number') {
+    if (isFiniteTimestamp(subscription?.expiresAt)) {
       const expiry = zonedTime(new Date(subscription.expiresAt).toISOString(), timeZone);
       const remaining = formatExpiryRemaining(subscription.expiresAt, now, t);
       rows.push(

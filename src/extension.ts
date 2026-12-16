@@ -26,6 +26,7 @@ import {
   pickStoredCredential,
 } from './presentation/credentials';
 import { buildHealthReport, writeHealthReport } from './presentation/health';
+import { providerDisplayName } from './presentation/display';
 import { showHelp } from './presentation/help';
 import { DashboardPanel, DASHBOARD_VIEW_TYPE } from './presentation/dashboard/panel';
 import { dashboardLocalization } from './presentation/dashboard/locale';
@@ -48,6 +49,16 @@ import { showFirstRunWelcome } from './presentation/welcome';
  * removed after it was appended is not offered again.
  */
 const PROVIDER_ORDER_STATE_KEY = 'quotaDeck.providerOrder.appended';
+
+/**
+ * How old a cached snapshot may be before it reads as out of date. The floor
+ * keeps a user who slowed the refresh down to an hour from watching every
+ * snapshot expire before the next tick; the same rule is re-applied when the
+ * refresh interval setting changes.
+ */
+export function cacheMaxAgeMs(refreshIntervalSeconds: number): number {
+  return Math.max(DEFAULT_SNAPSHOT_MAX_AGE_MS, refreshIntervalSeconds * 2_000);
+}
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   let orderState: ProviderOrderState = parseProviderOrderState(
@@ -109,10 +120,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       // previous session is never painted as if it were live. The floor keeps
       // a user who slowed the refresh down to an hour from seeing every
       // snapshot expire.
-      maxAgeMs: Math.max(
-        DEFAULT_SNAPSHOT_MAX_AGE_MS,
-        settings.refreshIntervalSeconds * 2_000,
-      ),
+      maxAgeMs: cacheMaxAgeMs(settings.refreshIntervalSeconds),
     },
   );
   const http = new HttpClient({ timeoutMs: 15_000, maxAttempts: 3 });
@@ -421,7 +429,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         dashboard.update(currentModel(undefined, pricing));
       },
       configureMiniMax: async () => {
-        await configureProviders();
+        const picked = await vscode.window.showQuickPick(
+          [
+            { label: providerDisplayName('minimax-cn'), id: 'minimax-cn' as const },
+            { label: providerDisplayName('minimax-global'), id: 'minimax-global' as const },
+          ],
+          { title: t('onboarding.chooseProvider') },
+        );
+        if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
+        await writer.configureMiniMax(picked.id);
       },
       configureDeepSeek: async () => {
         await writer.configureDeepSeek();
@@ -486,6 +502,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       statusBar.setTranslator(t);
       dashboard.setLocalization(dashboardLocalization(language, t));
       coordinator.setTimeZone(settings.timeZone);
+      cache.setMaxAgeMs(cacheMaxAgeMs(settings.refreshIntervalSeconds));
       scheduler.reconfigure({
         refreshIntervalSeconds: settings.refreshIntervalSeconds,
         pauseWhenUnfocused: settings.pauseWhenUnfocused,
