@@ -2,6 +2,19 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.30 — 2026-12-16
+
+**English summary** — GLM's cached payloads now receive the same defensive reads as the other
+providers: a partial or malformed `glm.plan` no longer throws or paints `undefined` / `NaN` in the
+status bar, hover card, dashboard or Activity Bar tree, and a stale GLM plan no longer shows a green
+segment. The MCP package is bumped to 0.1.4 because its bundle carries the hardened presentation
+sources.
+
+- 补齐 GLM 缓存容错：`glmQuotaWindows()` 读取缓存计划时校验 `windows` 是否为数组，丢弃未知窗口类型与畸形条目，并把非有限数值收敛为 `null`；残缺的 `glm.plan` 不再让状态栏、悬停卡片、仪表盘与 Activity Bar 树抛错或显示 `NaN` / `undefined`。
+- GLM 计划名（`level`）在悬停卡片、仪表盘与概览树中先校验为非空字符串再展示；状态栏的 `unavailableState()` 读取能力状态时补上可选链。
+- 新增回归测试：GLM 缓存窗口畸形、GLM 计划名畸形、GLM 过期计划不显示绿色。
+- MCP 包同步升版至 0.1.4（捆绑的 `display.ts` 与 `dashboard/viewModel.ts` 有变）。
+
 ## 0.4.29 — 2026-12-16
 
 **English summary** — defensive hardening across the snapshot cache, the presentation surfaces and
