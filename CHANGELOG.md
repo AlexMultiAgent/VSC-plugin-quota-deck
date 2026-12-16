@@ -2,6 +2,16 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.31 — 2026-12-17
+
+**English summary** — the status bar now uses one three-colour font palette across every provider: text colour answers how much quota or balance is left and changes the text only, never the background. Critical segments show red text without the red warning background. GLM's peak window no longer repaints its segment in orange, and DeepSeek's colour now follows configurable balance thresholds (orange at or below ¥5, red at or below ¥2 by default) instead of the pricing period; both providers mark peak hours with a trailing flame codicon and add nothing off-peak.
+
+- 状态栏统一为绿色、橙色、红色三种字体颜色：颜色只表示额度或余额余量，只改变文字颜色，不再使用红色警示背景；严重告急时改为红色字体。
+- GLM 高峰时段不再把整段转为橙色：文字颜色只反映额度余量，峰时在片段末尾显示 `$(flame)` 图标，闲时不加图标，与悬停卡片和仪表盘各自表达自身维度。
+- DeepSeek 状态栏片段不再按时段变色，改为按剩余余额判断预警：新增 `quotaDeck.statusBar.deepseekWarningAmount`（默认 5，低于或等于该金额显示橙色字体）与 `quotaDeck.statusBar.deepseekCriticalAmount`（默认 2，低于或等于该金额显示红色字体），按状态栏展示的主币种余额金额计算，负值收敛为 0，严重阈值高于橙色阈值时收敛到橙色阈值。
+- DeepSeek 峰时同样以段尾 `$(flame)` 标记，闲时不加标记；计费日历超出覆盖范围、时段未知时保留 `· 时段未知` 文字提示，避免缺少图标被误读为闲时。
+- 新增设置已加入 `package.json` 与三份 `package.nls*.json` 描述；同步更新 README 中英文说明、`CLAUDE.md` 与全部相关测试。
+
 ## 0.4.30 — 2026-12-16
 
 **English summary** — GLM's cached payloads now receive the same defensive reads as the other
