@@ -848,7 +848,7 @@ function glmItem(options: OverviewOptions): OverviewItem {
   const children: OverviewItem[] = [];
 
   const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
-  if (plan?.level != null) {
+  if (typeof plan?.level === 'string' && plan.level.length > 0) {
     children.push({
       id: 'provider:glm:plan',
       label: options.t('dashboard.glm.planName'),

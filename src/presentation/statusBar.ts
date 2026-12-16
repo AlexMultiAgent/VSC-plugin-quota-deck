@@ -145,10 +145,10 @@ function unavailableState(
   t: Translator,
 ): { readonly icon: string; readonly label: string } {
   const states = Object.values(snapshot.capabilities);
-  if (states.length > 0 && states.every((state) => state.kind === 'unsupported')) {
+  if (states.length > 0 && states.every((state) => state?.kind === 'unsupported')) {
     return { icon: STATUS_ICON.muted, label: t('state.unsupported') };
   }
-  const failed = states.find((state) => state.kind === 'failed');
+  const failed = states.find((state) => state?.kind === 'failed');
   if (failed !== undefined && failed.kind === 'failed') {
     return { icon: STATUS_ICON.critical, label: shortErrorLabel(failed.error.message, t) };
   }

@@ -1401,3 +1401,43 @@ it('paints an unlimited-only MiniMax snapshot green to match its text', () => {
     const [segment] = renderStatusBarSegments(snapshots, ['qwen'], t);
     expect(segment?.tone).toBe('warning');
   });
+
+  it('does not paint a stale GLM plan green', () => {
+    const snapshots = {
+      glm: makeSnapshot('glm', {
+        'glm.plan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: {
+            level: 'pro',
+            windows: [
+              {
+                window: 'fiveHour',
+                remainingPercent: 100,
+                remainingPercentSource: 'field',
+                resetAt: null,
+                total: null,
+                used: null,
+                remaining: null,
+              },
+            ],
+          },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(
+      snapshots,
+      ['glm'],
+      t,
+      'all',
+      'minimax-cn',
+      20,
+      { glm: true },
+      'offPeak',
+      Date.parse('2026-12-14T06:00:00.000Z'),
+      'offPeak',
+    );
+    expect(segment?.tone).toBe('warning');
+    expect(segment?.text).toContain(t('statusBar.stale'));
+  });

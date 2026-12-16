@@ -12,6 +12,7 @@ import {
   formatRemainingDays,
   formatWeeklyAllowance,
   formatWeeklyTotal,
+  glmQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -280,5 +281,64 @@ describe('deepSeekBalanceEntries', () => {
         ],
       }),
     ).toEqual([{ currency: 'USD', total: 3, granted: 1, toppedUp: 2 }]);
+  });
+});
+
+describe('glmQuotaWindows', () => {
+  it('returns no windows when the cached plan or its windows list is malformed', () => {
+    const snapshot = makeSnapshot('glm', {
+      'glm.plan': { kind: 'ok', fetchedAt: 'x', data: { level: 'pro', windows: 'bad' } },
+    });
+    expect(glmQuotaWindows(snapshot, en)).toEqual([]);
+    expect(glmQuotaWindows(undefined, en)).toEqual([]);
+  });
+
+  it('drops malformed cached windows and normalizes non-finite numbers', () => {
+    const snapshot = makeSnapshot('glm', {
+      'glm.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          level: 'pro',
+          windows: [
+            null,
+            {},
+            { window: 'yearly', remainingPercent: 50 },
+            {
+              window: 'fiveHour',
+              remainingPercent: Number.NaN,
+              remainingPercentSource: 'field',
+              resetAt: Number.POSITIVE_INFINITY,
+              total: 10,
+              used: 2,
+              remaining: 8,
+            },
+            {
+              window: 'toolMonthly',
+              remainingPercent: null,
+              remainingPercentSource: null,
+              resetAt: null,
+              total: 500,
+              used: 20,
+              remaining: 480,
+            },
+          ],
+        },
+      },
+    });
+
+    const windows = glmQuotaWindows(snapshot, en);
+    expect(windows).toHaveLength(2);
+    expect(windows[0]).toMatchObject({
+      key: 'fiveHour',
+      remainingPercent: null,
+      resetAt: null,
+      unlimited: false,
+    });
+    expect(windows[1]).toMatchObject({
+      key: 'toolMonthly',
+      remainingPercent: null,
+      quantity: { remaining: 480, total: 500, label: '480/500 uses' },
+    });
   });
 });

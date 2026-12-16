@@ -527,7 +527,7 @@ function providerDetails(
   }
   if (id === 'glm') {
     const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
-    if (plan?.level != null) {
+    if (typeof plan?.level === 'string' && plan.level.length > 0) {
       details.push({
         label: t('dashboard.glm.planName'),
         value: plan.level,

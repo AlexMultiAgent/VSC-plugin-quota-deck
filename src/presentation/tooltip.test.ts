@@ -1499,4 +1499,21 @@ describe('renderTooltip resilience', () => {
     expect(html).not.toContain('undefined');
     expect(html).not.toContain('NaN');
   });
+
+  it('renders a malformed cached GLM plan without crashing', () => {
+    const snapshots = {
+      glm: makeSnapshot('glm', {
+        'glm.plan': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { level: 123, windows: 'bad' },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['glm'], t);
+    expect(html).toContain('GLM');
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('NaN');
+    expect(html).not.toContain('>123<');
+  });
 });

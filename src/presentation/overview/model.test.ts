@@ -850,4 +850,30 @@ describe('buildOverviewItems resilience', () => {
       items[1]?.children.some((child) => child.id.startsWith('provider:deepseek:balance:')),
     ).toBe(false);
   });
+
+  it('renders a malformed cached GLM plan without crashing', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        glm: makeSnapshot('glm', {
+          'glm.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { level: 123, windows: 'bad' },
+          },
+        }),
+      },
+      configured: { glm: true },
+      order: ['glm'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    expect(items[0]?.label).toBe('GLM');
+    expect(items[0]?.children.some((child) => child.id === 'provider:glm:plan')).toBe(false);
+    expect(items[0]?.children.some((child) => child.id === 'provider:glm:pricing')).toBe(true);
+    expect(items[0]?.description ?? '').not.toContain('undefined');
+    expect(items[0]?.description ?? '').not.toContain('NaN');
+  });
 });

@@ -4,7 +4,7 @@ import { zonedParts } from '../core/time';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
 import type { QwenTokenPlan } from '../providers/qwen/shape';
-import type { GlmPlan } from '../providers/glm/shape';
+import type { GlmPlan, GlmWindow } from '../providers/glm/shape';
 import type { Translator } from '../localization';
 import type { QuotaWindowView } from './quotaWindow';
 
@@ -43,6 +43,10 @@ export function isFiniteTimestamp(value: unknown): value is number {
     Number.isFinite(value) &&
     Math.abs(value) <= 8_640_000_000_000_000
   );
+}
+
+function finiteOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 export interface DeepSeekBalanceEntryView {
@@ -256,6 +260,47 @@ export function miniMaxQuotaWindows(
 }
 
 /**
+ * GLM's quota windows from a possibly partial cached plan.
+ *
+ * A cached snapshot bypasses `readGlmPlan`, so the windows list and each
+ * entry are validated here: a missing or non-array list reads as empty, an
+ * unknown window kind is dropped, and non-finite numbers collapse to null
+ * instead of painting `NaN` or throwing.
+ */
+function glmPlanWindows(plan: unknown): GlmWindow[] {
+  if (typeof plan !== 'object' || plan === null) return [];
+  const raw = (plan as { windows?: unknown }).windows;
+  if (!Array.isArray(raw)) return [];
+  const windows: GlmWindow[] = [];
+  for (const candidate of raw) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const window = candidate as Record<string, unknown>;
+    if (
+      window.window !== 'fiveHour' &&
+      window.window !== 'weekly' &&
+      window.window !== 'toolMonthly'
+    ) {
+      continue;
+    }
+    const remainingPercentSource =
+      window.remainingPercentSource === 'computed' ||
+      window.remainingPercentSource === 'field'
+        ? window.remainingPercentSource
+        : null;
+    windows.push({
+      window: window.window,
+      remainingPercent: finiteOrNull(window.remainingPercent),
+      remainingPercentSource,
+      resetAt: finiteOrNull(window.resetAt),
+      total: finiteOrNull(window.total),
+      used: finiteOrNull(window.used),
+      remaining: finiteOrNull(window.remaining),
+    });
+  }
+  return windows;
+}
+
+/**
  * GLM's quota windows, as the shared view.
  *
  * The two credit pools are shares. The MCP allowance is a count of tool
@@ -267,8 +312,7 @@ export function glmQuotaWindows(
   t: Translator,
 ): QuotaWindowView[] {
   const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
-  if (plan === undefined) return [];
-  return plan.windows.map((window) => ({
+  return glmPlanWindows(plan).map((window) => ({
     key: window.window,
     label:
       window.window === 'weekly'

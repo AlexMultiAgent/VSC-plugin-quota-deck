@@ -1287,4 +1287,28 @@ describe('buildDashboardModel resilience', () => {
       model.providers[0]!.details.some((detail) => detail.value.includes('undefined')),
     ).toBe(false);
   });
+
+  it('renders a malformed cached GLM plan without crashing', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['glm'],
+        snapshots: {
+          glm: makeSnapshot('glm', {
+            'glm.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { level: 123, windows: [null, { window: 'yearly' }] },
+            },
+          }),
+        },
+      }),
+    );
+
+    const glm = model.providers[0]!;
+    expect(glm.id).toBe('glm');
+    expect(glm.details.some((detail) => detail.label === 'Plan')).toBe(false);
+    expect(glm.details.some((detail) => detail.value.includes('undefined'))).toBe(false);
+    expect(glm.details.some((detail) => detail.value.includes('NaN'))).toBe(false);
+    expect(glm.meters).toEqual([]);
+  });
 });

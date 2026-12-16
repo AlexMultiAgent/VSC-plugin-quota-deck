@@ -243,7 +243,7 @@ function providerRows(
     const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
     if (plan !== undefined) {
       rows += `<tr><td colspan="4">${escapeHtml(t('capability.glm.plan'))}</td></tr>`;
-      if (plan.level !== null) {
+      if (typeof plan.level === 'string' && plan.level.length > 0) {
         rows +=
           `<tr><td>${escapeHtml(t('dashboard.glm.planName'))}</td>` +
           `<td>${escapeHtml(plan.level)}</td><td></td><td></td></tr>`;
