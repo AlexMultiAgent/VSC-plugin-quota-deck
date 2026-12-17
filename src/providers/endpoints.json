@@ -32,6 +32,9 @@
     "deepseek": {
       "apiKeyEnv": "DEEPSEEK_API_KEY"
     },
+    "qwen": {
+      "managementTokenEnv": "QWEN_MANAGEMENT_TOKEN"
+    },
     "glm": {
       "apiKeyEnv": "GLM_API_KEY"
     }

@@ -247,6 +247,10 @@ export class Coordinator {
       const cached = await this.cache?.load(provider.id, range);
       if (cached) result[provider.id] = cached;
     }
+    // The cached snapshots are the last known state, so surfaces that paint
+    // from `getLast()` before the first refresh land (the restored dashboard
+    // tab, a time-zone change) see them instead of an empty map.
+    if (Object.keys(result).length > 0) this.last = { ...this.last, ...result };
     return result;
   }
 

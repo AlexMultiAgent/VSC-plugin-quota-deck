@@ -175,10 +175,13 @@ export class MiniMaxProvider implements QuotaProvider {
     const records: unknown[] = [];
     let firstBody: Record<string, unknown> | undefined;
     let totalCount: number | null = null;
-    let page = 1;
     const rangeStart = rangeFor(range, now, timeZone).start;
+    // A server that caps `limit` below 100 used to look finished after the
+    // first page, silently under-counting the range. Page until the server
+    // reports no more records, the range is passed, or the hard cap trips.
+    const MAX_PAGES = 100;
 
-    while (totalCount === null || records.length < totalCount) {
+    for (let page = 1; page <= MAX_PAGES; page += 1) {
       const url = new URL(`${this.origin}${ENDPOINTS['minimax.tokenUsage']}`);
       url.searchParams.set('page', String(page));
       url.searchParams.set('limit', '100');
@@ -198,11 +201,10 @@ export class MiniMaxProvider implements QuotaProvider {
       const pageRecords = Array.isArray(body.charge_records) ? body.charge_records : [];
       records.push(...pageRecords);
       totalCount = numberOrNull(body.total_cnt);
-      if (pageRecords.length < 100) break;
+      if (pageRecords.length === 0) break;
       const oldest = oldestBillingRecordAt(pageRecords);
       if (oldest !== null && oldest < rangeStart) break;
-      if (totalCount === null && pageRecords.length === 0) break;
-      page += 1;
+      if (totalCount !== null && records.length >= totalCount) break;
     }
 
     try {

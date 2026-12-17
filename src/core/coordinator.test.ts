@@ -319,6 +319,7 @@ describe('Coordinator', () => {
 
       const loaded = await coordinator.loadCached();
       expect(loaded['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
+      expect(coordinator.getLast()['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
     });
 
     it('paints a cached snapshot that is too old as stale, keeping the value', async () => {

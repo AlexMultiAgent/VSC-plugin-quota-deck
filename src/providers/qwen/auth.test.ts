@@ -140,3 +140,9 @@ describe('device URLs', () => {
     expect(url.searchParams.get('code_verifier')).toBe('verifier');
   });
 });
+
+describe('readQwenDevicePoll missing status', () => {
+  it('rejects a poll response without a status instead of polling forever', () => {
+    expect(() => readQwenDevicePoll({ Success: true, Data: {} })).toThrow();
+  });
+});

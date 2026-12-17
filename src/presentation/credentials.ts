@@ -97,12 +97,14 @@ export async function configureGlm(store: SecretStore, t: Translator): Promise<v
     prompt: t('credentials.glm.apiKeyPrompt'),
     ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
     validateInput: (value) => {
-      if (value.trim().length === 0) return t('credentials.glm.apiKeyRequired');
-      return foreignCredentialMessage(value, 'glm', t);
+      const trimmed = value.trim();
+      if (trimmed.length === 0) return t('credentials.glm.apiKeyRequired');
+      return foreignCredentialMessage(trimmed, 'glm', t);
     },
   });
-  if (apiKey !== undefined && apiKey.length > 0) {
-    await store.write('glm', 'api-key', apiKey);
+  const trimmedApiKey = apiKey?.trim();
+  if (trimmedApiKey !== undefined && trimmedApiKey.length > 0) {
+    await store.write('glm', 'api-key', trimmedApiKey);
   }
 }
 

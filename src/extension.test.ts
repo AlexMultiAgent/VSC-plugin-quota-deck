@@ -332,3 +332,17 @@ describe('MiniMax configuration command', () => {
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });
 });
+
+describe('activation resilience', () => {
+  beforeEach(() => __reset());
+
+  it('activates even when Secret Storage rejects a credential read', async () => {
+    const ctx = context();
+    ctx.secrets.get = async () => {
+      throw new Error('keychain locked');
+    };
+
+    await expect(activate(ctx as never)).resolves.toBeUndefined();
+    expect(state.statusBarItems.length).toBeGreaterThan(0);
+  });
+});

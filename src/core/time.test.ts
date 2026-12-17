@@ -27,6 +27,11 @@ describe('toDayStart', () => {
     expect(toDayStart(instant, 'America/New_York')).toBe(Date.parse('2026-03-15T04:00:00Z'));
   });
 
+  it('lands on the first instant of the day when midnight does not exist', () => {
+    const instant = Date.parse('2026-03-08T12:00:00Z');
+    expect(toDayStart(instant, 'America/Havana')).toBe(Date.parse('2026-03-08T05:00:00Z'));
+  });
+
   it('keeps the Asia/Shanghai boundary for the default zone', () => {
     const instant = Date.parse('2026-03-15T07:30:00Z');
     expect(toDayStart(instant, 'Asia/Shanghai')).toBe(Date.parse('2026-03-14T16:00:00Z'));

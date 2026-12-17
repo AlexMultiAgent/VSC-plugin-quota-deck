@@ -62,7 +62,8 @@ export function readQwenDevicePoll(response: unknown): QwenDevicePoll {
   if (root.Success === false) throw new ShapeError('Success');
   const data = root.Data === undefined ? root : asRecord(root.Data, 'Data');
   const raw = data.Status ?? root.status;
-  const status = typeof raw === 'string' ? raw.toLowerCase() : 'authorization_pending';
+  if (typeof raw !== 'string') throw new ShapeError('Status');
+  const status = raw.toLowerCase();
   if (!POLL_STATUSES.includes(status as QwenDevicePollStatus)) {
     throw new ShapeError('Status');
   }

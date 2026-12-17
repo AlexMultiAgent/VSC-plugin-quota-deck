@@ -177,7 +177,19 @@ export class QwenProvider implements QuotaProvider {
       if (token.kind === 'failed') return { kind: 'failed', error: token.error };
 
       const result = await this.callTokenPlanApi(endpointId, token.token, extraData, signal);
-      if (!result.ok) return { kind: 'failed', error: result.error };
+      if (!result.ok) {
+        // A gateway-level 401/403 means the derived console token is no
+        // longer accepted. Re-issue it once, the same way the body-level
+        // NotLogined response does; a second refusal is an expired sign-in.
+        if (result.error.kind === 'auth') {
+          if (attempt === 0) continue;
+          return {
+            kind: 'failed',
+            error: { kind: 'auth', message: 'error.qwen.loginExpired' },
+          };
+        }
+        return { kind: 'failed', error: result.error };
+      }
 
       try {
         return { kind: 'ok', fetchedAt, data: read(result.body) };

@@ -63,9 +63,20 @@ export function zonedParts(instant: number, timeZone: string): {
  * lands on the first instant of that day rather than an hour off.
  */
 function localDayStart(year: number, month: number, day: number, timeZone: string): number {
-  const wallMidnight = Date.UTC(year, month - 1, day);
+  const target = Date.UTC(year, month - 1, day);
+  const wallMidnight = target;
   const firstGuess = wallMidnight - offsetAt(wallMidnight, timeZone);
-  return wallMidnight - offsetAt(firstGuess, timeZone);
+  let candidate = wallMidnight - offsetAt(firstGuess, timeZone);
+  // A zone whose daylight-saving transition happens at midnight has no local
+  // 00:00 on that date: the offset lookup lands on the previous day at 23:00.
+  // Walk to the first instant whose local date is the requested one.
+  for (let step = 0; step < 48; step += 1) {
+    const local = zonedParts(candidate, timeZone);
+    const localDate = Date.UTC(local.year, local.month - 1, local.day);
+    if (localDate === target) return candidate;
+    candidate += localDate < target ? 3_600_000 : -3_600_000;
+  }
+  return candidate;
 }
 
 /** Midnight of the calendar day that contains the instant, in the given time zone. */

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HttpClient } from './http';
+import { HttpClient, MAX_RETRY_AFTER_MS } from './http';
 import type { JsonResult } from './http';
 import type { NormalizedError } from './types';
 
@@ -312,3 +312,33 @@ describe('HttpClient', () => {
     expect(init.body).toBeUndefined();
     expect((init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
   });
+
+describe('Retry-After clamping', () => {
+  it('caps an absurd Retry-After so scheduled refreshes can recover', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      jsonResponse({}, { status: 429, headers: { 'Retry-After': '1000000000' } }),
+    );
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1 });
+
+    const result = await client.getJson('https://api.example.com/v1/thing');
+
+    expect(failure(result).retryAfterMs).toBe(MAX_RETRY_AFTER_MS);
+  });
+});
+
+describe('non-OK response bodies', () => {
+  it('cancels the body so an error response does not hold its connection', async () => {
+    const cancel = vi.fn().mockResolvedValue(undefined);
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: new Map(),
+      body: { cancel },
+    } as unknown as Response);
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1 });
+
+    await client.getJson('https://api.example.com/v1/thing');
+
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+});

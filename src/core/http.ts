@@ -146,13 +146,25 @@ function delay(milliseconds: number, signal: AbortSignal | undefined): Promise<b
   });
 }
 
+/**
+ * The longest `Retry-After` the client honours.
+ *
+ * A server can send a far-future date or an absurd number of seconds; without
+ * a cap one response would pause every scheduled refresh for longer than the
+ * process lives, leaving only a manual refresh able to recover. One hour
+ * covers the longest real window the providers document.
+ */
+export const MAX_RETRY_AFTER_MS = 60 * 60 * 1000;
+
 function retryAfterMs(headers: Headers): number | undefined {
   const raw = headers.get('Retry-After');
   if (raw === null) return undefined;
   const seconds = Number(raw);
-  if (Number.isFinite(seconds)) return seconds * 1000;
+  if (Number.isFinite(seconds)) return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, seconds * 1000));
   const date = Date.parse(raw);
-  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+  return Number.isNaN(date)
+    ? undefined
+    : Math.min(MAX_RETRY_AFTER_MS, Math.max(0, date - Date.now()));
 }
 
 export class HttpClient {
@@ -262,6 +274,13 @@ export class HttpClient {
 
       if (!response.ok) {
         const retry = retryAfterMs(response.headers);
+        // The error response is not read, so its body has to be cancelled or
+        // an open connection stays held until the garbage collector runs.
+        try {
+          await response.body?.cancel();
+        } catch {
+          // The status error is what the caller needs; a failed discard is not.
+        }
         return {
           ok: false,
           error: normalizeError({

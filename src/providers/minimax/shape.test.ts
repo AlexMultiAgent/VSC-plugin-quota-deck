@@ -576,3 +576,15 @@ describe('readMiniMaxTokenUsage', () => {
     }
   });
 });
+
+describe('MiniMax zero timestamp sentinel', () => {
+  it('ignores a zero epoch field and falls back to the date string', () => {
+    const subscription = readMiniMaxSubscription({
+      current_subscribe: {
+        current_subscribe_end_time_ts: 0,
+        current_subscribe_end_time: '2027-03-01T00:00:00Z',
+      },
+    });
+    expect(subscription.expiresAt).toBe(Date.parse('2027-03-01T00:00:00Z'));
+  });
+});

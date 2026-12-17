@@ -84,6 +84,8 @@ export interface MiniMaxTokenUsage {
 
 function asTimestamp(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
+    // 0 is the sentinel for "no subscription" / "no reset", not 1970-01-01.
+    if (value <= 0) return null;
     return value < 10_000_000_000 ? value * 1000 : value;
   }
   if (typeof value === 'string') {

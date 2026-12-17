@@ -301,4 +301,35 @@ describe('QwenProvider', () => {
       error: { kind: 'malformed', message: 'error.malformed' },
     });
   });
+
+
+  it('reissues the console token once when the gateway rejects it with HTTP auth', async () => {
+    const { provider, postJson, postForm } = await connected({
+      usage: (attempt) =>
+        attempt === 1
+          ? { ok: false, error: { kind: 'auth', message: 'error.auth' } }
+          : { ok: true, body: USAGE_RESPONSE },
+    });
+
+    const snapshot = await provider.fetchSnapshot(SIGNAL);
+
+    expect(snapshot.capabilities['qwen.tokenPlan']).toMatchObject({ kind: 'ok' });
+    expect(postJson).toHaveBeenCalledTimes(3);
+    expect(postForm.mock.calls.filter(([url]) => String(url).includes('usage'))).toHaveLength(2);
+  });
+
+  it('maps a second gateway HTTP auth failure to login expired', async () => {
+    const { provider, postForm } = await connected({
+      usage: () => ({ ok: false, error: { kind: 'auth', message: 'error.auth' } }),
+    });
+
+    const snapshot = await provider.fetchSnapshot(SIGNAL);
+
+    expect(snapshot.capabilities['qwen.tokenPlan']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.qwen.loginExpired' },
+    });
+    expect(postForm.mock.calls.filter(([url]) => String(url).includes('usage'))).toHaveLength(2);
+  });
+
 });

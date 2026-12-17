@@ -150,9 +150,32 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   const secrets = new SecretStore(context.secrets);
   const connectionState = new Map<ProviderId, ConnectionState>();
-  for (const provider of providers) connectionState.set(provider.id, await provider.connect(secrets));
+
+  /**
+   * Reads one provider's credential. Secret Storage can reject (a locked
+   * keychain), and a failure there must not abort activation or a command:
+   * the provider reads as not configured and the error is reported through
+   * the connection-check channel instead.
+   */
+  async function connectProvider(provider: (typeof providers)[number]): Promise<ConnectionState> {
+    try {
+      return await provider.connect(secrets);
+    } catch (error) {
+      healthChannel.appendLine(`[${provider.id}] ${String(error)}`);
+      return { kind: 'not-configured' };
+    }
+  }
+
+  for (const provider of providers) {
+    connectionState.set(provider.id, await connectProvider(provider));
+  }
 
   let range: RangeId = 'last7';
+  // The range the painted snapshots were fetched for. `range` changes as soon
+  // as the user picks another option, while the coordinator may still be
+  // fetching it, so a repaint outside `refreshAll()` must label the data it
+  // actually has.
+  let appliedRange: RangeId = range;
   let lastRefreshIso: string | undefined;
   /**
    * Incremented for every refresh attempt. Only the newest attempt may paint:
@@ -161,7 +184,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
    */
   let refreshGeneration = 0;
   const dashboard = new DashboardPanel(context.extensionUri, dashboardLocalization(language, t), (next) => {
-    void selectRange(next);
+    void selectRange(next).catch((error: unknown) => {
+      healthChannel.appendLine(`[range] ${String(error)}`);
+    });
   }, () => {
     void configureProviders();
   }, () => {
@@ -189,8 +214,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             : undefined;
         if (isRangeId(savedRange)) range = savedRange;
         dashboard.restore(panel);
+        const cached = await coordinator.loadCached(range);
+        appliedRange = range;
         const pricing = pricingState(Date.now());
-        dashboard.update(currentModel(undefined, pricing));
+        dashboard.update(currentModel(cached, pricing));
         refreshTooltip(pricing);
         await refreshAll();
       },
@@ -238,7 +265,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       snapshots,
       order: settings.providerOrder,
       t,
-      range,
+      range: appliedRange,
       pricing,
       timeZone: settings.timeZone,
       warningThresholdPercent: settings.warningThresholdPercent,
@@ -292,8 +319,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   async function refreshAll(): Promise<void> {
     const generation = ++refreshGeneration;
-    const snapshots = await coordinator.refreshAll(range);
+    const requestedRange = range;
+    const snapshots = await coordinator.refreshAll(requestedRange);
     if (generation !== refreshGeneration) return;
+    appliedRange = requestedRange;
     const pricing = pricingState(Date.now());
     lastRefreshIso = new Date().toISOString();
     statusBar.update(
@@ -324,7 +353,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const provider = providers.find((candidate) => candidate.id === providerId);
     if (provider === undefined) return;
     provider.dispose();
-    connectionState.set(providerId, await provider.connect(secrets));
+    connectionState.set(providerId, await connectProvider(provider));
     updateConfiguredContext();
   }
 
@@ -377,14 +406,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }
         try {
           dashboard.show();
-          const pricing = pricingState(Date.now());
-          dashboard.update(currentModel(undefined, pricing));
-          refreshTooltip(pricing);
-          await refreshAll();
         } catch {
+          // The panel could not be opened at all; offer the Quick Pick instead.
           const items = buildFallbackItems(coordinator.getLast(), settings.providerOrder, t);
           await vscode.window.showQuickPick(items, { title: 'QuotaDeck CN' });
+          return;
         }
+        const pricing = pricingState(Date.now());
+        dashboard.update(currentModel(undefined, pricing));
+        refreshTooltip(pricing);
+        await refreshAll().catch((error: unknown) => {
+          healthChannel.appendLine(`[refresh] ${String(error)}`);
+        });
       },
       switchProvider: async () => {
         const items = buildSwitcherItems(
@@ -522,7 +555,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
 
   scheduler.start(refreshAll);
-  const cached = await coordinator.loadCached();
+  const cached = await coordinator.loadCached(range);
+  appliedRange = range;
   const current = currentSettings();
   const pricing = pricingState(Date.now());
   statusBar.update(
