@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.33",
+  "version": "0.4.34",
   "publisher": "alexmultiagent",
   "license": "MIT",
   "repository": {
@@ -376,7 +376,7 @@
     "viewsWelcome": [
       {
         "view": "quotaDeck.overview",
-        "contents": "No provider is configured yet.\n\n[Configure providers](command:quotaDeck.configureProviders)\n[Sign in to Qianwen AI](command:quotaDeck.loginQwen)",
+        "contents": "%viewsWelcome.contents%",
         "when": "quotaDeck.unconfigured"
       }
     ],
@@ -391,21 +391,21 @@
             "title": "%walkthrough.step.connect.title%",
             "description": "%walkthrough.step.connect.description%",
             "media": "media/icon.png",
-            "content": "Configure MiniMax, DeepSeek or GLM, or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers](command:quotaDeck.configureProviders)"
+            "content": "%walkthrough.step.connect.content%"
           },
           {
             "id": "quotaDeck.step.statusBar",
             "title": "%walkthrough.step.statusBar.title%",
             "description": "%walkthrough.step.statusBar.description%",
             "media": "media/icon.png",
-            "content": "Each provider gets its own status bar segment with its quota percentage and reset countdown. Hover it for details.\n\n[Open the dashboard](command:quotaDeck.openDashboard)"
+            "content": "%walkthrough.step.statusBar.content%"
           },
           {
             "id": "quotaDeck.step.thresholds",
             "title": "%walkthrough.step.thresholds.title%",
             "description": "%walkthrough.step.thresholds.description%",
             "media": "media/icon.png",
-            "content": "Set the warning threshold and the time zone used for reset countdowns.\n\n[Open settings](command:quotaDeck.openSettings)"
+            "content": "%walkthrough.step.thresholds.content%"
           }
         ]
       }
