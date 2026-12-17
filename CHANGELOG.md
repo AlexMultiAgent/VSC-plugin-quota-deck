@@ -2,6 +2,18 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.33 — 2026-12-17
+
+**English summary** — the hover card now marks DeepSeek and GLM peak hours with a fire emoji (`🔥`)
+instead of a sun (`☀️`), matching the flame the status bar carries; the off-peak label keeps `🌙`.
+Both period labels stay colored emoji, so neither depends on the row's text colour. The Marketplace
+screenshots are regenerated to reflect the 0.4.31 status-bar colour rules, and the MCP package is
+bumped to 0.1.5 because its bundle carries the changed localization sources.
+
+- 悬停卡片的高峰时段标签从 `☀️` 改为 `🔥`，与状态栏的火焰标记对应，空闲时段保持 `🌙`；两者都是彩色 emoji，不随文字颜色变化，三套语言包与测试同步更新。
+- 重新生成商店截图，纳入 0.4.31 的状态栏配色规则与 DeepSeek 余额阈值。
+- MCP 包同步升版至 0.1.5（捆绑的 `src/localization` 有变）。
+
 ## 0.4.32 — 2026-12-17
 
 **English summary** — the Marketplace listing copy is refreshed: the README "What's new" section moves from 0.4.24 to 0.4.31 (GLM support, unified status-bar colour rules, DeepSeek balance thresholds) and both FAQ lists gain a GLM Coding Plan question. A new `scripts/marketplace-audit.mjs` compares the live listing with its gallery search snapshot and ranks keywords; the 2026-12-17 measurements show the search index serving a stale ~2026-12-03 snapshot (0.4.6 for this extension) while the listing detail is current, so no keyword rotation was made. The UI-localization scan test gets an explicit 30 s timeout, and `@types/node` moves to 22.20.8 in the root and MCP lockfiles.
