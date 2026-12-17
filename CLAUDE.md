@@ -35,8 +35,8 @@ node scripts/marketplace-audit.mjs  # compare the live Marketplace listing with 
 node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
 
 # CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
-# locale/i18n checks, fixture and package guards), `mcp.yml` (the MCP package, including a live
-# `--once` provider probe), `codeql.yml`, `scorecard.yml`, `calendar.yml` (the pricing-calendar
+# locale/i18n checks, fixture and package guards), `mcp.yml` (the MCP package, including a
+# `--once` CLI smoke test of the not-configured path), `codeql.yml`, `scorecard.yml`, `calendar.yml` (the pricing-calendar
 # warning), `publish.yml` (tag → Marketplace) and `publish-npm.yml` (`mcp-v*` tag → npm via OIDC).
 ```
 
@@ -342,9 +342,10 @@ environment variable. The extension, `scripts/capture-fixture.mjs` and
 `scripts/capture-qwen-fixtures.mjs` all read it, so a changed endpoint can never leave a capture
 script pointing at a URL the extension does not call. It is JSON rather than a `.ts` module because
 the capture scripts must read it without importing anything from `src/`. Qwen has no environment
-credential: its management token is obtained through the device flow and lives only in Secret
-Storage. `scripts/endpoints.test.ts` asserts that every endpoint id a provider source mentions
-exists in `endpoints.json`.
+credential in the extension: its management token is obtained through the device flow and lives
+only in Secret Storage. The MCP package still reads `QWEN_MANAGEMENT_TOKEN`, whose name is the
+`qwen.managementTokenEnv` entry in `endpoints.json`. `scripts/endpoints.test.ts` asserts that every
+endpoint id a provider source mentions exists in `endpoints.json`.
 
 `mcp/` is a standalone Node package (`quota-deck-mcp`) that bundles `src/core`,
 `src/providers`, and the vscode-free presentation/localization modules it reuses
@@ -835,8 +836,10 @@ flow once, opens the verification URL, and writes the fund-account and both Toke
 access token stays in memory and the console token is redacted in the fixture. Never hand-write a
 Qwen fee payload or reuse a token response as a fixture.
 
-Sanitization preserves structure but zeroes financial fields (`balance|cost|amount` → `0` / `0.00`)
-and redacts secret-shaped values. `scripts/sanitize.mjs` does both, and
+Sanitization preserves structure but zeroes financial fields (`balance|cost|amount|cash` → `0` / `0.00`)
+and redacts secret-shaped values. Plan price tags (`*_price_tag`, `instruction`) are public list
+prices, not account data, so `price` is deliberately not in that field list and the subscription
+fixture keeps them. `scripts/sanitize.mjs` does both, and
 `scripts/secret-patterns.mjs` holds the credential patterns it shares with the shipped-files
 guard — a pattern added there covers the fixtures and the VSIX at once. Fixtures are therefore
 proof of *shape*, never proof of a real balance.

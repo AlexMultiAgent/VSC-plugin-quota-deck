@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 QuotaDeck CN is a read-only VS Code extension: it reads quota, balance and usage data for
-MiniMax, DeepSeek and Qwen and renders it in the status bar, a hover tooltip and the Activity
+MiniMax, DeepSeek, Qwen and GLM and renders it in the status bar, a hover tooltip and the Activity
 Bar overview. It never proxies model requests and only contacts the vendor hosts listed in the
 README. It does handle API credentials, so credential handling is what we most want audited.
 
@@ -19,7 +19,7 @@ channels disclose the report to everyone before a fix exists.
 
 - The extension version, your VS Code version and the provider involved.
 - Steps to reproduce, and the expected result versus what actually happened.
-- The output of the `QuotaDeck CN: 检查连接` command when relevant, with credentials redacted.
+- The output of the `QuotaDeck CN: 检查额度连接` command when relevant, with credentials redacted.
 
 ### What counts as a vulnerability
 
@@ -54,7 +54,7 @@ Security fixes are published for the current released version.
 
 | Version | Supported |
 | --- | --- |
-| 0.4.20 | Yes |
-| < 0.4.20 | No |
+| Latest release | Yes |
+| Older releases | No |
 
 Older versions are not patched. Please update before reporting a vulnerability.

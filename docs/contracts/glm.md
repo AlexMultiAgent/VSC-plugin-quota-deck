@@ -142,10 +142,11 @@ depend on the time of day. From the vendor's plan overview
   already the server-side truth after whatever coefficient applied.
 - The quota API reports no period field. The period is computed from the clock
   at paint time, the same way `providers/deepseek/pricing.ts` computes
-  DeepSeek's, and surfaces must not disagree: the status bar segment takes the
-  `warning` tone at peak (a green segment there would claim cheap consumption
-  at the most expensive time of the day), the tooltip paints the same period
-  on the GLM card, and the dashboard badge colours it through `hoursState`.
+  DeepSeek's, and surfaces must not disagree: the status bar keeps the quota
+  severity tone at peak and only appends `$(flame)` (off-peak adds nothing), so
+  a healthy window at peak stays green rather than reading as a low-quota
+  warning; the tooltip paints the same period on the GLM card, and the
+  dashboard badge colours it through `hoursState`.
 
 ## What the API key can and cannot reach
 

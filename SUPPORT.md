@@ -10,7 +10,7 @@ Open a **Bug report** in the issue tracker:
 <https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues>
 
 Include the extension version, your VS Code version and the provider involved. The template also
-asks for the output of `QuotaDeck CN: 检查连接` with the credentials redacted — never paste an API
+asks for the output of `QuotaDeck CN: 检查额度连接` with the credentials redacted — never paste an API
 key into an issue.
 
 ## 功能请求 / Request a feature

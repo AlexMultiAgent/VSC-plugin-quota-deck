@@ -120,7 +120,7 @@ never echoed back to the settings page or the logs.
 - **How do I see my DeepSeek balance in real time?** Enter a DeepSeek API key; the status bar shows
   the balance per currency and appends a `$(flame)` marker during DeepSeek's peak hours.
 - **How do I monitor Qianwen / Model Studio Token Plan quota?** Run
-  `QuotaDeck CN: 登录千问AI平台` / `Sign in to Qianwen AI` — one device-code sign-in queries both
+  `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` — one device-code sign-in queries both
   the account balance and the Token Plan.
 - **Which VS Code plugin can monitor MiniMax, DeepSeek, Qwen and GLM at the same time?** QuotaDeck CN
   shows each of them side by side in one status bar, so there is no switching between four consoles.
@@ -201,13 +201,13 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 - Official DeepSeek balance queries; for detailed usage and billing, go to the DeepSeek website.
 - When a fetch fails, the last value is kept and marked "Stale" instead of showing as not
   configured.
-- The "Check Connection" command refreshes first, then lists each provider's credential state, last
+- The "Check Quota Connection" command refreshes first, then lists each provider's credential state, last
   refresh time and per-capability status in the Output panel.
 - Credentials are stored only in VS Code Secret Storage.
 - Simplified Chinese, Traditional Chinese and English interface; `quotaDeck.language` selects the
   language, and `auto` follows the VS Code display language.
 - Time follows the operating system time zone by default (`quotaDeck.timeZone` is `auto`); you can
-  run `QuotaDeck CN: 选择时区` / `Pick Time Zone` to pick from a list with UTC offsets and local
+  run `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` to pick from a list with UTC offsets and local
   times, or type any IANA time zone directly. Amounts use the Chinese yuan format by default.
 
 ### Configure
@@ -216,7 +216,7 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
    you can go straight into the configuration flow from the quota overview; once a provider is
    configured you can expand the details or open the dashboard.
 2. In the dashboard click "Configure providers", or search for
-   `QuotaDeck CN: 配置服务商` / `Configure Providers` in the Command Palette.
+   `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` in the Command Palette.
 3. Choose MiniMax CN, MiniMax Global, DeepSeek, Qwen or GLM and enter the matching credential.
 4. Click the status bar icon again to see the quota.
 
@@ -264,11 +264,11 @@ How DeepSeek's peak and off-peak hours are decided:
 
 How to get the Qwen / Model Studio balance and Token Plan:
 
-- Run `QuotaDeck CN: 登录千问AI平台` and complete the device-code sign-in in the browser. The same
+- Run `QuotaDeck CN: 登录千问AI平台（千问/百炼）` and complete the device-code sign-in in the browser. The same
   token queries both the account balance and the personal Token Plan quota; the token is stored only
   in VS Code Secret Storage, and once it expires you sign in again.
 - An Alibaba Cloud AccessKey is no longer needed. Old AccessKeys are deleted after a successful
-  sign-in, and you can also clear them manually with `QuotaDeck CN: Clear Credential`.
+  sign-in, and you can also clear them manually with `QuotaDeck CN: Clear Quota Credential`.
 - The extension shows the available balance, available cash, credit limit and quota limit, plus the
   Token Plan monthly/weekly remaining share, reset time, plan tier and expiry.
 - Sign-in uses the Qianwen AI platform's official management API. It never reads browser cookies and
@@ -305,7 +305,7 @@ Changes to the setting take effect immediately, with no window reload required.
 
 Credentials are entered through a password input, are never echoed back, and are never written to
 settings, global state or the logs. Reconfiguring overwrites the saved value; to remove a credential
-completely, run `QuotaDeck CN: Clear Credential` and pick the entry you want to clear from the list.
+completely, run `QuotaDeck CN: Clear Quota Credential` and pick the entry you want to clear from the list.
 
 ### Privacy
 
@@ -330,19 +330,19 @@ pass a credential-shape and financial-amount anonymisation check.
 
 | Command | Description |
 | --- | --- |
-| `QuotaDeck CN: Open Dashboard` | Open the dashboard |
-| `QuotaDeck CN: Refresh` | Refresh now |
-| `QuotaDeck CN: Switch Provider` | Switch the primary provider |
-| `QuotaDeck CN: Configure MiniMax` | Configure the MiniMax domestic or international version |
-| `QuotaDeck CN: Configure DeepSeek` | Configure DeepSeek |
+| `QuotaDeck CN: Open Quota Dashboard` | Open the dashboard |
+| `QuotaDeck CN: Refresh Quota` | Refresh now |
+| `QuotaDeck CN: Switch Quota Provider` | Switch the primary provider |
+| `QuotaDeck CN: Configure MiniMax Quota (Token Plan Key)` | Configure the MiniMax domestic or international version |
+| `QuotaDeck CN: Configure DeepSeek Balance (API Key)` | Configure DeepSeek |
 | `QuotaDeck CN: Configure GLM Quota (API Key)` | Configure GLM |
-| `QuotaDeck CN: 登录千问AI平台` / `Sign in to Qianwen AI` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
-| `QuotaDeck CN: Configure Providers` | Open the configuration flow from anywhere outside the dashboard |
-| `QuotaDeck CN: Extension Settings` | Open this extension's native settings page |
-| `QuotaDeck CN: 选择时区` / `Pick Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
-| `QuotaDeck CN: Clear Credential` | Clear a saved credential |
-| `QuotaDeck CN: 检查连接` / `Check Connection` | Refresh first, then list the credentials, the last refresh time and each capability status in the Output panel |
-| `QuotaDeck CN: Show Help` | View the help |
+| `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
+| `QuotaDeck CN: Configure Quota Providers` | Open the configuration flow from anywhere outside the dashboard |
+| `QuotaDeck CN: QuotaDeck Settings` | Open this extension's native settings page |
+| `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
+| `QuotaDeck CN: Clear Quota Credential` | Clear a saved credential |
+| `QuotaDeck CN: 检查额度连接` / `Check Quota Connection` | Refresh first, then list the credentials, the last refresh time and each capability status in the Output panel |
+| `QuotaDeck CN: QuotaDeck Help` | View the help |
 
 ### Known limitations
 
@@ -500,7 +500,7 @@ code --install-extension alexmultiagent.quota-deck
 
 - **MiniMax 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
 - **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
-- **千问 / 百炼 Token Plan 额度怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台`，一次设备码登录同时查询账户余额与 Token Plan。
+- **千问 / 百炼 Token Plan 额度怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，一次设备码登录同时查询账户余额与 Token Plan。
 - **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在四个控制台之间切换。
 - **GLM（智谱）Coding Plan 额度怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
@@ -534,15 +534,15 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - MiniMax 国内版与国际版账号独立配置。
 - DeepSeek 官方余额查询；详细用量与账单请前往 DeepSeek 官网。
 - 取数失败时保留上一次的数据并标注“数据已过期”，而不是显示为未配置。
-- “检查连接”命令会先刷新，再在输出面板列出每个服务商的凭据状态、上次刷新时间和各 capability 状态。
+- “检查额度连接”命令会先刷新，再在输出面板列出每个服务商的凭据状态、上次刷新时间和各 capability 状态。
 - 凭据只保存在 VS Code Secret Storage。
 - 简体中文、繁体中文与英文界面；由 `quotaDeck.language` 选择，`auto` 跟随 VS Code 显示语言。
-- 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择时区` / `Pick Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
+- 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
 
 ## 配置
 
 1. 点击左侧 Activity Bar 或状态栏中的 QuotaDeck 图标。新安装可从额度概览直接进入配置流程；已配置后可展开明细或打开仪表盘。
-2. 在仪表盘点击“配置服务商”，或在命令面板搜索 `QuotaDeck CN: 配置服务商` / `Configure Providers`。
+2. 在仪表盘点击“配置服务商”，或在命令面板搜索 `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers`。
 3. 选择 MiniMax CN、MiniMax Global、DeepSeek、Qwen 或 GLM，输入对应凭据。
 4. 再次点击状态栏图标查看额度。
 
@@ -580,10 +580,10 @@ DeepSeek 忙时/闲时按官方规则判断：
 
 Qwen / 百炼余额与 Token Plan 获取方式：
 
-- 执行 `QuotaDeck CN: 登录千问AI平台`，在浏览器完成设备码登录。同一令牌同时查询账户余额和
+- 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，在浏览器完成设备码登录。同一令牌同时查询账户余额和
   个人 Token Plan 额度；令牌只保存在 VS Code Secret Storage，过期后重新登录即可。
 - 不再需要阿里云 AccessKey。旧版 AccessKey 会在登录成功后删除，也可通过
-  `QuotaDeck CN: Clear Credential` 手动清除。
+  `QuotaDeck CN: 清除额度凭据` 手动清除。
 - 扩展显示可用余额、可用现金、信控额度、额度上限，以及 Token Plan 的月度/每周
   剩余比例、重置时间、套餐档位和到期时间。
 - 登录使用千问AI平台的官方管理接口，不读取浏览器 Cookie，也不需要阿里云 AccessKey 的
@@ -609,7 +609,7 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 操作系统时区；无法识别的取值同样回退到系统时区。修改设置后立即生效，无需重启窗口。
 
 凭据通过密码输入框填写，不会回显，也不会写入 settings、全局状态或日志。
-重新配置会覆盖已保存的值；若要彻底删除某个凭据，执行 `QuotaDeck CN: Clear Credential`
+重新配置会覆盖已保存的值；若要彻底删除某个凭据，执行 `QuotaDeck CN: 清除额度凭据`
 并从列表中选择要清除的那一项。
 
 ## 隐私
@@ -632,19 +632,19 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 
 | Command | 说明 |
 | --- | --- |
-| `QuotaDeck CN: Open Dashboard` | 打开仪表盘 |
-| `QuotaDeck CN: Refresh` | 立即刷新 |
-| `QuotaDeck CN: Switch Provider` | 切换主服务商 |
-| `QuotaDeck CN: Configure MiniMax` | 配置 MiniMax 国内版或国际版 |
-| `QuotaDeck CN: Configure DeepSeek` | 配置 DeepSeek |
+| `QuotaDeck CN: 打开额度仪表盘` | 打开仪表盘 |
+| `QuotaDeck CN: 刷新额度` | 立即刷新 |
+| `QuotaDeck CN: 切换额度服务商` | 切换主服务商 |
+| `QuotaDeck CN: 配置 MiniMax 额度（Token Plan 密钥）` | 配置 MiniMax 国内版或国际版 |
+| `QuotaDeck CN: 配置 DeepSeek 余额（API 密钥）` | 配置 DeepSeek |
 | `QuotaDeck CN: 配置 GLM 额度（API 密钥）` | 配置 GLM |
-| `QuotaDeck CN: 登录千问AI平台` | 设备码登录，查询账户余额与个人 Token Plan 额度 |
-| `QuotaDeck CN: Configure Providers` | 从仪表盘之外统一打开配置流程 |
-| `QuotaDeck CN: Extension Settings` | 打开本插件的原生设置页 |
-| `QuotaDeck CN: 选择时区` | 从 IANA 时区列表中挑选，或恢复跟随操作系统时区 |
-| `QuotaDeck CN: Clear Credential` | 清除已保存的凭据 |
-| `QuotaDeck CN: 检查连接` | 先刷新，再在输出面板列出凭据、上次刷新时间和各能力状态 |
-| `QuotaDeck CN: Show Help` | 查看帮助 |
+| `QuotaDeck CN: 登录千问AI平台（千问/百炼）` | 设备码登录，查询账户余额与个人 Token Plan 额度 |
+| `QuotaDeck CN: 配置额度服务商` | 从仪表盘之外统一打开配置流程 |
+| `QuotaDeck CN: QuotaDeck 设置` | 打开本插件的原生设置页 |
+| `QuotaDeck CN: 选择额度时区` | 从 IANA 时区列表中挑选，或恢复跟随操作系统时区 |
+| `QuotaDeck CN: 清除额度凭据` | 清除已保存的凭据 |
+| `QuotaDeck CN: 检查额度连接` | 先刷新，再在输出面板列出凭据、上次刷新时间和各能力状态 |
+| `QuotaDeck CN: QuotaDeck 帮助` | 查看帮助 |
 
 ## 已知限制
 

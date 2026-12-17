@@ -1,7 +1,7 @@
 # Contributing to QuotaDeck CN
 
 Thanks for taking the time. This repository holds a read-only VS Code extension that shows
-MiniMax, DeepSeek and Qwen quota, balance and reset windows, plus a standalone MCP server that
+MiniMax, DeepSeek, Qwen and GLM quota, balance and reset windows, plus a standalone MCP server that
 exposes the same snapshots.
 
 ## Before you start
@@ -15,7 +15,7 @@ Two rules cause most rejected pull requests:
 
 - **Never invent a provider payload.** A hand-written fixture only encodes the guess it was
   written from, so it cannot catch a misread field. Capture the real response with
-  `scripts/capture-fixture.mjs` (MiniMax, DeepSeek) or `scripts/capture-qwen-fixtures.mjs`
+  `scripts/capture-fixture.mjs` (MiniMax, DeepSeek, GLM) or `scripts/capture-qwen-fixtures.mjs`
   (Qwen), keep the confirmed semantics in `docs/contracts/`, and read the contract before
   touching a parser.
 - **No UI text may be hardcoded.** Every label lives in `src/localization/messages.ts` and in
@@ -62,7 +62,7 @@ runtime twice. `scripts/run-vitest.mjs` launches it through the canonical path.
 ## Reporting a bug
 
 Open an issue and include the extension version, your VS Code version, the provider involved, and
-the output of `QuotaDeck CN: 检查连接` with the credentials redacted. For a security problem, do
+the output of `QuotaDeck CN: 检查额度连接` with the credentials redacted. For a security problem, do
 not open an issue — follow `SECURITY.md`.
 
 ## Code of conduct

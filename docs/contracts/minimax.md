@@ -174,9 +174,10 @@ totals for the selected range instead of showing the all-time sums.
 
 Records are listed **newest first** across pages (verified live 2026-12-04 and
 in the captured fixture), so paging may stop once a page's oldest record
-predates the selected range: every later page is older still. Do not depend on
-this ordering for correctness of the sums — it only bounds how many pages are
-fetched.
+predates the selected range: every later page is older still. The loop pages
+by `total_cnt` (not by assuming a full page of 100) and stops on an empty page,
+on `records.length >= total_cnt`, or after a hard page cap. The sums do not
+assume any ordering; only the early stop relies on newest-first.
 
 ## `minimax.accountBalance`
 
