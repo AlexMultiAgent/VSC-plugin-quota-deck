@@ -139,7 +139,7 @@ export const enUs: MessageBundle = {
   'hours.peak': 'Peak',
   'hours.offPeak': 'Off-peak',
   'hours.unavailable': 'Hours unavailable',
-  'hours.peakDetail': '☀️ Peak hours',
+  'hours.peakDetail': '🔥 Peak hours',
   'hours.offPeakDetail': '🌙 Off-peak hours',
   'hours.unavailableDetail': 'Hours unavailable',
   'hours.peakPeriod': 'Peak hours',

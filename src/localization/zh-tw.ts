@@ -143,7 +143,7 @@ export const zhTw: MessageBundle = {
   'hours.peak': '尖峰',
   'hours.offPeak': '離峰',
   'hours.unavailable': '時段未知',
-  'hours.peakDetail': '☀️ 尖峰時段',
+  'hours.peakDetail': '🔥 尖峰時段',
   'hours.offPeakDetail': '🌙 離峰時段',
   'hours.unavailableDetail': '時段未知',
   'hours.peakPeriod': '尖峰時段',

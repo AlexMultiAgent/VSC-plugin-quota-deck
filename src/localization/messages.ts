@@ -141,7 +141,7 @@ export const MESSAGES = {
   'hours.peak': '峰时',
   'hours.offPeak': '闲时',
   'hours.unavailable': '时段未知',
-  'hours.peakDetail': '☀️ 高峰时段',
+  'hours.peakDetail': '🔥 高峰时段',
   'hours.offPeakDetail': '🌙 空闲时段',
   'hours.unavailableDetail': '时段未知',
   'hours.peakPeriod': '高峰时段',

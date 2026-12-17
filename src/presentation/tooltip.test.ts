@@ -1023,7 +1023,7 @@ describe('renderTooltip', () => {
     );
 
     expect(peakHtml).toContain(
-      '<span style="color:var(--vscode-charts-orange, #d18616);font-weight:600;">☀️ Peak hours</span>',
+      '<span style="color:var(--vscode-charts-orange, #d18616);font-weight:600;">🔥 Peak hours</span>',
     );
     expect(peakHtml).not.toContain('Off-peak');
     expect(offPeakHtml).toContain(
@@ -1060,7 +1060,7 @@ describe('renderTooltip', () => {
       'offPeak',
     );
 
-    expect(peakHtml).toContain('☀️ 高峰时段');
+    expect(peakHtml).toContain('🔥 高峰时段');
     expect(peakHtml).not.toContain('忙时');
     expect(offPeakHtml).toContain('🌙 空闲时段');
     expect(offPeakHtml).not.toContain('>闲时<');

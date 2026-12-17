@@ -222,10 +222,12 @@ The amount is the primary-currency balance the segment prints (yuan for CNY); `r
 clamps both at zero and pulls a critical value above the warning one down to it. Peak hours
 (09:00–12:00 and 14:00–18:00 Beijing on working days, from the pricing calendar) mark the segment
 with `$(flame)` instead of recolouring it; an `unavailable` period (calendar out of coverage)
-still prints its text label so a missing flame cannot read as off-peak. The hover tooltip keeps
-painting the period orange (`pricingPeriod` in `src/presentation/tooltip.ts`) and the dashboard
-badge takes its colour from `hoursState`; the amount thresholds apply to the status bar segment
-only.
+still prints its text label so a missing flame cannot read as off-peak. The hover tooltip paints
+the period orange and marks peak with the colored `🔥` emoji (`pricingPeriod` in
+`src/presentation/tooltip.ts`), pairing with `🌙` for off-peak; both period labels stay emoji so
+neither depends on the row's text colour (unlike the status bar's `$(flame)` codicon, which
+inherits the segment foreground). The dashboard badge takes its colour from `hoursState`; the
+amount thresholds apply to the status bar segment only.
 
 **GLM's billing period is marked the same way.** GLM Coding Plan peak is Monday–Friday
 14:00–18:00 Beijing time; off-peak settles at half the base credit deduction and weekends are
