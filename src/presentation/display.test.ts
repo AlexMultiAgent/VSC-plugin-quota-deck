@@ -18,6 +18,7 @@ import {
   qwenTokenPlanWindows,
   quotaStateText,
   selectPrimaryCurrency,
+  staleStateLabel,
 } from './display';
 import { makeSnapshot } from '../test/helpers/snapshot';
 
@@ -340,5 +341,20 @@ describe('glmQuotaWindows', () => {
       remainingPercent: null,
       quantity: { remaining: 480, total: 500, label: '480/500 uses' },
     });
+  });
+});
+
+describe('staleStateLabel', () => {
+  it('names an expired sign-in even when another capability went stale first', () => {
+    const t = translatorFor('en-US');
+    expect(
+      staleStateLabel(
+        [
+          { kind: 'stale', fetchedAt: 'x', data: {}, reason: 'error.network' },
+          { kind: 'stale', fetchedAt: 'x', data: {}, reason: 'error.qwen.loginExpired' },
+        ],
+        t,
+      ),
+    ).toBe(t('state.loginExpired'));
   });
 });

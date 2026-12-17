@@ -17,8 +17,12 @@ let loadingTimer: ReturnType<typeof setTimeout> | undefined;
 type StatusKind = 'loading' | 'reloading' | 'failed';
 let statusKind: StatusKind | undefined = 'loading';
 
-/** Keep a dead host from leaving the dashboard dimmed forever. */
-const LOADING_TIMEOUT_MS = 30_000;
+/**
+ * Keep a dead host from leaving the dashboard dimmed forever. The worst-case
+ * refresh runs five providers serially at a 15 s timeout each, so the timer
+ * has to outlast that or it clears while the refresh is still running.
+ */
+const LOADING_TIMEOUT_MS = 120_000;
 
 function beginLoading(): void {
   document.body.dataset.loading = 'true';

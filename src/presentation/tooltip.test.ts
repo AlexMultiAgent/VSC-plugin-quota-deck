@@ -1517,3 +1517,32 @@ describe('renderTooltip resilience', () => {
     expect(html).not.toContain('>123<');
   });
 });
+
+describe('tooltip failure and muted inline styles', () => {
+  it('paints a failed capability row red through an inline style', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': { kind: 'failed', error: { kind: 'auth', message: 'error.auth' } },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['minimax-cn'], t);
+    expect(html).toContain('class="t-failed" style="color:var(--vscode-charts-red, #f14c4c);"');
+  });
+
+  it('paints a stale state row with an inline muted colour', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [], models: [] },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['minimax-cn'], t);
+    expect(html).toContain(
+      'class="t-muted" style="color:var(--vscode-descriptionForeground);"',
+    );
+  });
+});

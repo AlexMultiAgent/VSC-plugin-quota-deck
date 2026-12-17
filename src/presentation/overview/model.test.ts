@@ -877,3 +877,36 @@ describe('buildOverviewItems resilience', () => {
     expect(items[0]?.description ?? '').not.toContain('NaN');
   });
 });
+
+describe('overview percentage clamping', () => {
+  it('clamps an out-of-range cached share to 100%', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { window: 'fiveHour', remainingPercent: 131, resetAt: null, unlimited: false },
+              ],
+              models: [],
+            },
+          },
+        }),
+      },
+      configured: { 'minimax-cn': true },
+      order: ['minimax-cn'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+      lastRefreshIso: '2026-11-18T10:43:00.000Z',
+    });
+    const windowItem = items[0]!.children.find(
+      (child) => child.id === 'provider:minimax-cn:window:fiveHour',
+    );
+    expect(windowItem?.description).toContain('100%');
+    expect(windowItem?.description).not.toContain('131%');
+  });
+});

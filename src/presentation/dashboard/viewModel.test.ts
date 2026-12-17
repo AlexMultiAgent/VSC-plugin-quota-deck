@@ -1312,3 +1312,60 @@ describe('buildDashboardModel resilience', () => {
     expect(glm.meters).toEqual([]);
   });
 });
+
+describe('buildDashboardModel freshness and hero', () => {
+  it('does not claim an updated time when every capability failed', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['deepseek'],
+        snapshots: {
+          deepseek: makeSnapshot('deepseek', {
+            'deepseek.balance': {
+              kind: 'failed',
+              error: { kind: 'network', message: 'error.network' },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.providers[0]?.fetchedAt).not.toBeNull();
+    expect(model.lastUpdated).toBeNull();
+  });
+
+  it('keeps a stale provider out of the hero figure', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn', 'qwen'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'stale',
+              fetchedAt: 'x',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent: 3, resetAt: null, unlimited: false },
+                ],
+                models: [],
+              },
+              reason: 'error.network',
+            },
+          }),
+          qwen: makeSnapshot('qwen', {
+            'qwen.tokenPlan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { windows: [{ cycle: 'monthly', usedRatio: 0.5, resetAt: null }] },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.hero?.value).toBe('50%');
+    expect(model.hero?.sourceLabel).toContain('Qwen');
+  });
+
+  it('exposes the empty-history label', () => {
+    const model = buildDashboardModel(options());
+    expect(model.labels.historyEmpty).toBe(t('dashboard.historyEmpty'));
+  });
+});

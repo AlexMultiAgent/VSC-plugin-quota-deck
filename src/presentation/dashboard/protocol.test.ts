@@ -19,6 +19,7 @@ function emptyModel(): DashboardModel {
       openSettings: 'Settings',
       historyRange: 'History usage range',
       historyUsage: 'Historical usage',
+      historyEmpty: 'No MiniMax usage records for this range',
       liveQuotaNote: 'The range affects only MiniMax Token history.',
     },
     lastUpdated: null,

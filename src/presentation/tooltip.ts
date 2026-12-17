@@ -103,7 +103,7 @@ function stateRows(id: ProviderId, snapshot: ProviderSnapshot, t: Translator): s
     if (state?.kind !== 'failed') continue;
     rows +=
       `<tr><td>${escapeHtml(capabilityTitle(capability, t))}</td>` +
-      `<td colspan="3" class="t-failed">` +
+      `<td colspan="3" class="t-failed" style="color:var(--vscode-charts-red, #f14c4c);">` +
       `${escapeHtml(t(state.error.message))}</td></tr>`;
   }
   const stale = tracked
@@ -116,7 +116,7 @@ function stateRows(id: ProviderId, snapshot: ProviderSnapshot, t: Translator): s
       tracked.map((capability) => snapshot.capabilities[capability]),
       t,
     );
-    rows += `<tr><td colspan="4" class="t-muted">${escapeHtml(marker)}</td></tr>`;
+    rows += `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(marker)}</td></tr>`;
   }
   return rows;
 }
@@ -201,7 +201,7 @@ function qwenTokenPlanRows(
     }
   } else if (subscription?.status === 'none') {
     rows +=
-      `<tr><td colspan="4" class="t-muted">` +
+      `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">` +
       `${escapeHtml(t('dashboard.qwen.notSubscribed'))}</td></tr>`;
   }
 
@@ -217,7 +217,7 @@ function providerRows(
   warningThresholdPercent: number,
 ): string {
   if (snapshot === undefined) {
-    return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
+    return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
   }
 
   if (id === 'qwen') {
@@ -232,7 +232,7 @@ function providerRows(
       rows +=
         `<tr><td>${escapeHtml(t('dashboard.accountBalance'))}</td>` +
         `<td>${escapeHtml(formatMoney(qwenBalance.availableAmount, qwenBalance.currency))}</td>` +
-        `<td class="t-muted">${escapeHtml(qwenBalance.currency)}</td><td></td></tr>`;
+        `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(qwenBalance.currency)}</td><td></td></tr>`;
     }
     rows += qwenTokenPlanRows(snapshot, t, timeZone, now, warningThresholdPercent);
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
@@ -270,7 +270,7 @@ function providerRows(
       ? ''
       : `<tr><td>${escapeHtml(t('dashboard.accountBalance'))}</td>` +
         `<td>${escapeHtml(formatMoney(miniMaxBalance.availableAmount, miniMaxBalance.currency))}</td>` +
-        `<td class="t-muted">${escapeHtml(miniMaxBalance.currency)}</td><td></td></tr>`;
+        `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(miniMaxBalance.currency)}</td><td></td></tr>`;
   const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
   if (plan !== undefined) {
     const available = withAvailability(plan);
@@ -373,7 +373,7 @@ function providerRows(
         (entry) =>
           `<tr><td>${escapeHtml(entry.currency)}</td>` +
           `<td>${escapeHtml(formatMoney(entry.total, entry.currency))}</td>` +
-          `<td class="t-muted">${escapeHtml(t('tooltip.balance'))}</td><td></td></tr>`,
+          `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('tooltip.balance'))}</td><td></td></tr>`,
       )
       .join('');
     return rows + stateRows(id, snapshot, t);
@@ -381,17 +381,17 @@ function providerRows(
 
   const failed = Object.values(snapshot.capabilities).find((state) => state.kind === 'failed');
   if (failed !== undefined && failed.kind === 'failed') {
-    return `<tr><td colspan="4" class="t-failed">${escapeHtml(t(failed.error.message))}</td></tr>`;
+    return `<tr><td colspan="4" class="t-failed" style="color:var(--vscode-charts-red, #f14c4c);">${escapeHtml(t(failed.error.message))}</td></tr>`;
   }
   const unsupported = Object.values(snapshot.capabilities).find((state) => state.kind === 'unsupported');
   if (unsupported !== undefined && unsupported.kind === 'unsupported') {
-    return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.unsupported'))}</td></tr>`;
+    return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unsupported'))}</td></tr>`;
   }
   const stale = Object.values(snapshot.capabilities).find((state) => state.kind === 'stale');
   if (stale !== undefined) {
-    return `<tr><td colspan="4" class="t-muted">${escapeHtml(staleStateMessage(Object.values(snapshot.capabilities), t))}</td></tr>`;
+    return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(staleStateMessage(Object.values(snapshot.capabilities), t))}</td></tr>`;
   }
-  return `<tr><td colspan="4" class="t-muted">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
+  return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
 }
 
 export function renderTooltip(
@@ -419,7 +419,7 @@ export function renderTooltip(
       return (
         '<table class="t-card">' +
         `<tr><td class="t-title"><strong>${escapeHtml(providerDisplayName(id))}</strong></td>` +
-        `<td class="t-muted">${escapeHtml(region)}</td></tr>` +
+        `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(region)}</td></tr>` +
         period +
         providerRows(id, snapshot, t, timeZone, now, warningThresholdPercent) +
         '</table>'

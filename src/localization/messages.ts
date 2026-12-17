@@ -36,6 +36,7 @@ export const MESSAGES = {
   'error.foreignKey.glm': 'The key belongs to GLM. Use "Configure GLM".',
 
   'state.unconfigured': '未配置',
+  'state.noData': '暂无数据',
   'state.unsupported': '不支持',
   'state.stale': '数据已过期',
   'state.loginExpired': '登录已过期',
@@ -83,6 +84,7 @@ export const MESSAGES = {
   'dashboard.openSettings': '⚙ 设置',
   'dashboard.historyRange': '历史用量范围',
   'dashboard.historyUsage': '历史用量',
+  'dashboard.historyEmpty': '该范围内暂无 MiniMax 用量记录',
   'dashboard.minimax.creditsConsoleOnly': '积分余额需在 MiniMax 控制台查看。',
   'dashboard.minimax.availableBalance': '可用余额',
   'dashboard.minimax.cashBalance': '现金余额',
@@ -193,7 +195,6 @@ export const MESSAGES = {
   'credentials.qwen.accessKeyId': 'Qwen — 旧版阿里云 AccessKey ID（已停用）',
   'credentials.qwen.accessKeySecret': 'Qwen — 旧版阿里云 AccessKey Secret（已停用）',
   'credentials.qwen.managementToken': 'Qwen — 千问AI平台登录令牌',
-  'credentials.qwen.loginTitle': '登录千问AI平台',
   'credentials.qwen.loginWaiting': '等待浏览器确认登录…',
   'credentials.qwen.loginSuccess': '千问AI平台登录成功。',
   'credentials.qwen.loginFailed': '千问AI平台登录失败。',

@@ -20,6 +20,7 @@ const LABEL_KEYS = [
   'openSettings',
   'historyRange',
   'historyUsage',
+  'historyEmpty',
   'liveQuotaNote',
 ] as const;
 

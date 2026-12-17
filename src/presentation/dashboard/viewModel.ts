@@ -103,6 +103,7 @@ export interface DashboardLabels {
   readonly openSettings: string;
   readonly historyRange: string;
   readonly historyUsage: string;
+  readonly historyEmpty: string;
   readonly liveQuotaNote: string;
 }
 
@@ -655,13 +656,17 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   });
 
   const liveQuotas = providers.flatMap((provider) =>
-    provider.meters
-      .filter((meter) => !meter.key.startsWith('model:') && meter.percent !== null)
-      .map((meter) => ({
-        percent: meter.percent as number,
-        providerName: provider.name,
-        meterLabel: meter.label,
-      })),
+    // An out-of-date figure must not become the page's headline number; the
+    // stale marker lives on the provider card, not on the hero.
+    provider.state === 'stale' || provider.state === 'failed'
+      ? []
+      : provider.meters
+          .filter((meter) => !meter.key.startsWith('model:') && meter.percent !== null)
+          .map((meter) => ({
+            percent: meter.percent as number,
+            providerName: provider.name,
+            meterLabel: meter.label,
+          })),
   );
   const lowestQuota = liveQuotas.reduce<(typeof liveQuotas)[number] | null>(
     (lowest, candidate) => lowest === null || candidate.percent < lowest.percent ? candidate : lowest,
@@ -700,8 +705,18 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       });
     }
   }
-  const latestFetchedAt = providers
-    .flatMap((provider) => (provider.fetchedAt === null ? [] : [Date.parse(provider.fetchedAt)]))
+  // A failed snapshot stamps `fetchedAt` when the request starts, so taking
+  // the newest provider timestamp would claim "updated just now" while every
+  // value is old or missing. Only a capability that actually produced a
+  // value (ok or stale) counts, the same rule the provider card uses.
+  const latestFetchedAt = order
+    .flatMap((id) => {
+      const snapshot = snapshots[id];
+      if (snapshot === undefined) return [];
+      return Object.values(snapshot.capabilities).flatMap((state) =>
+        state?.kind === 'ok' || state?.kind === 'stale' ? [Date.parse(state.fetchedAt)] : [],
+      );
+    })
     .filter((timestamp) => Number.isFinite(timestamp))
     .reduce<number | null>(
       (latest, timestamp) => (latest === null || timestamp > latest ? timestamp : latest),
@@ -730,6 +745,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       openSettings: t('dashboard.openSettings'),
       historyRange: t('dashboard.historyRange'),
       historyUsage: t('dashboard.historyUsage'),
+      historyEmpty: t('dashboard.historyEmpty'),
       liveQuotaNote: t('dashboard.liveQuotaNote'),
     },
     lastUpdated: latestFetchedAt === null

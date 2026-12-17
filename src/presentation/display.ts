@@ -329,7 +329,10 @@ export function glmQuotaWindows(
         : {}),
     remainingPercent: window.window === 'toolMonthly' ? null : window.remainingPercent,
     quantity:
-      window.window === 'toolMonthly' && window.remaining !== null && window.total !== null
+      window.window === 'toolMonthly' &&
+      window.remaining !== null &&
+      window.total !== null &&
+      window.total > 0
         ? {
             remaining: window.remaining,
             total: window.total,
@@ -383,8 +386,10 @@ export function isSignInExpired(reason: string | undefined): boolean {
 }
 
 function signInExpired(states: readonly (CapabilityState | undefined)[]): boolean {
-  const stale = states.find((state) => state?.kind === 'stale');
-  return isSignInExpired(stale?.kind === 'stale' ? stale.reason : undefined);
+  // Any expired sign-in among the stale capabilities decides the wording: the
+  // user can act on it, while another capability's network failure cannot
+  // hide the one staleness that a new credential fixes.
+  return states.some((state) => state?.kind === 'stale' && isSignInExpired(state.reason));
 }
 
 /**

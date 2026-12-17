@@ -1,6 +1,6 @@
 import type { Translator } from '../../localization';
 import type { MessageKey } from '../../localization/messages';
-import { capabilityValue } from '../../core/capability';
+import { capabilityValue, clampPercent } from '../../core/capability';
 import type { ProviderId, ProviderSnapshot } from '../../core/types';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
@@ -263,7 +263,7 @@ function quotaWindowChildren(
       }];
     }
     if (window.remainingPercent === null) return [];
-    const percent = Math.round(window.remainingPercent);
+    const percent = Math.round(clampPercent(window.remainingPercent));
     const used = Math.max(0, 100 - percent);
     const quota = quotaRow(window.label, percent, options.warningThresholdPercent, options.t);
     const detail =
@@ -500,7 +500,7 @@ function miniMaxItem(
   let description = stateDescription(status);
 
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
-    const percent = Math.round(tightest.remainingPercent);
+    const percent = Math.round(clampPercent(tightest.remainingPercent));
     const quota = quotaRow(
       tightest.label,
       percent,
@@ -640,7 +640,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   }
 
   for (const window of qwenTokenPlanWindows(snapshot)) {
-    const percent = Math.round(window.remainingPercent);
+    const percent = Math.round(clampPercent(window.remainingPercent));
     const used = Math.max(0, 100 - percent);
     const label = tokenPlanWindowLabel(window.cycle, options.t);
     const quota = quotaRow(label, percent, options.warningThresholdPercent, options.t);
@@ -812,7 +812,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     stateLabel = staleStateLabel(qwenCapabilities, options.t);
     detail = undefined;
   } else if (tightest !== undefined) {
-    const percent = Math.round(tightest.remainingPercent);
+    const percent = Math.round(clampPercent(tightest.remainingPercent));
     const quota = quotaRow(
       tokenPlanWindowLabel(tightest.cycle, options.t),
       percent,
@@ -878,7 +878,7 @@ function glmItem(options: OverviewOptions): OverviewItem {
   let stateLabel = status.label;
   let description = stateDescription(status);
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
-    const percent = Math.round(tightest.remainingPercent);
+    const percent = Math.round(clampPercent(tightest.remainingPercent));
     const quota = quotaRow(tightest.label, percent, options.warningThresholdPercent, options.t);
     if (status.state === 'positive') {
       state = quota.state;

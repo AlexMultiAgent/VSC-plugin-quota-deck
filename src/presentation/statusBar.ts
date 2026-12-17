@@ -83,9 +83,9 @@ function staleMarker(
   states: readonly (CapabilityState | undefined)[],
   t: Translator,
 ): string {
-  const stale = states.find((state) => state?.kind === 'stale');
-  if (stale === undefined || stale.kind !== 'stale') return '';
-  return isSignInExpired(stale.reason)
+  const staleStates = states.filter((state) => state?.kind === 'stale');
+  if (staleStates.length === 0) return '';
+  return staleStates.some((state) => state?.kind === 'stale' && isSignInExpired(state.reason))
     ? ` ${t('statusBar.staleLoginExpired')}`
     : ` ${t('statusBar.stale')}`;
 }
@@ -165,6 +165,12 @@ function unavailableState(
   const failed = states.find((state) => state?.kind === 'failed');
   if (failed !== undefined && failed.kind === 'failed') {
     return { icon: STATUS_ICON.critical, label: shortErrorLabel(failed.error.message, t) };
+  }
+  // A provider that answered successfully but produced no displayable value is
+  // configured, just temporarily empty. Calling it "not configured" would tell
+  // the user to enter a credential that is already stored.
+  if (states.some((state) => state?.kind === 'ok' || state?.kind === 'stale')) {
+    return { icon: STATUS_ICON.muted, label: t('state.noData') };
   }
   return { icon: STATUS_ICON.muted, label: t('state.unconfigured') };
 }
@@ -388,7 +394,7 @@ export function renderStatusBarSegments(
             ? STATUS_ICON.critical
             : window === undefined
               ? STATUS_ICON.neutral
-              : STATUS_ICON[quotaTone(window.remainingPercent, warningThresholdPercent)];
+              : STATUS_ICON[tone];
         return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
       }
       const state = unavailableState(snapshot, t);

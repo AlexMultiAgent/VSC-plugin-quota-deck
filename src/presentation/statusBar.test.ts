@@ -1454,3 +1454,54 @@ it('paints an unlimited-only MiniMax snapshot green to match its text', () => {
     expect(segment?.tone).toBe('warning');
     expect(segment?.text).toContain(t('statusBar.stale'));
   });
+
+describe('status bar consistency fixes', () => {
+  beforeEach(() => __reset());
+
+  it('says "No data" rather than "Not configured" when a provider answered with no windows', () => {
+    const snapshots = {
+      glm: makeSnapshot('glm', {
+        'glm.plan': { kind: 'ok', fetchedAt: 'x', data: { level: null, windows: [] } },
+      }),
+    };
+    const text = renderStatusBarText(snapshots, ['glm'], t);
+    expect(text).toContain(t('state.noData'));
+    expect(text).not.toContain(t('state.unconfigured'));
+  });
+
+  it('downgrades the Qwen icon as well as the text colour when the plan is stale', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.2, resetAt: null }] },
+          reason: 'error.network',
+        },
+      }),
+    };
+    const text = renderStatusBarText(snapshots, ['qwen'], t);
+    expect(text).toContain('$(warning)');
+    expect(text).not.toContain('$(check)');
+  });
+
+  it('names an expired sign-in when another stale capability comes first', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { availableAmount: 10, currency: 'CNY' },
+          reason: 'error.network',
+        },
+        'qwen.tokenPlan': {
+          kind: 'stale',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.2, resetAt: null }] },
+          reason: 'error.qwen.loginExpired',
+        },
+      }),
+    };
+    expect(renderStatusBarText(snapshots, ['qwen'], t)).toContain(t('statusBar.staleLoginExpired'));
+  });
+});

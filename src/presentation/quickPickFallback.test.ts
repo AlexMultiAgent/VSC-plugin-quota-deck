@@ -58,3 +58,51 @@ describe('buildFallbackItems', () => {
     expect(description).toBe(t('state.unsupported'));
   });
 });
+
+describe('buildFallbackItems balances and windows', () => {
+  it('shows the Qwen account balance when the snapshot has one', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { availableAmount: 12.5, currency: 'CNY' },
+        },
+      }),
+    };
+    expect(buildFallbackItems(snapshots, ['qwen'], t)[0]!.description).toContain('¥12.50');
+  });
+
+  it('shows the tightest Qwen Token Plan window', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { cycle: 'monthly', usedRatio: 0.3, resetAt: null },
+              { cycle: 'weekly', usedRatio: 0.6, resetAt: null },
+            ],
+          },
+        },
+      }),
+    };
+    expect(buildFallbackItems(snapshots, ['qwen'], t)[0]!.description).toBe('40%');
+  });
+
+  it('never substitutes 0% for a missing MiniMax percentage', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { windows: [{ window: 'fiveHour', remainingPercent: null, resetAt: null, unlimited: false }] },
+        },
+      }),
+    };
+    const description = buildFallbackItems(snapshots, ['minimax-cn'], t)[0]!.description;
+    expect(description).not.toContain('0%');
+    expect(description).toBe('—');
+  });
+});

@@ -186,7 +186,7 @@ export function renderDashboard(
   }
   container.appendChild(providers);
 
-  if (model.hasHistoryData) {
+  if (model.ranges.length > 0) {
     const history = element('section', 'history-section');
     history.appendChild(element('h2', 'history-title', model.labels.historyUsage));
     const filters = element('nav', 'filter-row');
@@ -201,21 +201,27 @@ export function renderDashboard(
     }
     history.appendChild(filters);
     history.appendChild(element('p', 'filter-note', model.labels.liveQuotaNote));
-    for (const group of groupHistoryTiles(model.historyTiles)) {
-      const groupNode = element('section', 'history-group');
-      groupNode.appendChild(
-        element('h3', 'history-group-title', `${group.scope} · ${model.rangeLabel}`),
-      );
-      const tiles = element('div', 'history-tiles');
-      if (group.tiles.length === 1) tiles.classList.add('is-single');
-      for (const tile of group.tiles) {
-        const card = element('div', 'tile');
-        card.appendChild(element('div', 'tile-label', tile.label));
-        card.appendChild(element('div', 'tile-value', tile.value));
-        tiles.appendChild(card);
+    if (model.hasHistoryData) {
+      for (const group of groupHistoryTiles(model.historyTiles)) {
+        const groupNode = element('section', 'history-group');
+        groupNode.appendChild(
+          element('h3', 'history-group-title', `${group.scope} · ${model.rangeLabel}`),
+        );
+        const tiles = element('div', 'history-tiles');
+        if (group.tiles.length === 1) tiles.classList.add('is-single');
+        for (const tile of group.tiles) {
+          const card = element('div', 'tile');
+          card.appendChild(element('div', 'tile-label', tile.label));
+          card.appendChild(element('div', 'tile-value', tile.value));
+          tiles.appendChild(card);
+        }
+        groupNode.appendChild(tiles);
+        history.appendChild(groupNode);
       }
-      groupNode.appendChild(tiles);
-      history.appendChild(groupNode);
+    } else {
+      // The range buttons stay visible without history, or a range that
+      // happens to have no records would hide the only way back.
+      history.appendChild(element('p', 'filter-note', model.labels.historyEmpty));
     }
     container.appendChild(history);
   }
