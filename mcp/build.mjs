@@ -22,5 +22,8 @@ await build({
     // extension's provider and core sources, so it records which extension
     // release it was built from.
     __QUOTA_DECK_EXTENSION_VERSION__: JSON.stringify(readVersion('../package.json')),
+    // The MCP package's own version, so the server reports the version that
+    // was actually published instead of a hand-maintained literal.
+    __QUOTA_DECK_MCP_VERSION__: JSON.stringify(readVersion('./package.json')),
   },
 });

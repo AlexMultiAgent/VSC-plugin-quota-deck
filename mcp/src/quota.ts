@@ -36,6 +36,9 @@ export interface ProviderQuotaReport {
   readonly accountValue: { readonly label: string; readonly value: string } | null;
   readonly meters: DashboardProvider['meters'];
   readonly details: DashboardProvider['details'];
+  readonly hoursLabel: string | null;
+  readonly hoursState: DashboardProvider['hoursState'];
+  readonly note: string | null;
   readonly message: string | null;
 }
 
@@ -91,23 +94,27 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
   const connections = new Map<ProviderId, ConnectionState>();
   const snapshots: Partial<Record<ProviderId, ProviderSnapshot>> = {};
 
-  for (const provider of providers) {
-    connections.set(provider.id, await provider.connect(secrets));
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), options.requestTimeoutMs ?? 30_000);
-    try {
-      snapshots[provider.id] = await provider.fetchSnapshot(controller.signal, range, timeZone);
-    } catch {
-      snapshots[provider.id] = {
-        providerId: provider.id,
-        fetchedAt: new Date(now).toISOString(),
-        capabilities: failedCapabilities(provider),
-      };
-    } finally {
-      clearTimeout(timer);
-      provider.dispose();
-    }
-  }
+  // Providers are independent: run them together so one slow host costs its
+  // own timeout instead of adding to every other provider's wait.
+  await Promise.all(
+    providers.map(async (provider) => {
+      connections.set(provider.id, await provider.connect(secrets));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), options.requestTimeoutMs ?? 30_000);
+      try {
+        snapshots[provider.id] = await provider.fetchSnapshot(controller.signal, range, timeZone);
+      } catch {
+        snapshots[provider.id] = {
+          providerId: provider.id,
+          fetchedAt: new Date(now).toISOString(),
+          capabilities: failedCapabilities(provider),
+        };
+      } finally {
+        clearTimeout(timer);
+        provider.dispose();
+      }
+    }),
+  );
 
   const model = buildDashboardModel({
     snapshots,
@@ -133,6 +140,9 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
           : { label: provider.accountValue.label, value: provider.accountValue.value },
       meters: provider.meters,
       details: provider.details,
+      hoursLabel: provider.hoursLabel,
+      hoursState: provider.hoursState,
+      note: provider.note,
       message: provider.message,
     });
   }
@@ -147,6 +157,9 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
       accountValue: null,
       meters: [],
       details: [],
+      hoursLabel: null,
+      hoursState: null,
+      note: null,
       message: `${t('mcp.missingCredential')} ${credentialEnvNames(provider.id).join(' or ')}`,
     });
   }
@@ -182,6 +195,9 @@ export function renderMarkdown(report: QuotaReport): string {
     if (provider.accountValue !== null) {
       lines.push(`- ${provider.accountValue.label}: ${provider.accountValue.value}`);
     }
+    if (provider.hoursLabel !== null) {
+      lines.push(`- ${provider.hoursLabel}`);
+    }
     for (const meter of provider.meters) {
       const value =
         meter.unlimited === true
@@ -190,6 +206,7 @@ export function renderMarkdown(report: QuotaReport): string {
       const reset = meter.resetLabel === null ? '' : ` (${meter.resetLabel})`;
       lines.push(`- ${meter.label}: ${value}${reset}`);
     }
+    if (provider.note !== null) lines.push(`- ${provider.note}`);
     if (provider.message !== null) lines.push(`- ${provider.message}`);
     lines.push('');
   }

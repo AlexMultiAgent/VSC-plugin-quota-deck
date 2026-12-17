@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TOOL_INPUT_SCHEMA } from './server';
+import { SERVER_VERSION, TOOL_INPUT_SCHEMA } from './server';
 
 describe('the get_quota input schema', () => {
   it('accepts Traditional Chinese', () => {
@@ -15,5 +16,14 @@ describe('the get_quota input schema', () => {
 
     expect(description).toContain('bundle');
     expect(description).toContain('zh-HK');
+  });
+});
+
+describe('the server version', () => {
+  it('matches the version in package.json', () => {
+    const pkg = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { version: string };
+    expect(SERVER_VERSION).toBe(pkg.version);
   });
 });

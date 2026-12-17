@@ -154,3 +154,31 @@ describe('renderMarkdown localization', () => {
     expect(enMarkdown).toContain('Missing credentials:');
   });
 });
+
+describe('collectQuota period and note fields', () => {
+  it('carries the earnings period and the console-only note into JSON and markdown', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify(deepSeekFixture()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    const report = await collectQuota({
+      provider: 'deepseek',
+      env: { DEEPSEEK_API_KEY: 'sk-test-secret' },
+      now: NOW,
+    });
+
+    const provider = report.providers[0]!;
+    expect(provider.hoursLabel).not.toBeNull();
+    expect(provider.hoursState).not.toBeNull();
+    expect(provider.note).not.toBeNull();
+    const markdown = renderMarkdown(report);
+    expect(markdown).toContain(provider.hoursLabel!);
+    expect(markdown).toContain(provider.note!);
+  });
+});

@@ -6,8 +6,10 @@ import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota'
 import { allCredentialEnvNames } from './credentials';
 import { languageSchema } from './languages';
 
+declare const __QUOTA_DECK_MCP_VERSION__: string;
+
 export const SERVER_NAME = 'quota-deck-mcp';
-export const SERVER_VERSION = '0.1.0';
+export const SERVER_VERSION = __QUOTA_DECK_MCP_VERSION__;
 
 /**
  * The extension release this bundle was built from. The MCP package keeps its

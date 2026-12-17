@@ -9,7 +9,7 @@ const ENV_KEYS: Record<ProviderId, Partial<Record<CredentialKind, string>>> = {
   'minimax-cn': { 'token-plan-key': CREDENTIAL_ENV['minimax-cn'].tokenPlanEnv },
   'minimax-global': { 'token-plan-key': CREDENTIAL_ENV['minimax-global'].tokenPlanEnv },
   deepseek: { 'api-key': CREDENTIAL_ENV.deepseek.apiKeyEnv },
-  qwen: { 'management-token': 'QWEN_MANAGEMENT_TOKEN' },
+  qwen: { 'management-token': CREDENTIAL_ENV.qwen.managementTokenEnv },
   glm: { 'api-key': CREDENTIAL_ENV.glm.apiKeyEnv },
 };
 
