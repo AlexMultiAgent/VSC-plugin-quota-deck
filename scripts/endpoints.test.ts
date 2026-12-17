@@ -11,13 +11,14 @@ describe('provider endpoints', () => {
     const providerSources = [
       'src/providers/minimax/provider.ts',
       'src/providers/deepseek/provider.ts',
+      'src/providers/qwen/provider.ts',
       'src/providers/glm/provider.ts',
     ];
     for (const file of providerSources) {
       const source = readFileSync(join(root, file), 'utf8');
-      const ids = [...source.matchAll(/'(?:minimax|deepseek|glm)\.[A-Za-z]+'/g)].map((match) =>
-        match[0].slice(1, -1),
-      );
+      // Only literals looked up through `ENDPOINTS[...]` are endpoint ids;
+      // capability ids share the dotted shape and are not endpoints.
+      const ids = [...source.matchAll(/ENDPOINTS\['([^']+)'\]/g)].map((match) => match[1] ?? '');
       for (const id of new Set(ids)) {
         expect(ENDPOINTS[id as keyof typeof ENDPOINTS], `${file}: ${id}`).toBeDefined();
       }

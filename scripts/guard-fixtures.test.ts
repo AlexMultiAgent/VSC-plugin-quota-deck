@@ -31,3 +31,17 @@ describe('findSecretLikeValues', () => {
     expect(found[0]!.path).toBe('balance_infos[0].total_balance');
   });
 });
+
+describe('findSecretLikeValues credential field names', () => {
+  it('flags a short credential under a credential-named field', () => {
+    expect(findSecretLikeValues({ api_key: 'abc' })).toHaveLength(1);
+  });
+
+  it('accepts a redacted credential field', () => {
+    expect(findSecretLikeValues({ api_key: '<redacted>', access_token: '<redacted>' })).toEqual([]);
+  });
+
+  it('keeps the token-count exception', () => {
+    expect(findSecretLikeValues({ consume_token: '120' })).toEqual([]);
+  });
+});

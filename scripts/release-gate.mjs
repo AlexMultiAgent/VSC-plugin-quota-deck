@@ -27,8 +27,9 @@ export function checkIcon(buffer) {
  * commit that touches none of them leaves the VSIX byte-identical, so it does
  * not need a new version number.
  *
- * Both READMEs ship: `README.md` and `README.en.md` are the two documents the
- * Marketplace renders, so a change to either one is a change to the listing.
+ * Both READMEs ship in the VSIX, so a change to either one changes the
+ * package. The Marketplace renders only `README.md`; `README.en.md` still
+ * ships and stays covered here.
  */
 const PACKAGE_AFFECTING = [
   /^src\//,
@@ -146,15 +147,24 @@ export function checkManifest(manifest) {
  * The DeepSeek pricing calendar has to reach 30 days past today, or a release
  * would ship a period the extension cannot classify as peak or off-peak.
  */
+export function calendarCoverageFailure(calendar, now = Date.now()) {
+  const end = Date.parse(calendar.coverageEnd);
+  if (Number.isNaN(end)) {
+    return `pricing calendar ${calendar.version} has an unparseable coverageEnd`;
+  }
+  const daysLeft = (end - now) / 86_400_000;
+  if (daysLeft < 30) {
+    return `pricing calendar ${calendar.version} covers only ${Math.floor(daysLeft)} more days`;
+  }
+  return undefined;
+}
+
 export function checkPricingCalendar(root) {
   const calendar = JSON.parse(
     readFileSync(resolve(root, 'src', 'providers', 'deepseek', 'pricing-calendar.json'), 'utf8'),
   );
-  const daysLeft = (Date.parse(calendar.coverageEnd) - Date.now()) / 86_400_000;
-  if (daysLeft < 30) {
-    return [`pricing calendar ${calendar.version} covers only ${Math.floor(daysLeft)} more days`];
-  }
-  return [];
+  const failure = calendarCoverageFailure(calendar);
+  return failure === undefined ? [] : [failure];
 }
 
 /** The documents that ship in the VSIX have to exist. */

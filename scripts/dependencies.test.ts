@@ -123,8 +123,8 @@ describe('the CI workflow', () => {
 describe('the documents that ship in the VSIX', () => {
   it('counts both READMEs and the changelog as a change to the package', () => {
     // The release gate asks for a new version number when a shipped file
-    // changes. `README.en.md` is rendered by the Marketplace next to
-    // `README.md`, so a change to either one changes the listing.
+    // changes. Both READMEs ship in the VSIX (the Marketplace renders only
+    // `README.md`), so a change to either one changes the package.
     expect(shipsInVsix('README.md')).toBe(true);
     expect(shipsInVsix('README.en.md')).toBe(true);
     expect(shipsInVsix('CHANGELOG.md')).toBe(true);

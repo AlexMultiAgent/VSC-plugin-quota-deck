@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DESIGN_SIZE } from './make-icon.mjs';
-import { checkIcon, checkVersionConsistency, shipsInVsix } from './release-gate.mjs';
+import {
+  calendarCoverageFailure,
+  checkIcon,
+  checkVersionConsistency,
+  shipsInVsix,
+} from './release-gate.mjs';
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -129,5 +134,20 @@ describe('shipsInVsix', () => {
     expect(shipsInVsix('src/test/fixtures/minimax-cn/tokenUsage/standard.json')).toBe(false);
     expect(shipsInVsix('src/test/__mocks__/vscode.ts')).toBe(false);
     expect(shipsInVsix('src/test/helpers/snapshot.ts')).toBe(false);
+  });
+});
+
+describe('calendarCoverageFailure', () => {
+  it('rejects an unparseable coverageEnd instead of passing the gate', () => {
+    expect(
+      calendarCoverageFailure({ version: '2027.1.0', coverageEnd: 'not-a-date' }),
+    ).toContain('unparseable coverageEnd');
+  });
+
+  it('accepts a calendar that covers more than 30 days', () => {
+    const now = Date.parse('2026-12-01T00:00:00Z');
+    expect(
+      calendarCoverageFailure({ version: '2027.1.0', coverageEnd: '2027-12-31' }, now),
+    ).toBeUndefined();
   });
 });

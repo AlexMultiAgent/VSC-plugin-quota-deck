@@ -1,6 +1,9 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { FINANCIAL_KEY_PATTERN, SECRET_PATTERNS } from './sanitize.mjs';
+import { FINANCIAL_KEY_PATTERN, REDACTED, SECRET_KEY_PATTERN, SECRET_PATTERNS } from './sanitize.mjs';
+import { NON_SECRET_FIELDS } from './secret-patterns.mjs';
+
+const NON_SECRET_FIELD_NAMES = new Set(NON_SECRET_FIELDS);
 
 export function findSecretLikeValues(value, path = '') {
   if (typeof value === 'string') {
@@ -10,13 +13,29 @@ export function findSecretLikeValues(value, path = '') {
     return value.flatMap((entry, index) => findSecretLikeValues(entry, `${path}[${index}]`));
   }
   if (value !== null && typeof value === 'object') {
-    return Object.entries(value).flatMap(([key, entry]) =>
-      (typeof entry === 'number' || typeof entry === 'string') &&
-      FINANCIAL_KEY_PATTERN.test(key) &&
-      Number(entry) !== 0
-        ? [{ path: path === '' ? key : `${path}.${key}`, value: entry }]
-        : findSecretLikeValues(entry, path === '' ? key : `${path}.${key}`),
-    );
+    return Object.entries(value).flatMap(([key, entry]) => {
+      const childPath = path === '' ? key : `${path}.${key}`;
+      // A short credential under a credential-named field escapes the
+      // value-shape patterns; the sanitizer redacts it by field name, so a
+      // captured fixture carries `<redacted>` there and anything else fails.
+      if (
+        typeof entry === 'string' &&
+        entry.length > 0 &&
+        entry !== REDACTED &&
+        SECRET_KEY_PATTERN.test(key) &&
+        !NON_SECRET_FIELD_NAMES.has(key)
+      ) {
+        return [{ path: childPath, value: entry }];
+      }
+      if (
+        (typeof entry === 'number' || typeof entry === 'string') &&
+        FINANCIAL_KEY_PATTERN.test(key) &&
+        Number(entry) !== 0
+      ) {
+        return [{ path: childPath, value: entry }];
+      }
+      return findSecretLikeValues(entry, childPath);
+    });
   }
   return [];
 }

@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -26,14 +26,18 @@ const SCANNED = [
   'dist/extension.js',
   'dist/webview.js',
   'package.json',
-  'package.nls.json',
-  'package.nls.zh-cn.json',
-  'package.nls.zh-tw.json',
+  // Every manifest localization bundle, so adding a language cannot leave a
+  // new bundle unscanned.
+  ...readdirSync(root)
+    .filter((name) => /^package\.nls(\..+)?\.json$/i.test(name))
+    .sort(),
   'README.md',
   'README.en.md',
   'CHANGELOG.md',
-  'SUPPORT.md',
   'LICENSE',
+  // The Activity Bar glyph ships in the VSIX and is text, so it belongs in
+  // the same credential and local-path scan as the other shipped files.
+  'media/activity-bar.svg',
 ];
 const offenders = [];
 

@@ -108,7 +108,8 @@ jobs:
             ':(top)src/presentation/quotaTone.ts' \
             ':(top)src/presentation/quotaWindow.ts' \
             ':(top)src/presentation/dashboard/viewModel.ts' \
-            ':(top)mcp/src'; then
+            ':(top)mcp/src' \
+            ':(top)package.json'; then
             echo "The bundled sources are unchanged since $last."
           else
             # The sources moved since the last publish, which is exactly the
