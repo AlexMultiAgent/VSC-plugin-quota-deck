@@ -2,6 +2,32 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.34 — 2026-12-18
+
+**English summary** — a consistency and hardening pass across every surface: configured-but-empty
+providers no longer read as "not configured", an expired Qianwen sign-in is named even when another
+capability went stale first, the dashboard keeps its range buttons visible without history and no
+longer claims a fresh update time from failed fetches, activation survives a Secret Storage
+failure, the MCP report carries the billing periods and runs the providers in parallel, and the
+release guards, the manifest copy and the docs are aligned with shipped behavior.
+
+- 状态栏在「已配置但无可用数据」时显示「暂无数据」（`state.noData`，三套语言包同步），不再误报「未配置」；GLM 空 `limits` 列表等场景的状态栏与仪表盘不再互相矛盾。
+- 混合 stale 状态下，只要存在千问登录过期就优先显示「登录已过期」/🔑标记；Qwen stale 时状态栏图标与文字颜色同步降级为警告。
+- GLM API 密钥保存前去除首尾空白（与 MiniMax/DeepSeek 一致），避免尾随换行被原样送进 `Authorization` 头；补齐 `configureGlm` 测试。
+- 悬停卡片的失败/过期/弱化行改用内联颜色（VS Code hover 只认内联样式，`t-failed`/`t-muted` class 一直是惰性的）。
+- 激活与重连在 Secret Storage 拒绝（如钥匙串锁定）时改为记录日志并按未配置处理，不再中止整个扩展；`selectRange`/仪表盘刷新补上未处理拒绝的捕获。
+- HTTP 客户端：`Retry-After` 钳制到 1 小时上限，防止一次异常响应永久停掉定时刷新；非 2xx 响应取消 body，不再占用连接。
+- 修复午夜发生夏令时跳变的时区（如 America/Havana）`toDayStart` 落到前一天的问题；启动缓存按当前 range 绘制，不再固定 `last7`；恢复的仪表盘标签页直接画出缓存快照而非空模型；加载遮罩超时从 30 秒延长到 120 秒（覆盖最坏 5×15 秒的串行刷新）。
+- 仪表盘：无历史记录时保留范围按钮并显示空态文案（`dashboard.historyEmpty`），不再隐藏唯一的切换入口；「更新于」只统计真正产出数据（ok/stale）的能力，failed 快照不再冒充「刚刚更新」；stale/failed 的 provider 不再进入「最低剩余额度」大数字；`loadCached()` 同步填充 `getLast()`。
+- MiniMax：epoch 时间戳 `0` 视为「无订阅/无重置」哨兵值，不再渲染 1970；用量分页改为按 `total_cnt` 续页并在空页/越界/100 页硬上限处停止，服务端限制单页条数时不再静默少算。
+- Qwen：设备流轮询缺少 `Status` 字段时立即报错而非无限轮询；网关以 HTTP 401/403 拒绝派生令牌时重签 console token 一次，二次失败映射为「登录已过期」，与 body 层 NotLogined 的处理一致。
+- 降级 Quick Pick（仪表盘无法打开时）补齐 Qwen 余额、Qwen Token Plan 窗口与 MiniMax 余额，共享解析器校验缓存形状，缺失数据不再显示 `0%`。
+- MCP：`serverInfo.version` 改为构建时注入包版本（此前写死 0.1.0）；报告 JSON 与 Markdown 携带计费时段（`hoursLabel`/`hoursState`）与余额说明（`note`）；五个 provider 改为并行拉取；Qwen 的 `QWEN_MANAGEMENT_TOKEN` 名称纳入 `endpoints.json` 统一管理。
+- 守卫与 CI：release-gate 拒绝无法解析的日历 `coverageEnd`；publish-npm 的打包源比对纳入根 `package.json`（`EXTENSION_VERSION` 来源）；endpoints 测试扫描 Qwen provider 并改按 `ENDPOINTS[...]` 字面量匹配；fixture 守卫增加凭据字段名检查（短凭据无处遁形，`consume_token` 例外保留）；guard-package 移除不随 VSIX 发布的 SUPPORT.md、加入 Activity Bar SVG、动态发现 `package.nls*.json`。
+- manifest：viewsWelcome 与 walkthrough 正文从硬编码英文改为 `%placeholder%` 并补齐三份 `package.nls*.json`；zh-TW 统一「金鑰/設定/方案」用词；删除死键 `credentials.qwen.loginTitle`；修正 `statusBarMode`/`primaryProvider`/`timeZone` 描述与实际枚举值一致。
+- 文档：README 中英文命令表改为与 manifest 一致的真实命令标题；SECURITY.md 补齐 GLM、支持版本改为「最新发布版本」；CONTRIBUTING/SUPPORT 同步命令名与 GLM；`docs/contracts/glm.md` 更新峰时配色规则、`docs/contracts/minimax.md` 更新分页规则；CLAUDE.md 同步。
+- 重新生成商店截图（悬停卡片内联颜色）；MCP 包同步升版至 0.1.6（`src/core`、`src/providers` 与受监视模块有变）。
+
 ## 0.4.33 — 2026-12-17
 
 **English summary** — the hover card now marks DeepSeek and GLM peak hours with a fire emoji (`🔥`)
