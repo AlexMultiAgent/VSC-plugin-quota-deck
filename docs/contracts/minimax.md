@@ -179,6 +179,11 @@ by `total_cnt` (not by assuming a full page of 100) and stops on an empty page,
 on `records.length >= total_cnt`, or after a hard page cap. The sums do not
 assume any ordering; only the early stop relies on newest-first.
 
+`readMiniMaxTokenUsage` also reports `hasAnyUsageRecord`: a non-purchase record
+with a readable timestamp counts as a usage record wherever it falls in the
+fetched pages, and the dashboard hides its history section only while it is
+false.
+
 ## `minimax.accountBalance`
 
 `GET /account/query_balance`

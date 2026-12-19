@@ -39,6 +39,18 @@ The screenshots below use demo data.
 
 ## English
 
+### What's new in 0.4.35
+
+- **Tighter colour defaults.** Status bar text now turns orange when remaining quota is below
+  10 % (was 20 %) or the DeepSeek balance is at or below 10 (was 5), and red at or below 3 %
+  (was 5 %) or a balance of 3 (was 2); `quotaDeck.statusBar.warningThresholdPercent` now accepts
+  4 to 99.
+- **A dashboard legend.** A key under the action row explains the green / orange / red quota
+  colours and the peak / off-peak billing badges; the threshold numbers follow your setting.
+- **History only when there is something to show.** The dashboard's historical usage section,
+  range buttons included, stays hidden until the account's MiniMax billing records contain a
+  usage record.
+
 ### What's new in 0.4.31
 
 - **GLM (Zhipu BigModel) joins the status bar.** Add a GLM API key to track the Coding Plan's
@@ -146,7 +158,7 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 
 - The status bar shows each provider's remaining quota and balance. MiniMax's segment leads with
   the 5-hour pool as its headline number and keeps the weekly window behind it
-  (`MM ⚠ 89% ⌚ 2h15m · 周 13%`); only the 5-hour window carries its reset countdown after the
+  (`MM ⚠ 89% ⌚ 2h15m · 周 8%`); only the 5-hour window carries its reset countdown after the
   percentage (`$(clock) 4m`), because the weekly window resets on a fixed calendar boundary.
   DeepSeek marks its peak hours with a trailing `$(flame)` and adds nothing off-peak; its font
   colour follows the remaining balance instead of the period.
@@ -184,7 +196,9 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   server (0–100%), and the platform's allowance multiplier is reported separately as the "weekly
   allowance cap" instead of inflating the percentage above 100%.
 - The historical usage range applies only to MiniMax token usage and is displayed separately from
-  the live quota windows; the range filter is hidden when there is no actual consumption record.
+  the live quota windows; the whole section, range buttons included, stays hidden until the
+  account's billing records contain a usage record; once they do the buttons remain even when the
+  selected range is empty, so a wider range stays reachable.
 - Hovering a provider segment shows that provider's complete summary and labels it as live account
   data; credential types such as API Key / AccessKey are not repeated.
 - The Activity Bar on the left provides a quota overview: expand it for the per-provider details,
@@ -192,7 +206,8 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   the extension settings.
 - Optional dashboard: lowest live quota, quota resets, current account details, MiniMax plan and
   available historical usage, with refresh, configuration and settings entry points (the Settings
-  button opens this extension's own settings page); the top bar shows the
+  button opens this extension's own settings page); a legend under the action row explains the
+  green / orange / red quota colours and the peak / off-peak badges; the top bar shows the
   "Updated" time, and clicking "Refresh now" enters the loading state immediately and forces a
   refetch, so even when the quota numbers do not change you can confirm that a refresh happened;
   after a window reload the dashboard remounts itself and refetches the data instead of keeping the
@@ -282,17 +297,17 @@ How to get the Qwen / Model Studio balance and Token Plan:
   [Qwen / Model Studio contract inventory](docs/contracts/qwen.md).
 
 The warning threshold can be found by searching for `QuotaDeck warning threshold` in the VS Code
-settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `20`, and
-`11` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
-value, a red critical warning at or below `5%`, and everything else stays green.
+settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `10`, and
+`4` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
+value, a red critical warning at or below `3%`, and everything else stays green.
 The colour changes only the text — never the background — and applies only to that provider's own
 status bar segment, so neighbouring providers are not tinted along with it.
 The threshold applies to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
 and the Qwen Token Plan monthly/weekly windows. Peak hours no longer recolour a segment: they are
 marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
 DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
-`quotaDeck.statusBar.deepseekWarningAmount` (default `5`) turns the segment text orange and
-`quotaDeck.statusBar.deepseekCriticalAmount` (default `2`) turns it red when the remaining balance
+`quotaDeck.statusBar.deepseekWarningAmount` (default `10`) turns the segment text orange and
+`quotaDeck.statusBar.deepseekCriticalAmount` (default `3`) turns it red when the remaining balance
 is at or below that amount in the displayed currency (yuan for a CNY balance); a critical value
 above the warning one is clamped to it. The Qwen account balance is not affected by either
 threshold. A segment whose quota query failed and that has no percentage to show is marked in
@@ -421,6 +436,16 @@ MIT
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
+## 0.4.35 更新内容
+
+- **配色阈值收紧** — 状态栏文字在剩余额度低于 10%（原 20%）或 DeepSeek 余额低于或等于 10
+  （原 5）时转橙，在剩余额度低于或等于 3%（原 5%）或余额低于或等于 3（原 2）时转红；
+  `quotaDeck.statusBar.warningThresholdPercent` 现支持 4 到 99。
+- **仪表盘图例** — 动作行下方新增图例，说明绿 / 橙 / 红额度颜色与「峰时 / 闲时」计费徽章的含义，
+  阈值数字跟随当前设置。
+- **有记录才显示历史用量** — 在账户的 MiniMax 账单记录出现用量记录之前，仪表盘「历史用量」区块
+  （含范围按钮）保持隐藏。
+
 ## 0.4.31 更新内容
 
 - **新增 GLM（智谱 BigModel）支持** — 填入 GLM API 密钥即可查看 Coding Plan 的 5 小时与每周额度池、
@@ -527,10 +552,10 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - 状态栏只显示简短标记（例如「认证失败」「登录过期」），完整原因放在悬停详情和 Activity Bar 里，避免一行长句挤占其他插件的位置。
 - Qwen 同时显示账户余额与千问AI平台 Token Plan 窗口；两者共用登录令牌，查询失败时独立降级。悬浮详情只保留账户余额和 Token Plan 摘要，现金/信控/额度上限等明细在仪表盘和 Activity Bar 中查看。
 - MiniMax 展示套餐、声音槽位、续费价格与账户余额（可用/现金/代金券/信用/欠费）；控制台积分仅支持 Cookie 会话，API key 无法读取，插件改为提示前往控制台查看；无限额度窗口在四个界面统一显示为“无限”，不会显示为 0% 或“—”；每周额度显示服务器返回的剩余比例（0–100%），平台加成倍数单独标注为「周额度上限」，不再把百分比放大成超过 100%。
-- 历史用量区间只作用于 MiniMax Token 用量，并与实时额度窗口分开显示；没有实际消费记录时不展示范围筛选。
+- 历史用量区间只作用于 MiniMax Token 用量，并与实时额度窗口分开显示；在账户的 MiniMax 账单记录出现用量记录之前，整个「历史用量」区块（含范围按钮）保持隐藏；出现记录后，即使所选范围为空也会保留范围按钮，仍可切换到更宽的范围。
 - 悬停某个服务商片段时，提示展示该服务商的完整摘要，并标注账户实时数据来源；不会重复展示 API Key / AccessKey 等凭据类型。
 - 左侧 Activity Bar 提供额度概览：展开查看各服务商明细，点击服务商打开完整仪表盘；标题栏可刷新、打开仪表盘或进入插件设置。
-- 可选仪表盘：最低实时额度、额度重置、当前账户明细、MiniMax 套餐与可用历史用量，并提供刷新、配置与设置入口（设置按钮直接打开本插件的设置页）；顶栏显示“更新于”时间，点击“立即刷新”会立即进入加载态并强制重新获取数据，即使额度数值未变化也能确认刷新已发生；窗口重载后仪表盘会自动重新挂载并重新拉取数据，不会停留在旧面板的数值。
+- 可选仪表盘：最低实时额度、额度重置、当前账户明细、MiniMax 套餐与可用历史用量，并提供刷新、配置与设置入口（设置按钮直接打开本插件的设置页）；动作行下方有图例说明绿 / 橙 / 红额度颜色与「峰时 / 闲时」徽章；顶栏显示“更新于”时间，点击“立即刷新”会立即进入加载态并强制重新获取数据，即使额度数值未变化也能确认刷新已发生；窗口重载后仪表盘会自动重新挂载并重新拉取数据，不会停留在旧面板的数值。
 - MiniMax 国内版与国际版账号独立配置。
 - DeepSeek 官方余额查询；详细用量与账单请前往 DeepSeek 官网。
 - 取数失败时保留上一次的数据并标注“数据已过期”，而不是显示为未配置。
@@ -595,14 +620,14 @@ Qwen / 百炼余额与 Token Plan 获取方式：
   [Qwen / Model Studio contract inventory](docs/contracts/qwen.md)。
 
 警告阈值可在 VS Code 设置中搜索 `QuotaDeck warning threshold`，或直接设置
-`quotaDeck.statusBar.warningThresholdPercent`。默认值为 `20`，支持 `11` 到 `99`；
-剩余额度严格低于该值时显示橙色警告，低于或等于 `5%` 时显示红色严重警告，其余保持绿色。
+`quotaDeck.statusBar.warningThresholdPercent`。默认值为 `10`，支持 `4` 到 `99`；
+剩余额度严格低于该值时显示橙色警告，低于或等于 `3%` 时显示红色严重警告，其余保持绿色。
 颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
 该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen Token Plan 的
 月度/每周窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
 DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
-（默认 `5`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
-（默认 `2`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值。
+（默认 `10`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
+（默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值。
 Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
 
 额度窗口、重置倒计时与用量区间按 `quotaDeck.timeZone` 指定的时区计算，默认 `auto`，即跟随

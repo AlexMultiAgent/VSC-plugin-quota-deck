@@ -216,8 +216,8 @@ colour, so the glyph carries the period while the colour keeps carrying quota he
 
 **The DeepSeek segment's colour follows the remaining balance.** DeepSeek has no quota
 percentage, so it gets its own amount thresholds: `quotaDeck.statusBar.deepseekWarningAmount`
-(default 5) turns the text orange at or below that amount and
-`quotaDeck.statusBar.deepseekCriticalAmount` (default 2) turns it red; above both it stays green.
+(default 10) turns the text orange at or below that amount and
+`quotaDeck.statusBar.deepseekCriticalAmount` (default 3) turns it red; above both it stays green.
 The amount is the primary-currency balance the segment prints (yuan for CNY); `readSettings()`
 clamps both at zero and pulls a critical value above the warning one down to it. Peak hours
 (09:00–12:00 and 14:00–18:00 Beijing on working days, from the pricing calendar) mark the segment
@@ -306,8 +306,9 @@ number.
 (`quotaTone(percent, warningThresholdPercent)` → `positive | warning | critical`) used by
 the status bar, the hover tooltip, the dashboard and the Activity Bar tree — the `warning` line
 follows the user's `quotaDeck.statusBar.warningThresholdPercent` (the setting sits under the
-`statusBar` group — `quotaDeck.warningThresholdPercent` does not exist) and `critical` is
-hard-coded at 5 %. There is deliberately no fourth stage: the old 50 % yellow `caution` band was
+`statusBar` group — `quotaDeck.warningThresholdPercent` does not exist), defaults to 10 %, accepts
+4 to 99, and `critical` is hard-coded at 3 % (`CRITICAL_THRESHOLD_PERCENT`, exported). There is
+deliberately no fourth stage: the old 50 % yellow `caution` band was
 neither configurable nor described by the setting, so a window at 45 % read as a warning nobody
 could tune away. The threshold applies to every percentage the extension shows, including the
 Qwen Token Plan windows; the status bar's DeepSeek balance has its own amount thresholds and
@@ -402,6 +403,23 @@ The dashboard panel registers a `WebviewPanelSerializer` (`onWebviewPanel:quotaD
 and `DashboardPanel.restore()` reattaches the restored tab, repaints it from the current snapshot,
 and refreshes. Without it a window reload leaves the restored DOM showing pre-reload values with
 no host listener, while the status bar and other surfaces keep updating.
+
+**The dashboard's history section hides when the MiniMax ledger holds no usage record.** The
+parser sets `hasAnyUsageRecord` on `MiniMaxTokenUsage` for any non-purchase record with a readable
+timestamp, wherever it falls in the fetched pages; the view model turns that — or the range's own
+`hasUsageRecords`, the fallback for a snapshot cached before 0.4.35 — into
+`DashboardModel.hasAnyHistory`, and the webview renders the history section only when it is true.
+The selected range alone must never be the switch: a record outside the range keeps the section
+and its range buttons, the only way to reach a wider range. A failed usage fetch with no cached
+value also hides the section.
+
+**The dashboard carries a legend under its action row.** The three quota-colour labels print the
+effective threshold — `warningThresholdPercent` and the exported `CRITICAL_THRESHOLD_PERCENT` — not
+literals, so a user who raised the threshold sees their own number. Its CSS variables are the same
+ones `.meter-value.is-*` uses, so a palette change moves both; the peak / off-peak row appears only
+when a provider card carries an `hoursLabel` (DeepSeek or GLM). Legend strings are model-carried in
+`DashboardLabels`, not `DashboardLocalization`: that payload is only the loading-state text shown
+before a model arrives.
 
 ### Marketplace discovery
 
