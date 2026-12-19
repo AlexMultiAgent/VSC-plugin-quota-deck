@@ -33,7 +33,7 @@ const SHOTS = join(ROOT, 'media', 'screenshots');
 
 const TARGETS = [
   { file: 'status-tooltip', width: 720, height: 650 },
-  { file: 'dashboard', width: 1100, height: 970 },
+  { file: 'dashboard', width: 1100, height: 1260 },
   { file: 'activity-bar', width: 620, height: 456 },
 ];
 

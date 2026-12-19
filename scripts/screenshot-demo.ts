@@ -23,7 +23,10 @@ import type { GlmPlan } from '../src/providers/glm/shape';
 /** 2026-12-10 12:30 in Asia/Shanghai — a Thursday, outside the peak window. */
 export const DEMO_NOW = Date.UTC(2026, 11, 10, 4, 30, 0);
 export const DEMO_TIME_ZONE = 'Asia/Shanghai';
-export const DEMO_WARNING_THRESHOLD_PERCENT = 20;
+// Mirrors DEFAULT_WARNING_THRESHOLD_PERCENT in src/core/settings.ts. Kept as
+// a literal so this module stays type-only: importing core/settings at runtime
+// would pull its `vscode` import into the screenshot bundle.
+export const DEMO_WARNING_THRESHOLD_PERCENT = 10;
 export const DEMO_LAST_REFRESH_ISO = '2026-12-10T04:30:00Z';
 export const DEMO_RANGE = 'last7';
 
@@ -108,7 +111,7 @@ const cnPlan: MiniMaxPlan = {
     },
     {
       window: 'weekly',
-      remainingPercent: 13,
+      remainingPercent: 8,
       remainingPercentSource: 'field',
       resetAt: at('2026-12-13T18:57:00Z'),
       unlimited: false,
@@ -145,7 +148,8 @@ const cnUsage: MiniMaxTokenUsage = {
   tokens: 1284500,
   cash: 32.18,
   currency: 'CNY',
-  hasUsageRecords: false,
+  hasUsageRecords: true,
+  hasAnyUsageRecord: true,
 };
 
 /**
