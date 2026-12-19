@@ -138,6 +138,7 @@ function isDashboardModel(value: unknown): value is DashboardModel {
       'hero',
       'historyTiles',
       'hasHistoryData',
+      'hasAnyHistory',
       'providers',
       'range',
       'rangeLabel',
@@ -165,6 +166,7 @@ function isDashboardModel(value: unknown): value is DashboardModel {
   if (
     !Array.isArray(value.historyTiles) ||
     typeof value.hasHistoryData !== 'boolean' ||
+    typeof value.hasAnyHistory !== 'boolean' ||
     !value.historyTiles.every(
       (tile) =>
         isRecord(tile) &&

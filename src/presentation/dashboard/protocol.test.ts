@@ -9,6 +9,7 @@ function emptyModel(): DashboardModel {
     hero: null,
     historyTiles: [],
     hasHistoryData: false,
+    hasAnyHistory: false,
     providers: [],
     range: 'last7',
     rangeLabel: 'Last 7 days',
@@ -29,6 +30,12 @@ function emptyModel(): DashboardModel {
 describe('host messages', () => {
   it('accepts a state message', () => {
     expect(isHostMessage({ kind: 'state', model: emptyModel(), range: 'last7' })).toBe(true);
+  });
+
+  it('rejects a model without the history switch', () => {
+    const model: Record<string, unknown> = { ...emptyModel() };
+    delete model.hasAnyHistory;
+    expect(isHostMessage({ kind: 'state', model, range: 'last7' })).toBe(false);
   });
 
   it('accepts a localization message', () => {

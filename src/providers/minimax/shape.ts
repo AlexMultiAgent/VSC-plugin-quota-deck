@@ -80,6 +80,13 @@ export interface MiniMaxTokenUsage {
   readonly cash: number | null;
   readonly currency: string | null;
   readonly hasUsageRecords: boolean;
+  /**
+   * True when any non-purchase record with a readable timestamp exists in the
+   * fetched pages, wherever it falls relative to the selected range. The
+   * dashboard hides its history section only while this is false. Snapshots
+   * cached before the field existed carry only `hasUsageRecords`.
+   */
+  readonly hasAnyUsageRecord: boolean;
 }
 
 function asTimestamp(value: unknown): number | null {
@@ -428,6 +435,7 @@ export function readMiniMaxTokenUsage(
   let tokensUnknown = false;
   let cashUnknown = false;
   let hasUsageRecords = false;
+  let hasAnyUsageRecord = false;
 
   for (const raw of records) {
     if (typeof raw !== 'object' || raw === null) continue;
@@ -445,8 +453,12 @@ export function readMiniMaxTokenUsage(
     // A record outside the selected range (or one whose timestamp cannot be
     // read) is not usage in this range. Marking the range populated before
     // this check made a single old record render an empty 0-token tile.
-    if (timestamp < range.start || timestamp > range.end) continue;
+    if (timestamp < range.start || timestamp > range.end) {
+      hasAnyUsageRecord = true;
+      continue;
+    }
     hasUsageRecords = true;
+    hasAnyUsageRecord = true;
     const consumedTokens = numberOrNull(record.consume_token);
     if (consumedTokens === null) tokensUnknown = true;
     else tokens += consumedTokens;
@@ -464,5 +476,6 @@ export function readMiniMaxTokenUsage(
         ? root.currency
         : currency,
     hasUsageRecords,
+    hasAnyUsageRecord,
   };
 }

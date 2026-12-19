@@ -111,6 +111,8 @@ export interface DashboardModel {
   readonly hero: HeroFigure | null;
   readonly historyTiles: StatTile[];
   readonly hasHistoryData: boolean;
+  /** Whether the history section renders at all: the ledger holds a usage record on some fetched page. */
+  readonly hasAnyHistory: boolean;
   readonly providers: DashboardProvider[];
   readonly range: RangeId;
   readonly rangeLabel: string;
@@ -707,6 +709,15 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       });
     }
   }
+  // The section is hidden only while the MiniMax ledger holds no usage record
+  // at all — a record outside the selected range keeps the range buttons, the
+  // only way to reach a wider range. `hasUsageRecords` is the fallback for a
+  // snapshot cached before `hasAnyUsageRecord` existed.
+  const hasAnyHistory = order.some((id) => {
+    if (id !== 'minimax-cn' && id !== 'minimax-global') return false;
+    const usage = capabilityValue<MiniMaxTokenUsage>(snapshots[id], 'minimax.tokenUsage');
+    return usage !== undefined && (usage.hasAnyUsageRecord === true || usage.hasUsageRecords === true);
+  });
   // A failed snapshot stamps `fetchedAt` when the request starts, so taking
   // the newest provider timestamp would claim "updated just now" while every
   // value is old or missing. Only a capability that actually produced a
@@ -734,6 +745,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
         },
     historyTiles,
     hasHistoryData: historyTiles.length > 0,
+    hasAnyHistory,
     providers,
     range,
     rangeLabel: rangeLabel(range, t),

@@ -375,7 +375,14 @@ describe('readMiniMaxTokenUsage', () => {
       cash: null,
       currency: null,
       hasUsageRecords: true,
+      hasAnyUsageRecord: true,
     });
+  });
+
+  it('flags a usage record that predates the selected range', () => {
+    const records = [{ consume_token: 30, created_at: Date.parse('2026-02-20T17:00:00Z') / 1000 }];
+    expect(readMiniMaxTokenUsage({ charge_records: records }, 'last7', now))
+      .toMatchObject({ tokens: 0, hasUsageRecords: false, hasAnyUsageRecord: true });
   });
 
   it('sums the cash amounts of the records inside the requested range', () => {
@@ -519,7 +526,7 @@ describe('readMiniMaxTokenUsage', () => {
       'last30',
       Date.parse('2026-03-15T07:30:00Z'),
     );
-    expect(usage).toMatchObject({ tokens: 0, hasUsageRecords: false });
+    expect(usage).toMatchObject({ tokens: 0, hasUsageRecords: false, hasAnyUsageRecord: false });
   });
 
   it('reads the captured charge records without counting a purchase as usage', () => {
@@ -539,6 +546,7 @@ describe('readMiniMaxTokenUsage', () => {
       tokens: 0,
       cash: 0,
       hasUsageRecords: false,
+      hasAnyUsageRecord: false,
     });
   });
 

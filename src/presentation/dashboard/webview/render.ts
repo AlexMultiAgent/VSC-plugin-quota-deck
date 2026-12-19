@@ -186,7 +186,7 @@ export function renderDashboard(
   }
   container.appendChild(providers);
 
-  if (model.ranges.length > 0) {
+  if (model.hasAnyHistory) {
     const history = element('section', 'history-section');
     history.appendChild(element('h2', 'history-title', model.labels.historyUsage));
     const filters = element('nav', 'filter-row');
@@ -219,8 +219,9 @@ export function renderDashboard(
         history.appendChild(groupNode);
       }
     } else {
-      // The range buttons stay visible without history, or a range that
-      // happens to have no records would hide the only way back.
+      // The range buttons stay visible without records in this range: the
+      // section hides only while the ledger holds no usage record at all, so a
+      // record outside the selected range keeps the only way back on the page.
       history.appendChild(element('p', 'filter-note', model.labels.historyEmpty));
     }
     container.appendChild(history);

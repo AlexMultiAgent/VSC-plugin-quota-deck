@@ -986,6 +986,96 @@ describe('buildDashboardModel', () => {
     );
     expect(model.historyTiles).toEqual([]);
     expect(model.hasHistoryData).toBe(false);
+    expect(model.hasAnyHistory).toBe(false);
+  });
+
+  it('keeps the history section when a usage record lies outside the selected range', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.tokenUsage': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                rangeId: 'last7',
+                tokens: 0,
+                currency: null,
+                hasUsageRecords: false,
+                hasAnyUsageRecord: true,
+              },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.hasAnyHistory).toBe(true);
+    expect(model.hasHistoryData).toBe(false);
+  });
+
+  it('hides the history section when the ledger holds no usage record', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.tokenUsage': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                rangeId: 'last7',
+                tokens: 0,
+                currency: null,
+                hasUsageRecords: false,
+                hasAnyUsageRecord: false,
+              },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.hasAnyHistory).toBe(false);
+  });
+
+  it('reads a snapshot cached before the ledger flag existed', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.tokenUsage': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                rangeId: 'last7',
+                tokens: 12345,
+                currency: null,
+                hasUsageRecords: true,
+              },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.hasAnyHistory).toBe(true);
+  });
+
+  it('hides the history section when the usage fetch failed', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.tokenUsage': {
+              kind: 'failed',
+              error: { kind: 'timeout', message: 'error.timeout' },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.hasAnyHistory).toBe(false);
   });
 
   it('ignores retired MiniMax cookie points', () => {
