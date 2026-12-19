@@ -28,6 +28,7 @@ Two rules cause most rejected pull requests:
 npm install
 npm run typecheck        # tsc --noEmit
 npm test                 # vitest, through scripts/run-vitest.mjs
+npm run test:coverage    # vitest with v8 coverage → coverage/ (reported on pull requests in CI)
 npm run watch            # rebuild both bundles on change
 npm run build            # dist/extension.js + dist/webview.js
 ```
@@ -49,6 +50,10 @@ runtime twice. `scripts/run-vitest.mjs` launches it through the canonical path.
 `dist/`, so `npm run build` has to run first.
 
 ## Pull requests
+
+CI runs the type check, tests, build, localization and i18n checks, the fixture and package guards,
+`npm audit`, a dependency review, CodeQL, and a coverage job that comments the coverage report on
+the pull request. MCP changes also run the MCP workflow.
 
 - One logical change per pull request. Split a fix and a refactor.
 - Add a test next to the source it covers; every provider parser has one.

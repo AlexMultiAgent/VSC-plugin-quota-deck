@@ -10,6 +10,7 @@ completion.
 ```bash
 npm run typecheck        # tsc --noEmit
 npm test                 # vitest run via scripts/run-vitest.mjs
+npm run test:coverage    # vitest with v8 coverage → coverage/ (CI reports it on pull requests)
 npm run test:watch       # vitest in watch mode via scripts/run-vitest.mjs
 npm run build            # esbuild → dist/extension.js + dist/webview.js
 npm run watch            # rebuild both bundles on change
@@ -35,8 +36,10 @@ node scripts/marketplace-audit.mjs  # compare the live Marketplace listing with 
 node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
 
 # CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
-# locale/i18n checks, fixture and package guards), `mcp.yml` (the MCP package, including a
-# `--once` CLI smoke test of the not-configured path), `codeql.yml`, `scorecard.yml`, `calendar.yml` (the pricing-calendar
+# locale/i18n checks, fixture and package guards, plus a `coverage` job that posts the coverage
+# report on pull requests), `mcp.yml` (the MCP package, including a
+# `--once` CLI smoke test of the not-configured path), `codeql.yml`, `dependency-review.yml`
+# (dependency review on pull requests), `scorecard.yml`, `calendar.yml` (the pricing-calendar
 # warning), `publish.yml` (tag → Marketplace) and `publish-npm.yml` (`mcp-v*` tag → npm via OIDC).
 ```
 
@@ -832,6 +835,23 @@ These are product and security rules, not implementation details — do not trad
   `quotaDeck.snapshot.<providerId>.<range>`. If the cached `fetchedAt` is current but a surface
   still shows old numbers, that surface did not paint; if the cache is old too, the provider fetch
   itself is the problem. `CLAUDE.local.md` has the cache location.
+- **The OpenSSF Best Practices self-attestation lives in `.bestpractices.json`.** The badge app
+  reads it from the repository root to pre-fill the edit form for the project entry. It is the
+  reviewable record of the answers behind the badge, so it must stay in step with the repository:
+  a justification that points at a file or workflow that has moved would make the attestation
+  wrong. `scripts/bestpractices.test.ts` checks it against a snapshot of the badge app's Passing
+  criteria and verifies that every repository path a justification cites still exists; refresh
+  that snapshot when the badge app changes its criteria. Editing the file does not reach the live
+  entry on its own — the entry is registered by hand at <https://www.bestpractices.dev>, and a
+  new release makes the five version justifications (`version_unique`, `version_semver`,
+  `version_tags`, `release_notes`, `release_notes_vulns`) stale. The file is excluded from the
+  VSIX by `.vscodeignore` and `scripts/package-contents.mjs`, and its test lives under `scripts/`
+  (not shipped).
+- **Coverage output is local-only scratch.** `npm run test:coverage` writes `coverage/` at the
+  repository root (`coverage-summary.json` and `coverage-final.json`, which the CI `coverage` job
+  feeds to `davelosert/vitest-coverage-report-action`). The directory is git-ignored, excluded
+  from the VSIX by `.vscodeignore` and rejected by `scripts/package-contents.mjs`; never commit
+  it or let it leak into the package.
 
 ## Fixtures
 
