@@ -2,6 +2,16 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.35 — 2026-12-19
+
+**English summary** — the default colour thresholds are tightened (orange below 10 %, red at or below 3 %; DeepSeek orange at or below 10 and red at or below 3), the dashboard explains its colours and the peak / off-peak badges in a legend under the action row, and its historical usage section appears only once the MiniMax billing records contain a usage record.
+
+- 阈值默认值调整：额度剩余低于 10%（原 20%）显示橙色，低于或等于 3%（原 5%）显示红色；`quotaDeck.statusBar.warningThresholdPercent` 的可设范围从 11–99 放宽为 4–99。
+- DeepSeek 余额阈值默认值调整：`quotaDeck.statusBar.deepseekWarningAmount` 默认 10（原 5），`quotaDeck.statusBar.deepseekCriticalAmount` 默认 3（原 2）。
+- 仪表盘：动作行下方新增图例，说明绿 / 橙 / 红额度颜色与「峰时 / 闲时」徽章的计费含义，其中的阈值数字跟随当前设置。
+- 仪表盘：MiniMax 账单记录中没有用量记录时，整个「历史用量」区块（含范围按钮）不再显示；记录在所选范围之外时区块保留，仍可切换到更宽的范围。
+- 截图按新的默认阈值与图例重新生成。
+
 ## 0.4.34 — 2026-12-18
 
 **English summary** — a consistency and hardening pass across every surface: configured-but-empty
