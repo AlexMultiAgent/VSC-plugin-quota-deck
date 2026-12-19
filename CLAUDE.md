@@ -95,7 +95,7 @@ The webview script is loaded via `webview.asWebviewUri()` — never a raw `file:
 ```text
 src/
   core/          provider-agnostic: types, coordinator, scheduler, http, cache, secrets, settings, time,
-                 errors, capability (typed reader for capability data)
+                 errors, capability (typed reader for capability data), providerOrder
   providers/     one folder per vendor class (four folders, five providers — MiniMaxProvider is
                  instantiated for both minimax-cn and minimax-global); each owns its endpoints,
                  credentials, request signing and parsers
@@ -112,7 +112,7 @@ src/
                  parses the management device flow and stored token, qwen/login.ts runs it
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
                  wrong provider's prompt is refused at the input box and named in the failure message
-  presentation/  statusBar, tooltip, overview/ (Activity Bar tree), onboarding, welcome, commands,
+  presentation/  statusBar, tooltip, quotaWindow, overview/ (Activity Bar tree), onboarding, welcome, commands,
                  credentials, qwenLogin, switcher, help, health, labels, display, quotaTone,
                  quickPickFallback, timeZonePicker, dashboard/
   localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts / zh-tw.ts bundles + index.ts (resolver)
@@ -603,7 +603,8 @@ These are product and security rules, not implementation details — do not trad
   `.vscodeignore` excludes it *and* `scripts/package-contents.mjs` rejects it — the two lists are
   independent. The 0.4.7 build shipped 12 `tmp/` probe scripts because `.vscodeignore` lacked
   `tmp/**` and the guard only matched `tmp-` / `tmp.`. Both now reject `tmp/`, `tmp-*` and `tmp.*`;
-  a new scratch directory needs an entry in both. Check with `unzip -l quota-deck-<version>.vsix`.
+  a new scratch directory needs an entry in both. Check with `unzip -l quota-deck-<version>.vsix`
+  or, where `unzip` is not installed (this machine's Git Bash), `npx vsce ls --no-dependencies`.
 - **The bot workflows declare permissions per job, and Scorecard declares none at the workflow
   level.** `permissions: {}` at the top of `scorecard.yml`, with `security-events: write` and
   `id-token: write` on the job, is the layout Scorecard requires: a workflow-level write makes the
@@ -843,8 +844,8 @@ These are product and security rules, not implementation details — do not trad
   criteria and verifies that every repository path a justification cites still exists; refresh
   that snapshot when the badge app changes its criteria. Editing the file does not reach the live
   entry on its own — the entry is registered by hand at <https://www.bestpractices.dev> (project
-  18386), and a
-  new release makes the five version justifications (`version_unique`, `version_semver`,
+  18386, passing since 2026-12-19), and a new release makes the five version justifications
+  (`version_unique`, `version_semver`,
   `version_tags`, `release_notes`, `release_notes_vulns`) stale. The file is excluded from the
   VSIX by `.vscodeignore` and `scripts/package-contents.mjs`, and its test lives under `scripts/`
   (not shipped).
