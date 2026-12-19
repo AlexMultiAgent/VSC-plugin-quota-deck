@@ -64,6 +64,38 @@ function isDarkTheme(): boolean {
   return classes.contains('vscode-dark') || classes.contains('vscode-high-contrast');
 }
 
+/**
+ * The key under the action row that explains the quota colours and, when a
+ * provider card carries a billing period, the peak / off-peak badges.
+ */
+function buildLegend(model: DashboardModel): HTMLElement | null {
+  if (model.providers.length === 0) return null;
+  const legend = element('section', 'legend');
+  legend.setAttribute('aria-label', model.labels.legendTitle);
+  const tones = element('div', 'legend-row');
+  for (const [tone, text] of [
+    ['positive', model.labels.legendPositive],
+    ['warning', model.labels.legendWarning],
+    ['critical', model.labels.legendCritical],
+  ] as const) {
+    tones.appendChild(element('span', `legend-tone is-${tone}`, text));
+  }
+  legend.appendChild(tones);
+  if (model.providers.some((provider) => provider.hoursLabel !== null)) {
+    const periods = element('div', 'legend-row');
+    const addPeriod = (stateClass: string, badge: string, explanation: string): void => {
+      const period = element('span', 'legend-period');
+      period.appendChild(element('span', `provider-state is-hours ${stateClass}`, badge));
+      period.appendChild(document.createTextNode(explanation));
+      periods.appendChild(period);
+    };
+    addPeriod(HOURS_CLASS.peak, model.labels.legendPeakBadge, model.labels.legendPeak);
+    addPeriod(HOURS_CLASS.offPeak, model.labels.legendOffPeakBadge, model.labels.legendOffPeak);
+    legend.appendChild(periods);
+  }
+  return legend;
+}
+
 export function renderDashboard(
   container: HTMLElement,
   model: DashboardModel,
@@ -87,6 +119,8 @@ export function renderDashboard(
   actions.appendChild(configure);
   actions.appendChild(settings);
   container.appendChild(actions);
+  const legend = buildLegend(model);
+  if (legend !== null) container.appendChild(legend);
 
   if (model.hero !== null) {
     const hero = element('section', 'hero-section');

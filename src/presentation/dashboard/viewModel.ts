@@ -2,6 +2,7 @@ import type { Translator } from '../../localization';
 import type { CapabilityState, ProviderId, ProviderSnapshot } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
 import { capabilityValue } from '../../core/capability';
+import { CRITICAL_THRESHOLD_PERCENT } from '../quotaTone';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
@@ -105,6 +106,14 @@ export interface DashboardLabels {
   readonly historyUsage: string;
   readonly historyEmpty: string;
   readonly liveQuotaNote: string;
+  readonly legendTitle: string;
+  readonly legendPositive: string;
+  readonly legendWarning: string;
+  readonly legendCritical: string;
+  readonly legendPeakBadge: string;
+  readonly legendOffPeakBadge: string;
+  readonly legendPeak: string;
+  readonly legendOffPeak: string;
 }
 
 export interface DashboardModel {
@@ -761,6 +770,14 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       historyUsage: t('dashboard.historyUsage'),
       historyEmpty: t('dashboard.historyEmpty'),
       liveQuotaNote: t('dashboard.liveQuotaNote'),
+      legendTitle: t('dashboard.legend.title'),
+      legendPositive: `${t('dashboard.legend.positive')} ≥ ${warningThresholdPercent}%`,
+      legendWarning: `${t('dashboard.legend.warning')} < ${warningThresholdPercent}%`,
+      legendCritical: `${t('dashboard.legend.critical')} ≤ ${CRITICAL_THRESHOLD_PERCENT}%`,
+      legendPeakBadge: t('hours.peak'),
+      legendOffPeakBadge: t('hours.offPeak'),
+      legendPeak: t('dashboard.legend.peak'),
+      legendOffPeak: t('dashboard.legend.offPeak'),
     },
     lastUpdated: latestFetchedAt === null
       ? null

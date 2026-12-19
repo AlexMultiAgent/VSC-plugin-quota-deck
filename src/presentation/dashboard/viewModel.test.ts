@@ -1458,4 +1458,16 @@ describe('buildDashboardModel freshness and hero', () => {
     const model = buildDashboardModel(options());
     expect(model.labels.historyEmpty).toBe(t('dashboard.historyEmpty'));
   });
+
+  it('prints the configured warning threshold in the legend', () => {
+    const model = buildDashboardModel(options({ warningThresholdPercent: 25 }));
+    expect(model.labels.legendPositive).toBe('Healthy ≥ 25%');
+    expect(model.labels.legendWarning).toBe('Low < 25%');
+    expect(model.labels.legendCritical).toBe('Critical ≤ 3%');
+    expect(buildDashboardModel(options({ t: zh })).labels.legendCritical).toBe('告急 ≤ 3%');
+  });
+
+  it('uses the default warning threshold when none is configured', () => {
+    expect(buildDashboardModel(options()).labels.legendWarning).toBe('Low < 10%');
+  });
 });

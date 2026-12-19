@@ -22,6 +22,14 @@ const LABEL_KEYS = [
   'historyUsage',
   'historyEmpty',
   'liveQuotaNote',
+  'legendTitle',
+  'legendPositive',
+  'legendWarning',
+  'legendCritical',
+  'legendPeakBadge',
+  'legendOffPeakBadge',
+  'legendPeak',
+  'legendOffPeak',
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -22,6 +22,14 @@ function emptyModel(): DashboardModel {
       historyUsage: 'Historical usage',
       historyEmpty: 'No MiniMax usage records for this range',
       liveQuotaNote: 'The range affects only MiniMax Token history.',
+      legendTitle: 'Legend',
+      legendPositive: 'Healthy ≥ 10%',
+      legendWarning: 'Low < 10%',
+      legendCritical: 'Critical ≤ 3%',
+      legendPeakBadge: 'Peak',
+      legendOffPeakBadge: 'Off-peak',
+      legendPeak: 'Peak billing hours: DeepSeek charges peak prices and GLM deducts the standard credits',
+      legendOffPeak: 'Off-peak billing: DeepSeek charges discounted prices and GLM deducts half the credits',
     },
     lastUpdated: null,
   };
@@ -30,6 +38,14 @@ function emptyModel(): DashboardModel {
 describe('host messages', () => {
   it('accepts a state message', () => {
     expect(isHostMessage({ kind: 'state', model: emptyModel(), range: 'last7' })).toBe(true);
+  });
+
+  it('rejects a model without a legend label', () => {
+    const base = emptyModel();
+    const labels: Record<string, unknown> = { ...base.labels };
+    delete labels.legendTitle;
+    const model: Record<string, unknown> = { ...base, labels };
+    expect(isHostMessage({ kind: 'state', model, range: 'last7' })).toBe(false);
   });
 
   it('rejects a model without the history switch', () => {

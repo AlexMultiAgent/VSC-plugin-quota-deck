@@ -177,6 +177,15 @@ body[data-loading="true"] .action-button { opacity: 0.6; pointer-events: none; }
 .action-button { background: var(--vscode-button-background); border: 1px solid var(--vscode-button-border, transparent); border-radius: 4px; color: var(--vscode-button-foreground); cursor: pointer; font: inherit; padding: 5px 12px; }
 .action-button:hover { background: var(--vscode-button-hoverBackground); }
 .action-button:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.legend { margin: -4px 0 12px; }
+.legend-row { color: var(--vscode-descriptionForeground); display: flex; flex-wrap: wrap; font-size: 11px; gap: 4px 14px; }
+/* The three tone colours mirror .meter-value.is-positive / .is-warning / .is-critical below. */
+.legend-tone { font-weight: 600; }
+.legend-tone.is-positive { color: var(--vscode-testing-iconPassed); }
+.legend-tone.is-warning { color: var(--vscode-charts-orange); }
+.legend-tone.is-critical { color: var(--vscode-errorForeground); }
+.legend-period { align-items: center; display: inline-flex; gap: 6px; }
+.legend-period .provider-state { padding: 0 6px; }
 .history-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .history-tiles.is-single { grid-template-columns: minmax(0, 1fr); }
 .tile { border: 1px solid var(--vscode-panel-border); border-radius: 6px; padding: 12px; }
