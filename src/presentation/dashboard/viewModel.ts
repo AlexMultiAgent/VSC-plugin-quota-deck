@@ -598,7 +598,9 @@ function providerDetails(
 export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   const { snapshots, order, t, range, pricing } = options;
   const timeZone = options.timeZone ?? SHANGHAI;
-  const warningThresholdPercent = options.warningThresholdPercent ?? 20;
+  // Mirrors DEFAULT_WARNING_THRESHOLD_PERCENT in core/settings.ts; this
+  // module is bundled into the MCP, which must stay free of vscode imports.
+  const warningThresholdPercent = options.warningThresholdPercent ?? 10;
   const now = options.now ?? Date.now();
   const glmPeriod = options.glmPeriod ?? glmPricingState(now);
   const providers: DashboardProvider[] = order.flatMap((id) => {

@@ -19,11 +19,11 @@ export interface Settings {
 }
 
 const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
-const DEFAULT_WARNING_THRESHOLD_PERCENT = 20;
+export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
 /** DeepSeek balance (displayed amount, yuan for a CNY balance) that turns the segment orange. */
-export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 5;
+export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 10;
 /** DeepSeek balance at or below which the segment turns red. */
-export const DEFAULT_DEEPSEEK_CRITICAL_AMOUNT = 2;
+export const DEFAULT_DEEPSEEK_CRITICAL_AMOUNT = 3;
 const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
 const MIN_REFRESH_INTERVAL_SECONDS = 15;
 const MAX_REFRESH_INTERVAL_SECONDS = 3600;
@@ -103,7 +103,7 @@ export function readSettings(): Settings {
     statusBarMode: modeValue === 'focused' ? 'focused' : 'all',
     primaryProvider: isProviderId(primary) ? primary : 'minimax-cn',
     providerOrder,
-    warningThresholdPercent: clamp(warningThreshold, 11, 99, DEFAULT_WARNING_THRESHOLD_PERCENT),
+    warningThresholdPercent: clamp(warningThreshold, 4, 99, DEFAULT_WARNING_THRESHOLD_PERCENT),
     deepseekWarningAmount,
     deepseekCriticalAmount,
     timeZone,

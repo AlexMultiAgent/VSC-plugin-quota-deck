@@ -168,13 +168,12 @@ describe('renderStatusBarText', () => {
       )[0]!.tone;
 
     // Peak no longer repaints a healthy balance: the flame marks the period
-    // and the font colour answers how much money is left. At or below 5 is
-    // orange, at or below 2 is red.
-    expect(toneFor(8.05, 'peak')).toBe('positive');
-    expect(toneFor(5.01, 'peak')).toBe('positive');
-    expect(toneFor(5, 'peak')).toBe('warning');
-    expect(toneFor(2.01, 'offPeak')).toBe('warning');
-    expect(toneFor(2, 'offPeak')).toBe('critical');
+    // and the font colour answers how much money is left. At or below 10 is
+    // orange, at or below 3 is red.
+    expect(toneFor(10.01, 'peak')).toBe('positive');
+    expect(toneFor(10, 'peak')).toBe('warning');
+    expect(toneFor(3.01, 'offPeak')).toBe('warning');
+    expect(toneFor(3, 'offPeak')).toBe('critical');
     expect(toneFor(0, 'offPeak')).toBe('critical');
   });
 
@@ -550,8 +549,8 @@ describe('renderStatusBarText', () => {
       .toContain('MM $(check) 49%');
     expect(renderStatusBarText(windowAt(19), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
       .toContain('MM $(warning) 19%');
-    expect(renderStatusBarText(windowAt(5), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
-      .toContain('MM $(error) 5%');
+    expect(renderStatusBarText(windowAt(3), ['minimax-cn'], t, 'all', 'minimax-cn', 20))
+      .toContain('MM $(error) 3%');
   });
 
   it('hides providers that are not configured', () => {
@@ -898,7 +897,7 @@ describe('StatusBarPresenter', () => {
           'minimax.plan': {
             kind: 'ok',
             fetchedAt: 'x',
-            data: { windows: [{ window: 'fiveHour', remainingPercent: 5, resetAt: null, unlimited: false }] },
+            data: { windows: [{ window: 'fiveHour', remainingPercent: 3, resetAt: null, unlimited: false }] },
           },
         }),
       },

@@ -15,9 +15,9 @@ describe('readSettings', () => {
     expect(settings.statusBarMode).toBe('all');
     expect(settings.primaryProvider).toBe('minimax-cn');
     expect(settings.providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
-    expect(settings.warningThresholdPercent).toBe(20);
-    expect(settings.deepseekWarningAmount).toBe(5);
-    expect(settings.deepseekCriticalAmount).toBe(2);
+    expect(settings.warningThresholdPercent).toBe(10);
+    expect(settings.deepseekWarningAmount).toBe(10);
+    expect(settings.deepseekCriticalAmount).toBe(3);
     expect(settings.timeZone).toBe(systemTimeZone());
   });
 
@@ -59,7 +59,7 @@ describe('readSettings', () => {
       'statusBar.deepseekCriticalAmount': 'soon',
     });
     expect(readSettings().deepseekWarningAmount).toBe(6);
-    expect(readSettings().deepseekCriticalAmount).toBe(2);
+    expect(readSettings().deepseekCriticalAmount).toBe(3);
   });
 
   it('ignores the removed legacy minutes setting', () => {
@@ -91,7 +91,7 @@ describe('readSettings', () => {
 
   it('clamps the warning threshold above the critical threshold', () => {
     seedConfiguration({ 'statusBar.warningThresholdPercent': 1 });
-    expect(readSettings().warningThresholdPercent).toBe(11);
+    expect(readSettings().warningThresholdPercent).toBe(4);
   });
 
   it('clamps an excessive warning threshold to 99', () => {

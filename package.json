@@ -256,9 +256,9 @@
         },
         "quotaDeck.statusBar.warningThresholdPercent": {
           "type": "number",
-          "minimum": 11,
+          "minimum": 4,
           "maximum": 99,
-          "default": 20,
+          "default": 10,
           "scope": "window",
           "order": 70,
           "markdownDescription": "%config.warningThresholdPercent.description%"
@@ -266,7 +266,7 @@
         "quotaDeck.statusBar.deepseekWarningAmount": {
           "type": "number",
           "minimum": 0,
-          "default": 5,
+          "default": 10,
           "scope": "window",
           "order": 71,
           "markdownDescription": "%config.deepseekWarningAmount.description%"
@@ -274,7 +274,7 @@
         "quotaDeck.statusBar.deepseekCriticalAmount": {
           "type": "number",
           "minimum": 0,
-          "default": 2,
+          "default": 3,
           "scope": "window",
           "order": 72,
           "markdownDescription": "%config.deepseekCriticalAmount.description%"
