@@ -491,10 +491,10 @@ export class StatusBarPresenter {
   /** The tooltip of the provider currently occupying the item at `index`. */
   private tooltipFor(index: number): vscode.MarkdownString | string {
     const id = this.segmentIds[index];
-    return (
-      (id === undefined ? undefined : this.tooltips.get(id)) ??
-      this.t('statusBar.tooltip.header')
-    );
+    // No provider occupies this item: it shows the empty state, whose
+    // tooltip carries the configure action. The generic header would hide it.
+    if (id === undefined) return this.t('statusBar.noDataTooltip');
+    return this.tooltips.get(id) ?? this.t('statusBar.tooltip.header');
   }
 
   private itemAt(index: number): vscode.StatusBarItem {

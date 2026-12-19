@@ -823,6 +823,14 @@ describe('StatusBarPresenter', () => {
     presenter.dispose();
   });
 
+  it('keeps the actionable no-data tooltip after setTooltips runs', () => {
+    const presenter = new StatusBarPresenter(t);
+    presenter.update({}, ['minimax-cn'], 'all', 'minimax-cn', 10, { 'minimax-cn': false });
+    presenter.setTooltips(new Map());
+    expect(state.statusBarItems[0]!.tooltip).toBe(t('statusBar.noDataTooltip'));
+    presenter.dispose();
+  });
+
   it('switches the click command', () => {
     const presenter = new StatusBarPresenter(t);
     presenter.setCommand('quotaDeck.configureMiniMax');

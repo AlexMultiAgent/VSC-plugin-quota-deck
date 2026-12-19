@@ -4,13 +4,23 @@ Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with 
 
 ## 0.4.36 — 2026-12-19
 
-**English summary** — CI and repository automation: a dependency review workflow on pull requests, a coverage job that reports coverage on pull requests, Dependabot labels, and the OpenSSF Best Practices self-attestation record with its test.
+**English summary** — CI and repository automation: a dependency review workflow on pull requests, a coverage job that reports coverage on pull requests, Dependabot labels, a pinned npm CLI version in the npm publish workflow, and the OpenSSF Best Practices self-attestation record with its test; the README comparison table now covers two GLM quota extensions plus extra comparison rows (GLM platform, peak hours, usage history, MCP service, interface languages); and seven display-layer fixes (empty status bar tooltip, stale hero metric in a partial provider, exhausted media weekly window, GLM monthly MCP row in the tree, unrounded tree colours, "No data" tooltip fallback, and Markdown escaping in the MCP report). Marketplace metadata and README now also cover additional search terms (AI quota, LLM usage tracker, 用量监控, 配额监控, 千问额度, 大模型额度) with a quick-install block and updated FAQ headings.
 
 - 新增 `dependency-review.yml`：在 Pull Request 上运行 Dependency Review，按 `low` 级别与 `runtime, development` 范围拦截引入已知漏洞的依赖变更（与 `npm audit` 的阈值一致）。
 - 新增 `npm run test:coverage` 与 CI 的 `coverage` 作业：使用 `@vitest/coverage-v8` 生成覆盖率，并在同仓库的 Pull Request 上以评论发布覆盖率报告。
 - Dependabot 配置补上 `dependencies` / `github_actions` 标签。
 - 新增 `.bestpractices.json`（OpenSSF Best Practices 自证记录）及 `scripts/bestpractices.test.ts` 校验；`coverage/` 与 `.bestpractices.json` 已加入 `.gitignore` / `.vscodeignore` 与打包守卫的排除列表。
 - README 增加 OpenSSF Best Practices、CI 状态与 npm（`quota-deck-mcp`）徽章；`quotaDeck.statusBar.warningThresholdPercent` 的说明在三套语言包中补上 GLM Coding Plan 窗口（此前只列出了 MiniMax 与 Qwen）。
+- README 的「与同类插件的对比 / How it compares」新增两个 GLM 额度插件列（GLM Coding Plan Usage、GLM/智谱 AI 实时用量监控），并补充 GLM 平台、高峰期标记、历史用量 / 趋势、MCP 服务与界面语言等对比项；同时更正 DeepSeek Balance Monitor 的凭据存储说明（其商店页已注明使用 Secret Storage）。
+- 修复状态栏无数据项的 tooltip 被 `setTooltips()` 覆盖为通用标题的问题，点击配置的提示保持可见。
+- 修复仪表盘「最低剩余」在服务商状态为 `partial` 时纳入过期指标的问题，改为只采用主额度能力为 `ok` 的指标。
+- 修复 MiniMax 媒体模型每周窗口为 0% 时在仪表盘、悬停卡片与 Activity Bar 树中误标为「受每周额度限制」的问题，现显示「已用尽」。
+- GLM 的 Activity Bar 节点现在列出月度 MCP 工具调用额度，且该窗口不影响节点状态色。
+- Activity Bar 树改用未取整的百分比判定颜色与耗尽状态，与状态栏、悬停卡片和仪表盘一致。
+- 悬停卡片在快照成功但没有可显示数据时显示「无数据」而非「未配置」。
+- MCP 的 Markdown 报告折叠动态文本中的换行并转义 Markdown 控制字符。
+- `.github/workflows/publish-npm.yml` 将 `npm install -g npm@^11.15.0` 固定为 `npm@11.21.3`，消除 Scorecard 的 `PinnedDependenciesID` 告警。
+- Marketplace 元数据与 README 补充搜索关键词（如 `AI quota`、`LLM usage tracker`、`用量监控`、`配额监控`、`千问额度`、`大模型额度`），README 顶部新增安装命令块，中英文常见问题补充对应搜索问法与 0.4.36 更新内容。
 
 ## 0.4.35 — 2026-12-19
 

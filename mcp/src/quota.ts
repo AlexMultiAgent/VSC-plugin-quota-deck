@@ -181,33 +181,53 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
   };
 }
 
+/**
+ * Dynamic report text kept to one Markdown line.
+ *
+ * A provider-supplied label (a model name, for example) is untrusted text: a
+ * line break could start a new heading or list item, and Markdown control
+ * characters would change how the rest of the line renders.
+ */
+function markdownText(value: string): string {
+  return value
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\\/g, '\\\\')
+    .replace(/([`*[\]<>#])/g, '\\$1')
+    // CommonMark only treats `_` as emphasis at a word boundary, so an
+    // identifier such as DEEPSEEK_API_KEY stays readable.
+    .replace(/(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])/g, '\\_');
+}
+
 /** A compact human-readable rendering of the same report the tool returns as JSON. */
 export function renderMarkdown(report: QuotaReport): string {
   const t = translatorFor(report.language);
   const lines: string[] = [
-    `# QuotaDeck — ${report.rangeLabel} (${report.timeZone})`,
+    `# QuotaDeck — ${markdownText(report.rangeLabel)} (${markdownText(report.timeZone)})`,
     '',
-    `${t('mcp.generated')} ${report.generatedAt}.`,
+    `${t('mcp.generated')} ${markdownText(report.generatedAt)}.`,
     '',
   ];
   for (const provider of report.providers) {
-    lines.push(`## ${provider.name} — ${provider.stateLabel}`);
+    lines.push(`## ${markdownText(provider.name)} — ${markdownText(provider.stateLabel)}`);
     if (provider.accountValue !== null) {
-      lines.push(`- ${provider.accountValue.label}: ${provider.accountValue.value}`);
+      lines.push(
+        `- ${markdownText(provider.accountValue.label)}: ${markdownText(provider.accountValue.value)}`,
+      );
     }
     if (provider.hoursLabel !== null) {
-      lines.push(`- ${provider.hoursLabel}`);
+      lines.push(`- ${markdownText(provider.hoursLabel)}`);
     }
     for (const meter of provider.meters) {
-      const value =
+      const value = markdownText(
         meter.unlimited === true
           ? t('mcp.unlimited')
-          : meter.valueLabel ?? (meter.percent === null ? '—' : `${Math.round(meter.percent)}%`);
-      const reset = meter.resetLabel === null ? '' : ` (${meter.resetLabel})`;
-      lines.push(`- ${meter.label}: ${value}${reset}`);
+          : meter.valueLabel ?? (meter.percent === null ? '—' : `${Math.round(meter.percent)}%`),
+      );
+      const reset = meter.resetLabel === null ? '' : ` (${markdownText(meter.resetLabel)})`;
+      lines.push(`- ${markdownText(meter.label)}: ${value}${reset}`);
     }
-    if (provider.note !== null) lines.push(`- ${provider.note}`);
-    if (provider.message !== null) lines.push(`- ${provider.message}`);
+    if (provider.note !== null) lines.push(`- ${markdownText(provider.note)}`);
+    if (provider.message !== null) lines.push(`- ${markdownText(provider.message)}`);
     lines.push('');
   }
   if (report.missingCredentials.length > 0) {

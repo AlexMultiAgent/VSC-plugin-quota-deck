@@ -155,6 +155,71 @@ describe('buildOverviewItems', () => {
     expect(video?.state).toBe('positive');
   });
 
+  it('uses the unrounded percentage for the tone so 9.6% is a warning below a 10% threshold', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { window: 'fiveHour', remainingPercent: 9.6, resetAt: null, unlimited: false },
+                { window: 'weekly', remainingPercent: 80, resetAt: null, unlimited: false },
+              ],
+              models: [],
+            },
+          },
+        }),
+      },
+      configured: { 'minimax-cn': true },
+      order: ['minimax-cn'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 10,
+    });
+    expect(items[0]?.state).toBe('warning');
+    const fiveHour = items[0]?.children.find((child) => child.id === 'provider:minimax-cn:window:fiveHour');
+    expect(fiveHour?.state).toBe('warning');
+    expect(fiveHour?.description).toContain('10%');
+  });
+
+  it('does not mark a sub-1% window as exhausted', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        qwen: makeSnapshot('qwen', {
+          'qwen.accountBalance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              availableAmount: 1,
+              availableCashAmount: 1,
+              creditAmount: 0,
+              quotaLimit: null,
+              currency: 'CNY',
+            },
+          },
+          'qwen.tokenPlan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { windows: [{ cycle: 'monthly', usedRatio: 0.996, resetAt: null }] },
+          },
+        }),
+      },
+      configured: { qwen: true },
+      order: ['qwen'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 10,
+    });
+    const group = items[0]?.children.find((child) => child.id === 'provider:qwen:tokenPlanGroup');
+    const child = group?.children.find((entry) => entry.id === 'provider:qwen:tokenPlan:monthly');
+    expect(child?.description).not.toContain(t('quota.exhausted'));
+    expect(child?.state).toBe('critical');
+  });
+
   it('marks a blocked window and adds the media weekly row', () => {
     const items = buildOverviewItems({
       snapshots: {
@@ -202,6 +267,44 @@ describe('buildOverviewItems', () => {
     expect(children.find((child) => child.label === '视频 · 每周')?.description).toBe(
       '剩余 21/21 次 · 已使用 0 次',
     );
+  });
+
+  it('labels an empty media weekly window as exhausted, not blocked', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [],
+              models: [
+                {
+                  model: 'video',
+                  remaining: 3,
+                  remainingPercent: 100,
+                  total: 3,
+                  used: 0,
+                  weeklyTotal: 21,
+                  weeklyRemaining: 0,
+                  weeklyUsed: 21,
+                  weeklyRemainingPercent: 0,
+                },
+              ],
+            },
+          },
+        }),
+      },
+      configured: { 'minimax-cn': true },
+      order: ['minimax-cn'],
+      t: zh,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const weekly = items[0]?.children.find((child) => child.label === '视频 · 每周');
+    expect(weekly?.description).toBe('剩余 0/21 次 · 已使用 21 次 · 已用尽');
+    expect(weekly?.state).toBe('critical');
   });
 
   it('preserves provider order and separate DeepSeek currency balances', () => {
@@ -754,6 +857,61 @@ describe('glm pricing period row', () => {
       ],
     },
   };
+
+  it('lists the monthly MCP tool allowance as a tree child without affecting the node tone', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        glm: makeSnapshot('glm', {
+          'glm.plan': {
+            kind: 'ok',
+            fetchedAt: '2026-12-14T06:00:00.000Z',
+            data: {
+              level: 'pro',
+              windows: [
+                {
+                  window: 'fiveHour',
+                  remainingPercent: 100,
+                  remainingPercentSource: 'field',
+                  resetAt: null,
+                  total: null,
+                  used: null,
+                  remaining: null,
+                },
+                {
+                  window: 'weekly',
+                  remainingPercent: 99,
+                  remainingPercentSource: 'field',
+                  resetAt: null,
+                  total: null,
+                  used: null,
+                  remaining: null,
+                },
+                {
+                  window: 'toolMonthly',
+                  remainingPercent: null,
+                  remainingPercentSource: null,
+                  resetAt: null,
+                  total: 500,
+                  used: 380,
+                  remaining: 120,
+                },
+              ],
+            },
+          },
+        }),
+      },
+      configured: { glm: true },
+      order: ['glm'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const row = items[0]?.children.find((child) => child.id === 'provider:glm:window:toolMonthly');
+    expect(row?.label).toBe(t('dashboard.glm.mcpQuota'));
+    expect(row?.description).toBe(`120/500 ${t('tooltip.times')}`);
+    expect(items[0]?.state).toBe('positive');
+  });
 
   it('lists the GLM billing period as a child row', () => {
     const items = buildOverviewItems({

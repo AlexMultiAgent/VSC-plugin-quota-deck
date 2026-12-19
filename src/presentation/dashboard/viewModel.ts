@@ -1,7 +1,7 @@
 import type { Translator } from '../../localization';
 import type { CapabilityState, ProviderId, ProviderSnapshot } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
-import { capabilityValue } from '../../core/capability';
+import { capabilityState, capabilityValue } from '../../core/capability';
 import { CRITICAL_THRESHOLD_PERCENT } from '../quotaTone';
 import type { PricingState } from '../../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
@@ -213,15 +213,13 @@ function mediaMeters(
             (model.weeklyRemaining / model.weeklyTotal) * 100,
         ),
       );
-      const weeklyExhausted =
-        model.weeklyRemainingPercent !== null && model.weeklyRemainingPercent <= 0;
       meters.push({
         key: `model:${model.model}:weekly`,
         label: `${modelName} · ${t('tooltip.window.weekly')}`,
         percent,
         valueLabel:
           `${model.weeklyRemaining}/${model.weeklyTotal} · ${Math.round(percent)}%` +
-          meterStateLabel(weeklyExhausted, percent, t),
+          meterStateLabel(false, percent, t),
         resetLabel:
           model.weeklyResetAt == null
             ? null
@@ -606,6 +604,19 @@ function providerDetails(
   return details;
 }
 
+/**
+ * The capability whose percentage may become the hero figure for each
+ * provider. A provider can be `partial` — one live capability beside a
+ * stale one — and only the capability that owns the headline number decides
+ * whether that number is current.
+ */
+const HERO_CAPABILITY: Partial<Record<ProviderId, string>> = {
+  'minimax-cn': 'minimax.plan',
+  'minimax-global': 'minimax.plan',
+  qwen: 'qwen.tokenPlan',
+  glm: 'glm.plan',
+};
+
 export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   const { snapshots, order, t, range, pricing } = options;
   const timeZone = options.timeZone ?? SHANGHAI;
@@ -668,19 +679,22 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     }];
   });
 
-  const liveQuotas = providers.flatMap((provider) =>
+  const liveQuotas = providers.flatMap((provider) => {
     // An out-of-date figure must not become the page's headline number; the
-    // stale marker lives on the provider card, not on the hero.
-    provider.state === 'stale' || provider.state === 'failed'
-      ? []
-      : provider.meters
-          .filter((meter) => !meter.key.startsWith('model:') && meter.percent !== null)
-          .map((meter) => ({
-            percent: meter.percent as number,
-            providerName: provider.name,
-            meterLabel: meter.label,
-          })),
-  );
+    // stale marker lives on the provider card, not on the hero. A provider
+    // whose health is `partial` may carry a live balance beside a stale quota
+    // capability, so the capability that owns the percentage decides.
+    const sourceCapability = HERO_CAPABILITY[provider.id];
+    if (sourceCapability === undefined) return [];
+    if (capabilityState(snapshots[provider.id], sourceCapability)?.kind !== 'ok') return [];
+    return provider.meters
+      .filter((meter) => !meter.key.startsWith('model:') && meter.percent !== null)
+      .map((meter) => ({
+        percent: meter.percent as number,
+        providerName: provider.name,
+        meterLabel: meter.label,
+      }));
+  });
   const lowestQuota = liveQuotas.reduce<(typeof liveQuotas)[number] | null>(
     (lowest, candidate) => lowest === null || candidate.percent < lowest.percent ? candidate : lowest,
     null,

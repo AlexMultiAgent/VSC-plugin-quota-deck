@@ -2,10 +2,11 @@
 
 > [English](#english) · [中文](#中文)
 
-Watch MiniMax, DeepSeek, Qwen and GLM quota, balances and reset countdowns in your VS Code status
-bar. One plugin for five accounts — MiniMax CN, MiniMax Global, DeepSeek, Qwen and GLM — and the
-credentials stay in VS Code Secret Storage. Built for developers who use Chinese LLM providers and
-do not want to keep switching between four vendor consoles.
+QuotaDeck CN is an AI quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen and GLM:
+watch quota, balances, usage and reset countdowns in your VS Code status bar. One plugin for five
+accounts — MiniMax CN, MiniMax Global, DeepSeek, Qwen and GLM — and the credentials stay in VS Code
+Secret Storage. Built for developers who use Chinese LLM providers and do not want to keep
+switching between four vendor consoles.
 
 **Who it's for** — you hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API
 key, a Qianwen / Model Studio account, or a GLM API key. You want the remaining quota and the reset
@@ -23,6 +24,14 @@ four consoles.
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · No telemetry
 
 ![QuotaDeck CN — MiniMax, DeepSeek, Qwen and GLM quota windows and balances](media/banner.png)
+
+**Install / 安装** — search **QuotaDeck CN** in the VS Code Marketplace, or run:
+
+```bash
+code --install-extension alexmultiagent.quota-deck
+```
+
+Using Cursor, Windsurf or VSCodium? Install the same extension from [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck).
 
 ## Preview
 
@@ -42,17 +51,18 @@ The screenshots below use demo data.
 
 ## English
 
-### What's new in 0.4.35
+### What's new in 0.4.36
 
-- **Tighter colour defaults.** Status bar text now turns orange when remaining quota is below
-  10 % (was 20 %) or the DeepSeek balance is at or below 10 (was 5), and red at or below 3 %
-  (was 5 %) or a balance of 3 (was 2); `quotaDeck.statusBar.warningThresholdPercent` now accepts
-  4 to 99.
-- **A dashboard legend.** A key under the action row explains the green / orange / red quota
-  colours and the peak / off-peak billing badges; the threshold numbers follow your setting.
-- **History only when there is something to show.** The dashboard's historical usage section,
-  range buttons included, stays hidden until the account's MiniMax billing records contain a
-  usage record.
+- **CI and release hardening.** Dependency review on pull requests, a coverage job that reports
+  on pull requests, Dependabot labels, a pinned npm CLI version in the npm publish workflow, and
+  the OpenSSF Best Practices self-attestation record.
+- **A wider comparison table.** The comparison table now covers two GLM quota extensions and
+  adds rows for the GLM platform, peak hours, usage history, the MCP server and interface
+  languages.
+- **Seven display-layer fixes.** The empty status bar tooltip, a stale dashboard hero metric when
+  a provider is partial, an exhausted media weekly window, the GLM monthly MCP row in the tree,
+  unrounded tree colours, the "No data" tooltip fallback, and Markdown escaping in the MCP
+  report.
 
 ### What's new in 0.4.31
 
@@ -93,17 +103,27 @@ at once and keeps every credential in Secret Storage.
 
 ### How it compares
 
-| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor |
-| --- | --- | --- | --- |
-| MiniMax CN / Global | ✅ | partial | ❌ |
-| DeepSeek | ✅ | ❌ | ✅ |
-| Qwen / Model Studio Token Plan + account balance | ✅ | ❌ | ❌ |
-| GLM Coding Plan | ✅ | ❌ | ❌ |
-| Credentials only in Secret Storage | ✅ | ❌ | ❌ |
-| Status bar + hover + Activity Bar + dashboard | ✅ | status bar | status bar |
+| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor | GLM Coding Plan Usage | GLM Usage Monitor |
+| --- | --- | --- | --- | --- | --- |
+| MiniMax CN / Global | ✅ | partial | ❌ | ❌ | ❌ |
+| DeepSeek | ✅ | ❌ | ✅ | ❌ | ❌ |
+| Qwen / Model Studio Token Plan + account balance | ✅ | ❌ | ❌ | ❌ | ❌ |
+| GLM Coding Plan | ✅ | ❌ | ❌ | ✅ | ✅ |
+| GLM platform: Zhipu BigModel / Z.ai | BigModel only | — | — | BigModel + Z.ai | BigModel + Z.ai |
+| Credentials only in Secret Storage | ✅ | ❌ | ✅ | ✅ | ❌ |
+| Status bar + hover + sidebar + dashboard | ✅ | status bar + hover + settings entry | status bar + hover | status bar + hover + sidebar panel | status bar + hover |
+| Peak-hour indicator | ✅ (DeepSeek, GLM) | — | — | ✅ (GLM) | — |
+| Usage history / trends | ✅ (MiniMax) | tooltip stats | — | ✅ (trends, heatmap) | — |
+| MCP server for coding agents | ✅ (`quota-deck-mcp`) | — | — | — | — |
+| Interface languages | ZH-CN · ZH-TW · EN | ZH · EN | — | ZH · EN | — |
 
-The other two columns describe what each extension lists on its own store page; their feature sets
-change from release to release.
+The columns after QuotaDeck CN describe what each extension lists on its own Visual Studio
+Marketplace page as of 2026-12-19; their feature sets change from release to release. ✅ = supported /
+listed; partial = partial support; ❌ = not supported, or credentials are not kept only in Secret
+Storage; — = not listed on the store page or not applicable. The two GLM columns are **GLM Coding
+Plan Usage** (`sagez.glm-plan-usage`) and **GLM/智谱 AI 实时用量监控** (`Safphere.glm-usage-vscode`);
+other GLM-only extensions include Z.ai GLM Usage Tracker, Z.ai GLM Usage Plus and Quota Monitor for
+GLM.
 
 ### Installation
 
@@ -134,12 +154,15 @@ never echoed back to the settings page or the logs.
   countdown.
 - **How do I see my DeepSeek balance in real time?** Enter a DeepSeek API key; the status bar shows
   the balance per currency and appends a `$(flame)` marker during DeepSeek's peak hours.
-- **How do I monitor Qianwen / Model Studio Token Plan quota?** Run
+- **How do I monitor Qianwen / Model Studio Token Plan quota and Qwen balance?** Run
   `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` — one device-code sign-in queries both
   the account balance and the Token Plan.
+- **Is there an AI quota monitor or LLM usage tracker for VS Code?** Yes — QuotaDeck CN is an AI
+  quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen (Qianwen / Model Studio) and
+  GLM; it shows quota, usage and balance in the status bar, with a dashboard and an MCP server.
 - **Which VS Code plugin can monitor MiniMax, DeepSeek, Qwen and GLM at the same time?** QuotaDeck CN
   shows each of them side by side in one status bar, so there is no switching between four consoles.
-- **How do I check GLM Coding Plan quota in VS Code?** Enter a GLM API key; the status bar shows
+- **How do I check GLM Coding Plan quota and usage in VS Code?** Enter a GLM API key; the status bar shows
   the 5-hour and weekly credit pools with the 5-hour reset countdown, and hovering shows the
   monthly MCP tool allowance, plan tier and billing period.
 - **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
@@ -423,6 +446,9 @@ MIT
 
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
 
+**国产大模型额度监控、用量监控与配额监控插件**：在 VS Code 状态栏同时查看 MiniMax、DeepSeek、
+Qwen（千问/百炼）与 GLM 的额度、余额、用量与重置倒计时，并支持仪表盘和 MCP 服务。
+
 ## 预览
 
 以下截图使用演示数据。
@@ -439,15 +465,11 @@ MIT
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
-## 0.4.35 更新内容
+## 0.4.36 更新内容
 
-- **配色阈值收紧** — 状态栏文字在剩余额度低于 10%（原 20%）或 DeepSeek 余额低于或等于 10
-  （原 5）时转橙，在剩余额度低于或等于 3%（原 5%）或余额低于或等于 3（原 2）时转红；
-  `quotaDeck.statusBar.warningThresholdPercent` 现支持 4 到 99。
-- **仪表盘图例** — 动作行下方新增图例，说明绿 / 橙 / 红额度颜色与「峰时 / 闲时」计费徽章的含义，
-  阈值数字跟随当前设置。
-- **有记录才显示历史用量** — 在账户的 MiniMax 账单记录出现用量记录之前，仪表盘「历史用量」区块
-  （含范围按钮）保持隐藏。
+- **CI 与发布加固** — 新增 PR 上的 Dependency Review、覆盖率报告作业、Dependabot 标签、npm 发布流程固定 npm CLI 版本，以及 OpenSSF Best Practices 自证记录。
+- **对比表扩充** — 对比表新增两个 GLM 额度插件列，并补充 GLM 平台、高峰期标记、历史用量 / 趋势、MCP 服务与界面语言等对比项。
+- **展示层 7 项修复** — 状态栏无数据 tooltip、服务商 partial 时仪表盘主指标过期、媒体模型每周窗口耗尽文案、Activity Bar 树的 GLM 月度 MCP 行、树节点取整判色、「无数据」tooltip 回退，以及 MCP 报告 Markdown 转义。
 
 ## 0.4.31 更新内容
 
@@ -494,16 +516,21 @@ DeepSeek 余额、千问/百炼 Token Plan 或 GLM Coding Plan 额度的 VS Code
 
 ## 与同类插件的对比
 
-| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor |
-| --- | --- | --- | --- |
-| MiniMax 国内版 / 国际版 | ✅ | 部分 | ❌ |
-| DeepSeek | ✅ | ❌ | ✅ |
-| 千问 / 百炼 Token Plan + 账户余额 | ✅ | ❌ | ❌ |
-| GLM Coding Plan | ✅ | ❌ | ❌ |
-| 凭据只进 Secret Storage | ✅ | ❌ | ❌ |
-| 状态栏 + 悬停 + Activity Bar + 仪表盘 | ✅ | 状态栏 | 状态栏 |
+| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor | GLM Coding Plan Usage | GLM Usage Monitor |
+| --- | --- | --- | --- | --- | --- |
+| MiniMax 国内版 / 国际版 | ✅ | 部分 | ❌ | ❌ | ❌ |
+| DeepSeek | ✅ | ❌ | ✅ | ❌ | ❌ |
+| 千问 / 百炼 Token Plan + 账户余额 | ✅ | ❌ | ❌ | ❌ | ❌ |
+| GLM Coding Plan | ✅ | ❌ | ❌ | ✅ | ✅ |
+| GLM 平台：智谱 BigModel / Z.ai | 仅智谱 BigModel | — | — | 智谱 + Z.ai | 智谱 + Z.ai |
+| 凭据只进 Secret Storage | ✅ | ❌ | ✅ | ✅ | ❌ |
+| 状态栏 + 悬停 + 侧栏 + 仪表盘 | ✅ | 状态栏 + 悬停 + 设置入口 | 状态栏 + 悬停 | 状态栏 + 悬停 + 侧栏面板 | 状态栏 + 悬停 |
+| 高峰期标记 | ✅（DeepSeek、GLM） | — | — | ✅（GLM） | — |
+| 历史用量 / 趋势统计 | ✅（MiniMax） | 悬停统计 | — | ✅（趋势、热力图） | — |
+| 供 AI 代理读取的 MCP 服务 | ✅（`quota-deck-mcp`） | — | — | — | — |
+| 界面语言 | 简中 · 繁中 · 英文 | 中 · 英 | — | 中 · 英 | — |
 
-后两列按各家在商店页公开展示的功能填写，它们的功能会随版本变化。
+QuotaDeck CN 之后的各列，按其 Visual Studio Marketplace 商店页在 2026-12-19 公开展示的内容填写，功能会随版本变化。✅ = 支持 / 列出；部分 = 仅部分场景；❌ = 不支持，或凭据并非只存 Secret Storage；— = 商店页未列出或不适用。两列 GLM 插件分别是 **GLM Coding Plan Usage**（`sagez.glm-plan-usage`）与 **GLM/智谱 AI 实时用量监控**（`Safphere.glm-usage-vscode`）；其他只做 GLM 的插件还有 Z.ai GLM Usage Tracker、Z.ai GLM Usage Plus 与 Quota Monitor for GLM。
 
 ## 安装
 
@@ -528,9 +555,11 @@ code --install-extension alexmultiagent.quota-deck
 
 - **MiniMax 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
 - **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
-- **千问 / 百炼 Token Plan 额度怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，一次设备码登录同时查询账户余额与 Token Plan。
+- **千问额度 / 百炼 Token Plan 用量怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，一次设备码登录同时查询账户余额与 Token Plan。
+- **VS Code 里如何做 AI 大模型额度监控、用量监控与配额监控？** QuotaDeck CN 是面向 MiniMax、DeepSeek、千问（Qwen/百炼）、GLM 的用量与配额监控插件，在状态栏显示额度、用量与余额，并提供仪表盘和 MCP 服务。
+- **大模型额度查询插件怎么选？** 需要同时查看 MiniMax、DeepSeek、千问/百炼与 GLM 的额度、用量和余额时，QuotaDeck CN 一个插件即可覆盖，凭据只保存在 VS Code Secret Storage。
 - **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在四个控制台之间切换。
-- **GLM（智谱）Coding Plan 额度怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
+- **GLM（智谱）Coding Plan 额度与用量监控怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
 

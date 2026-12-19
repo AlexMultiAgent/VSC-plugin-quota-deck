@@ -405,6 +405,50 @@ describe('buildDashboardModel', () => {
     ]);
   });
 
+  it('labels an empty media weekly window as exhausted rather than blocked', () => {
+    const model = buildDashboardModel(
+      options({
+        now: Date.parse('2026-11-19T00:00:00+08:00'),
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [],
+                models: [
+                  {
+                    model: 'video',
+                    total: 3,
+                    remaining: 3,
+                    used: 0,
+                    remainingPercent: 100,
+                    resetAt: Date.parse('2026-11-20T00:00:00+08:00'),
+                    weeklyTotal: 21,
+                    weeklyRemaining: 0,
+                    weeklyUsed: 21,
+                    weeklyRemainingPercent: 0,
+                    weeklyResetAt: Date.parse('2026-11-23T00:00:00+08:00'),
+                  },
+                ],
+              },
+            },
+          }),
+        },
+      }),
+    );
+    const weekly = model.providers[0]!.meters.find((meter) => meter.key === 'model:video:weekly');
+    expect(weekly).toEqual({
+      key: 'model:video:weekly',
+      label: 'Video · Weekly',
+      percent: 0,
+      valueLabel: '0/21 · 0% Exhausted',
+      resetLabel: 'Next reset 2026-11-23 00:00 · Reset in 4d',
+      tone: 'critical',
+    });
+  });
+
   it('shows the remaining time beside each MiniMax reset time', () => {
     const now = Date.parse('2026-11-19T08:00:00+08:00');
     const model = buildDashboardModel(
@@ -1452,6 +1496,50 @@ describe('buildDashboardModel freshness and hero', () => {
     );
     expect(model.hero?.value).toBe('50%');
     expect(model.hero?.sourceLabel).toContain('Qwen');
+  });
+
+  it('keeps a stale metric out of the hero when the provider is only partially live', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn', 'qwen'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent: 50, resetAt: null, unlimited: false },
+                ],
+                models: [],
+              },
+            },
+          }),
+          qwen: makeSnapshot('qwen', {
+            'qwen.accountBalance': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                availableAmount: 1,
+                availableCashAmount: 1,
+                creditAmount: 0,
+                quotaLimit: null,
+                currency: 'CNY',
+              },
+            },
+            'qwen.tokenPlan': {
+              kind: 'stale',
+              fetchedAt: 'x',
+              reason: 'error.network',
+              data: { windows: [{ cycle: 'monthly', usedRatio: 0.95, resetAt: null }] },
+            },
+          }),
+        },
+      }),
+    );
+    expect(model.providers[1]?.state).toBe('partial');
+    expect(model.hero?.value).toBe('50%');
+    expect(model.hero?.sourceLabel).toContain('MiniMax');
   });
 
   it('exposes the empty-history label', () => {

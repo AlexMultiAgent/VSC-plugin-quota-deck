@@ -436,6 +436,37 @@ describe('renderTooltip', () => {
     expect(visibleText).toContain('21/21');
   });
 
+  it('labels an empty media weekly window as exhausted, not blocked', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [],
+            models: [
+              {
+                model: 'video',
+                remaining: 3,
+                remainingPercent: 100,
+                total: 3,
+                used: 0,
+                weeklyTotal: 21,
+                weeklyRemaining: 0,
+                weeklyUsed: 21,
+                weeklyRemainingPercent: 0,
+              },
+            ],
+          },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['minimax-cn'], zh);
+    const visibleText = html.replace(/<[^>]+>/g, '');
+    expect(visibleText).toContain('0/21 已用尽');
+    expect(visibleText.split('受每周额度限制')).toHaveLength(2);
+  });
+
   it('labels a blocked window in English too', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
@@ -1407,6 +1438,21 @@ describe('renderTooltip', () => {
     expect(renderTooltip(failed, ['qwen'], t)).toContain(
       'The Qianwen AI sign-in expired',
     );
+  });
+
+  it('says "No data" rather than "Not configured" when a live payload has no rows', () => {
+    const snapshots = {
+      deepseek: makeSnapshot('deepseek', {
+        'deepseek.balance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { available: false, entries: [] },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['deepseek'], t);
+    expect(html).toContain(t('state.noData'));
+    expect(html).not.toContain(t('state.unconfigured'));
   });
 
 describe('glm pricing period row', () => {

@@ -315,21 +315,20 @@ function providerRows(
       ) {
         continue;
       }
-      const weeklyPercent = Math.round(
-        Math.max(
-          0,
-          Math.min(
-            100,
-            model.weeklyRemainingPercent ??
-              (model.weeklyRemaining / model.weeklyTotal) * 100,
-          ),
+      const weeklyRemaining = Math.max(
+        0,
+        Math.min(
+          100,
+          model.weeklyRemainingPercent ??
+            (model.weeklyRemaining / model.weeklyTotal) * 100,
         ),
       );
+      const weeklyPercent = Math.round(weeklyRemaining);
       rows.push(
         `<tr><td>${escapeHtml(`${label} · ${t('tooltip.window.weekly')}`)}</td>` +
-        `<td>${bar(weeklyPercent, quotaTone(weeklyPercent, warningThresholdPercent))}` +
+        `<td>${bar(weeklyPercent, quotaTone(weeklyRemaining, warningThresholdPercent))}` +
         `${quotaValue(`${model.weeklyRemaining}/${model.weeklyTotal}`)}` +
-        `${quotaStateSuffix(model.weeklyRemainingPercent !== null && model.weeklyRemainingPercent <= 0, weeklyPercent, t)}</td>` +
+        `${quotaStateSuffix(false, weeklyRemaining, t)}</td>` +
         `${resetCell(model.weeklyResetAt, now)}</tr>`,
       );
     }
@@ -391,6 +390,12 @@ function providerRows(
   const stale = Object.values(snapshot.capabilities).find((state) => state.kind === 'stale');
   if (stale !== undefined) {
     return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(staleStateMessage(Object.values(snapshot.capabilities), t))}</td></tr>`;
+  }
+  // A provider that answered successfully but produced no displayable row is
+  // configured, just empty; "not configured" would tell the user to enter a
+  // credential that is already stored.
+  if (Object.values(snapshot.capabilities).some((state) => state?.kind === 'ok')) {
+    return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.noData'))}</td></tr>`;
   }
   return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
 }

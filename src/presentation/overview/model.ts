@@ -24,6 +24,7 @@ import {
   formatMoney,
   formatRemainingDays,
   glmCreditWindows,
+  glmQuotaWindows,
   isFiniteTimestamp,
   miniMaxQuotaWindows,
   pickTightestWindow,
@@ -262,14 +263,32 @@ function quotaWindowChildren(
         children: [],
       }];
     }
+    // A counted window (GLM's monthly MCP allowance) has no share, so it
+    // prints its own count and carries no tone: it must not compete with
+    // the credit pools for the node's state.
+    if (window.quantity !== null) {
+      return [{
+        id: `provider:${id}:window:${window.key}`,
+        label: window.label,
+        description: window.quantity.label,
+        tooltip: detailTooltip(window.label, window.quantity.label, reset),
+        state: 'muted' as const,
+        stateLabel: '',
+        action: null,
+        children: [],
+      }];
+    }
     if (window.remainingPercent === null) return [];
-    const percent = Math.round(clampPercent(window.remainingPercent));
+    // Colour and state follow the raw value; rounding is for the printed
+    // text only, or a 9.6% window under a 10% threshold would read healthy.
+    const remaining = clampPercent(window.remainingPercent);
+    const percent = Math.round(remaining);
     const used = Math.max(0, 100 - percent);
-    const quota = quotaRow(window.label, percent, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(window.label, remaining, options.warningThresholdPercent, options.t);
     const detail =
       `${options.t('tooltip.remaining')} ${percent}% · ` +
       `${options.t('tooltip.used')} ${used}%` +
-      quotaStateLabel(window.blocked, window.remainingPercent, options.t);
+      quotaStateLabel(window.blocked, remaining, options.t);
     return [{
       id: `provider:${id}:window:${window.key}`,
       label: window.label,
@@ -371,14 +390,12 @@ function miniMaxChildren(
     ) {
       continue;
     }
-    const percent = Math.round(
-      Math.max(
-        0,
-        Math.min(100, model.remainingPercent ?? (model.remaining / model.total) * 100),
-      ),
+    const remaining = Math.max(
+      0,
+      Math.min(100, model.remainingPercent ?? (model.remaining / model.total) * 100),
     );
     const label = modelLabel(model.model, options.t);
-    const quota = quotaRow(label, percent, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(label, remaining, options.warningThresholdPercent, options.t);
     const reset =
       model.resetAt === null
         ? undefined
@@ -387,7 +404,7 @@ function miniMaxChildren(
       `${options.t('tooltip.remaining')} ${model.remaining}/${model.total} ` +
       `${options.t('tooltip.times')} · ` +
       `${options.t('tooltip.used')} ${model.used} ${options.t('tooltip.times')}` +
-      quotaStateLabel(model.blocked, percent, options.t);
+      quotaStateLabel(model.blocked, remaining, options.t);
     children.push({
       id: `provider:${id}:model:${model.model}`,
       label,
@@ -408,20 +425,18 @@ function miniMaxChildren(
     ) {
       continue;
     }
-    const weeklyPercent = Math.round(
-      Math.max(
-        0,
-        Math.min(
-          100,
-          model.weeklyRemainingPercent ??
-            (model.weeklyRemaining / model.weeklyTotal) * 100,
-        ),
+    const weeklyRemaining = Math.max(
+      0,
+      Math.min(
+        100,
+        model.weeklyRemainingPercent ??
+          (model.weeklyRemaining / model.weeklyTotal) * 100,
       ),
     );
     const weeklyLabel = `${label} · ${options.t('tooltip.window.weekly')}`;
     const weeklyQuota = quotaRow(
       weeklyLabel,
-      weeklyPercent,
+      weeklyRemaining,
       options.warningThresholdPercent,
       options.t,
     );
@@ -433,11 +448,7 @@ function miniMaxChildren(
       `${options.t('tooltip.remaining')} ${model.weeklyRemaining}/${model.weeklyTotal} ` +
       `${options.t('tooltip.times')} · ` +
       `${options.t('tooltip.used')} ${model.weeklyUsed} ${options.t('tooltip.times')}` +
-      quotaStateLabel(
-        model.weeklyRemainingPercent !== null && model.weeklyRemainingPercent <= 0,
-        weeklyPercent,
-        options.t,
-      );
+      quotaStateLabel(false, weeklyRemaining, options.t);
     children.push({
       id: `provider:${id}:model:${model.model}:weekly`,
       label: weeklyLabel,
@@ -500,10 +511,11 @@ function miniMaxItem(
   let description = stateDescription(status);
 
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
-    const percent = Math.round(clampPercent(tightest.remainingPercent));
+    const remaining = clampPercent(tightest.remainingPercent);
+    const percent = Math.round(remaining);
     const quota = quotaRow(
       tightest.label,
-      percent,
+      remaining,
       options.warningThresholdPercent,
       options.t,
     );
@@ -640,10 +652,11 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   }
 
   for (const window of qwenTokenPlanWindows(snapshot)) {
-    const percent = Math.round(clampPercent(window.remainingPercent));
+    const remaining = clampPercent(window.remainingPercent);
+    const percent = Math.round(remaining);
     const used = Math.max(0, 100 - percent);
     const label = tokenPlanWindowLabel(window.cycle, options.t);
-    const quota = quotaRow(label, percent, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(label, remaining, options.warningThresholdPercent, options.t);
     const reset =
       window.resetAt === null
         ? undefined
@@ -651,7 +664,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     const description =
       `${options.t('tooltip.remaining')} ${percent}% · ` +
       `${options.t('tooltip.used')} ${used}%` +
-      quotaStateLabel(false, percent, options.t);
+      quotaStateLabel(false, remaining, options.t);
     planChildren.push({
       id: `provider:qwen:tokenPlan:${window.cycle}`,
       label,
@@ -812,10 +825,10 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     stateLabel = staleStateLabel(qwenCapabilities, options.t);
     detail = undefined;
   } else if (tightest !== undefined) {
-    const percent = Math.round(clampPercent(tightest.remainingPercent));
+    const remaining = clampPercent(tightest.remainingPercent);
     const quota = quotaRow(
       tokenPlanWindowLabel(tightest.cycle, options.t),
-      percent,
+      remaining,
       options.warningThresholdPercent,
       options.t,
     );
@@ -843,6 +856,8 @@ function qwenItem(options: OverviewOptions): OverviewItem {
 function glmItem(options: OverviewOptions): OverviewItem {
   const snapshot = options.snapshots.glm;
   const status = primaryStatus(snapshot, 'glm.plan', options.t);
+  // The credit pools decide the node's tone; the monthly MCP allowance is a
+  // count and gets a row of its own.
   const windows = glmCreditWindows(snapshot, options.t);
   const tightest = pickTightestWindow(windows);
   const children: OverviewItem[] = [];
@@ -872,14 +887,15 @@ function glmItem(options: OverviewOptions): OverviewItem {
     action: null,
     children: [],
   });
-  children.push(...quotaWindowChildren('glm', windows, options));
+  children.push(...quotaWindowChildren('glm', glmQuotaWindows(snapshot, options.t), options));
 
   let state = status.state;
   let stateLabel = status.label;
   let description = stateDescription(status);
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
-    const percent = Math.round(clampPercent(tightest.remainingPercent));
-    const quota = quotaRow(tightest.label, percent, options.warningThresholdPercent, options.t);
+    const remaining = clampPercent(tightest.remainingPercent);
+    const percent = Math.round(remaining);
+    const quota = quotaRow(tightest.label, remaining, options.warningThresholdPercent, options.t);
     if (status.state === 'positive') {
       state = quota.state;
       stateLabel = quota.stateLabel;

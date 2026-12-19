@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ResolvedLanguage } from '../../src/localization';
-import { collectQuota, renderMarkdown } from './quota';
+import { collectQuota, renderMarkdown, type QuotaReport } from './quota';
 
 const NOW = Date.parse('2026-11-21T12:00:00Z');
 
@@ -152,6 +152,50 @@ describe('renderMarkdown localization', () => {
     const enMarkdown = renderMarkdown(enReport);
     expect(enMarkdown).toContain('Generated');
     expect(enMarkdown).toContain('Missing credentials:');
+  });
+});
+
+describe('renderMarkdown escaping', () => {
+  it('folds line breaks and escapes markdown control characters in dynamic text', () => {
+    const report: QuotaReport = {
+      generatedAt: '2026-11-21T12:00:00.000Z',
+      timeZone: 'Asia/Shanghai',
+      range: 'last7',
+      rangeLabel: 'Last 7 days',
+      language: 'en-US',
+      providers: [
+        {
+          id: 'minimax-cn',
+          name: 'MiniMax CN',
+          state: 'ok',
+          stateLabel: 'OK',
+          fetchedAt: '2026-11-21T12:00:00.000Z',
+          accountValue: null,
+          meters: [
+            {
+              key: 'model:evil:current',
+              label: 'video\n# Injected heading',
+              percent: 50,
+              valueLabel: '5/10 · 50%',
+              resetLabel: 'Next reset 2026-11-22 00:00',
+              tone: 'positive',
+            },
+          ],
+          details: [],
+          hoursLabel: null,
+          hoursState: null,
+          note: 'note *bold* `code`',
+          message: 'line one\nline two',
+        },
+      ],
+      missingCredentials: [],
+    };
+
+    const markdown = renderMarkdown(report);
+    expect(markdown).not.toContain('\n# Injected');
+    expect(markdown).toContain('video \\# Injected heading: 5/10 · 50%');
+    expect(markdown).toContain('note \\*bold\\* \\`code\\`');
+    expect(markdown).toContain('- line one line two');
   });
 });
 
