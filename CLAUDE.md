@@ -842,7 +842,8 @@ These are product and security rules, not implementation details — do not trad
   wrong. `scripts/bestpractices.test.ts` checks it against a snapshot of the badge app's Passing
   criteria and verifies that every repository path a justification cites still exists; refresh
   that snapshot when the badge app changes its criteria. Editing the file does not reach the live
-  entry on its own — the entry is registered by hand at <https://www.bestpractices.dev>, and a
+  entry on its own — the entry is registered by hand at <https://www.bestpractices.dev> (project
+  18386), and a
   new release makes the five version justifications (`version_unique`, `version_semver`,
   `version_tags`, `release_notes`, `release_notes_vulns`) stale. The file is excluded from the
   VSIX by `.vscodeignore` and `scripts/package-contents.mjs`, and its test lives under `scripts/`
