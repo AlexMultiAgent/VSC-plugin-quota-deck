@@ -2,6 +2,15 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.36 — 2026-12-19
+
+**English summary** — CI and repository automation: a dependency review workflow on pull requests, a coverage job that reports coverage on pull requests, Dependabot labels, and the OpenSSF Best Practices self-attestation record with its test.
+
+- 新增 `dependency-review.yml`：在 Pull Request 上运行 Dependency Review，按 `low` 级别与 `runtime, development` 范围拦截引入已知漏洞的依赖变更（与 `npm audit` 的阈值一致）。
+- 新增 `npm run test:coverage` 与 CI 的 `coverage` 作业：使用 `@vitest/coverage-v8` 生成覆盖率，并在同仓库的 Pull Request 上以评论发布覆盖率报告。
+- Dependabot 配置补上 `dependencies` / `github_actions` 标签。
+- 新增 `.bestpractices.json`（OpenSSF Best Practices 自证记录）及 `scripts/bestpractices.test.ts` 校验；`coverage/` 与 `.bestpractices.json` 已加入 `.gitignore` / `.vscodeignore` 与打包守卫的排除列表。
+
 ## 0.4.35 — 2026-12-19
 
 **English summary** — the default colour thresholds are tightened (orange below 10 %, red at or below 3 %; DeepSeek orange at or below 10 and red at or below 3), the dashboard explains its colours and the peak / off-peak badges in a legend under the action row, and its historical usage section appears only once the MiniMax billing records contain a usage record.
