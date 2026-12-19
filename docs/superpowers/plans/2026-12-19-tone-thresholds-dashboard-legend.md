@@ -77,6 +77,7 @@ Expected: FAIL on the changed assertions.
 Run: the command from Step 2. Expected: PASS.
 Run: `npm run typecheck && npm test && npm run check:locales && npm run check:i18n`
 Every failure now is a test that encoded an old default. For each one: if the test exists to exercise a tone, change its **input** into the new band (warning = 4–9, critical = 0–3; DeepSeek warning = 3 < x ≤ 10) so the path stays covered; if the value was incidental, change the expectation. Do not touch production logic to silence a test.
+Expect fixtures with a DeepSeek balance of 5–10 (e.g. `8.05`, `10`) or a window percentage of 10–19 to flip from positive to warning in `statusBar.test.ts`, `tooltip.test.ts`, `overview/model.test.ts`, `quickPickFallback.test.ts` and any `viewModel.test.ts` case that relies on the implicit `?? 10` default (no `warningThresholdPercent` passed) — classify each one with the rule above.
 Run: `npm --prefix mcp test` (the MCP renders tones through `buildDashboardModel`).
 Expected: all green.
 
@@ -239,7 +240,7 @@ git commit -m "feat: explain the dashboard colours and billing periods in a lege
 
 - [ ] **Step 1: Update the demo data**
 
-- `DEMO_WARNING_THRESHOLD_PERCENT = 20` → `export const DEMO_WARNING_THRESHOLD_PERCENT = DEFAULT_WARNING_THRESHOLD_PERCENT;` (import from `../src/core/settings`), so the screenshots follow the shipped default.
+- `DEMO_WARNING_THRESHOLD_PERCENT = 20` → `export const DEMO_WARNING_THRESHOLD_PERCENT = 10;` with a comment that it mirrors `DEFAULT_WARNING_THRESHOLD_PERCENT` in `src/core/settings.ts`. It stays a literal: `screenshot-demo.ts` is imported only as types today, and a runtime import of `core/settings` would pull its `vscode` import into the screenshot bundle (the alias in `capture-screenshots.mjs` covers it, but the literal is the existing pattern and has no tie to the mock).
 - `cnPlan` weekly window `remainingPercent: 13` → `8`, so the listing keeps an orange example under the 10 % default (13 % is green now).
 - `cnUsage`: `hasUsageRecords: true` and add `hasAnyUsageRecord: true`, so the dashboard screenshot shows populated history tiles instead of no section.
 
@@ -265,18 +266,17 @@ git commit -m "chore: regenerate the Marketplace screenshots"
 ### Task 5: Documentation
 
 **Files:**
-- Modify: `README.md`, `CLAUDE.md`, `docs/contracts/minimax.md`, the spec file (its corrected text is already in the working tree — include it here)
+- Modify: `README.md`, `CLAUDE.md`, `docs/contracts/minimax.md`
 
 - [ ] **Step 1: README, English half**
 
-- `### What's new in 0.4.31` → `### What's new in 0.4.35`, with a new first bullet: **Tighter defaults and a dashboard legend** — orange below 10 % (was 20 %), red at or below 3 % (was 5 %), DeepSeek orange at or below 10 (was 5) and red at or below 3 (was 2), the legend under the action row, and the history section appearing only once the MiniMax billing records hold a usage record.
-- The colour bullet: "default 5" → "default 10", "default 2" → "default 3".
-- Status bar example `周 13%` → `周 8%` (the demo value it mirrors).
-- "the range filter is hidden when there is no actual consumption record." → the whole section, range buttons included, stays hidden until the account's billing records contain a usage record; once they do the buttons remain even when the selected range is empty, so a wider range stays reachable.
+- Add a new `### What's new in 0.4.35` section **above** `### What's new in 0.4.31`, with three bullets: (a) tighter defaults — orange below 10 % (was 20 %), red at or below 3 % (was 5 %), DeepSeek orange at or below 10 (was 5) and red at or below 3 (was 2), accepted range now 4–99; (b) a legend under the dashboard's action row explaining the green / orange / red quota colours and the peak / off-peak badges; (c) the history section appears only once the MiniMax billing records hold a usage record. Do **not** rename the 0.4.31 heading and do **not** rewrite its bullets: that section records what 0.4.31 shipped (GLM support, and its then-defaults 5 / 2). 0.4.32–0.4.34 left it alone; the 0.4.35 section above supersedes the numbers.
+- Status bar example `周 13%` → `周 8%` (the demo value Task 4 sets, so the example still shows an orange weekly window).
+- "the range filter is hidden when there is no actual consumption record." → "the whole section, range buttons included, stays hidden until the account's billing records contain a usage record; once they do the buttons remain even when the selected range is empty, so a wider range stays reachable."
 - Dashboard bullet: add that a legend under the action row explains the green / orange / red quota colours and the peak / off-peak badges.
 - Threshold paragraph: default `20` → `10`, `11` to `99` → `4` to `99`, `5%` → `3%`, `5` → `10`, `2` → `3`.
 
-- [ ] **Step 2: README, Chinese half** — the same six edits (`## 0.4.31 更新内容`, the 默认 5 / 默认 2 bullet, line 530 history bullet, line 533 dashboard bullet, the 默认值为 `20` … paragraph).
+- [ ] **Step 2: README, Chinese half** — the same edits: add `## 0.4.35 更新内容` above `## 0.4.31 更新内容` (the zh half's sections sit at `##`); update the history bullet (line 530) and the dashboard bullet (line 533) the same way; update the 默认值为 `20`, 支持 `11` 到 `99`, `5%` 段落 (lines 598–599) and its DeepSeek 默认 `5` / 默认 `2` (lines 604–605). The zh half has no `周 13%` example. Leave the 0.4.31 bullets untouched for the same reason.
 
 - [ ] **Step 3: CLAUDE.md**
 
@@ -288,9 +288,9 @@ git commit -m "chore: regenerate the Marketplace screenshots"
 
 - [ ] **Step 5: Verify and commit**
 
-Run: `git diff --cached --stat` — only the five docs files are staged. (The release gate fails at this point on purpose: Tasks 1–4 shipped files since `v0.4.34`. Task 6's bump is what clears it.)
+`node scripts/release-gate.mjs --static` passes (it checks only manifest / version agreement and does not look at changed files). The full `node scripts/release-gate.mjs` must fail until Task 6 bumps the version — version `0.4.34` is already tagged at `713bb26` and shipped files changed since; that is expected, not a reason to edit anything here.
 ```bash
-git add README.md CLAUDE.md docs/contracts/minimax.md docs/superpowers/specs/2026-12-19-tone-thresholds-dashboard-legend-design.md docs/superpowers/plans/2026-12-19-tone-thresholds-dashboard-legend.md
+git add README.md CLAUDE.md docs/contracts/minimax.md
 git commit -m "docs: sync README, contracts and notes with the new thresholds and dashboard legend"
 ```
 
