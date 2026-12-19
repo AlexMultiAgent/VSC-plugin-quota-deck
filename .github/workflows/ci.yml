@@ -77,3 +77,31 @@ jobs:
         # to the runner's temporary directory: the repository root must not
         # collect stray build artifacts.
         run: npx vsce package --no-dependencies --out "${{ runner.temp }}/quota-deck.vsix"
+
+  coverage:
+    runs-on: ubuntu-latest
+    # The check job stays read-only; this job only needs to write the coverage
+    # comment onto the pull request it was triggered by.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22.14.0
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      # Only a pull request has somewhere to put the report, and a fork's
+      # token is read-only, so the comment is posted for same-repository pull
+      # requests only. The reporter's default paths match vitest.config.ts:
+      # coverage/coverage-summary.json and coverage/coverage-final.json.
+      - name: Report coverage on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0  # v2.13.2

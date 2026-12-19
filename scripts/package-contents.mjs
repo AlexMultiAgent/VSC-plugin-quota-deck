@@ -17,6 +17,8 @@ const FORBIDDEN = [
   /\.map$/,
   /^out\//,
   /^output\//,
+  /^coverage\//,
+  /^\.bestpractices\.json$/,
   /^(?:esbuild\.mjs|tsconfig\.json|vitest\.config\.ts|package-lock\.json)$/,
 ];
 

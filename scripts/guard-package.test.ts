@@ -15,6 +15,12 @@ describe('shipped-file guard', () => {
     }
   });
 
+  it('rejects local coverage output and the best-practices record', () => {
+    for (const entry of ['coverage/coverage-summary.json', '.bestpractices.json']) {
+      expect(forbiddenPackageEntry(entry), entry).toBe(true);
+    }
+  });
+
   it('accepts the files the extension actually ships', () => {
     for (const entry of [
       'dist/extension.js',

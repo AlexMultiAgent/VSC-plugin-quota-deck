@@ -431,6 +431,7 @@
     "screenshots": "node scripts/capture-screenshots.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-vitest.mjs run",
+    "test:coverage": "node scripts/run-vitest.mjs run --coverage",
     "test:watch": "node scripts/run-vitest.mjs",
     "check:locales": "node scripts/check-locales.mjs",
     "check:i18n": "node scripts/check-ui-localization.mjs",
@@ -442,6 +443,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/vscode": "^1.101.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
