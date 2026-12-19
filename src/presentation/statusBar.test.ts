@@ -553,6 +553,40 @@ describe('renderStatusBarText', () => {
       .toContain('MM $(error) 3%');
   });
 
+  it('falls back to the tightened default threshold when none is passed', () => {
+    // 10% is green under the 10% default; the old 20% default painted it orange.
+    const windowAt = (remainingPercent: number) => ({
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok' as const,
+          fetchedAt: 'x',
+          data: { windows: [{ window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false }] },
+        },
+      }),
+    });
+    expect(renderStatusBarText(windowAt(10), ['minimax-cn'], t)).toContain('MM $(check) 10%');
+    expect(renderStatusBarText(windowAt(9), ['minimax-cn'], t)).toContain('MM $(warning) 9%');
+  });
+
+  it('falls back to the tightened default segment tone when no threshold is passed', () => {
+    const segments = (remainingPercent: number) =>
+      renderStatusBarSegments(
+        {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok' as const,
+              fetchedAt: 'x',
+              data: { windows: [{ window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false }] },
+            },
+          }),
+        },
+        ['minimax-cn'],
+        t,
+      );
+    expect(segments(10)[0]!.tone).toBe('positive');
+    expect(segments(9)[0]!.tone).toBe('warning');
+  });
+
   it('hides providers that are not configured', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {
@@ -909,6 +943,26 @@ describe('StatusBarPresenter', () => {
     );
     expect(state.statusBarItems[0]!.backgroundColor).toBeUndefined();
     expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.red');
+    presenter.dispose();
+  });
+
+  it('paints a 10% window green when update omits the threshold', () => {
+    const presenter = new StatusBarPresenter(t);
+    presenter.update(
+      {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { windows: [{ window: 'fiveHour', remainingPercent: 10, resetAt: null, unlimited: false }] },
+          },
+        }),
+      },
+      ['minimax-cn'],
+      'all',
+      'minimax-cn',
+    );
+    expect((state.statusBarItems[0]!.color as { id: string }).id).toBe('charts.green');
     presenter.dispose();
   });
 

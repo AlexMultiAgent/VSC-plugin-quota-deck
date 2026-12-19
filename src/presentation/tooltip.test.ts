@@ -21,6 +21,29 @@ describe('renderTooltip', () => {
     expect(html).not.toContain('Chinese LLM');
   });
 
+  it('falls back to the tightened default threshold when none is passed', () => {
+    // The 10% window's track renders green under the 10% default; the old 20%
+    // default painted it orange.
+    const html = renderTooltip(
+      {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok' as const,
+            fetchedAt: 'x',
+            data: { windows: [{ window: 'fiveHour', remainingPercent: 10, resetAt: null, unlimited: false }] },
+          },
+        }),
+      },
+      ['minimax-cn'],
+      t,
+      '2026-12-10T04:30:00Z',
+      'Asia/Shanghai',
+      'offPeak',
+      Date.parse('2026-12-10T04:30:00Z'),
+    );
+    expect(html).toContain('var(--vscode-charts-green)');
+  });
+
   it('lists providers in the given order', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {

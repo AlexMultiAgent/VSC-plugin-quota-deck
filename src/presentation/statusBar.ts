@@ -10,6 +10,7 @@ import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
   DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
   DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+  DEFAULT_WARNING_THRESHOLD_PERCENT,
 } from '../core/settings';
 import {
   deepSeekBalanceEntries,
@@ -311,7 +312,7 @@ export function renderStatusBarSegments(
   t: Translator,
   mode: 'all' | 'focused' = 'all',
   primary: ProviderId = 'minimax-cn',
-  warningThresholdPercent = 20,
+  warningThresholdPercent = DEFAULT_WARNING_THRESHOLD_PERCENT,
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
@@ -434,7 +435,7 @@ export function renderStatusBarText(
   t: Translator,
   mode: 'all' | 'focused' = 'all',
   primary: ProviderId = 'minimax-cn',
-  warningThresholdPercent = 20,
+  warningThresholdPercent = DEFAULT_WARNING_THRESHOLD_PERCENT,
   configured?: Partial<Record<ProviderId, boolean>>,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
@@ -540,7 +541,7 @@ export class StatusBarPresenter {
     order: ProviderId[],
     mode: 'all' | 'focused' = 'all',
     primary: ProviderId = 'minimax-cn',
-    warningThresholdPercent = 20,
+    warningThresholdPercent = DEFAULT_WARNING_THRESHOLD_PERCENT,
     configured?: Partial<Record<ProviderId, boolean>>,
     pricing: PricingState = pricingState(Date.now()),
     now: number = Date.now(),

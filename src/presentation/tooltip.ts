@@ -2,6 +2,7 @@ import type { Translator } from '../localization';
 import type { ProviderId, ProviderSnapshot } from '../core/types';
 import type { MessageKey } from '../localization/messages';
 import { SHANGHAI } from '../core/time';
+import { DEFAULT_WARNING_THRESHOLD_PERCENT } from '../core/settings';
 import { capabilityValue } from '../core/capability';
 import type {
   MiniMaxAccountBalance,
@@ -402,7 +403,7 @@ export function renderTooltip(
   timeZone: string = SHANGHAI,
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
-  warningThresholdPercent: number = 20,
+  warningThresholdPercent: number = DEFAULT_WARNING_THRESHOLD_PERCENT,
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): string {
   const providerCards = order
