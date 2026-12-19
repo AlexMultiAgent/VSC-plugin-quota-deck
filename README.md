@@ -17,6 +17,8 @@ four consoles.
 [![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck/badge)](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
+[![CI](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
 
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · No telemetry
 
