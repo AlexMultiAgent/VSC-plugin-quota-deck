@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { delimiter as pathDelimiter, dirname, join } from 'node:path';
+import { posix, win32, type PlatformPath } from 'node:path';
 import { ENDPOINTS } from '../endpoints';
 import type { QwenTokenPlanWindow } from './shape';
 
@@ -92,15 +92,22 @@ function isPathLike(bin: string): boolean {
   return /[\\/]/.test(bin) || /^[A-Za-z]:/.test(bin);
 }
 
+function pathApi(platform: string): PlatformPath {
+  return platform === 'win32' ? win32 : posix;
+}
+
 function findOnPath(bin: string, options: BlResolutionOptions): string | undefined {
   const exists = options.exists ?? existsSync;
   const platform = options.platform ?? process.platform;
+  const paths = pathApi(platform);
   const envPath = options.pathEnv ?? process.env.PATH ?? '';
   if (isPathLike(bin)) return exists(bin) ? bin : undefined;
-  const dirs = envPath.split(pathDelimiter).filter((dir) => dir.length > 0);
+  const dirs = envPath
+    .split(platform === 'win32' ? ';' : ':')
+    .filter((dir) => dir.length > 0);
   if (platform !== 'win32') {
     for (const dir of dirs) {
-      const candidate = join(dir, bin);
+      const candidate = paths.join(dir, bin);
       if (exists(candidate)) return candidate;
     }
     return undefined;
@@ -111,10 +118,10 @@ function findOnPath(bin: string, options: BlResolutionOptions): string | undefin
     .filter((ext) => ext.length > 0);
   for (const dir of dirs) {
     for (const ext of exts) {
-      const candidate = join(dir, `${bin}${ext.toLowerCase()}`);
+      const candidate = paths.join(dir, `${bin}${ext.toLowerCase()}`);
       if (exists(candidate)) return candidate;
     }
-    const bare = join(dir, bin);
+    const bare = paths.join(dir, bin);
     if (exists(bare)) return bare;
   }
   return undefined;
@@ -132,6 +139,7 @@ export function resolveBlCommand(
   options: BlResolutionOptions = {},
 ): ResolvedBlCommand | undefined {
   const platform = options.platform ?? process.platform;
+  const paths = pathApi(platform);
   const execPath = options.execPath ?? process.execPath;
   const exists = options.exists ?? existsSync;
   const found = findOnPath(bin, options);
@@ -139,7 +147,7 @@ export function resolveBlCommand(
   if (platform !== 'win32') return { cmd: found, args };
   if (/\.(mjs|cjs|js)$/i.test(found)) return { cmd: execPath, args: [found, ...args] };
   if (/\.exe$/i.test(found)) return { cmd: found, args };
-  const entry = join(dirname(found), 'node_modules', 'bailian-cli', 'dist', 'bailian.mjs');
+  const entry = paths.join(paths.dirname(found), 'node_modules', 'bailian-cli', 'dist', 'bailian.mjs');
   if (exists(entry)) return { cmd: execPath, args: [entry, ...args] };
   return undefined;
 }

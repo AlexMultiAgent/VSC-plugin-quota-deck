@@ -1,4 +1,4 @@
-import { delimiter, join } from 'node:path';
+import { posix, win32 } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ENDPOINTS } from '../endpoints';
 import {
@@ -191,8 +191,8 @@ describe('parseQwenCloudWindows', () => {
 
 describe('resolveBlCommand', () => {
   it('finds bl on PATH outside Windows and keeps the argv', () => {
-    const dir = join('opt', 'bin');
-    const bin = join(dir, 'bl');
+    const dir = posix.join('opt', 'bin');
+    const bin = posix.join(dir, 'bl');
     const resolved = resolveBlCommand('bl', ['usage'], {
       platform: 'linux',
       pathEnv: dir,
@@ -205,7 +205,7 @@ describe('resolveBlCommand', () => {
     expect(
       resolveBlCommand('bl', [], {
         platform: 'linux',
-        pathEnv: join('opt', 'bin'),
+        pathEnv: posix.join('opt', 'bin'),
         exists: () => false,
       }),
     ).toBeUndefined();
@@ -225,12 +225,12 @@ describe('resolveBlCommand', () => {
   });
 
   it('maps a Windows npm .cmd shim to the bundled entry run by node', () => {
-    const npmDir = join('C:', 'Users', 'tester', 'AppData', 'Roaming', 'npm');
-    const shim = join(npmDir, 'bl.cmd');
-    const entry = join(npmDir, 'node_modules', 'bailian-cli', 'dist', 'bailian.mjs');
+    const npmDir = win32.join('C:', 'Users', 'tester', 'AppData', 'Roaming', 'npm');
+    const shim = win32.join(npmDir, 'bl.cmd');
+    const entry = win32.join(npmDir, 'node_modules', 'bailian-cli', 'dist', 'bailian.mjs');
     const resolved = resolveBlCommand('bl', ['usage', 'token-plan'], {
       platform: 'win32',
-      pathEnv: [join('C:', 'Windows'), npmDir].join(delimiter),
+      pathEnv: [win32.join('C:', 'Windows'), npmDir].join(';'),
       pathExt: '.COM;.EXE;.BAT;.CMD',
       execPath: 'C:\\Program Files\\nodejs\\node.exe',
       exists: existsIn(shim, entry),
@@ -242,8 +242,8 @@ describe('resolveBlCommand', () => {
   });
 
   it('runs a Windows .exe directly', () => {
-    const dir = join('C:', 'tools');
-    const exe = join(dir, 'bl.exe');
+    const dir = win32.join('C:', 'tools');
+    const exe = win32.join(dir, 'bl.exe');
     const resolved = resolveBlCommand('bl', ['usage'], {
       platform: 'win32',
       pathEnv: dir,
@@ -254,8 +254,8 @@ describe('resolveBlCommand', () => {
   });
 
   it('runs a JavaScript entry through node on Windows', () => {
-    const dir = join('C:', 'tools');
-    const entry = join(dir, 'bl.mjs');
+    const dir = win32.join('C:', 'tools');
+    const entry = win32.join(dir, 'bl.mjs');
     const resolved = resolveBlCommand('bl', ['usage'], {
       platform: 'win32',
       pathEnv: dir,
@@ -267,8 +267,8 @@ describe('resolveBlCommand', () => {
   });
 
   it('refuses a Windows shim with no underlying bailian.mjs entry', () => {
-    const dir = join('C:', 'Users', 'tester', 'AppData', 'Roaming', 'npm');
-    const shim = join(dir, 'bl.cmd');
+    const dir = win32.join('C:', 'Users', 'tester', 'AppData', 'Roaming', 'npm');
+    const shim = win32.join(dir, 'bl.cmd');
     expect(
       resolveBlCommand('bl', ['usage'], {
         platform: 'win32',
