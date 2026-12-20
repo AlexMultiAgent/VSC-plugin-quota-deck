@@ -598,9 +598,9 @@ describe('buildDashboardModel', () => {
     expect(model.providers[0]!.accountValue?.value).toBe('¥10.00');
     expect(model.providers[0]!.details).toEqual([
       { label: 'Account status', value: 'Available' },
-      { label: 'USD · Balance', value: 'USD 20.00' },
-      { label: 'USD · Granted balance', value: 'USD 5.00' },
-      { label: 'USD · Topped-up balance', value: 'USD 15.00' },
+      { label: 'USD · Balance', value: '$20.00' },
+      { label: 'USD · Granted balance', value: '$5.00' },
+      { label: 'USD · Topped-up balance', value: '$15.00' },
       { label: 'CNY · Balance', value: '¥10.00' },
       { label: 'CNY · Granted balance', value: '¥0.00' },
       { label: 'CNY · Topped-up balance', value: '¥10.00' },

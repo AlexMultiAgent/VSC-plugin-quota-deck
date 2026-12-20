@@ -33,7 +33,9 @@ export function escapeHtml(value: string): string {
 export function formatMoney(amount: number, currency: string): string {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—';
   if (typeof currency !== 'string' || currency.length === 0) return '—';
-  return currency === 'CNY' ? `¥${amount.toFixed(2)}` : `${currency} ${amount.toFixed(2)}`;
+  if (currency === 'CNY') return `¥${amount.toFixed(2)}`;
+  if (currency === 'USD') return `$${amount.toFixed(2)}`;
+  return `${currency} ${amount.toFixed(2)}`;
 }
 
 /** Whether a value is an instant the Date machinery can actually format. */

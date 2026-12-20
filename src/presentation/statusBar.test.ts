@@ -20,8 +20,12 @@ describe('formatBalance', () => {
     expect(formatBalance({ currency: 'CNY', amount: 112.8 })).toBe('¥112.80');
   });
 
+  it('renders USD with the dollar symbol', () => {
+    expect(formatBalance({ currency: 'USD', amount: 12.3 })).toBe('$12.30');
+  });
+
   it('renders every other currency with its ISO code', () => {
-    expect(formatBalance({ currency: 'USD', amount: 12.3 })).toBe('USD 12.30');
+    expect(formatBalance({ currency: 'EUR', amount: 12.3 })).toBe('EUR 12.30');
   });
 
   it('renders a dash for an absent balance', () => {

@@ -26,8 +26,12 @@ describe('formatMoney', () => {
   it('renders CNY with the yuan symbol', () => {
     expect(formatMoney(112.8, 'CNY')).toBe('¥112.80');
   });
+  it('renders USD with the dollar symbol', () => {
+    expect(formatMoney(12.3, 'USD')).toBe('$12.30');
+  });
+
   it('renders every other currency with its ISO code', () => {
-    expect(formatMoney(12.3, 'USD')).toBe('USD 12.30');
+    expect(formatMoney(12.3, 'EUR')).toBe('EUR 12.30');
   });
 
   it('renders a dash for an amount that is not a finite number', () => {
