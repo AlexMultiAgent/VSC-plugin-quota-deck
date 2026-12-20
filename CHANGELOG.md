@@ -2,6 +2,17 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.38 — 2026-12-20
+
+**English summary** — The Configure Providers entries now say which platform region they configure in every one of the eleven languages — the Mainland China entry is labelled as such and the international entry carries a globe icon instead of a second key — and the README explains that `quotaDeck.language` controls the runtime interface while command titles, settings and the walkthrough follow the VS Code display language through `package.nls`. USD balances render with the dollar sign (`$12.30`, other non-CNY currencies keep their ISO code), and the project moves from MIT to Apache-2.0 with a `NOTICE` file carried by both the VSIX and the MCP tarball. The MCP package is bumped to 0.1.8 because its bundle carries the changed presentation and localization sources.
+
+- 配置服务商入口在 11 套语言包中加注平台地区限定：中国大陆入口显示为「配置服务商（中国大陆）」及对应翻译，国际版入口图标由 🔑 改为 🌐；命令面板标题、walkthrough、viewsWelcome、欢迎通知与 onboarding 选择标题同步更新。
+- 美元余额改用 `$` 符号显示（`formatMoney`：`CNY` → `¥`、`USD` → `$`，其余币种保留 ISO 代码）；状态栏、悬停卡片、仪表盘、Activity Bar 树、Quick Pick 降级与 MCP 报告一致，测试与截图同步更新。
+- README（中英文）修正多语言说明：明确 `quotaDeck.language` 仅控制运行时界面，命令标题、设置说明与 walkthrough 通过 `package.nls` 跟随 VS Code 显示语言；对比表语言标识 `EN` 改为 `EN-US`；命令表与配置步骤同步新入口名称。
+- 许可证由 MIT 切换为 Apache License 2.0（根项目与 MCP 包），新增 `NOTICE` 与 `mcp/NOTICE`，并登记进 VSIX/npm 打包守卫与 release gate；README、mcp/README 与 `.bestpractices.json` 同步。此前已发布的 0.4.37 及更早版本、`quota-deck-mcp@0.1.7` 仍为 MIT。
+- MCP 包升版至 0.1.8（捆绑的展示与本地化源码有变）；npm tarball 现包含 `LICENSE` 与 `NOTICE`。
+- 测试更新：格式化、状态栏、仪表盘与本地化断言按新文案与 `$` 格式同步；根项目 993 项、MCP 24 项全部通过。
+
 ## 0.4.37 — 2026-12-20
 
 **English summary** — QuotaDeck CN now ships eleven interface languages (Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani). Every runtime message and every `package.nls` manifest bundle is translated, `quotaDeck.language` offers all eleven bundle identifiers, `auto` resolves the matching display language, and the MCP `language` input accepts the same list. The MCP package is bumped to 0.1.7 because its bundle carries the new localization sources. It also adds GLM on Z.ai (`glm-global`) beside Zhipu BigModel, each platform storing its own API key while sharing the quota windows and peak/off-peak rule, and QwenCloud (international personal Token Plan, `qwen-global`) read through the locally installed official `bailian-cli` (`bl`) without storing any credential, replaces the README per-competitor comparison table with a short positioning section, and splits Configure Providers into a standard entry and an international entry (DeepSeek appears in both).
