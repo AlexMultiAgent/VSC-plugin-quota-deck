@@ -10,7 +10,8 @@
     "dist",
     "!dist/*.map",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=22.14.0"
@@ -43,7 +44,7 @@
     "vscode"
   ],
   "author": "AlexMultiAgent",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlexMultiAgent/VSC-plugin-quota-deck.git",

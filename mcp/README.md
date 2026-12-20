@@ -169,4 +169,4 @@ dependencies. The package is not part of the VS Code extension's VSIX.
 
 ## License
 
-MIT
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).

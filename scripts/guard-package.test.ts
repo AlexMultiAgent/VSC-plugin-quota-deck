@@ -32,6 +32,7 @@ describe('shipped-file guard', () => {
       'readme.md',
       'changelog.md',
       'LICENSE.txt',
+      'NOTICE',
     ]) {
       expect(forbiddenPackageEntry(entry), entry).toBe(false);
     }

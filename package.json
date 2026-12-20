@@ -4,7 +4,7 @@
   "description": "%extension.description%",
   "version": "0.4.37",
   "publisher": "alexmultiagent",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck.git"

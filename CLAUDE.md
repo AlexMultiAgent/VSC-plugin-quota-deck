@@ -409,7 +409,7 @@ release it was built from: `mcp/build.mjs` defines `__QUOTA_DECK_EXTENSION_VERSI
 never mistaken for the same build. The npm package is `quota-deck-mcp`; its first version was
 published by hand, because npm requires the package to exist before a trusted publisher can be
 configured (see Gotchas). The published tarball carries only
-`dist/index.js`, the README and the LICENSE, so a source map must never be re-included.
+`dist/index.js`, the README, the LICENSE and the NOTICE, so a source map must never be re-included.
 `npm publish` reads the package in the **current** directory — `npm --prefix mcp publish` would
 publish the extension instead — and this machine's npm registry is a mirror, so a publish has to
 name `--registry=https://registry.npmjs.org` explicitly.
@@ -622,7 +622,7 @@ These are product and security rules, not implementation details — do not trad
   `CHANGELOG.md` agree, and that `v<version>` either does not exist yet or still points at HEAD.
   When the tag is behind HEAD, the gate compares the two commits and fails when a changed file
   ships in the VSIX: `src/`, `media/`, `package.json`, `package-lock.json`, `package.nls*.json`,
-  `README.md`, `CHANGELOG.md`, `LICENSE`, `esbuild.mjs`, `.vscodeignore`.
+  `README.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`, `esbuild.mjs`, `.vscodeignore`.
   A docs-only commit — `CLAUDE.md`, `docs/**`, `scripts/**`, `.github/**` — packages under the
   current version. A `package.nls*.json` edit is a shipped change, not docs-only.
 - **The `minimatch` override is load-bearing, and its floor must rise with the advisories.**

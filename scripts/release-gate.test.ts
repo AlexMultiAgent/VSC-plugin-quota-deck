@@ -116,6 +116,8 @@ describe('shipsInVsix', () => {
     expect(shipsInVsix('package.nls.zh-cn.json')).toBe(true);
     expect(shipsInVsix('README.md')).toBe(true);
     expect(shipsInVsix('CHANGELOG.md')).toBe(true);
+    expect(shipsInVsix('LICENSE')).toBe(true);
+    expect(shipsInVsix('NOTICE')).toBe(true);
     expect(shipsInVsix('media/icon.png')).toBe(true);
   });
 

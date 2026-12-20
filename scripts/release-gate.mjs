@@ -40,6 +40,7 @@ const PACKAGE_AFFECTING = [
   /^README(\.en)?\.md$/i,
   /^CHANGELOG\.md$/i,
   /^LICENSE$/,
+  /^NOTICE$/,
   /^esbuild\.mjs$/,
   /^\.vscodeignore$/,
 ];
@@ -170,7 +171,7 @@ export function checkPricingCalendar(root) {
 /** The documents that ship in the VSIX have to exist. */
 export function checkPackagedDocuments(root) {
   const failures = [];
-  for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md']) {
+  for (const file of ['README.md', 'LICENSE', 'NOTICE', 'CHANGELOG.md']) {
     try {
       readFileSync(resolve(root, file));
     } catch {

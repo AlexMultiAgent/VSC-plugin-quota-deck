@@ -35,6 +35,7 @@ const SCANNED = [
   'README.en.md',
   'CHANGELOG.md',
   'LICENSE',
+  'NOTICE',
   // The Activity Bar glyph ships in the VSIX and is text, so it belongs in
   // the same credential and local-path scan as the other shipped files.
   'media/activity-bar.svg',

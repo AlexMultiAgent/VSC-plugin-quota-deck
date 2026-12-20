@@ -22,7 +22,7 @@ without pasting API keys into `settings.json` and without switching between cons
 [![CI](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
 
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · No telemetry
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [Apache-2.0](LICENSE) · No telemetry
 
 ![QuotaDeck CN — MiniMax, DeepSeek, Qwen and GLM quota windows and balances](media/banner.png)
 
@@ -497,13 +497,13 @@ You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMul
 
 ### License
 
-MIT
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 
 # 中文
 
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [Apache-2.0](LICENSE) · 无遥测
 
 **大模型额度监控、用量监控与配额监控插件**：在 VS Code 状态栏同时查看 MiniMax、DeepSeek、
 Qwen（千问/百炼）、QwenCloud（国际版）与 GLM 的额度、余额、用量与重置倒计时，并支持仪表盘和 MCP 服务。
@@ -837,4 +837,4 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 
 ## License
 
-MIT
+Apache-2.0 — 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
