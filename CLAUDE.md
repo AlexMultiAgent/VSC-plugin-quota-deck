@@ -118,7 +118,7 @@ src/
   presentation/  statusBar, tooltip, quotaWindow, overview/ (Activity Bar tree), onboarding, welcome, commands,
                  credentials, qwenLogin, qwenCloudSetup, switcher, help, health, labels, display, quotaTone,
                  quickPickFallback, timeZonePicker, dashboard/
-  localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts / zh-tw.ts bundles + index.ts (resolver)
+  localization/  messages.ts (key registry) + eleven bundles (en-us … az-az) + index.ts (resolver)
   test/          __mocks__/vscode.ts, fixtures/, helpers/
 ```
 
@@ -150,7 +150,8 @@ the command palette, the dashboard action row (`dashboard.configureProviders` /
 webview messages), the first-run notification (`welcome.configure` /
 `welcome.configureInternational`) and the empty overview tree (`configureProviders` /
 `configureProvidersInternational` actions mapped in `presentation/overview/provider.ts`). Adding a
-third configure surface means wiring all four of those places.
+third configure surface means wiring all four of those places. `quotaDeck.configureGlm` asks which
+platform first (BigModel or Z.ai), the way `configureMiniMax` asks for the MiniMax region.
 
 The `quotaDeck.checkConnection` output channel is on-demand: it refreshes first, then rewrites its
 diagnostic report. It is not one of the continuously painted surfaces and needs no startup paint.
@@ -470,11 +471,14 @@ beats us regardless of its install count. Two of our own queries are decisive: `
 product names at the front and the category phrases (`Quota Monitor`, `Usage Tracker`) contiguous
 in it; the brand name goes last, where it costs nothing.
 
-The keyword list is capped at **30 entries**, and the cap is real: a 31st keyword is dropped, not
-truncated. Every Chinese keyword earns its place — `额度监控`, `国产大模型`, `千问` and `百炼` each
-rank this extension first for their phrase — but the English ones that only echoed generic words
-(`api key balance`, `coding plan`, `model studio`, `alibaba cloud`) ranked nowhere and were
-removed. Add a keyword only when a measurement shows the phrase finds us.
+The manifest now declares **51 keywords** (expanded in v0.4.36), so the earlier note that the list
+was capped at 30 entries and a 31st keyword was dropped no longer describes `package.json`;
+re-measure with `scripts/marketplace-audit.mjs` before assuming the extra entries are indexed.
+Every Chinese keyword earns its place — `额度监控`, `国产大模型`, `千问` and `百炼` each rank this
+extension first for their phrase. Add a keyword only when a measurement shows the phrase finds us:
+the v0.4.36 pass added search phrases (`ai quota`, `llm usage tracker`, `用量监控`, `配额监控`,
+`千问额度`, `大模型额度`) as well as `coding plan`, `deepseek api` and `minimax api` that an earlier
+audit had dropped.
 
 A **mixed Chinese-and-Latin query loses its Chinese part**: `千问 api` returns REST-API testing
 tools and no quota extension at all, so `千问 api` as a keyword changed nothing. A pure Chinese
@@ -669,8 +673,8 @@ These are product and security rules, not implementation details — do not trad
   `src/presentation` directory is too wide to watch, because the webview's renderer and its
   panel are not in the bundle. Add the module to that list in the same change that pulls it in.
   The workflow also compares the bundled sources against the previous `mcp-v*` tag, so any change
-  to `src/core`, `src/providers` or a watched module requires an `mcp/package.json` bump before
-  the next publish — the watched-list entry alone does not satisfy it.
+  to `src/core`, `src/providers`, `src/localization` or a watched module requires an
+  `mcp/package.json` bump before the next publish — the watched-list entry alone does not satisfy it.
 - **The dashboard webview only trusts same-origin messages.** The extension host's message reaches
   the webview carrying the webview's own origin — `vscode-webview://<id>` on the desktop,
   `https://<id>.vscode-cdn.net` in vscode.dev — because the frame that relays it shares that
@@ -773,7 +777,9 @@ These are product and security rules, not implementation details — do not trad
   *spent*, so `remainingPercent = 100 - percentage`. Copying a parser from another provider
   without inverting it renders a 20%-used pool as "20% remaining", which looks entirely
   plausible. The two credit pools are also independent — MiniMax's rule that an empty weekly
-  window holds the 5-hour window back is not carried over.
+  window holds the 5-hour window back is not carried over. `readGlmPlan` identifies windows by
+  `unit`/`number`, not `type`: the weekly pool arrives as `6/1` on BigModel and `6/7` on Z.ai
+  (`glm-global`).
 - **GLM reports its errors inside an HTTP 200.** The envelope carries `code`, `msg` and
   `success`; `1000` and `1001` are the authentication codes and `500` means **this key draws on no
   Coding Plan allowance** — not necessarily that the account has no plan, because since 2026-10-16
@@ -974,6 +980,8 @@ gate compares the tag with `HEAD`.
 - `docs/superpowers/specs/2026-12-11-quota-deck-glm-design.md` — the GLM Coding Plan integration
 - `docs/superpowers/specs/2026-12-11-mcp-zh-tw-language-design.md` — the MCP Traditional Chinese
   input route: the `language` input names a bundle, not a locale
+- `docs/superpowers/specs/2026-12-19-tone-thresholds-dashboard-legend-design.md` — the tightened
+  warning/critical thresholds and the dashboard legend
 - `docs/contracts/` — the verified response contract per provider; read it before changing a parser
 - `docs/superpowers/plans/` — the historical implementation plans (structure has since drifted)
 - `MiniMax-AI/cli` (`src/output/quota-table.ts`, `src/utils/quota.ts`) — upstream reference for the
