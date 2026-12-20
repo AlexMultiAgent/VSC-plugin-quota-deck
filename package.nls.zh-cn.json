@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "需要读取 Secret Storage 中的凭据并访问厂商接口，因此在不受信任的工作区中禁用。",
   "walkthrough.title": "QuotaDeck CN 快速上手",
   "walkthrough.description": "接入 MiniMax、DeepSeek、GLM 或千问 AI，在状态栏实时查看额度与余额。",
-  "walkthrough.step.connect.content": "配置 MiniMax、DeepSeek 或 GLM，或登录千问 AI 平台。凭据保存在 Secret Storage，不会写入设置。\n\n[配置服务商](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "配置 MiniMax、DeepSeek 或 GLM，或登录千问 AI 平台。凭据保存在 Secret Storage，不会写入设置。\n\n[配置服务商（中国大陆）](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "每个服务商在状态栏独占一段，显示额度百分比与重置倒计时。悬停可查看详情。\n\n[打开仪表盘](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "设置警告阈值，以及重置倒计时使用的时区。\n\n[打开设置](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "接入服务商",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "配置 DeepSeek 余额（API 密钥）",
   "command.loginQwen.title": "登录千问AI平台（千问/百炼）",
   "command.configureGlm.title": "配置 GLM 额度（API 密钥）",
-  "command.configureProviders.title": "配置额度服务商",
+  "command.configureProviders.title": "配置额度服务商（中国大陆）",
   "command.configureProvidersInternational.title": "配置额度服务商（国际版）",
   "command.showHelp.title": "QuotaDeck 帮助",
   "command.checkConnection.title": "检查额度连接",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek 剩余余额低于或等于该金额时，其状态栏片段以橙色文字显示预警。按状态栏展示的主币种余额金额计算（人民币余额即元）。默认 10。颜色只作用于文字，不改变底色。设为 0 可关闭橙色预警。",
   "config.deepseekCriticalAmount.description": "DeepSeek 剩余余额低于或等于该金额时，其状态栏片段以红色文字显示严重预警。按状态栏展示的主币种余额金额计算（人民币余额即元）。默认 3。高于橙色阈值时会被收敛到橙色阈值。颜色只作用于文字，不改变底色。",
   "config.timeZone.description": "用于仪表盘与 Activity Bar 的日期时间、重置倒计时，以及 MiniMax 历史用量的日/月边界。`auto` 跟随操作系统时区；也可执行`QuotaDeck CN: 选择额度时区`命令，从可搜索的 IANA 时区列表中挑选（每项带 UTC 偏移与当地时刻），或在此直接填写时区名。它不会改变服务商返回的重置时刻，也不会改变 DeepSeek 固定的高峰时段规则。",
-  "viewsWelcome.contents": "尚未配置任何服务商。\n\n[配置服务商](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)\n[登录千问AI平台](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "尚未配置任何服务商。\n\n[配置服务商（中国大陆）](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)\n[登录千问AI平台](command:quotaDeck.loginQwen)"
 }

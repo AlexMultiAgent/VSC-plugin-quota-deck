@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "需要讀取 Secret Storage 中的憑證並存取廠商介面，因此在不受信任的工作區中停用。",
   "walkthrough.title": "QuotaDeck CN 快速上手",
   "walkthrough.description": "連接 MiniMax、DeepSeek、GLM 或千問AI平台，在狀態列查看額度與餘額。",
-  "walkthrough.step.connect.content": "設定 MiniMax、DeepSeek 或 GLM，或登入千問AI平台。憑證儲存在 Secret Storage，不會寫入設定。\n\n[設定供應商](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "設定 MiniMax、DeepSeek 或 GLM，或登入千問AI平台。憑證儲存在 Secret Storage，不會寫入設定。\n\n[設定供應商（中國大陸）](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "每個供應商都有專屬的狀態列區段，顯示額度百分比與重置倒數。懸停即可查看詳情。\n\n[開啟儀表板](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "設定警告門檻，以及重置倒數使用的時區。\n\n[開啟設定](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "連接供應商",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "設定 DeepSeek 餘額（API 金鑰）",
   "command.loginQwen.title": "登入千問AI平台（千問/百煉）",
   "command.configureGlm.title": "設定 GLM 額度（API 金鑰）",
-  "command.configureProviders.title": "設定額度供應商",
+  "command.configureProviders.title": "設定額度供應商（中國大陸）",
   "command.configureProvidersInternational.title": "設定額度供應商（國際版）",
   "command.showHelp.title": "QuotaDeck 說明",
   "command.checkConnection.title": "檢查額度連線",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek 剩餘餘額低於或等於此金額時，其狀態列區段以橘色文字顯示預警。依狀態列顯示的主要幣別餘額金額計算（人民幣餘額即元）。預設 10。顏色只作用於文字，不改變底色。設為 0 可關閉橘色預警。",
   "config.deepseekCriticalAmount.description": "DeepSeek 剩餘餘額低於或等於此金額時，其狀態列區段以紅色文字顯示嚴重預警。依狀態列顯示的主要幣別餘額金額計算（人民幣餘額即元）。預設 3。高於橘色門檻時會被收斂至橘色門檻。顏色只作用於文字，不改變底色。",
   "config.timeZone.description": "儀表板與 Activity Bar 的日期時間、重置倒數，以及 MiniMax 歷史用量的日/月界線所使用的時區。`auto` 跟隨作業系統時區。執行 `QuotaDeck CN: 選擇額度時區` 可從可搜尋的 IANA 時區清單（含 UTC 偏移與當地時間）挑選，或在此輸入時區名稱。它不會改變供應商回傳的重置時刻，也不會改變 DeepSeek 固定的尖峰時段排程。",
-  "viewsWelcome.contents": "尚未設定任何供應商。\n\n[設定供應商](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)\n[登入千問AI平台](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "尚未設定任何供應商。\n\n[設定供應商（中國大陸）](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)\n[登入千問AI平台](command:quotaDeck.loginQwen)"
 }

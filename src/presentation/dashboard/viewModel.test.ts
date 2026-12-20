@@ -49,9 +49,9 @@ describe('buildDashboardModel', () => {
   it('localizes the dashboard actions', () => {
     const model = buildDashboardModel(options());
     expect(model.labels.refreshNow).toBe('⟳ Refresh now');
-    expect(model.labels.configureProviders).toBe('🔑 Configure providers');
+    expect(model.labels.configureProviders).toBe('🔑 Configure providers (Mainland China)');
     expect(model.labels.configureProvidersInternational).toBe(
-      '🔑 Configure providers (International)',
+      '🌐 Configure providers (International)',
     );
   });
 

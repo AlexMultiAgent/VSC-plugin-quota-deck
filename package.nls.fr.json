@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Lit un identifiant dans Secret Storage et appelle les API des fournisseurs ; l'extension est donc désactivée dans les espaces de travail non fiables.",
   "walkthrough.title": "Premiers pas avec QuotaDeck CN",
   "walkthrough.description": "Connectez MiniMax, DeepSeek, GLM ou Qianwen AI et suivez vos quotas et soldes dans la barre d'état.",
-  "walkthrough.step.connect.content": "Configurez MiniMax, DeepSeek ou GLM, ou connectez-vous à Qianwen AI. Les identifiants sont enregistrés dans Secret Storage, jamais dans les paramètres.\n\n[Configurer les fournisseurs](command:quotaDeck.configureProviders)\n[Configurer les fournisseurs (international)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "Configurez MiniMax, DeepSeek ou GLM, ou connectez-vous à Qianwen AI. Les identifiants sont enregistrés dans Secret Storage, jamais dans les paramètres.\n\n[Configurer les fournisseurs (Chine continentale)](command:quotaDeck.configureProviders)\n[Configurer les fournisseurs (international)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "Chaque fournisseur dispose de son propre segment dans la barre d'état, avec son pourcentage de quota et le compte à rebours de réinitialisation. Survolez-le pour les détails.\n\n[Ouvrir le tableau de bord](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "Définissez le seuil d'avertissement et le fuseau horaire utilisé pour les comptes à rebours de réinitialisation.\n\n[Ouvrir les paramètres](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "Connecter un fournisseur",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "Configurer le solde DeepSeek (clé API)",
   "command.loginQwen.title": "Se connecter à Qianwen AI (Qwen / Model Studio)",
   "command.configureGlm.title": "Configurer le quota GLM (clé API)",
-  "command.configureProviders.title": "Configurer les fournisseurs de quotas",
+  "command.configureProviders.title": "Configurer les fournisseurs de quotas (Chine continentale)",
   "command.configureProvidersInternational.title": "Configurer les fournisseurs de quotas (international)",
   "command.showHelp.title": "Aide de QuotaDeck",
   "command.checkConnection.title": "Vérifier la connexion des quotas",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "Le segment DeepSeek de la barre d'état passe à l'orange lorsque le solde restant est inférieur ou égal à ce montant, compté dans le montant de solde affiché (yuans pour un solde en CNY). Valeur par défaut 10. La couleur ne modifie que le texte, jamais le fond. Mettez 0 pour désactiver l'avertissement orange.",
   "config.deepseekCriticalAmount.description": "Le segment DeepSeek de la barre d'état passe au rouge lorsque le solde restant est inférieur ou égal à ce montant, compté dans le montant de solde affiché (yuans pour un solde en CNY). Valeur par défaut 3. Une valeur supérieure au seuil orange est ramenée à ce seuil. La couleur ne modifie que le texte, jamais le fond.",
   "config.timeZone.description": "Fuseau horaire utilisé pour les dates et heures du tableau de bord et de la barre d'activité, les comptes à rebours de réinitialisation et les limites jour/mois de l'historique MiniMax. `auto` suit le fuseau horaire du système d'exploitation. Exécutez `QuotaDeck CN: Choisir le fuseau horaire des quotas` pour choisir dans une liste consultable de tous les fuseaux IANA avec leur décalage UTC et l'heure locale, ou saisissez ici un nom de fuseau. Cela ne change pas les instants de réinitialisation renvoyés par les fournisseurs ni le planning fixe des heures de pointe de DeepSeek.",
-  "viewsWelcome.contents": "Aucun fournisseur n'est configuré pour l'instant.\n\n[Configurer les fournisseurs](command:quotaDeck.configureProviders)\n[Configurer les fournisseurs (international)](command:quotaDeck.configureProvidersInternational)\n[Se connecter à Qianwen AI](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "Aucun fournisseur n'est configuré pour l'instant.\n\n[Configurer les fournisseurs (Chine continentale)](command:quotaDeck.configureProviders)\n[Configurer les fournisseurs (international)](command:quotaDeck.configureProvidersInternational)\n[Se connecter à Qianwen AI](command:quotaDeck.loginQwen)"
 }

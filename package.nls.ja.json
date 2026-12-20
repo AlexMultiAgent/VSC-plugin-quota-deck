@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Secret Storage から認証情報を読み取り、ベンダー API を呼び出すため、信頼されていないワークスペースでは無効になります。",
   "walkthrough.title": "QuotaDeck CN をはじめる",
   "walkthrough.description": "MiniMax、DeepSeek、GLM、または Qianwen AI を接続し、ステータスバーでクォータと残高を確認しましょう。",
-  "walkthrough.step.connect.content": "MiniMax、DeepSeek、GLM を設定するか、Qianwen AI にログインします。認証情報は設定ではなく Secret Storage に保存されます。\n\n[プロバイダーを設定](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "MiniMax、DeepSeek、GLM を設定するか、Qianwen AI にログインします。認証情報は設定ではなく Secret Storage に保存されます。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "各プロバイダーはステータスバーに独自のセグメントを持ち、クォータの割合とリセットまでのカウントダウンを表示します。マウスを重ねると詳細を確認できます。\n\n[ダッシュボードを開く](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "警告しきい値と、リセットまでのカウントダウンに使うタイムゾーンを設定します。\n\n[設定を開く](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "プロバイダーを接続",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "DeepSeek 残高を設定（API キー）",
   "command.loginQwen.title": "Qianwen AI にログイン（Qwen / Model Studio）",
   "command.configureGlm.title": "GLM クォータを設定（API キー）",
-  "command.configureProviders.title": "クォータプロバイダーを設定",
+  "command.configureProviders.title": "クォータプロバイダーを設定（中国本土版）",
   "command.configureProvidersInternational.title": "クォータプロバイダーを設定（国際版）",
   "command.showHelp.title": "QuotaDeck ヘルプ",
   "command.checkConnection.title": "クォータ接続を確認",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントがオレンジ色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 10。色はテキストのみを変更し、背景は変更しません。0 にするとオレンジ色の警告をオフにします。",
   "config.deepseekCriticalAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントが赤色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 3。オレンジ色のしきい値より大きい値はその値に引き下げられます。色はテキストのみを変更し、背景は変更しません。",
   "config.timeZone.description": "ダッシュボードと Activity Bar の日時、リセットまでのカウントダウン、MiniMax 履歴の日/月の区切りに使うタイムゾーンです。`auto` はオペレーティングシステムのタイムゾーンに従います。`QuotaDeck CN: クォータのタイムゾーンを選択` を実行すると、UTC オフセットと現地時刻付きのすべての IANA タイムゾーンを検索可能なリストから選べます。ここにタイムゾーン名を入力することもできます。プロバイダーが返すリセット時刻や DeepSeek の固定ピーク時間帯スケジュールは変更しません。",
-  "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)"
 }

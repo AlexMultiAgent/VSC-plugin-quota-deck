@@ -83,7 +83,7 @@ export const MESSAGES = {
   'dashboard.webview.reloading': '正在重新加载额度数据…',
   'dashboard.webview.loadFailed': '暂时无法接收额度数据。',
   'dashboard.webview.retry': '重新加载',
-  'dashboard.configureProviders': '配置服务商',
+  'dashboard.configureProviders': '配置服务商（中国大陆）',
   'dashboard.configureProvidersInternational': '配置服务商（国际版）',
   'dashboard.refreshNow': '立即刷新',
   'dashboard.openSettings': '⚙ 设置',
@@ -179,7 +179,7 @@ export const MESSAGES = {
   'tooltip.times': '次',
   'tooltip.dataSourceAccount': '账户实时数据',
 
-  'onboarding.chooseProvider': '选择要配置的服务商',
+  'onboarding.chooseProvider': '选择要配置的中国大陆服务商',
   'onboarding.chooseProviderInternational': '选择要配置的国际版服务商',
   'onboarding.nextStep': '下一步',
   'onboarding.configureAnother': '再配置一个',
@@ -191,7 +191,7 @@ export const MESSAGES = {
   'onboarding.qwenCloud.copied': '已复制命令。',
   'onboarding.finish': '完成',
   'welcome.message': 'QuotaDeck CN 已就绪。填入一个服务商的凭据，状态栏就会显示它的额度。',
-  'welcome.configure': '配置服务商',
+  'welcome.configure': '配置服务商（中国大陆）',
   'welcome.configureInternational': '配置服务商（国际版）',
 
   'credentials.minimax.cn.tokenPlan': 'MiniMax 国内 — Token Plan 密钥',

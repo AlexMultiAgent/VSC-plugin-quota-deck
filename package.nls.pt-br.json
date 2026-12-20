@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Lê uma credencial do Secret Storage e chama as APIs dos fornecedores; por isso fica desativado em espaços de trabalho não confiáveis.",
   "walkthrough.title": "Primeiros passos no QuotaDeck CN",
   "walkthrough.description": "Conecte MiniMax, DeepSeek, GLM ou Qianwen AI e veja sua cota e saldo na barra de status.",
-  "walkthrough.step.connect.content": "Configure MiniMax, DeepSeek ou GLM, ou entre no Qianwen AI. As credenciais ficam no Secret Storage, nunca nas configurações.\n\n[Configurar provedores](command:quotaDeck.configureProviders)\n[Configurar provedores (internacional)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "Configure MiniMax, DeepSeek ou GLM, ou entre no Qianwen AI. As credenciais ficam no Secret Storage, nunca nas configurações.\n\n[Configurar provedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar provedores (internacional)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "Cada provedor tem seu próprio segmento na barra de status com o percentual da cota e a contagem regressiva de reinicialização. Passe o mouse para ver os detalhes.\n\n[Abrir o painel](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "Defina o limite de aviso e o fuso horário usado nas contagens regressivas de reinicialização.\n\n[Abrir configurações](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "Conecte um provedor",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "Configurar saldo do DeepSeek (chave de API)",
   "command.loginQwen.title": "Entrar no Qianwen AI (Qwen / Model Studio)",
   "command.configureGlm.title": "Configurar cota do GLM (chave de API)",
-  "command.configureProviders.title": "Configurar provedores de cota",
+  "command.configureProviders.title": "Configurar provedores de cota (China continental)",
   "command.configureProvidersInternational.title": "Configurar provedores de cota (internacional)",
   "command.showHelp.title": "Ajuda do QuotaDeck",
   "command.checkConnection.title": "Verificar conexão das cotas",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "O segmento do DeepSeek na barra de status fica laranja quando o saldo restante é igual ou inferior a este valor, contado no valor do saldo exibido (yuan para saldo em CNY). Padrão 10. A cor altera apenas o texto, nunca o fundo. Defina como 0 para desativar o aviso laranja.",
   "config.deepseekCriticalAmount.description": "O segmento do DeepSeek na barra de status fica vermelho quando o saldo restante é igual ou inferior a este valor, contado no valor do saldo exibido (yuan para saldo em CNY). Padrão 3. Um valor acima do limite laranja é reduzido para esse limite. A cor altera apenas o texto, nunca o fundo.",
   "config.timeZone.description": "Fuso horário para datas e horas no painel e na barra de atividades, contagens regressivas de reinicialização e limites de dia/mês do histórico do MiniMax. `auto` segue o fuso horário do sistema operacional. Execute `QuotaDeck CN: Escolher fuso horário das cotas` para escolher em uma lista pesquisável de todos os fusos IANA com deslocamento UTC e hora local, ou digite um nome de fuso aqui. Não altera os instantes de reinicialização retornados pelos provedores nem o cronograma fixo de horário de pico do DeepSeek.",
-  "viewsWelcome.contents": "Nenhum provedor configurado ainda.\n\n[Configurar provedores](command:quotaDeck.configureProviders)\n[Configurar provedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Entrar no Qianwen AI](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "Nenhum provedor configurado ainda.\n\n[Configurar provedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar provedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Entrar no Qianwen AI](command:quotaDeck.loginQwen)"
 }

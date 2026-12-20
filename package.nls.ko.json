@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Secret Storage에서 자격 증명을 읽고 공급자 API를 호출하므로 신뢰할 수 없는 작업 영역에서는 비활성화됩니다.",
   "walkthrough.title": "QuotaDeck CN 시작하기",
   "walkthrough.description": "MiniMax, DeepSeek, GLM 또는 Qianwen AI를 연결하고 상태 표시줄에서 할당량과 잔액을 확인하세요.",
-  "walkthrough.step.connect.content": "MiniMax, DeepSeek 또는 GLM을 구성하거나 Qianwen AI에 로그인하세요. 자격 증명은 설정이 아닌 Secret Storage에 저장됩니다.\n\n[공급자 구성](command:quotaDeck.configureProviders)\n[공급자 구성(국제 버전)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "MiniMax, DeepSeek 또는 GLM을 구성하거나 Qianwen AI에 로그인하세요. 자격 증명은 설정이 아닌 Secret Storage에 저장됩니다.\n\n[공급자 구성(중국 본토 버전)](command:quotaDeck.configureProviders)\n[공급자 구성(국제 버전)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "각 공급자는 할당량 비율과 재설정 카운트다운을 표시하는 자체 상태 표시줄 세그먼트를 갖습니다. 마우스를 올려 자세히 보세요.\n\n[대시보드 열기](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "경고 임계값과 재설정 카운트다운에 사용할 시간대를 설정하세요.\n\n[설정 열기](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "공급자 연결",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "DeepSeek 잔액 구성(API 키)",
   "command.loginQwen.title": "Qianwen AI 로그인(Qwen / Model Studio)",
   "command.configureGlm.title": "GLM 할당량 구성(API 키)",
-  "command.configureProviders.title": "할당량 공급자 구성",
+  "command.configureProviders.title": "할당량 공급자 구성(중국 본토 버전)",
   "command.configureProvidersInternational.title": "할당량 공급자 구성(국제 버전)",
   "command.showHelp.title": "QuotaDeck 도움말",
   "command.checkConnection.title": "할당량 연결 확인",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek의 남은 잔액이 이 금액 이하이면 상태 표시줄 세그먼트가 주황색으로 변합니다. 표시된 잔액 금액(CNY 잔액은 위안) 기준입니다. 기본값 10. 색상은 텍스트만 변경하며 배경은 변경하지 않습니다. 0으로 설정하면 주황색 경고를 끕니다.",
   "config.deepseekCriticalAmount.description": "DeepSeek의 남은 잔액이 이 금액 이하이면 상태 표시줄 세그먼트가 빨간색으로 변합니다. 표시된 잔액 금액(CNY 잔액은 위안) 기준입니다. 기본값 3. 주황색 임계값보다 높게 설정하면 주황색 임계값으로 낮춰집니다. 색상은 텍스트만 변경하며 배경은 변경하지 않습니다.",
   "config.timeZone.description": "대시보드와 Activity Bar의 날짜 및 시간, 재설정 카운트다운, MiniMax 기록의 일/월 경계에 사용할 시간대입니다. `auto`는 운영 체제 시간대를 따릅니다. `QuotaDeck CN: 할당량 시간대 선택` 명령을 실행하면 UTC 오프셋과 현지 시간이 포함된 검색 가능한 모든 IANA 시간대 목록에서 선택하거나 여기에 시간대 이름을 입력할 수 있습니다. 공급자가 반환하는 재설정 시각이나 DeepSeek의 고정 피크 시간 일정은 변경하지 않습니다.",
-  "viewsWelcome.contents": "아직 구성된 공급자가 없습니다.\n\n[공급자 구성](command:quotaDeck.configureProviders)\n[공급자 구성(국제 버전)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI 로그인](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "아직 구성된 공급자가 없습니다.\n\n[공급자 구성(중국 본토 버전)](command:quotaDeck.configureProviders)\n[공급자 구성(국제 버전)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI 로그인](command:quotaDeck.loginQwen)"
 }

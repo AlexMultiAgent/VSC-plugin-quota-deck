@@ -54,14 +54,16 @@ The screenshots below use demo data.
 
 ### What's new in 0.4.37
 
-- **Eleven interface languages.** The status bar, hover card, Activity Tree, dashboard, notifications,
-  commands and settings now ship in Simplified Chinese, Traditional Chinese, English, Japanese,
-  Korean, Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani. `quotaDeck.language`
-  lists every bundle and `auto` resolves the VS Code display language to the matching one (for
+- **Eleven interface languages.** The status bar, hover card, Activity Tree, dashboard and
+  notifications now ship in Simplified Chinese, Traditional Chinese, English, Japanese, Korean,
+  Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani. `quotaDeck.language` lists
+  every runtime bundle and `auto` resolves the VS Code display language to the matching one (for
   example `ja` → `ja-JP`, `pt-BR` → `pt-BR`, and Traditional Chinese regions → `zh-TW`); unknown
-  display languages still fall back to English. The MCP server accepts the same eleven bundle
-  identifiers, and every `package.nls` locale carries the complete settings, command and walkthrough
-  copy.
+  display languages still fall back to English. Command titles, settings descriptions and the
+  walkthrough are localized through `package.nls` and follow the VS Code display language, so they
+  can differ from `quotaDeck.language` when you override it. The MCP server accepts the same eleven
+  bundle identifiers, and every `package.nls` locale carries the complete settings, command and
+  walkthrough copy.
 - **GLM on Z.ai.** GLM Coding Plan now covers both Zhipu BigModel (`glm`) and Z.ai
   (`glm-global`). Each platform stores its own API key, the Z.ai segment is labelled `Z.ai`, and
   both platforms share the same quota windows, MCP allowance, reset times and peak/off-peak rule
@@ -112,7 +114,7 @@ Coding Plan quota, this is the problem the plugin solves.
 | Hover details | A complete summary per provider |
 | Activity Bar | Quota overview tree |
 | Dashboard | Cross-provider totals and breakdown |
-| Interface languages | 11 languages — ZH-CN · ZH-TW · EN · JA · KO · ES · FR · PT-BR · NL · TR · AZ |
+| Interface languages | 11 languages — ZH-CN · ZH-TW · EN-US · JA · KO · ES · FR · PT-BR · NL · TR · AZ |
 
 Install it if you only monitor MiniMax — it works on its own. If you also use DeepSeek, Qianwen,
 QwenCloud or GLM, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers
@@ -265,8 +267,10 @@ configured when `bl` is not on PATH.
   refresh time and per-capability status in the Output panel.
 - Credentials are stored only in VS Code Secret Storage.
 - Eleven interface languages — Simplified Chinese, Traditional Chinese, English, Japanese, Korean,
-  Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani; `quotaDeck.language` selects
-  the language, and `auto` follows the VS Code display language.
+  Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani. `quotaDeck.language` selects
+  the language for the status bar, hover card, Activity Tree, dashboard and notifications, and `auto`
+  follows the VS Code display language; command titles, settings descriptions and the walkthrough
+  follow the VS Code display language through `package.nls`.
 - Time follows the operating system time zone by default (`quotaDeck.timeZone` is `auto`); you can
   run `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` to pick from a list with UTC offsets and local
   times, or type any IANA time zone directly. Amounts use the Chinese yuan format by default.
@@ -276,9 +280,9 @@ configured when `bl` is not on PATH.
 1. Click the QuotaDeck icon in the Activity Bar on the left or in the status bar. On a fresh install
    you can go straight into the configuration flow from the quota overview; once a provider is
    configured you can expand the details or open the dashboard.
-2. In the dashboard click "Configure providers" (MiniMax CN, DeepSeek, Qwen, GLM) or
+2. In the dashboard click "Configure providers (Mainland China)" (MiniMax CN, DeepSeek, Qwen, GLM) or
    "Configure providers (International)" (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)),
-   or search for `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` or
+   or search for `QuotaDeck CN: 配置额度服务商（中国大陆）` / `Configure Quota Providers (Mainland China)` or
    `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)` in the Command Palette.
    DeepSeek is a single global account, so both entries offer it.
 3. Choose a provider and enter the matching credential.
@@ -428,7 +432,7 @@ pass a credential-shape and financial-amount anonymisation check.
 | `QuotaDeck CN: Configure DeepSeek Balance (API Key)` | Configure DeepSeek |
 | `QuotaDeck CN: Configure GLM Quota (API Key)` | Configure GLM (BigModel or Z.ai) |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
-| `QuotaDeck CN: Configure Quota Providers` | Open the domestic/main configuration flow (MiniMax CN, DeepSeek, Qwen, GLM) from anywhere outside the dashboard |
+| `QuotaDeck CN: Configure Quota Providers (Mainland China)` | Open the Mainland China configuration flow (MiniMax CN, DeepSeek, Qwen, GLM) from anywhere outside the dashboard |
 | `QuotaDeck CN: Configure Quota Providers (International)` | Open the international configuration flow (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)) |
 | `QuotaDeck CN: QuotaDeck Settings` | Open this extension's native settings page |
 | `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
@@ -522,7 +526,7 @@ Qwen（千问/百炼）、QwenCloud（国际版）与 GLM 的额度、余额、�
 
 ## 0.4.37 更新内容
 
-- **11 种界面语言** — 状态栏、悬停卡片、Activity Bar 树、仪表盘、通知、命令与设置页现已支持简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语。`quotaDeck.language` 列出全部语言包，`auto` 会把 VS Code 显示语言映射到对应语言包（例如 `ja` → `ja-JP`、`pt-BR` → `pt-BR`，繁体中文地区 → `zh-TW`）；未知显示语言仍回退英文。MCP 服务同样接受这 11 个语言包标识，所有 `package.nls` 语言文件都包含完整的设置、命令与快速上手文案。
+- **11 种界面语言** — 状态栏、悬停卡片、Activity Bar 树、仪表盘与通知现已支持简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语。`quotaDeck.language` 列出全部运行时语言包，`auto` 会把 VS Code 显示语言映射到对应语言包（例如 `ja` → `ja-JP`、`pt-BR` → `pt-BR`，繁体中文地区 → `zh-TW`）；未知显示语言仍回退英文。命令标题、设置说明与快速上手（walkthrough）通过 `package.nls` 本地化并跟随 VS Code 显示语言，因此手动覆盖 `quotaDeck.language` 时两者可能不一致。MCP 服务同样接受这 11 个语言包标识，所有 `package.nls` 语言文件都包含完整的设置、命令与快速上手文案。
 
 - **GLM 支持 Z.ai 平台** — GLM Coding Plan 现已同时覆盖智谱 BigModel（`glm`）与 Z.ai（`glm-global`）：两个平台分别保存 API Key，Z.ai 在状态栏显示为 `Z.ai` 段，悬停卡片、Activity Bar 树、仪表盘与 MCP 报告同步展示；两者共用同一套额度窗口、MCP 调用额度、重置时间与高峰/闲时规则（周一至周五 14:00–18:00，UTC+8）。
 - **支持国际版 QwenCloud（`qwen-global`）** — 新增服务商 `qwen-global`（显示名 `QwenCloud`，状态栏短标签 `QC`），通过本机官方 `bailian-cli`（`bl`）读取国际版个人 Token Plan 的 5 小时、每周与每月额度窗口，支持 `bl usage token-plan` 与网关 `console call` 回退；不新增命令与默认快捷键，不保存凭据，MCP 同步接受 `qwen-global`。
@@ -655,13 +659,13 @@ QwenCloud（服务商 ID `qwen-global`）是国际版个人 Token Plan。插件�
 - 取数失败时保留上一次的数据并标注“数据已过期”，而不是显示为未配置。
 - “检查额度连接”命令会先刷新，再在输出面板列出每个服务商的凭据状态、上次刷新时间和各 capability 状态。
 - 凭据只保存在 VS Code Secret Storage。
-- 11 种界面语言：简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语；由 `quotaDeck.language` 选择，`auto` 跟随 VS Code 显示语言。
+- 11 种界面语言：简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语。`quotaDeck.language` 选择状态栏、悬停卡片、Activity Bar 树、仪表盘与通知的语言，`auto` 跟随 VS Code 显示语言；命令标题、设置说明与 walkthrough 通过 `package.nls` 跟随 VS Code 显示语言。
 - 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
 
 ## 配置
 
 1. 点击左侧 Activity Bar 或状态栏中的 QuotaDeck 图标。新安装可从额度概览直接进入配置流程；已配置后可展开明细或打开仪表盘。
-2. 在仪表盘点击“配置服务商”（MiniMax CN、DeepSeek、Qwen、GLM）或“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)），或在命令面板搜索 `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` 或 `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)`。DeepSeek 是单一全球账户，两个入口都会列出它。
+2. 在仪表盘点击“配置服务商（中国大陆）”（MiniMax CN、DeepSeek、Qwen、GLM）或“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)），或在命令面板搜索 `QuotaDeck CN: 配置额度服务商（中国大陆）` / `Configure Quota Providers (Mainland China)` 或 `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)`。DeepSeek 是单一全球账户，两个入口都会列出它。
 3. 选择服务商并输入对应凭据。
 4. 再次点击状态栏图标查看额度。
 
@@ -779,7 +783,7 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 | `QuotaDeck CN: 配置 DeepSeek 余额（API 密钥）` | 配置 DeepSeek |
 | `QuotaDeck CN: 配置 GLM 额度（API 密钥）` | 配置 GLM（智谱 BigModel 或 Z.ai） |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` | 设备码登录，查询账户余额与个人 Token Plan 额度 |
-| `QuotaDeck CN: 配置额度服务商` | 从仪表盘之外打开国内/主组配置流程（MiniMax CN、DeepSeek、Qwen、GLM） |
+| `QuotaDeck CN: 配置额度服务商（中国大陆）` | 从仪表盘之外打开中国大陆配置流程（MiniMax CN、DeepSeek、Qwen、GLM） |
 | `QuotaDeck CN: 配置额度服务商（国际版）` | 打开国际版配置流程（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)） |
 | `QuotaDeck CN: QuotaDeck 设置` | 打开本插件的原生设置页 |
 | `QuotaDeck CN: 选择额度时区` | 从 IANA 时区列表中挑选，或恢复跟随操作系统时区 |

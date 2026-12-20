@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Secret Storage'dan bir kimlik bilgisi okur ve sağlayıcı API'lerini çağırır; bu nedenle güvenilmeyen çalışma alanlarında devre dışıdır.",
   "walkthrough.title": "QuotaDeck CN ile başlarken",
   "walkthrough.description": "MiniMax, DeepSeek, GLM veya Qianwen AI bağlayın ve kotanızı ve bakiyenizi durum çubuğunda görün.",
-  "walkthrough.step.connect.content": "MiniMax, DeepSeek veya GLM yapılandırın ya da Qianwen AI'ya giriş yapın. Kimlik bilgileri ayarlara değil Secret Storage'a kaydedilir.\n\n[Sağlayıcıları yapılandır](command:quotaDeck.configureProviders)\n[Sağlayıcıları yapılandır (uluslararası)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "MiniMax, DeepSeek veya GLM yapılandırın ya da Qianwen AI'ya giriş yapın. Kimlik bilgileri ayarlara değil Secret Storage'a kaydedilir.\n\n[Sağlayıcıları yapılandır (Anakara Çin)](command:quotaDeck.configureProviders)\n[Sağlayıcıları yapılandır (uluslararası)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "Her sağlayıcı, kota yüzdesini ve sıfırlama geri sayımını gösteren kendi durum çubuğu bölümüne sahiptir. Ayrıntılar için üzerine gelin.\n\n[Panoyu aç](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "Uyarı eşiğini ve sıfırlama geri sayımlarında kullanılan saat dilimini ayarlayın.\n\n[Ayarları aç](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "Bir sağlayıcı bağlayın",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "DeepSeek bakiyesini yapılandır (API anahtarı)",
   "command.loginQwen.title": "Qianwen AI'ya giriş yap (Qwen / Model Studio)",
   "command.configureGlm.title": "GLM kotasını yapılandır (API anahtarı)",
-  "command.configureProviders.title": "Kota sağlayıcılarını yapılandır",
+  "command.configureProviders.title": "Kota sağlayıcılarını yapılandır (Anakara Çin)",
   "command.configureProvidersInternational.title": "Kota sağlayıcılarını yapılandır (uluslararası)",
   "command.showHelp.title": "QuotaDeck yardımı",
   "command.checkConnection.title": "Kota bağlantısını denetle",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek'in durum çubuğu bölümü, kalan bakiye bu tutara eşit veya daha düşük olduğunda turuncuya döner; gösterilen bakiye tutarında hesaplanır (CNY bakiye için yuan). Varsayılan 10. Renk yalnızca metni değiştirir, asla arka planı değiştirmez. Turuncu uyarıyı kapatmak için 0 yapın.",
   "config.deepseekCriticalAmount.description": "DeepSeek'in durum çubuğu bölümü, kalan bakiye bu tutara eşit veya daha düşük olduğunda kırmızıya döner; gösterilen bakiye tutarında hesaplanır (CNY bakiye için yuan). Varsayılan 3. Turuncu eşiğin üzerindeki bir değer ona düşürülür. Renk yalnızca metni değiştirir, asla arka planı değiştirmez.",
   "config.timeZone.description": "Panoda ve Etkinlik Çubuğunda tarih ve saatler, sıfırlama geri sayımları ve MiniMax geçmişinin gün/ay sınırları için saat dilimi. `auto` işletim sistemi saat dilimini izler. UTC farkı ve yerel saatiyle tüm IANA saat dilimlerinin aranabilir listesinden seçmek için `QuotaDeck CN: Kota saat dilimini seç` komutunu çalıştırın veya buraya bir saat dilimi adı yazın. Sağlayıcıların döndürdüğü sıfırlama anlarını veya DeepSeek'in sabit yoğun saat programını değiştirmez.",
-  "viewsWelcome.contents": "Henüz yapılandırılmış sağlayıcı yok.\n\n[Sağlayıcıları yapılandır](command:quotaDeck.configureProviders)\n[Sağlayıcıları yapılandır (uluslararası)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI'ya giriş yap](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "Henüz yapılandırılmış sağlayıcı yok.\n\n[Sağlayıcıları yapılandır (Anakara Çin)](command:quotaDeck.configureProviders)\n[Sağlayıcıları yapılandır (uluslararası)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI'ya giriş yap](command:quotaDeck.loginQwen)"
 }

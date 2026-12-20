@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Lee una credencial de Secret Storage y llama a las API de los proveedores, por lo que se desactiva en espacios de trabajo no confiables.",
   "walkthrough.title": "Primeros pasos con QuotaDeck CN",
   "walkthrough.description": "Conecta MiniMax, DeepSeek, GLM o Qianwen AI y consulta tu cuota y saldo en la barra de estado.",
-  "walkthrough.step.connect.content": "Configura MiniMax, DeepSeek o GLM, o inicia sesión en Qianwen AI. Las credenciales se guardan en Secret Storage, nunca en la configuración.\n\n[Configurar proveedores](command:quotaDeck.configureProviders)\n[Configurar proveedores (internacional)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "Configura MiniMax, DeepSeek o GLM, o inicia sesión en Qianwen AI. Las credenciales se guardan en Secret Storage, nunca en la configuración.\n\n[Configurar proveedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar proveedores (internacional)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "Cada proveedor tiene su propio segmento en la barra de estado con su porcentaje de cuota y la cuenta atrás de restablecimiento. Pasa el cursor para ver los detalles.\n\n[Abrir el panel](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "Define el umbral de advertencia y la zona horaria que se usa en las cuentas atrás de restablecimiento.\n\n[Abrir la configuración](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "Conecta un proveedor",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "Configurar saldo de DeepSeek (clave API)",
   "command.loginQwen.title": "Iniciar sesión en Qianwen AI (Qwen / Model Studio)",
   "command.configureGlm.title": "Configurar cuota de GLM (clave API)",
-  "command.configureProviders.title": "Configurar proveedores de cuota",
+  "command.configureProviders.title": "Configurar proveedores de cuota (China continental)",
   "command.configureProvidersInternational.title": "Configurar proveedores de cuota (internacional)",
   "command.showHelp.title": "Ayuda de QuotaDeck",
   "command.checkConnection.title": "Comprobar conexión de cuota",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "El segmento de DeepSeek en la barra de estado se vuelve naranja cuando el saldo restante es igual o inferior a este importe, contado en el importe de saldo mostrado (yuanes para un saldo en CNY). Valor predeterminado 10. El color solo cambia el texto, nunca el fondo. Establécelo en 0 para desactivar la advertencia naranja.",
   "config.deepseekCriticalAmount.description": "El segmento de DeepSeek en la barra de estado se vuelve rojo cuando el saldo restante es igual o inferior a este importe, contado en el importe de saldo mostrado (yuanes para un saldo en CNY). Valor predeterminado 3. Un valor superior al umbral naranja se reduce a ese umbral. El color solo cambia el texto, nunca el fondo.",
   "config.timeZone.description": "Zona horaria para fechas y horas en el panel y la barra de actividades, las cuentas atrás de restablecimiento y los límites de día/mes del historial de MiniMax. `auto` sigue la zona horaria del sistema operativo. Ejecuta `QuotaDeck CN: Elegir zona horaria de cuota` para elegir en una lista consultable de todas las zonas IANA con su desfase UTC y hora local, o escribe aquí un nombre de zona. No cambia los instantes de restablecimiento devueltos por los proveedores ni el horario fijo de horas punta de DeepSeek.",
-  "viewsWelcome.contents": "Aún no hay ningún proveedor configurado.\n\n[Configurar proveedores](command:quotaDeck.configureProviders)\n[Configurar proveedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Iniciar sesión en Qianwen AI](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "Aún no hay ningún proveedor configurado.\n\n[Configurar proveedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar proveedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Iniciar sesión en Qianwen AI](command:quotaDeck.loginQwen)"
 }

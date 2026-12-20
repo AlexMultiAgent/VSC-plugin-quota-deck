@@ -4,7 +4,7 @@
   "capabilities.untrustedWorkspaces.description": "Reads a credential from Secret Storage and calls vendor APIs, so it is disabled in untrusted workspaces.",
   "walkthrough.title": "QuotaDeck CN Getting Started",
   "walkthrough.description": "Connect MiniMax, DeepSeek, GLM or Qianwen AI and watch your quota and balance in the status bar.",
-  "walkthrough.step.connect.content": "Configure MiniMax, DeepSeek or GLM, or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers](command:quotaDeck.configureProviders)\n[Configure providers (International)](command:quotaDeck.configureProvidersInternational)",
+  "walkthrough.step.connect.content": "Configure MiniMax, DeepSeek or GLM, or sign in to Qianwen AI. Credentials go to Secret Storage, never to settings.\n\n[Configure providers (Mainland China)](command:quotaDeck.configureProviders)\n[Configure providers (International)](command:quotaDeck.configureProvidersInternational)",
   "walkthrough.step.statusBar.content": "Each provider gets its own status bar segment with its quota percentage and reset countdown. Hover it for details.\n\n[Open the dashboard](command:quotaDeck.openDashboard)",
   "walkthrough.step.thresholds.content": "Set the warning threshold and the time zone used for reset countdowns.\n\n[Open settings](command:quotaDeck.openSettings)",
   "walkthrough.step.connect.title": "Connect a provider",
@@ -20,7 +20,7 @@
   "command.configureDeepSeek.title": "Configure DeepSeek Balance (API Key)",
   "command.loginQwen.title": "Sign in to Qianwen AI (Qwen / Model Studio)",
   "command.configureGlm.title": "Configure GLM Quota (API Key)",
-  "command.configureProviders.title": "Configure Quota Providers",
+  "command.configureProviders.title": "Configure Quota Providers (Mainland China)",
   "command.configureProvidersInternational.title": "Configure Quota Providers (International)",
   "command.showHelp.title": "QuotaDeck Help",
   "command.checkConnection.title": "Check Quota Connection",
@@ -61,5 +61,5 @@
   "config.deepseekWarningAmount.description": "DeepSeek's status bar segment turns orange when the remaining balance is at or below this amount, counted in the displayed balance amount (yuan for a CNY balance). Default 10. The colour changes the text only, never the background. Set to 0 to switch the orange warning off.",
   "config.deepseekCriticalAmount.description": "DeepSeek's status bar segment turns red when the remaining balance is at or below this amount, counted in the displayed balance amount (yuan for a CNY balance). Default 3. A value above the orange threshold is clamped to it. The colour changes the text only, never the background.",
   "config.timeZone.description": "Time zone for dates and times in the dashboard and Activity Bar, reset countdowns, and MiniMax history day/month boundaries. `auto` follows the operating system time zone. Run `QuotaDeck CN: Pick Quota Time Zone` to choose from a searchable list of every IANA zone with its UTC offset and local time, or type a zone name here. It does not change the reset instants returned by providers or DeepSeek's fixed peak-hours schedule.",
-  "viewsWelcome.contents": "No provider is configured yet.\n\n[Configure providers](command:quotaDeck.configureProviders)\n[Configure providers (International)](command:quotaDeck.configureProvidersInternational)\n[Sign in to Qianwen AI](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "No provider is configured yet.\n\n[Configure providers (Mainland China)](command:quotaDeck.configureProviders)\n[Configure providers (International)](command:quotaDeck.configureProvidersInternational)\n[Sign in to Qianwen AI](command:quotaDeck.loginQwen)"
 }

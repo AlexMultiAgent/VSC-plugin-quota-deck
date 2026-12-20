@@ -513,9 +513,9 @@ describe('buildOverviewItems', () => {
       warningThresholdPercent: 20,
     });
     expect(items).toHaveLength(2);
-    expect(items[0]?.label).toBe('🔑 配置服务商');
+    expect(items[0]?.label).toBe('🔑 配置服务商（中国大陆）');
     expect(items[0]?.action?.kind).toBe('configureProviders');
-    expect(items[1]?.label).toBe('🔑 配置服务商（国际版）');
+    expect(items[1]?.label).toBe('🌐 配置服务商（国际版）');
     expect(items[1]?.action?.kind).toBe('configureProvidersInternational');
   });
 
