@@ -89,12 +89,22 @@ export async function configureDeepSeek(store: SecretStore, t: Translator): Prom
   await store.delete('deepseek', 'web-cookie');
 }
 
-export async function configureGlm(store: SecretStore, t: Translator): Promise<void> {
-  const existingApiKey = await store.read('glm', 'api-key');
+export async function configureGlm(
+  store: SecretStore,
+  providerId: Extract<ProviderId, 'glm' | 'glm-global'>,
+  t: Translator,
+): Promise<void> {
+  const existingApiKey = await store.read(providerId, 'api-key');
   const apiKey = await askSecret({
-    title: t('credentials.glm.apiKey'),
+    title: t(
+      providerId === 'glm-global' ? 'credentials.glmGlobal.apiKey' : 'credentials.glm.apiKey',
+    ),
     placeHolder: t('credentials.glm.apiKeyPlaceholder'),
-    prompt: t('credentials.glm.apiKeyPrompt'),
+    prompt: t(
+      providerId === 'glm-global'
+        ? 'credentials.glmGlobal.apiKeyPrompt'
+        : 'credentials.glm.apiKeyPrompt',
+    ),
     ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
     validateInput: (value) => {
       const trimmed = value.trim();
@@ -104,7 +114,7 @@ export async function configureGlm(store: SecretStore, t: Translator): Promise<v
   });
   const trimmedApiKey = apiKey?.trim();
   if (trimmedApiKey !== undefined && trimmedApiKey.length > 0) {
-    await store.write('glm', 'api-key', trimmedApiKey);
+    await store.write(providerId, 'api-key', trimmedApiKey);
   }
 }
 
@@ -141,6 +151,11 @@ const CLEARABLE_CREDENTIALS: readonly (StoredCredential & { readonly labelKey: M
   },
   { providerId: 'deepseek', credential: 'api-key', labelKey: 'credentials.deepseek.apiKey' },
   { providerId: 'glm', credential: 'api-key', labelKey: 'credentials.glm.apiKey' },
+  {
+    providerId: 'glm-global',
+    credential: 'api-key',
+    labelKey: 'credentials.glmGlobal.apiKey',
+  },
   { providerId: 'qwen', credential: 'access-key-id', labelKey: 'credentials.qwen.accessKeyId' },
   {
     providerId: 'qwen',

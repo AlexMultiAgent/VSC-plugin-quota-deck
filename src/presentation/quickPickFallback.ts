@@ -71,7 +71,7 @@ function tightestPercent(
     const window = pickTightestWindow(miniMaxQuotaWindows(snapshot, t));
     return window?.remainingPercent ?? undefined;
   }
-  if (id === 'qwen') {
+  if (id === 'qwen' || id === 'qwen-global') {
     return qwenTokenPlanWindows(snapshot).reduce<number | undefined>(
       (lowest, window) =>
         lowest === undefined || window.remainingPercent < lowest
@@ -80,7 +80,7 @@ function tightestPercent(
       undefined,
     );
   }
-  if (id === 'glm') {
+  if (id === 'glm' || id === 'glm-global') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
     return window?.remainingPercent ?? undefined;
   }

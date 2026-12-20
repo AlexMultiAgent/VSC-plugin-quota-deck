@@ -13,12 +13,16 @@ describe('envSecretReader', () => {
       MINIMAX_GLOBAL_TOKEN_PLAN: 'global-key',
       DEEPSEEK_API_KEY: 'ds-key',
       QWEN_MANAGEMENT_TOKEN: '{"accessToken":"qwen-token","expiresAt":""}',
+      GLM_API_KEY: 'glm.bigmodel',
+      ZAI_API_KEY: 'zai.global',
     });
 
     expect(await reader.read('minimax-cn', 'token-plan-key')).toBe('cn-key');
     expect(await reader.read('minimax-global', 'token-plan-key')).toBe('global-key');
     expect(await reader.read('deepseek', 'api-key')).toBe('ds-key');
     expect(await reader.read('qwen', 'management-token')).toContain('qwen-token');
+    expect(await reader.read('glm', 'api-key')).toBe('glm.bigmodel');
+    expect(await reader.read('glm-global', 'api-key')).toBe('zai.global');
   });
 
   it('treats missing, blank and unsupported credentials as unconfigured', async () => {
@@ -35,6 +39,7 @@ describe('envSecretReader', () => {
     expect(credentialEnvNames('deepseek')).toContain('DEEPSEEK_API_KEY');
     expect(credentialEnvNames('qwen')).toContain('QWEN_MANAGEMENT_TOKEN');
     expect(credentialEnvNames('glm')).toContain('GLM_API_KEY');
+    expect(credentialEnvNames('glm-global')).toContain('ZAI_API_KEY');
   });
 });
 

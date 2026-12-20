@@ -284,9 +284,14 @@ describe('Activity Bar overview', () => {
     expect(view?.options.showCollapseAll).toBe(true);
     expect(view?.options.canSelectMany).toBe(false);
     const provider = view?.treeDataProvider as {
-      getChildren(): unknown[];
+      getChildren(): Array<{ action: { kind: string } | null }>;
     };
-    expect(provider.getChildren()).toHaveLength(1);
+    const items = provider.getChildren();
+    expect(items).toHaveLength(2);
+    expect(items.map((item) => item.action?.kind)).toEqual([
+      'configureProviders',
+      'configureProvidersInternational',
+    ]);
   });
 
   it('opens the extension-scoped Settings editor', async () => {
@@ -344,5 +349,65 @@ describe('activation resilience', () => {
 
     await expect(activate(ctx as never)).resolves.toBeUndefined();
     expect(state.statusBarItems.length).toBeGreaterThan(0);
+  });
+});
+
+describe('QwenCloud configuration entry', () => {
+  beforeEach(() => __reset());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('shows the bailian-cli setup dialog when QwenCloud is picked without the CLI on PATH', async () => {
+    vi.stubEnv('PATH', '');
+    state.configuration.set('quotaDeck.language', 'en-US');
+    state.quickPickResults = ['QwenCloud'];
+    const ctx = context();
+    await activate(ctx as never);
+
+    await state.registeredCommands.get('quotaDeck.configureProvidersInternational')!();
+
+    const modal = state.informationMessageOffered.find((items) =>
+      items.some(
+        (item) =>
+          typeof item === 'object' &&
+          item !== null &&
+          (item as { modal?: boolean }).modal === true,
+      ),
+    ) as Array<{ modal?: boolean; detail?: string } | string> | undefined;
+    expect(modal).toBeDefined();
+    expect(modal?.[0]).toEqual({
+      modal: true,
+      detail: expect.stringContaining('npm install -g bailian-cli'),
+    });
+    expect(modal).toContain('Copy commands');
+    const providerChoices = state.quickPickOffered.find((items) =>
+      (items as Array<{ id?: string }>).some((item) => item?.id === 'qwen-global'),
+    ) as Array<{ id: string }> | undefined;
+    expect(providerChoices?.map((item) => item.id)).toEqual([
+      'minimax-global',
+      'deepseek',
+      'qwen-global',
+      'glm-global',
+    ]);
+    for (const subscription of ctx.subscriptions) subscription.dispose();
+  });
+
+  it('offers the domestic providers from the standard configuration entry', async () => {
+    state.configuration.set('quotaDeck.language', 'en-US');
+    state.quickPickResults = [undefined];
+    const ctx = context();
+    await activate(ctx as never);
+
+    await state.registeredCommands.get('quotaDeck.configureProviders')!();
+
+    const providerChoices = state.quickPickOffered.find((items) =>
+      (items as Array<{ id?: string }>).some((item) => item?.id === 'deepseek'),
+    ) as Array<{ id: string }> | undefined;
+    expect(providerChoices?.map((item) => item.id)).toEqual([
+      'minimax-cn',
+      'deepseek',
+      'qwen',
+      'glm',
+    ]);
+    for (const subscription of ctx.subscriptions) subscription.dispose();
   });
 });

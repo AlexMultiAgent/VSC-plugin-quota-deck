@@ -51,6 +51,17 @@ describe('readGlmPlan', () => {
     ]);
   });
 
+  it('reads the Z.ai weekly window reported as unit 6 / number 7', () => {
+    const plan = readGlmPlan(
+      envelope([
+        limit({ type: 'TOKENS_LIMIT', unit: 3, number: 5 }),
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 7, nextResetTime: 1_800_100_000_000 }),
+      ]),
+    );
+    expect(plan.windows.map((window) => window.window)).toEqual(['fiveHour', 'weekly']);
+    expect(plan.windows[1]?.resetAt).toBe(1_800_100_000_000);
+  });
+
   it('reports the windows in a fixed order, whatever order the server sends', () => {
     const plan = readGlmPlan(
       envelope([limit({ unit: 5, number: 1 }), limit({ unit: 6, number: 1 }), limit({ unit: 3, number: 5 })]),

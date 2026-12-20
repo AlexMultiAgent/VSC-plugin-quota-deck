@@ -12,6 +12,7 @@ describe('provider endpoints', () => {
       'src/providers/minimax/provider.ts',
       'src/providers/deepseek/provider.ts',
       'src/providers/qwen/provider.ts',
+      'src/providers/qwen/blcli.ts',
       'src/providers/glm/provider.ts',
     ];
     for (const file of providerSources) {
@@ -32,6 +33,7 @@ describe('provider endpoints', () => {
     expect(ORIGINS['deepseek-api']).toMatch(/^https:\/\//);
     expect(ORIGINS).not.toHaveProperty('deepseek-platform');
     expect(ORIGINS['glm']).toMatch(/^https:\/\//);
+    expect(ORIGINS['glm-global']).toBe('https://api.z.ai');
   });
 
   it('does not retain DeepSeek platform detail endpoints', () => {

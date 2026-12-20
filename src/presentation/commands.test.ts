@@ -16,6 +16,7 @@ describe('registerCommands', () => {
       configureGlm: async () => undefined,
       loginQwen: async () => undefined,
       configureProviders: async () => undefined,
+      configureProvidersInternational: async () => undefined,
       showHelp: async () => undefined,
       checkConnection: async () => undefined,
       openSettings: async () => undefined,
@@ -26,6 +27,7 @@ describe('registerCommands', () => {
       'quotaDeck.configureGlm',
       'quotaDeck.configureMiniMax',
       'quotaDeck.configureProviders',
+      'quotaDeck.configureProvidersInternational',
       'quotaDeck.loginQwen',
       'quotaDeck.openDashboard',
       'quotaDeck.openSettings',
@@ -48,6 +50,7 @@ describe('registerCommands', () => {
       configureGlm: async () => undefined,
       loginQwen: async () => undefined,
       configureProviders: async () => undefined,
+      configureProvidersInternational: async () => undefined,
       showHelp: async () => undefined,
       checkConnection: async () => undefined,
       openSettings: async () => {

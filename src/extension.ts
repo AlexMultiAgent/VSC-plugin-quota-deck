@@ -36,6 +36,7 @@ import { runOnboarding } from './presentation/onboarding';
 import { buildOverviewItems } from './presentation/overview/model';
 import { QuotaOverviewProvider } from './presentation/overview/provider';
 import { loginQwen } from './presentation/qwenLogin';
+import { showQwenCloudSetup } from './presentation/qwenCloudSetup';
 import { buildFallbackItems } from './presentation/quickPickFallback';
 import { StatusBarPresenter, visibleProviderIds } from './presentation/statusBar';
 import { buildSwitcherItems } from './presentation/switcher';
@@ -190,6 +191,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }, () => {
     void configureProviders();
   }, () => {
+    void configureProvidersInternational();
+  }, () => {
     // An explicit click is allowed to fail, but the failure must not become an
     // unhandled rejection: the scheduler's own error channel already reports
     // it, and the panel shows the state that arrived.
@@ -317,7 +320,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }));
   }
 
+  /**
+   * Re-probes the QwenCloud CLI on every refresh so installing or removing
+   * bailian-cli takes effect at the next refresh without a window reload.
+   */
+  async function refreshQwenCloudConnection(): Promise<void> {
+    const provider = providers.find((candidate) => candidate.id === 'qwen-global');
+    if (provider === undefined) return;
+    const next = await connectProvider(provider);
+    if (connectionState.get('qwen-global')?.kind !== next.kind) {
+      connectionState.set('qwen-global', next);
+    }
+  }
+
   async function refreshAll(): Promise<void> {
+    await refreshQwenCloudConnection();
     const generation = ++refreshGeneration;
     const requestedRange = range;
     const snapshots = await coordinator.refreshAll(requestedRange);
@@ -368,9 +385,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await reconnect('deepseek');
       await refreshAll();
     },
-    configureGlm: async (): Promise<void> => {
-      await configureGlm(secrets, t);
-      await reconnect('glm');
+    configureGlm: async (providerId: 'glm' | 'glm-global'): Promise<void> => {
+      await configureGlm(secrets, providerId, t);
+      await reconnect(providerId);
       await refreshAll();
     },
     loginQwen: async (): Promise<void> => {
@@ -383,10 +400,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await reconnect('qwen');
       await refreshAll();
     },
+    configureQwenCloud: async (): Promise<void> => {
+      await reconnect('qwen-global');
+      await refreshAll();
+      const ready = connectionState.get('qwen-global')?.kind === 'ready';
+      const capability = coordinator.getLast()['qwen-global']?.capabilities['qwen.tokenPlan'];
+      const needsSetup =
+        !ready ||
+        (capability?.kind === 'failed' &&
+          capability.error.message === 'error.qwenCloud.loginRequired');
+      if (needsSetup) await showQwenCloudSetup(t);
+    },
   };
 
   async function configureProviders(): Promise<void> {
-    await runOnboarding(writer, t, configuredProviders);
+    await runOnboarding(writer, t, configuredProviders, 'domestic');
+  }
+
+  async function configureProvidersInternational(): Promise<void> {
+    await runOnboarding(writer, t, configuredProviders, 'international');
   }
 
   context.subscriptions.push(
@@ -401,7 +433,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       refresh: () => scheduler.refreshNow(),
       openDashboard: async () => {
         if (!anyConfigured()) {
-          await runOnboarding(writer, t, configuredProviders);
+          // Opening the dashboard without a credential is a general first-run
+          // gate, not one of the two Configure Providers entries, so it still
+          // offers every provider.
+          await runOnboarding(writer, t, configuredProviders, 'all');
           return;
         }
         try {
@@ -484,12 +519,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await writer.configureDeepSeek();
       },
       configureGlm: async () => {
-        await writer.configureGlm();
+        const picked = await vscode.window.showQuickPick(
+          [
+            { label: providerDisplayName('glm'), id: 'glm' as const },
+            { label: providerDisplayName('glm-global'), id: 'glm-global' as const },
+          ],
+          { title: t('onboarding.chooseProvider') },
+        );
+        if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
+        await writer.configureGlm(picked.id);
       },
       loginQwen: async () => {
         await writer.loginQwen();
       },
       configureProviders,
+      configureProvidersInternational,
       showHelp: () => showHelp(t),
       checkConnection: async () => {
         await vscode.window.withProgress(
@@ -586,6 +630,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     },
     t,
     () => void configureProviders(),
+    () => void configureProvidersInternational(),
     anyConfigured(),
   );
 }

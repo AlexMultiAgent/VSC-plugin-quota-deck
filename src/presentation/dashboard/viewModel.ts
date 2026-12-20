@@ -100,6 +100,7 @@ export interface RangeOption {
 
 export interface DashboardLabels {
   readonly configureProviders: string;
+  readonly configureProvidersInternational: string;
   readonly refreshNow: string;
   readonly openSettings: string;
   readonly historyRange: string;
@@ -164,7 +165,9 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
   'minimax-global': { light: '#1baf7a', dark: '#199e70' },
   deepseek: { light: '#2a78d6', dark: '#3987e5' },
   qwen: { light: '#eb6834', dark: '#d95926' },
+  'qwen-global': { light: '#eb6834', dark: '#d95926' },
   glm: { light: '#c026d3', dark: '#d946ef' },
+  'glm-global': { light: '#c026d3', dark: '#d946ef' },
 };
 
 function mediaMeters(
@@ -245,7 +248,9 @@ function qwenTokenPlanMeters(
       label:
         window.cycle === 'weekly'
           ? t('tooltip.window.weekly')
-          : t('tooltip.window.monthly'),
+          : window.cycle === 'fiveHour'
+            ? t('tooltip.window.fiveHour')
+            : t('tooltip.window.monthly'),
       group: t('dashboard.qwen.tokenPlanSection'),
       percent,
       valueLabel: `${Math.round(percent)}%` + meterStateLabel(false, percent, t),
@@ -325,7 +330,7 @@ function providerAccountValue(
   snapshot: ProviderSnapshot | undefined,
   t: Translator,
 ): ProviderAccountValue | null {
-  if (id === 'minimax-cn' || id === 'minimax-global' || id === 'glm') return null;
+  if (id === 'minimax-cn' || id === 'minimax-global' || id === 'qwen-global' || id === 'glm' || id === 'glm-global') return null;
   const balance = providerBalance(snapshot);
   return balance === null
     ? null
@@ -535,7 +540,7 @@ function providerDetails(
       });
     }
   }
-  if (id === 'glm') {
+  if (id === 'glm' || id === 'glm-global') {
     const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
     if (typeof plan?.level === 'string' && plan.level.length > 0) {
       details.push({
@@ -614,7 +619,9 @@ const HERO_CAPABILITY: Partial<Record<ProviderId, string>> = {
   'minimax-cn': 'minimax.plan',
   'minimax-global': 'minimax.plan',
   qwen: 'qwen.tokenPlan',
+  'qwen-global': 'qwen.tokenPlan',
   glm: 'glm.plan',
+  'glm-global': 'glm.plan',
 };
 
 export function buildDashboardModel(options: DashboardOptions): DashboardModel {
@@ -655,10 +662,10 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       hoursLabel:
         id === 'deepseek'
           ? pricingPeriodLongLabel(pricing, t)
-          : id === 'glm'
+          : id === 'glm' || id === 'glm-global'
             ? pricingPeriodLongLabel(glmPeriod, t)
             : null,
-      hoursState: id === 'deepseek' ? pricing : id === 'glm' ? glmPeriod : null,
+      hoursState: id === 'deepseek' ? pricing : id === 'glm' || id === 'glm-global' ? glmPeriod : null,
       note: snapshot === undefined
         ? null
         : id === 'minimax-cn' || id === 'minimax-global'
@@ -667,7 +674,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
             ? t('dashboard.deepseek.officialBilling')
             : id === 'qwen'
               ? t('dashboard.qwen.unsupportedDetail')
-              : id === 'glm'
+              : id === 'glm' || id === 'glm-global'
                 ? t('dashboard.glm.balanceConsoleOnly')
                 : null,
       message: failed !== undefined && failed.kind === 'failed'
@@ -778,6 +785,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     })),
     labels: {
       configureProviders: t('dashboard.configureProviders'),
+      configureProvidersInternational: t('dashboard.configureProvidersInternational'),
       refreshNow: t('dashboard.refreshNow'),
       openSettings: t('dashboard.openSettings'),
       historyRange: t('dashboard.historyRange'),

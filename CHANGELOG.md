@@ -2,6 +2,31 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.37 — 2026-12-20
+
+**English summary** — QuotaDeck CN now ships eleven interface languages (Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani). Every runtime message and every `package.nls` manifest bundle is translated, `quotaDeck.language` offers all eleven bundle identifiers, `auto` resolves the matching display language, and the MCP `language` input accepts the same list. The MCP package is bumped to 0.1.7 because its bundle carries the new localization sources. It also adds GLM on Z.ai (`glm-global`) beside Zhipu BigModel, each platform storing its own API key while sharing the quota windows and peak/off-peak rule, and QwenCloud (international personal Token Plan, `qwen-global`) read through the locally installed official `bailian-cli` (`bl`) without storing any credential, replaces the README per-competitor comparison table with a short positioning section, and splits Configure Providers into a standard entry and an international entry (DeepSeek appears in both).
+
+- 新增 8 套运行时语言包（日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语、阿塞拜疆语），`src/localization` 共 11 套文案；`src/core/languages.ts` 成为语言清单单一来源，设置校验、解析器、仪表盘协议与 webview 均从该清单读取。
+- 新增 8 份 `package.nls` 文件（ja、ko、es、fr、pt-br、nl、tr、az），设置页、命令面板、快速上手与商店描述共 11 种语言；`package.nls.json` / `zh-cn` / `zh-tw` 补齐 `config.language.*` 新值说明。
+- `quotaDeck.language` 枚举扩展为 `auto` + 11 个语言包标识；`auto` 把 VS Code 显示语言前缀映射到对应语言包（`ja`→`ja-JP`、`ko`→`ko-KR`、`es`→`es-ES`、`fr`→`fr-FR`、`pt`→`pt-BR`、`nl`→`nl-NL`、`tr`→`tr-TR`、`az`→`az-AZ`），中文规则保持不变，其余回退 `en-US`。
+- MCP `language` 输入与 CLI 帮助改为共享扩展的 11 个语言包标识（新增 `ja-JP`、`ko-KR`、`es-ES`、`fr-FR`、`pt-BR`、`nl-NL`、`tr-TR`、`az-AZ`），MCP 包升版至 0.1.7。
+- 测试更新：语言包键位/非空/符号校验覆盖全部 11 套；`resolveLanguage` 覆盖新语言前缀；`package.nls` 键位一致性检查覆盖全部 11 份文件；MCP 联合类型与接受列表断言同步。
+- 新增 GLM Z.ai 平台（`glm-global`）：`PROVIDER_IDS` 新增 `glm-global`，端点 `https://api.z.ai`、MCP 凭据 `ZAI_API_KEY`，扩展内使用独立 Secret Storage 槽位，与智谱 BigModel（`glm`）并存；复用同一 `glm.plan` 解析器、额度窗口与高峰/闲时规则（`src/providers/glm/period.ts`，周一至周五 14:00–18:00 UTC+8），显示名 `GLM (Z.ai)`，状态栏短标签 `Z.ai`；周窗口同时兼容 `unit 6 / number 1`（BigModel）与 `unit 6 / number 7`（Z.ai / 新积分制套餐）两种上报写法。
+- `quotaDeck.configureGlm` 改为先以 Quick Pick 选择 GLM（BigModel）或 GLM (Z.ai)，流程与 `configureMiniMax` 一致；快速上手（onboarding）服务商列表、凭据清除列表、`quotaDeck.statusBar.primaryProvider` 与 `quotaDeck.statusBar.providerOrder` 及默认顺序均纳入 `glm-global`。
+- 新增 3 个运行消息键（`statusBar.segment.glmGlobal`、`credentials.glmGlobal.apiKey`、`credentials.glmGlobal.apiKeyPrompt`）与 `config.primaryProvider.glmGlobal`，11 套语言包与 `package.nls` 同步；未新增命令或默认快捷键。
+- MCP 新增 `ZAI_API_KEY`（GLM (Z.ai)），`get_quota` 的 `provider` 接受 `glm-global`。
+- README 删除与同类插件的逐项对比表，改为简短定位说明（「为什么选 QuotaDeck CN」/「Why QuotaDeck CN」）；0.4.36 更新说明中的对比表描述同步改为中性表述。
+- 测试更新：GLM provider 测试参数化覆盖两个平台主机与独立密钥，registry / settings / providerOrder / switcher / onboarding / credentials / 端点 / MCP 凭据与额度测试同步至全部 7 个 provider。
+- 新增国际版 QwenCloud 服务商（`qwen-global`，显示名 `QwenCloud`，状态栏短标签 `QC`，位于 `qwen` 之后）：`PROVIDER_IDS` 共 7 个；复用 `qwen.tokenPlan` 能力与三窗口展示，`QwenTokenPlanWindow.cycle` 新增 `fiveHour`；菜单/开关的 `primaryProvider` 与 `providerOrder` 枚举及默认顺序、`providerOrder.maxItems`（6 → 7）同步纳入。
+- QwenCloud 取数跟随官方 `bailian-cli`（`bl`）路线：通过 `execFile` 以固定 argv 调用本机 CLI（无 shell、15 秒超时、失败不泄露 stderr）；先执行 `bl usage token-plan --output json --console-region ap-southeast-1 --console-site international`，没有可解析窗口时回退 `bl console call --api zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/usage --data {} --output json --console-region ap-southeast-1 --console-site international`；解析 `per5HourPercentage` / `per1WeekPercentage` / `per1MonthPercentage` 与对应 `ResetTime`（`≤ 1` 视为小数用量比、`> 1` 视为百分数，恰好 `1` 视为 100% 已用），Windows 上把 npm 的 `bl.cmd` shim 映射到 `node_modules/bailian-cli/dist/bailian.mjs` 由 Node 执行。
+- QwenCloud 不保存凭据：新增 `CredentialKind` `cli-session` 仅作能力描述，`connect()` 以 PATH 中是否存在 `bl` 判定已配置/未配置，每次刷新重新探测（安装/卸载 CLI 无需重载窗口）；在配置流程中选择 QwenCloud 会弹出安装/登录引导弹窗，可一键复制 `npm install -g bailian-cli` 与 `bl auth login --console --console-site international`；不新增命令或默认快捷键。
+- 新增 7 个运行消息键（`statusBar.segment.qwenGlobal`、`error.qwenCloud.loginRequired`、`error.qwenCloud.cliFailed`、`onboarding.qwenCloud.setupTitle` / `setupDetail` / `copyCommands` / `copied`）与 `config.primaryProvider.qwenGlobal`，11 套运行时语言包与 11 份 `package.nls` 同步。
+- MCP：`get_quota` 的 `provider` 接受 `qwen-global`；它没有环境变量凭据，从进程 `PATH` 探测本机 `bailian-cli`，不进入 `missingCredentials`。
+- 测试更新：新增 `blcli.test.ts`、`globalProvider.test.ts`、`qwenCloudSetup.test.ts`，并补充状态栏、悬停卡片、Activity Bar 树、仪表盘、Quick Pick 降级、显示工具与本地化断言；根项目 982 项、MCP 24 项全部通过。
+- 拆分“配置服务商”为“配置服务商”（国内/主组：MiniMax CN、DeepSeek、Qwen、GLM）与“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)）：新增命令 `quotaDeck.configureProvidersInternational`，命令面板、欢迎页与快速上手提供第二入口；仪表盘动作行新增第二个配置按钮，首次欢迎通知与 Activity Bar 概览空态同步显示两个入口。引导流程新增作用域参数，按入口过滤可选服务商，“再配置一个”保留当前作用域与待配置清单；DeepSeek 为单一全球账户，因此同时出现在两个入口。无凭据时从“打开额度仪表盘”进入的首次引导仍显示全部服务商（不属于两个命名入口）。
+- 新增 3 个运行消息键（`dashboard.configureProvidersInternational`、`welcome.configureInternational`、`onboarding.chooseProviderInternational`）与清单键 `command.configureProvidersInternational.title`，11 套运行时语言包与 11 份 `package.nls` 同步；补充两个作用域选项、保留作用域、两个欢迎按钮、两个概览空态项与仪表盘国际版消息的测试，根项目共 991 项测试通过。
+- 文档：README 中英文、`docs/contracts/qwen.md`（注明 QwenCloud 是「默认不依赖单独安装 CLI」约定的例外、CLI 输出契约未经过真实账号实测）、`CLAUDE.md`、`mcp/README.md` 同步。
+
 ## 0.4.36 — 2026-12-19
 
 **English summary** — CI and repository automation: a dependency review workflow on pull requests, a coverage job that reports coverage on pull requests, Dependabot labels, a pinned npm CLI version in the npm publish workflow, and the OpenSSF Best Practices self-attestation record with its test; the README comparison table now covers two GLM quota extensions plus extra comparison rows (GLM platform, peak hours, usage history, MCP service, interface languages); and seven display-layer fixes (empty status bar tooltip, stale hero metric in a partial provider, exhausted media weekly window, GLM monthly MCP row in the tree, unrounded tree colours, "No data" tooltip fallback, and Markdown escaping in the MCP report). Marketplace metadata and README now also cover additional search terms (AI quota, LLM usage tracker, 用量监控, 配额监控, 千问额度, 大模型额度) with a quick-install block and updated FAQ headings.

@@ -96,8 +96,9 @@ The webview script is loaded via `webview.asWebviewUri()` — never a raw `file:
 src/
   core/          provider-agnostic: types, coordinator, scheduler, http, cache, secrets, settings, time,
                  errors, capability (typed reader for capability data), providerOrder
-  providers/     one folder per vendor class (four folders, five providers — MiniMaxProvider is
-                 instantiated for both minimax-cn and minimax-global); each owns its endpoints,
+  providers/     one folder per vendor class (four folders, seven providers — MiniMaxProvider is
+                 instantiated for both minimax-cn and minimax-global, GlmProvider for both glm and
+                 glm-global, and QwenCloudProvider for qwen-global); each owns its endpoints,
                  credentials, request signing and parsers
                  endpoints.json is the single source for every endpoint and credential env var
                  endpoints.ts = typed view over that JSON; registry.ts = buildProviders()
@@ -109,11 +110,13 @@ src/
                  usage/accountSummary capabilities are retired and stripped from old caches. They
                  are kept for their own unit tests; minimax/, qwen/ and glm/ parse and assemble
                  inside shape.ts + provider.ts, and glm/ owns the Coding Plan quota; qwen/auth.ts
-                 parses the management device flow and stored token, qwen/login.ts runs it
+                 parses the management device flow and stored token, qwen/login.ts runs it;
+                 qwen/blcli.ts wraps the official bailian-cli (`bl`) for qwen-global and
+                 qwen/globalProvider.ts assembles its Token Plan capability
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
                  wrong provider's prompt is refused at the input box and named in the failure message
   presentation/  statusBar, tooltip, quotaWindow, overview/ (Activity Bar tree), onboarding, welcome, commands,
-                 credentials, qwenLogin, switcher, help, health, labels, display, quotaTone,
+                 credentials, qwenLogin, qwenCloudSetup, switcher, help, health, labels, display, quotaTone,
                  quickPickFallback, timeZonePicker, dashboard/
   localization/  messages.ts (key registry) + en-us.ts / zh-cn.ts / zh-tw.ts bundles + index.ts (resolver)
   test/          __mocks__/vscode.ts, fixtures/, helpers/
@@ -134,6 +137,20 @@ in the startup cache block, or it stays empty until the first refresh and then l
 When the dashboard cannot be opened at all, `openDashboard` degrades to a Quick Pick built by
 `buildFallbackItems()` (`presentation/quickPickFallback.ts`): each provider is listed with its
 balance, or with its tightest window, or with `—` when it has no value yet.
+
+The configure flow is split into two named entries. `quotaDeck.configureProviders` runs
+`runOnboarding(..., 'domestic')` (MiniMax CN, DeepSeek, Qwen, GLM) and
+`quotaDeck.configureProvidersInternational` runs `runOnboarding(..., 'international')`
+(MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)). DeepSeek is one global provider, so both
+scopes offer it. `runOnboarding(writer, t, configured, scope)` filters the Quick Pick and its
+pending-provider summary by scope, and "Configure another" keeps the scope; the default `'all'`
+scope is used only by the `openDashboard` no-credential first-run gate. The two entries appear in
+the command palette, the dashboard action row (`dashboard.configureProviders` /
+`dashboard.configureProvidersInternational` and the `configure` / `configureInternational`
+webview messages), the first-run notification (`welcome.configure` /
+`welcome.configureInternational`) and the empty overview tree (`configureProviders` /
+`configureProvidersInternational` actions mapped in `presentation/overview/provider.ts`). Adding a
+third configure surface means wiring all four of those places.
 
 The `quotaDeck.checkConnection` output channel is on-demand: it refreshes first, then rewrites its
 diagnostic report. It is not one of the continuously painted surfaces and needs no startup paint.
@@ -349,7 +366,21 @@ the capture scripts must read it without importing anything from `src/`. Qwen ha
 credential in the extension: its management token is obtained through the device flow and lives
 only in Secret Storage. The MCP package still reads `QWEN_MANAGEMENT_TOKEN`, whose name is the
 `qwen.managementTokenEnv` entry in `endpoints.json`. `scripts/endpoints.test.ts` asserts that every
-endpoint id a provider source mentions exists in `endpoints.json`.
+endpoint id a provider source mentions exists in `endpoints.json`. QwenCloud has no environment
+credential either: it is configured by installing `bl`.
+
+QwenCloud (`qwen-global`) is the one provider that runs an external CLI. Its quota comes from the
+official `bailian-cli` (`bl`) that the user installs and signs in to (`npm install -g bailian-cli`,
+`bl auth login --console --console-site international`); the extension stores no credential for it,
+probes `bl` on `PATH` on every `refreshAll()` (`refreshQwenCloudConnection` in `src/extension.ts`)
+and maps the result to `qwen.tokenPlan` with a `fiveHour`, `weekly`, `monthly` window order.
+`src/providers/qwen/blcli.ts` holds the fixed argv, the JSON parser (`≤ 1` ratio vs `> 1`
+percentage), the auth-error matcher and the Windows `.cmd` shim → `bailian.mjs` resolution; never
+pass user input to the CLI or read `~/.bailian/`. The setup dialog lives in
+`presentation/qwenCloudSetup.ts` and is shown when onboarding picks QwenCloud or a refresh still
+reports no working CLI. MCP builds a `BailianCli` from the process `PATH`, so a report with no
+environment reports `qwen-global` as not configured. See `docs/contracts/qwen.md` for the
+unverified CLI contract.
 
 `mcp/` is a standalone Node package (`quota-deck-mcp`) that bundles `src/core`,
 `src/providers`, and the vscode-free presentation/localization modules it reuses
@@ -360,15 +391,18 @@ JSON side by side. It is excluded from the VSIX by
 `.vscodeignore`, keeps its own lockfile, tests and esbuild config, and is not covered by the root
 `typecheck`/`test` commands — run `npm --prefix mcp …` for it. It reads credentials from
 environment variables only (`MINIMAX_CN_TOKEN_PLAN`, `MINIMAX_GLOBAL_TOKEN_PLAN`,
-`DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`, `GLM_API_KEY`), never from Secret Storage, and its
+`DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`, `GLM_API_KEY`, `ZAI_API_KEY`, plus the local
+`bailian-cli` on `PATH` for `qwen-global`, which has no environment variable), never from Secret Storage, and its
 bundle must stay free of `vscode` imports. CI greps `mcp/dist/index.js` for a `vscode` import and
 fails the build if one appears. Its `language` input names a bundle rather than a locale:
-`en-US | zh-CN | zh-TW`, the three bundles the extension ships, and a value that names no bundle
-is rejected with the accepted ones listed rather than falling back to English.
-`mcp/src/languages.ts` owns that list, and both the tool's schema and the CLI read it — the two
-copies it replaced are why the extension's `zh-TW` never reached the MCP. `zh-HK`, `zh-MO` and
-`zh-Hant` are not bundles: they are the display locales VS Code reports, and the extension's
-`resolveLanguage()` maps all of them to `zh-TW`. The bundle also records the extension
+the eleven bundles the extension ships (`en-US | zh-CN | zh-TW | ja-JP | ko-KR | es-ES | fr-FR |
+pt-BR | nl-NL | tr-TR | az-AZ`), and a value that names no bundle is rejected with the accepted ones
+listed rather than falling back to English. `src/core/languages.ts` is the single list of bundle
+identifiers; `mcp/src/languages.ts` imports it, and both the tool's schema and the CLI read it, as
+do the setting validation, the runtime resolver, the dashboard protocol and the webview.
+`zh-HK`, `zh-MO` and `zh-Hant` are not bundles: they are the display locales VS Code reports, and
+the extension's `resolveLanguage()` maps all of them to `zh-TW` (the same prefix mapping sends
+`ja`/`ko`/`es`/`fr`/`pt`/`nl`/`tr`/`az` display languages to their bundle). The bundle also records the extension
 release it was built from: `mcp/build.mjs` defines `__QUOTA_DECK_EXTENSION_VERSION__` from the root
 `package.json`, and `mcp/src/server.ts` exports it as `EXTENSION_VERSION`, so the two packages are
 never mistaken for the same build. The npm package is `quota-deck-mcp`; its first version was
@@ -557,18 +591,22 @@ These are product and security rules, not implementation details — do not trad
   that regex-extracts from a source file must allow `\r?\n`. `capture-screenshots.mjs` required
   `` `;\n `` and `npm run screenshots` failed until it accepted `\r?\n`.
 - **Localization is a multi-file edit, and no UI text may be hardcoded.** Add the key to
-  `src/localization/messages.ts`, then to every bundle: `en-us.ts`, `zh-cn.ts`, `zh-tw.ts`.
+  `src/localization/messages.ts`, then to every bundle: `en-us.ts`, `zh-cn.ts`, `zh-tw.ts`,
+  `ja-jp.ts`, `ko-kr.ts`, `es-es.ts`, `fr-fr.ts`, `pt-br.ts`, `nl-nl.ts`, `tr-tr.ts`, `az-az.ts`.
   `MessageBundle = Record<MessageKey, string>` makes a missing bundle key a compile error.
   `quotaDeck.language` selects the bundle (`auto` follows `vscode.env.language`; `zh-TW`, `zh-HK`,
-  `zh-Mo` and `zh-Hant` resolve to Traditional); any `quotaDeck.*` configuration change re-resolves
-  the translator and re-runs `refreshAll()`. **Adding a language** also touches `core/settings.ts`
-  (`Language`), `localization/index.ts` (`ResolvedLanguage`, `resolveLanguage`),
-  `dashboard/protocol.ts` and `webview/main.ts` (the language union), the `package.json` enum and a
-  new `package.nls.<locale>.json`. `npm run check:i18n` fails the build on any Chinese string
-  literal in a production source, so a label written straight into `tooltip.ts` breaks the build.
-  `npm run check:locales` validates **every** `package.nls*.json` against the default bundle, and
-  `displayName` / `description` are `%extension.displayName%` / `%extension.description%`
-  placeholders pinned by `scripts/locales.test.ts`.
+  `zh-Mo` and `zh-Hant` resolve to Traditional, and `ja`/`ko`/`es`/`fr`/`pt`/`nl`/`tr`/`az` prefixes
+  resolve to their bundle, with everything else falling back to English); any `quotaDeck.*`
+  configuration change re-resolves the translator and re-runs `refreshAll()`. **Adding a language**
+  also touches `core/languages.ts` (`RESOLVED_LANGUAGES`, `Language`, `ResolvedLanguage`, the one
+  list imported by `localization/index.ts`, `dashboard/protocol.ts`, `dashboard/webview/main.ts`
+  and `mcp/src/languages.ts`), the `localization/index.ts` bundle map and `resolveLanguage` prefix
+  map, the `package.json` enum/enumDescriptions and a new `package.nls.<locale>.json` plus its
+  runtime bundle. `npm run check:i18n` fails the build on any Chinese string literal in a production
+  source, so a label written straight into `tooltip.ts` breaks the build. `npm run check:locales`
+  validates **every** `package.nls*.json` against the default bundle, and `displayName` /
+  `description` are `%extension.displayName%` / `%extension.description%` placeholders pinned by
+  `scripts/locales.test.ts`.
 - **The DeepSeek pricing calendar expires.** `scripts/release-gate.mjs` fails the build when
   `coverageEnd` in `src/providers/deepseek/pricing-calendar.json` is under 30 days out. Extend
   `coverageEnd` and `holidays` before it lapses. `.github/workflows/calendar.yml` warns at 60 days
@@ -866,15 +904,17 @@ npm run guard:fixtures
 ```
 
 Credentials come from environment variables only (`DEEPSEEK_API_KEY`, `MINIMAX_CN_TOKEN_PLAN`,
-`MINIMAX_GLOBAL_TOKEN_PLAN`, `GLM_API_KEY`) — never from a file or a command-line argument.
+`MINIMAX_GLOBAL_TOKEN_PLAN`, `GLM_API_KEY`, `ZAI_API_KEY`) — never from a file or a command-line argument.
 `scripts/capture-fixture.mjs` is dev-only and must never be imported from `src/`.
-It covers MiniMax, DeepSeek and GLM. The script sends a bearer Token Plan key for `minimax.plan`,
+It covers MiniMax, DeepSeek and GLM (both `glm` and `glm-global`). The script sends a bearer Token Plan key for `minimax.plan`,
 `minimax.subscription` and `minimax.tokenUsage`, and the bare API key (no `Bearer` prefix, the form
 the vendor's client sends) for `glm.plan`; `headersFor()` supports both `bearer` and `raw` auth.
 Qwen fixtures come from `scripts/capture-qwen-fixtures.mjs`, which runs the official OAuth device
 flow once, opens the verification URL, and writes the fund-account and both Token Plan fixtures; the
 access token stays in memory and the console token is redacted in the fixture. Never hand-write a
-Qwen fee payload or reuse a token response as a fixture.
+Qwen fee payload or reuse a token response as a fixture. QwenCloud (`qwen-global`) has no fixture
+yet: its CLI output contract is not live-verified, so do not add a hand-written fixture without a
+real capture.
 
 Sanitization preserves structure but zeroes financial fields (`balance|cost|amount|cash` → `0` / `0.00`)
 and redacts secret-shaped values. Plan price tags (`*_price_tag`, `instruction`) are public list

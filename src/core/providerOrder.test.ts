@@ -42,23 +42,31 @@ describe('applyProviderOrder', () => {
       EMPTY_PROVIDER_ORDER_STATE,
       persist,
     );
-    expect(order).toEqual(['deepseek', 'minimax-global', 'minimax-cn', 'qwen', 'glm']);
+    expect(order).toEqual([
+      'deepseek',
+      'minimax-global',
+      'minimax-cn',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
     await persist.flush();
     expect(persist.settings).toEqual([order]);
-    expect(persist.states).toEqual([{ appended: ['glm'] }]);
+    expect(persist.states).toEqual([{ appended: ['qwen-global', 'glm', 'glm-global'] }]);
     expect(persist.errors).toEqual([]);
   });
 
   it('writes nothing when the order already lists every provider', () => {
     const persist = recorder();
     const order = applyProviderOrder(
-      ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'],
+      ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'qwen-global', 'glm', 'glm-global'],
       EMPTY_PROVIDER_ORDER_STATE,
       persist,
     );
     expect(persist.settings).toEqual([]);
     expect(persist.states).toEqual([]);
-    expect(order).toHaveLength(5);
+    expect(order).toHaveLength(7);
   });
 
   it('does not write again once the provider is in the order', async () => {
@@ -118,7 +126,15 @@ describe('applyProviderOrder', () => {
 
 describe('reconcileProviderOrder', () => {
   it('leaves a complete order untouched', () => {
-    const stored = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'] as const;
+    const stored = [
+      'minimax-cn',
+      'minimax-global',
+      'deepseek',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ] as const;
     const result = reconcileProviderOrder([...stored], EMPTY_PROVIDER_ORDER_STATE);
     expect(result.order).toEqual([...stored]);
     expect(result.added).toEqual([]);
@@ -129,26 +145,49 @@ describe('reconcileProviderOrder', () => {
       ['deepseek', 'minimax-global', 'minimax-cn', 'qwen'],
       EMPTY_PROVIDER_ORDER_STATE,
     );
-    expect(result.added).toEqual(['glm']);
-    expect(result.order).toEqual(['deepseek', 'minimax-global', 'minimax-cn', 'qwen', 'glm']);
+    expect(result.added).toEqual(['qwen-global', 'glm', 'glm-global']);
+    expect(result.order).toEqual([
+      'deepseek',
+      'minimax-global',
+      'minimax-cn',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
   });
 
   it('appends the missing providers in the registered order', () => {
     const result = reconcileProviderOrder(['qwen'], EMPTY_PROVIDER_ORDER_STATE);
-    expect(result.added).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'glm']);
+    expect(result.added).toEqual([
+      'minimax-cn',
+      'minimax-global',
+      'deepseek',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
     expect(result.order).toEqual([
       'qwen',
       'minimax-cn',
       'minimax-global',
       'deepseek',
+      'qwen-global',
       'glm',
+      'glm-global',
     ]);
   });
 
   it('keeps the user order first and the appended providers last', () => {
     const result = reconcileProviderOrder(['deepseek', 'qwen'], EMPTY_PROVIDER_ORDER_STATE);
     expect(result.order.slice(0, 2)).toEqual(['deepseek', 'qwen']);
-    expect(result.order.slice(2)).toEqual(['minimax-cn', 'minimax-global', 'glm']);
+    expect(result.order.slice(2)).toEqual([
+      'minimax-cn',
+      'minimax-global',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
   });
 
   it('appends a provider only once', () => {
@@ -185,7 +224,9 @@ describe('reconcileProviderOrder', () => {
       'minimax-cn',
       'minimax-global',
       'qwen',
+      'qwen-global',
       'glm',
+      'glm-global',
     ]);
   });
 });

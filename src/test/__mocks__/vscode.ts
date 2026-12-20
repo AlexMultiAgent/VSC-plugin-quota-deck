@@ -198,6 +198,7 @@ export const state = {
     treeDataProvider: TreeDataProvider<unknown>;
   }>,
   output: [] as string[],
+  clipboard: [] as string[],
   configurationListeners: [] as Array<(event: { affectsConfiguration(section: string): boolean }) => void>,
 };
 
@@ -220,6 +221,7 @@ export function __reset(): void {
   state.hoverProviders = [];
   state.treeViews = [];
   state.output = [];
+  state.clipboard = [];
   state.configurationListeners = [];
 }
 
@@ -482,6 +484,11 @@ export const env = {
   async openExternal(uri: Uri): Promise<boolean> {
     state.openedExternal.push(uri.toString());
     return true;
+  },
+  clipboard: {
+    async writeText(value: string): Promise<void> {
+      state.clipboard.push(value);
+    },
   },
 };
 export const extensions = { getExtension: () => undefined };

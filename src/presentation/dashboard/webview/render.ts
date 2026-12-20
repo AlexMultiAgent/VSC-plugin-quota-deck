@@ -17,6 +17,7 @@ const HOURS_CLASS: Record<PricingState, string> = {
 export interface WebviewRenderOptions {
   readonly onRangeChange: (range: RangeId) => void;
   readonly onConfigure: () => void;
+  readonly onConfigureInternational: () => void;
   readonly onRefresh: () => void;
   readonly onSettings: () => void;
 }
@@ -112,11 +113,19 @@ export function renderDashboard(
   const configure = element('button', 'action-button', model.labels.configureProviders);
   configure.type = 'button';
   configure.addEventListener('click', () => options.onConfigure());
+  const configureInternational = element(
+    'button',
+    'action-button',
+    model.labels.configureProvidersInternational,
+  );
+  configureInternational.type = 'button';
+  configureInternational.addEventListener('click', () => options.onConfigureInternational());
   const settings = element('button', 'action-button', model.labels.openSettings);
   settings.type = 'button';
   settings.addEventListener('click', () => options.onSettings());
   actions.appendChild(refresh);
   actions.appendChild(configure);
+  actions.appendChild(configureInternational);
   actions.appendChild(settings);
   container.appendChild(actions);
   const legend = buildLegend(model);

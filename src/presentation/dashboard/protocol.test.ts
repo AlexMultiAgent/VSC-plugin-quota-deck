@@ -16,6 +16,7 @@ function emptyModel(): DashboardModel {
     ranges: [{ id: 'last7', label: 'Last 7 days' }],
     labels: {
       configureProviders: 'Configure providers',
+      configureProvidersInternational: 'Configure providers (International)',
       refreshNow: 'Refresh now',
       openSettings: 'Settings',
       historyRange: 'History usage range',
@@ -302,6 +303,11 @@ describe('webview messages', () => {
 
   it('accepts a request to configure providers', () => {
     expect(isWebviewMessage({ kind: 'configure' })).toBe(true);
+  });
+
+  it('accepts a request to configure international providers', () => {
+    expect(isWebviewMessage({ kind: 'configureInternational' })).toBe(true);
+    expect(isWebviewMessage({ kind: 'configureInternational', extra: true })).toBe(false);
   });
 
   it('accepts a request to refresh quota data', () => {

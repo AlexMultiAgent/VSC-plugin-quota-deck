@@ -50,6 +50,9 @@ describe('buildDashboardModel', () => {
     const model = buildDashboardModel(options());
     expect(model.labels.refreshNow).toBe('⟳ Refresh now');
     expect(model.labels.configureProviders).toBe('🔑 Configure providers');
+    expect(model.labels.configureProvidersInternational).toBe(
+      '🔑 Configure providers (International)',
+    );
   });
 
   it('reports the newest provider fetch time', () => {
@@ -1557,5 +1560,49 @@ describe('buildDashboardModel freshness and hero', () => {
 
   it('uses the default warning threshold when none is configured', () => {
     expect(buildDashboardModel(options()).labels.legendWarning).toBe('Low < 10%');
+  });
+});
+
+describe('QwenCloud dashboard card', () => {
+  it('renders QwenCloud Token Plan meters and makes the tightest window the hero', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['qwen-global'],
+        warningThresholdPercent: 20,
+        snapshots: {
+          'qwen-global': makeSnapshot('qwen-global', {
+            'qwen.tokenPlan': {
+              kind: 'ok',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: {
+                windows: [
+                  { cycle: 'fiveHour', usedRatio: 0.15, resetAt: null },
+                  { cycle: 'weekly', usedRatio: 0.5, resetAt: null },
+                  { cycle: 'monthly', usedRatio: 0.9, resetAt: null },
+                ],
+              },
+            },
+          }),
+        },
+      }),
+    );
+    const provider = model.providers[0]!;
+    expect(provider.id).toBe('qwen-global');
+    expect(provider.name).toBe('QwenCloud');
+    expect(provider.accountValue).toBeNull();
+    expect(provider.message).toBeNull();
+    expect(provider.meters.map((meter) => meter.key)).toEqual([
+      'qwen-token-plan:fiveHour',
+      'qwen-token-plan:weekly',
+      'qwen-token-plan:monthly',
+    ]);
+    expect(provider.meters.map((meter) => meter.label)).toEqual([
+      t('tooltip.window.fiveHour'),
+      t('tooltip.window.weekly'),
+      t('tooltip.window.monthly'),
+    ]);
+    expect(provider.meters[0]?.valueLabel).toBe('85%');
+    expect(model.hero?.value).toBe('10%');
+    expect(model.hero?.sourceLabel).toBe(`QwenCloud · ${t('tooltip.window.monthly')}`);
   });
 });

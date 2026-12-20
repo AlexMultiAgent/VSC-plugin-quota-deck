@@ -3,7 +3,7 @@ import { capabilityValue, clampPercent } from '../core/capability';
 import { zonedParts } from '../core/time';
 import type { MiniMaxPlan } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
-import type { QwenTokenPlan } from '../providers/qwen/shape';
+import type { QwenTokenPlan, QwenTokenPlanCycle } from '../providers/qwen/shape';
 import type { GlmPlan, GlmWindow } from '../providers/glm/shape';
 import type { Translator } from '../localization';
 import type { QuotaWindowView } from './quotaWindow';
@@ -99,7 +99,9 @@ const PROVIDER_DISPLAY_NAMES: Record<ProviderId, string> = {
   'minimax-global': 'MiniMax Global',
   deepseek: 'DeepSeek',
   qwen: 'Qwen',
+  'qwen-global': 'QwenCloud',
   glm: 'GLM',
+  'glm-global': 'GLM (Z.ai)',
 };
 
 export function providerDisplayName(id: ProviderId): string {
@@ -418,7 +420,7 @@ export function staleStateMessage(
  * A Qianwen token plan window, as the surfaces show it.
  */
 export interface QwenTokenPlanWindowView {
-  readonly cycle: 'monthly' | 'weekly';
+  readonly cycle: QwenTokenPlanCycle;
   readonly remainingPercent: number;
   readonly resetAt: number | null;
 }
@@ -446,7 +448,13 @@ export function qwenTokenPlanWindows(
       readonly usedRatio: unknown;
       readonly resetAt: unknown;
     }>;
-    if (window.cycle !== 'monthly' && window.cycle !== 'weekly') continue;
+    if (
+      window.cycle !== 'fiveHour' &&
+      window.cycle !== 'monthly' &&
+      window.cycle !== 'weekly'
+    ) {
+      continue;
+    }
     if (typeof window.usedRatio !== 'number' || !Number.isFinite(window.usedRatio)) continue;
     windows.push({
       cycle: window.cycle,

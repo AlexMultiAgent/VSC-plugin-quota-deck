@@ -1,7 +1,7 @@
 import type { MessageKey } from '../localization/messages';
 import type { RangeId } from './time';
 
-export const PROVIDER_IDS = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'] as const;
+export const PROVIDER_IDS = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'qwen-global', 'glm', 'glm-global'] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export function isProviderId(value: string): value is ProviderId {
@@ -16,6 +16,7 @@ export const CREDENTIAL_KINDS = [
   'access-key-id',
   'access-key-secret',
   'management-token',
+  'cli-session',
 ] as const;
 export type CredentialKind = (typeof CREDENTIAL_KINDS)[number];
 

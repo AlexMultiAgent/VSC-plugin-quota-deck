@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildProviders, MINIMAX_CN_ORIGIN, MINIMAX_GLOBAL_ORIGIN } from './registry';
+import type { BailianCli } from './qwen/blcli';
+import type { GlmProvider } from './glm/provider';
 import type { MiniMaxProvider } from './minimax/provider';
 import type { QwenProvider } from './qwen/provider';
+import { QwenCloudProvider } from './qwen/globalProvider';
 import type { HttpClient } from '../core/http';
 
 describe('buildProviders', () => {
@@ -12,7 +15,9 @@ describe('buildProviders', () => {
       'minimax-global',
       'deepseek',
       'qwen',
+      'qwen-global',
       'glm',
+      'glm-global',
     ]);
   });
 
@@ -26,6 +31,14 @@ describe('buildProviders', () => {
     expect(origins[1]).toBe(MINIMAX_GLOBAL_ORIGIN);
   });
 
+  it('gives the two GLM instances different origins', () => {
+    const providers = buildProviders({} as HttpClient);
+    const glm = providers.find((provider) => provider.id === 'glm') as GlmProvider;
+    const zai = providers.find((provider) => provider.id === 'glm-global') as GlmProvider;
+    expect(glm.origin).toBe('https://open.bigmodel.cn');
+    expect(zai.origin).toBe('https://api.z.ai');
+  });
+
   it('gives every provider a distinct id', () => {
     const providers = buildProviders({} as HttpClient);
     expect(new Set(providers.map((provider) => provider.id)).size).toBe(providers.length);
@@ -36,5 +49,21 @@ describe('buildProviders', () => {
     const qwen = providers.find((provider) => provider.id === 'qwen') as QwenProvider;
     expect(qwen.origins.cli).toBe('https://cli.qianwenai.com');
     expect(qwen.origins.data).toBe('https://cs-data.qianwenai.com');
+  });
+
+  it('builds QwenCloud with the injected Bailian CLI', async () => {
+    const cli = {
+      available: () => true,
+    } as unknown as BailianCli;
+    const providers = buildProviders({} as HttpClient, { qwenCloudCli: cli });
+    const provider = providers.find(
+      (entry) => entry.id === 'qwen-global',
+    ) as QwenCloudProvider;
+    expect(provider).toBeInstanceOf(QwenCloudProvider);
+    expect(provider.displayName).toBe('QwenCloud');
+    expect(await provider.connect({ read: () => Promise.resolve(undefined) })).toEqual({
+      kind: 'ready',
+      capabilities: ['qwen.tokenPlan'],
+    });
   });
 });

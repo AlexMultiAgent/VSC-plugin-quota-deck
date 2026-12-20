@@ -42,7 +42,9 @@ const REGION: Record<ProviderId, MessageKey | ''> = {
   'minimax-global': 'tooltip.region.international',
   deepseek: '',
   qwen: '',
+  'qwen-global': '',
   glm: '',
+  'glm-global': '',
 };
 
 interface BalanceEntry {
@@ -77,7 +79,9 @@ const TIP_CAPABILITIES: Record<ProviderId, readonly string[]> = {
   'minimax-global': ['minimax.plan', 'minimax.subscription', 'minimax.accountBalance'],
   deepseek: ['deepseek.balance'],
   qwen: ['qwen.accountBalance', 'qwen.tokenPlan', 'qwen.tokenPlanSubscription'],
+  'qwen-global': ['qwen.tokenPlan'],
   glm: ['glm.plan'],
+  'glm-global': ['glm.plan'],
 };
 
 const CAPABILITY_TITLE: Record<string, MessageKey> = {
@@ -149,8 +153,12 @@ function zonedTime(iso: string, timeZone: string, withSeconds = false): string {
     : formatDateTime(instant, timeZone);
 }
 
-function tokenPlanWindowLabel(cycle: 'monthly' | 'weekly', t: Translator): string {
-  return cycle === 'weekly' ? t('tooltip.window.weekly') : t('tooltip.window.monthly');
+function tokenPlanWindowLabel(cycle: 'fiveHour' | 'monthly' | 'weekly', t: Translator): string {
+  return cycle === 'weekly'
+    ? t('tooltip.window.weekly')
+    : cycle === 'fiveHour'
+      ? t('tooltip.window.fiveHour')
+      : t('tooltip.window.monthly');
 }
 
 function qwenTokenPlanRows(
@@ -221,7 +229,7 @@ function providerRows(
     return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
   }
 
-  if (id === 'qwen') {
+  if (id === 'qwen' || id === 'qwen-global') {
     const qwenBalance = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
     let rows = '';
     if (
@@ -239,7 +247,7 @@ function providerRows(
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
   }
 
-  if (id === 'glm') {
+  if (id === 'glm' || id === 'glm-global') {
     let rows = '';
     const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
     if (plan !== undefined) {
@@ -419,7 +427,7 @@ export function renderTooltip(
       const period =
         id === 'deepseek'
           ? `<tr><td colspan="4">${pricingPeriod(pricing, t)}</td></tr>`
-          : id === 'glm'
+          : id === 'glm' || id === 'glm-global'
             ? `<tr><td colspan="4">${pricingPeriod(glmPeriod, t)}</td></tr>`
             : '';
       return (

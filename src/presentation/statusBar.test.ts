@@ -1566,3 +1566,56 @@ describe('status bar consistency fixes', () => {
     expect(renderStatusBarText(snapshots, ['qwen'], t)).toContain(t('statusBar.staleLoginExpired'));
   });
 });
+
+describe('QwenCloud status bar segment', () => {
+  it('prints the tightest plan window under the QC label without a balance slot', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { cycle: 'fiveHour', usedRatio: 0.12, resetAt: null },
+              { cycle: 'weekly', usedRatio: 0.5, resetAt: null },
+              { cycle: 'monthly', usedRatio: 0.3, resetAt: null },
+            ],
+          },
+        },
+      }),
+    };
+    const text = renderStatusBarText(snapshots, ['qwen-global'], t, 'all', 'minimax-cn', 20);
+    expect(text).toContain('QC');
+    expect(text).toContain(`${t('statusBar.qwen.plan')} 50%`);
+    expect(text).not.toContain('¥');
+    expect(text).not.toContain('QW');
+  });
+
+  it('marks a CLI login failure with the expired sign-in marker', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': {
+          kind: 'failed',
+          error: { kind: 'auth', message: 'error.qwenCloud.loginRequired' },
+        },
+      }),
+    };
+    const text = renderStatusBarText(snapshots, ['qwen-global'], t);
+    expect(text).toContain('QC');
+    expect(text).toContain('$(error)');
+    expect(text).toContain(t('statusBar.error.loginExpired'));
+  });
+
+  it('maps a generic bailian-cli failure to the short error marker', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': {
+          kind: 'failed',
+          error: { kind: 'unknown', message: 'error.qwenCloud.cliFailed' },
+        },
+      }),
+    };
+    const text = renderStatusBarText(snapshots, ['qwen-global'], t);
+    expect(text).toContain(t('statusBar.error.unknown'));
+  });
+});

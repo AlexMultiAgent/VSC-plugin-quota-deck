@@ -49,7 +49,8 @@ export type OverviewState =
 
 export type OverviewAction =
   | { readonly kind: 'openDashboard'; readonly title: string }
-  | { readonly kind: 'configureProviders'; readonly title: string };
+  | { readonly kind: 'configureProviders'; readonly title: string }
+  | { readonly kind: 'configureProvidersInternational'; readonly title: string };
 
 export interface OverviewItem {
   readonly id: string;
@@ -599,7 +600,11 @@ function tokenPlanWindowLabel(
   cycle: QwenTokenPlanWindowView['cycle'],
   t: Translator,
 ): string {
-  return cycle === 'weekly' ? t('tooltip.window.weekly') : t('tooltip.window.monthly');
+  return cycle === 'weekly'
+    ? t('tooltip.window.weekly')
+    : cycle === 'fiveHour'
+      ? t('tooltip.window.fiveHour')
+      : t('tooltip.window.monthly');
 }
 
 function qwenItem(options: OverviewOptions): OverviewItem {
@@ -853,8 +858,63 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   );
 }
 
-function glmItem(options: OverviewOptions): OverviewItem {
-  const snapshot = options.snapshots.glm;
+function qwenGlobalItem(options: OverviewOptions): OverviewItem {
+  const snapshot = options.snapshots['qwen-global'];
+  const status = primaryStatus(snapshot, 'qwen.tokenPlan', options.t);
+  const windows = qwenTokenPlanWindows(snapshot);
+  const children = quotaWindowChildren(
+    'qwen-global',
+    windows.map((window) => ({
+      key: window.cycle,
+      label: tokenPlanWindowLabel(window.cycle, options.t),
+      remainingPercent: window.remainingPercent,
+      quantity: null,
+      unlimited: false,
+      blocked: false,
+      resetAt: window.resetAt,
+      rolling: window.cycle !== 'monthly',
+    })),
+    options,
+  );
+  const tightest = windows.reduce<QwenTokenPlanWindowView | undefined>(
+    (lowest, window) =>
+      lowest === undefined || window.remainingPercent < lowest.remainingPercent
+        ? window
+        : lowest,
+    undefined,
+  );
+  let state = status.state;
+  let stateLabel = status.label;
+  const detail = status.detail;
+  let description = stateDescription(status);
+  if (status.state === 'positive' && tightest !== undefined) {
+    const remaining = clampPercent(tightest.remainingPercent);
+    const quota = quotaRow(
+      tokenPlanWindowLabel(tightest.cycle, options.t),
+      remaining,
+      options.warningThresholdPercent,
+      options.t,
+    );
+    state = quota.state;
+    stateLabel = quota.stateLabel;
+    description = `${options.t('dashboard.qwen.tokenPlanSection')} ${Math.round(remaining)}%`;
+  }
+  return providerItem(
+    'qwen-global',
+    providerDisplayName('qwen-global'),
+    state,
+    stateLabel,
+    description,
+    children,
+    options,
+    detail,
+  );
+}
+function glmItem(
+  id: Extract<ProviderId, 'glm' | 'glm-global'>,
+  options: OverviewOptions,
+): OverviewItem {
+  const snapshot = options.snapshots[id];
   const status = primaryStatus(snapshot, 'glm.plan', options.t);
   // The credit pools decide the node's tone; the monthly MCP allowance is a
   // count and gets a row of its own.
@@ -865,7 +925,7 @@ function glmItem(options: OverviewOptions): OverviewItem {
   const plan = capabilityValue<GlmPlan>(snapshot, 'glm.plan');
   if (typeof plan?.level === 'string' && plan.level.length > 0) {
     children.push({
-      id: 'provider:glm:plan',
+      id: `provider:${id}:plan`,
       label: options.t('dashboard.glm.planName'),
       description: plan.level,
       tooltip: detailTooltip(options.t('dashboard.glm.planName'), plan.level),
@@ -878,7 +938,7 @@ function glmItem(options: OverviewOptions): OverviewItem {
   const glmPeriod = options.glmPeriod ?? glmPricingState(options.now ?? Date.now());
   const period = pricingPeriodLongLabel(glmPeriod, options.t);
   children.push({
-    id: 'provider:glm:pricing',
+    id: `provider:${id}:pricing`,
     label: period,
     description: '',
     tooltip: period,
@@ -887,7 +947,7 @@ function glmItem(options: OverviewOptions): OverviewItem {
     action: null,
     children: [],
   });
-  children.push(...quotaWindowChildren('glm', glmQuotaWindows(snapshot, options.t), options));
+  children.push(...quotaWindowChildren(id, glmQuotaWindows(snapshot, options.t), options));
 
   let state = status.state;
   let stateLabel = status.label;
@@ -903,8 +963,8 @@ function glmItem(options: OverviewOptions): OverviewItem {
     }
   }
   return providerItem(
-    'glm',
-    providerDisplayName('glm'),
+    id,
+    providerDisplayName(id),
     state,
     stateLabel,
     description,
@@ -917,19 +977,36 @@ function glmItem(options: OverviewOptions): OverviewItem {
 export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
   const selected = options.order.filter((id) => options.configured[id] === true);
   if (selected.length === 0) {
-    return [{
-      id: 'configure',
-      label: options.t('dashboard.configureProviders'),
-      description: '',
-      tooltip: options.t('dashboard.configureProviders'),
-      state: 'muted',
-      stateLabel: options.t('state.unconfigured'),
-      action: {
-        kind: 'configureProviders',
-        title: options.t('dashboard.configureProviders'),
+    const configure = options.t('dashboard.configureProviders');
+    const configureInternational = options.t('dashboard.configureProvidersInternational');
+    return [
+      {
+        id: 'configure',
+        label: configure,
+        description: '',
+        tooltip: configure,
+        state: 'muted',
+        stateLabel: options.t('state.unconfigured'),
+        action: {
+          kind: 'configureProviders',
+          title: configure,
+        },
+        children: [],
       },
-      children: [],
-    }];
+      {
+        id: 'configureInternational',
+        label: configureInternational,
+        description: '',
+        tooltip: configureInternational,
+        state: 'muted',
+        stateLabel: options.t('state.unconfigured'),
+        action: {
+          kind: 'configureProvidersInternational',
+          title: configureInternational,
+        },
+        children: [],
+      },
+    ];
   }
   return selected.map((id) => {
     if (id === 'minimax-cn' || id === 'minimax-global') {
@@ -937,7 +1014,9 @@ export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
     }
     if (id === 'deepseek') return deepSeekItem(options);
     if (id === 'qwen') return qwenItem(options);
-    if (id === 'glm') return glmItem(options);
+    if (id === 'qwen-global') return qwenGlobalItem(options);
+    if (id === 'glm') return glmItem('glm', options);
+    if (id === 'glm-global') return glmItem('glm-global', options);
     throw new Error(`no overview item for provider ${id}`);
   });
 }

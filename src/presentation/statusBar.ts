@@ -37,7 +37,9 @@ const SEGMENT_LABEL: Record<ProviderId, MessageKey> = {
   'minimax-global': 'statusBar.segment.minimaxGlobal',
   deepseek: 'statusBar.segment.deepseek',
   qwen: 'statusBar.segment.qwen',
+  'qwen-global': 'statusBar.segment.qwenGlobal',
   glm: 'statusBar.segment.glm',
+  'glm-global': 'statusBar.segment.glmGlobal',
 };
 
 /**
@@ -56,6 +58,8 @@ const SHORT_ERROR_LABEL: Partial<Record<MessageKey, MessageKey>> = {
   'error.malformed': 'statusBar.error.malformed',
   'error.unknown': 'statusBar.error.unknown',
   'error.qwen.loginExpired': 'statusBar.error.loginExpired',
+  'error.qwenCloud.loginRequired': 'statusBar.error.loginExpired',
+  'error.qwenCloud.cliFailed': 'statusBar.error.unknown',
   'error.qwen.tokenPlanForbidden': 'statusBar.error.forbidden',
   'error.foreignKey.minimax': 'statusBar.error.foreignKey',
   'error.foreignKey.deepseek': 'statusBar.error.foreignKey',
@@ -212,7 +216,7 @@ function segmentTone(
     if (view === undefined) return 'warning';
     return balanceTone(view.amount, deepseekWarningAmount, deepseekCriticalAmount);
   }
-  if (id === 'glm') {
+  if (id === 'glm' || id === 'glm-global') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
     const tone =
       window !== undefined && window.remainingPercent !== null
@@ -227,7 +231,7 @@ function segmentTone(
     // running low".
     return tone;
   }
-  if (id === 'qwen') {
+  if (id === 'qwen' || id === 'qwen-global') {
     const window = tightestQwenWindow(snapshot);
     const stale = [
       snapshot?.capabilities['qwen.accountBalance'],
@@ -369,7 +373,7 @@ export function renderStatusBarSegments(
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
 
-    if (id === 'qwen') {
+    if (id === 'qwen' || id === 'qwen-global') {
       const balanceState = snapshot.capabilities['qwen.accountBalance'];
       const balanceLive = balanceState?.kind === 'ok' || balanceState?.kind === 'stale';
       const planState = snapshot.capabilities['qwen.tokenPlan'];
@@ -402,7 +406,7 @@ export function renderStatusBarSegments(
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
 
-    if (id === 'glm') {
+    if (id === 'glm' || id === 'glm-global') {
       const parts = quotaWindowParts(glmCreditWindows(snapshot, t), now, t);
       if (parts.length === 0) {
         const state = unavailableState(snapshot, t);

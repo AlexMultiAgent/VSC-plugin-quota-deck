@@ -45,8 +45,10 @@ export function readQwenAccountBalance(response: unknown): QwenAccountBalance {
   };
 }
 
+export type QwenTokenPlanCycle = 'fiveHour' | 'weekly' | 'monthly';
+
 export interface QwenTokenPlanWindow {
-  readonly cycle: 'monthly' | 'weekly';
+  readonly cycle: QwenTokenPlanCycle;
   /** Official semantic: used ratio in 0..1, never remaining. */
   readonly usedRatio: number;
   readonly resetAt: number | null;

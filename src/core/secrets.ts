@@ -10,6 +10,7 @@ const CREDENTIAL_PART: Record<CredentialKind, string> = {
   'access-key-id': 'accessKeyId',
   'access-key-secret': 'accessKeySecret',
   'management-token': 'managementToken',
+  'cli-session': 'cliSession',
 };
 
 function secretKey(providerId: ProviderId, credential: CredentialKind): string {

@@ -512,9 +512,11 @@ describe('buildOverviewItems', () => {
       timeZone: 'Asia/Shanghai',
       warningThresholdPercent: 20,
     });
-    expect(items).toHaveLength(1);
+    expect(items).toHaveLength(2);
     expect(items[0]?.label).toBe('🔑 配置服务商');
     expect(items[0]?.action?.kind).toBe('configureProviders');
+    expect(items[1]?.label).toBe('🔑 配置服务商（国际版）');
+    expect(items[1]?.action?.kind).toBe('configureProvidersInternational');
   });
 
   it('keeps stale and failed states explicit', () => {
@@ -1066,5 +1068,72 @@ describe('overview percentage clamping', () => {
     );
     expect(windowItem?.description).toContain('100%');
     expect(windowItem?.description).not.toContain('131%');
+  });
+});
+
+describe('QwenCloud overview', () => {
+  it('shows the three QwenCloud windows and the tightest share in the node', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'qwen-global': makeSnapshot('qwen-global', {
+          'qwen.tokenPlan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { cycle: 'fiveHour', usedRatio: 0.15, resetAt: null },
+                { cycle: 'weekly', usedRatio: 0.5, resetAt: null },
+                { cycle: 'monthly', usedRatio: 0.9, resetAt: null },
+              ],
+            },
+          },
+        }),
+      },
+      configured: { 'qwen-global': true },
+      order: ['qwen-global'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const node = items[0];
+    expect(node?.id).toBe('provider:qwen-global');
+    expect(node?.label).toBe('QwenCloud');
+    expect(node?.description).toBe(`${t('dashboard.qwen.tokenPlanSection')} 10%`);
+    expect(node?.state).toBe('warning');
+    expect(node?.children.map((child) => child.id)).toEqual([
+      'provider:qwen-global:window:fiveHour',
+      'provider:qwen-global:window:weekly',
+      'provider:qwen-global:window:monthly',
+    ]);
+    expect(node?.children.map((child) => child.label)).toEqual([
+      t('tooltip.window.fiveHour'),
+      t('tooltip.window.weekly'),
+      t('tooltip.window.monthly'),
+    ]);
+    expect(node?.children[0]?.description).toBe('Remaining 85% · Used 15%');
+  });
+
+  it('names the CLI login hint when QwenCloud fails', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'qwen-global': makeSnapshot('qwen-global', {
+          'qwen.tokenPlan': {
+            kind: 'failed',
+            error: { kind: 'auth', message: 'error.qwenCloud.loginRequired' },
+          },
+        }),
+      },
+      configured: { 'qwen-global': true },
+      order: ['qwen-global'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const node = items[0];
+    expect(node?.state).toBe('failed');
+    expect(node?.tooltip).toContain(t('error.qwenCloud.loginRequired'));
+    expect(node?.children).toEqual([]);
   });
 });

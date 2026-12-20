@@ -1,5 +1,6 @@
 import type { DashboardModel } from './viewModel';
 import type { DashboardLocalization } from './locale';
+import { RESOLVED_LANGUAGES } from '../../core/languages';
 import { PROVIDER_IDS } from '../../core/types';
 import { RANGE_IDS, type RangeId } from '../../core/time';
 
@@ -10,12 +11,14 @@ export type HostMessage =
 export type WebviewMessage =
   | { readonly kind: 'ready' }
   | { readonly kind: 'configure' }
+  | { readonly kind: 'configureInternational' }
   | { readonly kind: 'refresh' }
   | { readonly kind: 'settings' }
   | { readonly kind: 'setRange'; readonly range: RangeId };
 
 const LABEL_KEYS = [
   'configureProviders',
+  'configureProvidersInternational',
   'refreshNow',
   'openSettings',
   'historyRange',
@@ -251,9 +254,8 @@ function isDashboardLocalization(value: unknown): value is DashboardLocalization
       'loadFailed',
       'retry',
     ]) &&
-    (value.language === 'zh-CN' ||
-      value.language === 'zh-TW' ||
-      value.language === 'en-US') &&
+    typeof value.language === 'string' &&
+    (RESOLVED_LANGUAGES as readonly string[]).includes(value.language) &&
     typeof value.title === 'string' &&
     typeof value.loading === 'string' &&
     typeof value.reloading === 'string' &&
@@ -280,6 +282,7 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (!isRecord(value)) return false;
   if (value.kind === 'ready') return hasExactKeys(value, ['kind']);
   if (value.kind === 'configure') return hasExactKeys(value, ['kind']);
+  if (value.kind === 'configureInternational') return hasExactKeys(value, ['kind']);
   if (value.kind === 'refresh') return hasExactKeys(value, ['kind']);
   if (value.kind === 'settings') return hasExactKeys(value, ['kind']);
   if (value.kind === 'setRange') {

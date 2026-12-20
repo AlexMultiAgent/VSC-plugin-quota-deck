@@ -14,6 +14,7 @@ import { buildDashboardModel, type DashboardProvider, type ProviderHealth } from
 import { providerDisplayName } from '../../src/presentation/display';
 import { pricingState } from '../../src/providers/deepseek/pricing';
 import { buildProviders } from '../../src/providers/registry';
+import { BailianCli } from '../../src/providers/qwen/blcli';
 import { credentialEnvNames, envSecretReader } from './credentials';
 import { parseLanguage, unknownLanguageMessage } from './languages';
 
@@ -87,7 +88,10 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
   const t: Translator = translatorFor(language);
   const http = new HttpClient({ timeoutMs: 15_000, maxAttempts: 2 });
   const secrets = envSecretReader(env);
-  const providers = buildProviders(http).filter(
+  // QwenCloud resolves the Bailian CLI from the same environment the caller
+  // supplied, so an empty test env never reaches a CLI on the host machine.
+  const qwenCloudCli = new BailianCli({ pathEnv: env.PATH ?? env.Path ?? '' });
+  const providers = buildProviders(http, { qwenCloudCli }).filter(
     (provider) => options.provider === undefined || provider.id === options.provider,
   );
 
@@ -148,6 +152,7 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
   }
   for (const provider of providers) {
     if (byId.has(provider.id)) continue;
+    const envNames = credentialEnvNames(provider.id);
     byId.set(provider.id, {
       id: provider.id,
       name: providerDisplayName(provider.id),
@@ -160,13 +165,18 @@ export async function collectQuota(options: CollectQuotaOptions = {}): Promise<Q
       hoursLabel: null,
       hoursState: null,
       note: null,
-      message: `${t('mcp.missingCredential')} ${credentialEnvNames(provider.id).join(' or ')}`,
+      message:
+        envNames.length > 0
+          ? `${t('mcp.missingCredential')} ${envNames.join(' or ')}`
+          : t('state.unconfigured'),
     });
   }
 
   const missingCredentials = providers
     .filter((provider) => connections.get(provider.id)?.kind === 'not-configured')
-    .map((provider) => ({ provider: provider.id, env: credentialEnvNames(provider.id) }));
+    .map((provider) => ({ provider: provider.id, env: credentialEnvNames(provider.id) }))
+    // A CLI-backed provider has no environment variable to report.
+    .filter((missing) => missing.env.length > 0);
 
   return {
     generatedAt: new Date(now).toISOString(),

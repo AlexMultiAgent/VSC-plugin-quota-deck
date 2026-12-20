@@ -14,11 +14,38 @@ describe('readSettings', () => {
     expect(settings.pauseWhenUnfocused).toBe(true);
     expect(settings.statusBarMode).toBe('all');
     expect(settings.primaryProvider).toBe('minimax-cn');
-    expect(settings.providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
+    expect(settings.providerOrder).toEqual([
+      'minimax-cn',
+      'minimax-global',
+      'deepseek',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
     expect(settings.warningThresholdPercent).toBe(10);
     expect(settings.deepseekWarningAmount).toBe(10);
     expect(settings.deepseekCriticalAmount).toBe(3);
     expect(settings.timeZone).toBe(systemTimeZone());
+  });
+
+  it('accepts every language bundle identifier', () => {
+    for (const language of [
+      'zh-CN',
+      'zh-TW',
+      'en-US',
+      'ja-JP',
+      'ko-KR',
+      'es-ES',
+      'fr-FR',
+      'pt-BR',
+      'nl-NL',
+      'tr-TR',
+      'az-AZ',
+    ] as const) {
+      seedConfiguration({ language });
+      expect(readSettings().language).toBe(language);
+    }
   });
 
   it('reads configured values', () => {
@@ -106,7 +133,15 @@ describe('readSettings', () => {
 
   it('falls back to the default order when every id is invalid', () => {
     seedConfiguration({ 'statusBar.providerOrder': ['kimi', 'moonshot'] });
-    expect(readSettings().providerOrder).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
+    expect(readSettings().providerOrder).toEqual([
+      'minimax-cn',
+      'minimax-global',
+      'deepseek',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
   });
 
   it('keeps a valid time zone', () => {

@@ -4,6 +4,8 @@ import { DeepSeekProvider } from './deepseek/provider';
 import { GlmProvider } from './glm/provider';
 import { MiniMaxProvider } from './minimax/provider';
 import { QwenProvider } from './qwen/provider';
+import { QwenCloudProvider } from './qwen/globalProvider';
+import { BailianCli } from './qwen/blcli';
 import { ORIGINS } from './endpoints';
 
 export const MINIMAX_CN_ORIGIN = ORIGINS['minimax-cn'];
@@ -12,7 +14,12 @@ export const QWEN_AUTH_ORIGIN = ORIGINS['qwen-auth'];
 export const QWEN_CLI_ORIGIN = ORIGINS['qwen-cli'];
 export const QWEN_DATA_ORIGIN = ORIGINS['qwen-data'];
 
-export function buildProviders(http: HttpClient): QuotaProvider[] {
+export interface BuildProvidersOptions {
+  /** Overrides the Bailian CLI adapter; tests and the MCP may inject a stub. */
+  readonly qwenCloudCli?: BailianCli;
+}
+
+export function buildProviders(http: HttpClient, options: BuildProvidersOptions = {}): QuotaProvider[] {
   return [
     new MiniMaxProvider('minimax-cn', MINIMAX_CN_ORIGIN, http),
     new MiniMaxProvider('minimax-global', MINIMAX_GLOBAL_ORIGIN, http),
@@ -24,6 +31,8 @@ export function buildProviders(http: HttpClient): QuotaProvider[] {
       },
       http,
     ),
-    new GlmProvider(http),
+    new QwenCloudProvider(options.qwenCloudCli ?? new BailianCli()),
+    new GlmProvider('glm', ORIGINS['glm'], http),
+    new GlmProvider('glm-global', ORIGINS['glm-global'], http),
   ];
 }

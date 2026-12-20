@@ -106,3 +106,26 @@ describe('buildFallbackItems balances and windows', () => {
     expect(description).toBe('—');
   });
 });
+
+describe('QwenCloud fallback item', () => {
+  it('shows the tightest QwenCloud Token Plan window', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { cycle: 'fiveHour', usedRatio: 0.3, resetAt: null },
+              { cycle: 'weekly', usedRatio: 0.6, resetAt: null },
+              { cycle: 'monthly', usedRatio: 0.2, resetAt: null },
+            ],
+          },
+        },
+      }),
+    };
+    const item = buildFallbackItems(snapshots, ['qwen-global'], t)[0]!;
+    expect(item.label).toBe('QwenCloud');
+    expect(item.description).toBe('40%');
+  });
+});

@@ -121,11 +121,26 @@ describe('DashboardPanel', () => {
     expect(requested).toBe(1);
   });
 
+  it('hands an international configuration request to the host', () => {
+    let requested = 0;
+    const panel = new DashboardPanel(
+      Uri.file('/ext'),
+      englishLocalization,
+      () => undefined,
+      () => undefined,
+      () => { requested += 1; },
+    );
+    panel.show();
+    state.webviewPanels[0]!.webview.receiveMessage({ kind: 'configureInternational' });
+    expect(requested).toBe(1);
+  });
+
   it('hands a refresh request to the host', () => {
     let requested = 0;
     const panel = new DashboardPanel(
       Uri.file('/ext'),
       englishLocalization,
+      () => undefined,
       () => undefined,
       () => undefined,
       () => { requested += 1; },
@@ -140,6 +155,7 @@ describe('DashboardPanel', () => {
     const panel = new DashboardPanel(
       Uri.file('/ext'),
       englishLocalization,
+      () => undefined,
       () => undefined,
       () => undefined,
       () => undefined,

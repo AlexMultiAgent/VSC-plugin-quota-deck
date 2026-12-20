@@ -16,6 +16,7 @@ this implementation environment.
 | Model Studio Usage API `GET /usage/summary` | Usage totals for a selected period | Not yet verified | Candidate runtime source |
 | Model Studio Usage API `GET /usage/trend` | Usage time series for a selected period | Not yet verified | Candidate runtime source |
 | Model Studio CLI `bl quota show` | Account quota inspection from a terminal | User-installed CLI session | Diagnostic/reference only |
+| Bailian CLI `bailian-cli` (`bl`) | QwenCloud international personal Token Plan windows (`usage token-plan` and console-gateway fallback) | Local `bl` console login (stored by the CLI, never read by the extension) | Integrated as `qwen.tokenPlan` for `qwen-global`; CLI contract not live-verified here |
 
 The balance query uses the Qianwen CLI flat API at
 `https://cli.qianwenai.com/data/v2/api.json`, authenticated by the same
@@ -32,9 +33,17 @@ endpoints can provide those dimensions and are therefore a stronger future
 basis for the Qwen dashboard than the balance-only capability.
 
 `bl quota show` can be useful when manually checking quota behavior or
-capturing a fixture. The extension should not depend on it at runtime by
-default because it requires a separately installed CLI, imports an external
+capturing a fixture. The domestic `qwen` provider still does not depend on it
+at runtime: it requires a separately installed CLI, imports an external
 authentication context, and makes error handling and support harder.
+
+**Exception — QwenCloud (`qwen-global`).** The international personal Token Plan has no usable
+API-key quota path: a personal `sk-sp-…` key is rejected with
+`BailianGateway.Login.NotLogined` by the quota endpoints. The QwenCloud provider therefore takes
+the official CLI route: it requires a locally installed `bailian-cli` (`npm install -g
+bailian-cli`) signed in with `bl auth login --console --console-site international`, and the
+extension runs that CLI with `execFile` and parses its JSON output. This is the one provider that
+depends on a separately installed CLI at runtime.
 
 ## Integration gates
 
@@ -173,3 +182,87 @@ delete any that remain.
 fixtures. The committed fixtures were captured this way; for the Token Plan fixtures `steps[0]` is
 the `GenerateCLIAccessToken` response with `data.cliAccessToken` redacted, and `response` is the
 gateway response.
+
+## QwenCloud (international personal Token Plan)
+
+Provider id `qwen-global` (display name `QwenCloud`, status-bar tag `QC`) reuses the
+`qwen.tokenPlan` capability id and display shape (`windows: { cycle, usedRatio, resetAt }[]`) but
+reads QwenCloud through the official Bailian CLI (`bailian-cli`, command `bl`) instead of a Qianwen
+AI platform OAuth token. It is the explicit exception to the "no runtime CLI dependency" rule
+above. This contract has **not** been verified against a live QwenCloud account in this
+repository; no QwenCloud fixture exists, so the fields and behaviours below are documented
+expectations taken from the CLI and the community reference implementation
+(`facundomv01/pi-qwencloud-quota`), not a captured response.
+
+### Command
+
+The extension resolves `bl` on `PATH` and spawns it with `execFile`, fixed argv, no shell and a
+15-second timeout (`src/providers/qwen/blcli.ts`):
+
+```text
+bl usage token-plan --output json --console-region ap-southeast-1 --console-site international
+```
+
+When that command exits without a parseable window (monthly-only accounts can return an empty
+table), it falls back to the console gateway:
+
+```text
+bl console call --api zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/usage --data {} --output json --console-region ap-southeast-1 --console-site international
+```
+
+The API id in the fallback is derived from `ENDPOINTS['qwen.tokenPlanUsage']` in
+`src/providers/endpoints.json`, so the CLI fallback and the domestic provider cannot drift. The
+gateway is the international host (`bailian-singapore-cs.alibabacloud.com`,
+`IntlBroadScopeAspnGateway`); the extension itself makes no HTTP request for QwenCloud.
+
+### Fields and percentage rule
+
+The parser walks the JSON at any depth and reads only these numeric keys:
+
+| Key | Window |
+| --- | --- |
+| `per5HourPercentage` / `per5HourResetTime` | `fiveHour` |
+| `per1WeekPercentage` / `per1WeekResetTime` | `weekly` |
+| `per1MonthPercentage` / `per1MonthResetTime` | `monthly` |
+
+`ResetTime` values are epoch milliseconds; a non-integer or negative value becomes `null` rather
+than being shown as a date.
+
+The percentage field is a used ratio. Following the reference community implementation, a value
+`0..1` is treated as a fraction and a value `> 1` as an already-scaled percentage, which makes
+exactly `1` read as 100 % used. That boundary is ambiguous in provider output (a `1` could mean
+1 % or 100 %); the rule matches the only existing implementation and lives in one function,
+`parseQwenCloudWindows()`. Values are clamped to `0..1` after conversion.
+
+### Authentication and errors
+
+The CLI owns the console login (under `~/.bailian/`). The extension never reads or stores that
+state and saves nothing in VS Code Secret Storage for `qwen-global`; `connect()` reports ready
+only when `bl` resolves on `PATH`, and the connection is probed again on every refresh. A
+missing CLI makes the capability `unconfigured` with reason `bailian-cli not found`. An aborted
+signal or a killed/timed-out process maps to `error.timeout`. If either command fails with an
+auth-like stderr (`NotLogined`, `not logged in`, `login`, `unauthorized`, `expired`, `401`, `登录`,
+…) — or if a command succeeds but yields no windows — the capability fails with
+`error.qwenCloud.loginRequired`. Any other failure maps to `error.qwenCloud.cliFailed`. Error
+text from stderr is never copied into the snapshot or UI; only the message key is stored.
+
+### Windows
+
+`execFile` cannot start a `.cmd` shim with `shell: false` (CreateProcess does not apply
+`PATHEXT`). On Windows the resolver locates `bl.cmd`/`bl` through `PATH` and `PATHEXT`, then runs
+`<npm-dir>/node_modules/bailian-cli/dist/bailian.mjs` with the current Node executable instead. A
+`.exe` or `.mjs` entry is launched directly; a shim whose `bailian.mjs` entry is missing resolves
+to not configured rather than being executed through a shell.
+
+### Not adopted
+
+The team/seat route (`GetSubscriptionStats` on
+`modelstudio.ap-southeast-1.aliyuncs.com` with a read-only RAM AK/SK) returns no data for
+personal plans and is not implemented. A self-hosted OAuth client for the console is also out of
+scope: the user signs in once with the official CLI.
+
+### Capability status
+
+| Capability | Status |
+| --- | --- |
+| `qwen.tokenPlan` on `qwen-global` | Implemented; CLI contract not live-verified |

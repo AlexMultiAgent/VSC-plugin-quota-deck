@@ -2,8 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { PROVIDER_IDS, isProviderId } from './types';
 
 describe('provider ids', () => {
-  it('enumerates exactly the five providers', () => {
-    expect(PROVIDER_IDS).toEqual(['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm']);
+  it('enumerates exactly the seven providers', () => {
+    expect(PROVIDER_IDS).toEqual([
+      'minimax-cn',
+      'minimax-global',
+      'deepseek',
+      'qwen',
+      'qwen-global',
+      'glm',
+      'glm-global',
+    ]);
   });
 
   it('narrows unknown ids', () => {

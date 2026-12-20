@@ -22,6 +22,7 @@ export class DashboardPanel {
     private localization: DashboardLocalization,
     private readonly onRangeChange: (range: RangeId) => void,
     private readonly onConfigure: () => void = () => undefined,
+    private readonly onConfigureInternational: () => void = () => undefined,
     private readonly onRefresh: () => void = () => undefined,
     private readonly onSettings: () => void = () => undefined,
   ) {}
@@ -81,6 +82,10 @@ export class DashboardPanel {
       }
       if (message.kind === 'configure') {
         this.onConfigure();
+        return;
+      }
+      if (message.kind === 'configureInternational') {
+        this.onConfigureInternational();
         return;
       }
       if (message.kind === 'refresh') {
@@ -171,7 +176,7 @@ body[data-loading="true"] #app { opacity: 0.55; transition: opacity 120ms ease-o
 .hero-label { color: var(--vscode-descriptionForeground); font-size: 13px; }
 .hero-source { color: var(--vscode-foreground); font-size: 13px; font-weight: 600; margin-top: 4px; }
 .hero-section { border: 1px solid var(--vscode-panel-border); border-radius: 8px; margin-bottom: 16px; padding: 16px 18px; }
-.action-row { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 12px; }
+.action-row { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-bottom: 12px; }
 .action-updated { align-self: center; color: var(--vscode-descriptionForeground); font-size: 12px; margin-right: auto; }
 body[data-loading="true"] .action-button { opacity: 0.6; pointer-events: none; }
 .action-button { background: var(--vscode-button-background); border: 1px solid var(--vscode-button-border, transparent); border-radius: 4px; color: var(--vscode-button-foreground); cursor: pointer; font: inherit; padding: 5px 12px; }

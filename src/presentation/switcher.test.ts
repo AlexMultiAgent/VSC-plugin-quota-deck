@@ -11,7 +11,9 @@ describe('buildSwitcherItems', () => {
       'minimax-global',
       'deepseek',
       'qwen',
+      'qwen-global',
       'glm',
+      'glm-global',
     ]);
   });
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { OverviewItem, OverviewState } from './model';
+import type { OverviewAction, OverviewItem, OverviewState } from './model';
 
 const STATE_ICON: Record<OverviewState, { icon: string; color: string }> = {
   positive: { icon: 'circle-filled', color: 'charts.green' },
@@ -9,6 +9,12 @@ const STATE_ICON: Record<OverviewState, { icon: string; color: string }> = {
   stale: { icon: 'history', color: 'descriptionForeground' },
   muted: { icon: 'circle-outline', color: 'descriptionForeground' },
 };
+
+function actionCommand(kind: OverviewAction['kind']): string {
+  if (kind === 'openDashboard') return 'quotaDeck.openDashboard';
+  if (kind === 'configureProvidersInternational') return 'quotaDeck.configureProvidersInternational';
+  return 'quotaDeck.configureProviders';
+}
 
 export class QuotaOverviewProvider implements vscode.TreeDataProvider<OverviewItem> {
   private items: readonly OverviewItem[] = [];
@@ -40,10 +46,7 @@ export class QuotaOverviewProvider implements vscode.TreeDataProvider<OverviewIt
     );
     if (element.action !== null) {
       node.command = {
-        command:
-          element.action.kind === 'openDashboard'
-            ? 'quotaDeck.openDashboard'
-            : 'quotaDeck.configureProviders',
+        command: actionCommand(element.action.kind),
         title: element.action.title,
       };
     }

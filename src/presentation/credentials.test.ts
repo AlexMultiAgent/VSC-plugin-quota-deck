@@ -235,7 +235,7 @@ describe('configureGlm', () => {
   it('trims surrounding whitespace before storing the api key', async () => {
     state.inputBoxResults = ['  0123456789abcdef0123456789abcdef.secret  '];
     const store = new SecretStore(SecretStorage);
-    await configureGlm(store, t);
+    await configureGlm(store, 'glm', t);
     expect(await store.read('glm', 'api-key')).toBe('0123456789abcdef0123456789abcdef.secret');
   });
 
@@ -243,16 +243,27 @@ describe('configureGlm', () => {
     const store = new SecretStore(SecretStorage);
     await store.write('glm', 'api-key', 'existing');
     state.inputBoxResults = ['   '];
-    await configureGlm(store, t);
+    await configureGlm(store, 'glm', t);
     expect(await store.read('glm', 'api-key')).toBe('existing');
   });
 
   it('refuses a key that belongs to another provider', async () => {
     state.inputBoxResults = ['existing'];
     const store = new SecretStore(SecretStorage);
-    await configureGlm(store, t);
+    await configureGlm(store, 'glm', t);
     const validate = state.inputBoxOptions[0]!.validateInput!;
     expect(validate('sk-cp-token-plan-key')).toContain('MiniMax');
     expect(validate('0123456789abcdef0123456789abcdef.secret')).toBeUndefined();
+  });
+
+  it('stores the Z.ai key separately and points at z.ai', async () => {
+    state.inputBoxResults = ['  0123456789abcdef0123456789abcdef.zai  '];
+    const store = new SecretStore(SecretStorage);
+    await configureGlm(store, 'glm-global', t);
+    expect(await store.read('glm-global', 'api-key')).toBe(
+      '0123456789abcdef0123456789abcdef.zai',
+    );
+    expect(await store.read('glm', 'api-key')).toBeUndefined();
+    expect(state.inputBoxOptions[0]!.prompt).toContain('z.ai');
   });
 });

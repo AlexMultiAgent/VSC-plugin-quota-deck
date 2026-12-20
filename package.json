@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.36",
+  "version": "0.4.37",
   "publisher": "alexmultiagent",
   "license": "MIT",
   "repository": {
@@ -131,6 +131,11 @@
         "category": "QuotaDeck CN"
       },
       {
+        "command": "quotaDeck.configureProvidersInternational",
+        "title": "%command.configureProvidersInternational.title%",
+        "category": "QuotaDeck CN"
+      },
+      {
         "command": "quotaDeck.showHelp",
         "title": "%command.showHelp.title%",
         "category": "QuotaDeck CN"
@@ -184,13 +189,29 @@
             "auto",
             "zh-CN",
             "zh-TW",
-            "en-US"
+            "en-US",
+            "ja-JP",
+            "ko-KR",
+            "es-ES",
+            "fr-FR",
+            "pt-BR",
+            "nl-NL",
+            "tr-TR",
+            "az-AZ"
           ],
           "enumDescriptions": [
             "%config.language.auto%",
             "%config.language.zhCn%",
             "%config.language.zhTw%",
-            "%config.language.enUs%"
+            "%config.language.enUs%",
+            "%config.language.ja%",
+            "%config.language.ko%",
+            "%config.language.es%",
+            "%config.language.fr%",
+            "%config.language.ptBr%",
+            "%config.language.nl%",
+            "%config.language.tr%",
+            "%config.language.az%"
           ],
           "default": "auto",
           "scope": "window",
@@ -235,14 +256,18 @@
             "minimax-global",
             "deepseek",
             "qwen",
-            "glm"
+            "qwen-global",
+            "glm",
+            "glm-global"
           ],
           "enumDescriptions": [
             "%config.primaryProvider.minimaxCn%",
             "%config.primaryProvider.minimaxGlobal%",
             "%config.primaryProvider.deepseek%",
             "%config.primaryProvider.qwen%",
-            "%config.primaryProvider.glm%"
+            "%config.primaryProvider.qwenGlobal%",
+            "%config.primaryProvider.glm%",
+            "%config.primaryProvider.glmGlobal%"
           ],
           "default": "minimax-cn",
           "scope": "window",
@@ -252,7 +277,7 @@
         "quotaDeck.statusBar.providerOrder": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 5,
+          "maxItems": 7,
           "uniqueItems": true,
           "items": {
             "type": "string",
@@ -261,7 +286,9 @@
               "minimax-global",
               "deepseek",
               "qwen",
-              "glm"
+              "qwen-global",
+              "glm",
+              "glm-global"
             ]
           },
           "default": [
@@ -269,7 +296,9 @@
             "minimax-global",
             "deepseek",
             "qwen",
-            "glm"
+            "qwen-global",
+            "glm",
+            "glm-global"
           ],
           "scope": "window",
           "order": 60,
@@ -329,6 +358,10 @@
         },
         {
           "command": "quotaDeck.configureProviders",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.configureProvidersInternational",
           "when": "true"
         },
         {

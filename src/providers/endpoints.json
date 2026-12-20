@@ -6,7 +6,8 @@
     "qwen-auth": "https://t.qianwenai.com",
     "qwen-cli": "https://cli.qianwenai.com",
     "qwen-data": "https://cs-data.qianwenai.com",
-    "glm": "https://open.bigmodel.cn"
+    "glm": "https://open.bigmodel.cn",
+    "glm-global": "https://api.z.ai"
   },
   "endpoints": {
     "minimax.plan": "/v1/api/openplatform/coding_plan/remains",
@@ -37,6 +38,9 @@
     },
     "glm": {
       "apiKeyEnv": "GLM_API_KEY"
+    },
+    "glm-global": {
+      "apiKeyEnv": "ZAI_API_KEY"
     }
   }
 }

@@ -1,5 +1,6 @@
 import type { DashboardModel } from '../viewModel';
 import type { DashboardLocalization } from '../locale';
+import { RESOLVED_LANGUAGES, type ResolvedLanguage } from '../../../core/languages';
 import { renderDashboard } from './render';
 import { createHostMessageHandler } from './hostMessages';
 
@@ -50,13 +51,16 @@ const fallbackLocalization: DashboardLocalization = {
   retry: 'Reload',
 };
 
+function readLanguage(value: string | undefined): ResolvedLanguage {
+  return typeof value === 'string' && (RESOLVED_LANGUAGES as readonly string[]).includes(value)
+    ? (value as ResolvedLanguage)
+    : 'en-US';
+}
+
 function readLocalization(): DashboardLocalization {
   const data = document.body.dataset;
   return {
-    language:
-      data.dashboardLanguage === 'zh-CN' || data.dashboardLanguage === 'zh-TW'
-        ? data.dashboardLanguage
-        : 'en-US',
+    language: readLanguage(data.dashboardLanguage),
     title: data.title ?? fallbackLocalization.title,
     loading: data.loadingLabel ?? fallbackLocalization.loading,
     reloading: data.reloadingLabel ?? fallbackLocalization.reloading,
@@ -131,6 +135,9 @@ function draw(): void {
     },
     onConfigure: () => {
       vscode.postMessage({ kind: 'configure' });
+    },
+    onConfigureInternational: () => {
+      vscode.postMessage({ kind: 'configureInternational' });
     },
     onSettings: () => {
       vscode.postMessage({ kind: 'settings' });

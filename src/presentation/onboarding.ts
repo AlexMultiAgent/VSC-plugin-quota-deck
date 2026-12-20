@@ -6,8 +6,9 @@ import { providerDisplayName } from './display';
 export interface CredentialWriter {
   configureMiniMax(providerId: 'minimax-cn' | 'minimax-global'): Promise<void>;
   configureDeepSeek(): Promise<void>;
-  configureGlm(): Promise<void>;
+  configureGlm(providerId: 'glm' | 'glm-global'): Promise<void>;
   loginQwen(): Promise<void>;
+  configureQwenCloud(): Promise<void>;
 }
 
 interface ProviderChoice {
@@ -15,15 +16,41 @@ interface ProviderChoice {
   readonly label: string;
 }
 
+export type ProviderScope = 'all' | 'domestic' | 'international';
+
+const DOMESTIC_PROVIDERS: readonly ProviderId[] = ['minimax-cn', 'deepseek', 'qwen', 'glm'];
+const INTERNATIONAL_PROVIDERS: readonly ProviderId[] = [
+  'minimax-global',
+  'deepseek',
+  'qwen-global',
+  'glm-global',
+];
+
 const CHOICES: ProviderChoice[] = [
   { id: 'minimax-cn', label: providerDisplayName('minimax-cn') },
   { id: 'minimax-global', label: providerDisplayName('minimax-global') },
   { id: 'deepseek', label: providerDisplayName('deepseek') },
   { id: 'qwen', label: providerDisplayName('qwen') },
+  { id: 'qwen-global', label: providerDisplayName('qwen-global') },
   { id: 'glm', label: providerDisplayName('glm') },
+  { id: 'glm-global', label: providerDisplayName('glm-global') },
 ];
 
-const SUMMARY_PROVIDERS: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
+const SUMMARY_PROVIDERS: ProviderId[] = [
+  'minimax-cn',
+  'minimax-global',
+  'deepseek',
+  'qwen',
+  'qwen-global',
+  'glm',
+  'glm-global',
+];
+
+function providersForScope(scope: ProviderScope): readonly ProviderId[] {
+  if (scope === 'domestic') return DOMESTIC_PROVIDERS;
+  if (scope === 'international') return INTERNATIONAL_PROVIDERS;
+  return SUMMARY_PROVIDERS;
+}
 
 async function run(command: string): Promise<void> {
   try {
@@ -36,9 +63,10 @@ async function run(command: string): Promise<void> {
 function summaryItems(
   configured: Partial<Record<ProviderId, boolean>>,
   t: Translator,
+  scope: ProviderScope,
 ): string[] {
   const pending = SUMMARY_PROVIDERS
-    .filter((id) => configured[id] !== true)
+    .filter((id) => providersForScope(scope).includes(id) && configured[id] !== true)
     .map((id) => `${providerDisplayName(id)} — ${t('switcher.notConfigured')}`);
   return [
     t('onboarding.configureAnother'),
@@ -57,12 +85,22 @@ export async function runOnboarding(
   writer: CredentialWriter,
   t: Translator,
   configured: ConfiguredProviders = () => ({}),
+  scope: ProviderScope = 'all',
 ): Promise<void> {
   const readConfigured = (): Partial<Record<ProviderId, boolean>> =>
     typeof configured === 'function' ? configured() : configured;
+  const scopeProviders = providersForScope(scope);
   const picked = await vscode.window.showQuickPick(
-    CHOICES.map((choice) => ({ label: choice.label, id: choice.id })),
-    { title: t('onboarding.chooseProvider') },
+    CHOICES.filter((choice) => scopeProviders.includes(choice.id)).map((choice) => ({
+      label: choice.label,
+      id: choice.id,
+    })),
+    {
+      title:
+        scope === 'international'
+          ? t('onboarding.chooseProviderInternational')
+          : t('onboarding.chooseProvider'),
+    },
   );
   if (picked === undefined) return;
 
@@ -70,13 +108,15 @@ export async function runOnboarding(
     await writer.configureDeepSeek();
   } else if (picked.id === 'qwen') {
     await writer.loginQwen();
-  } else if (picked.id === 'glm') {
-    await writer.configureGlm();
+  } else if (picked.id === 'qwen-global') {
+    await writer.configureQwenCloud();
+  } else if (picked.id === 'glm' || picked.id === 'glm-global') {
+    await writer.configureGlm(picked.id);
   } else {
     await writer.configureMiniMax(picked.id);
   }
 
-  const summary = await vscode.window.showQuickPick(summaryItems(readConfigured(), t), {
+  const summary = await vscode.window.showQuickPick(summaryItems(readConfigured(), t, scope), {
     title: t('onboarding.nextStep'),
   });
   if (summary === t('onboarding.refreshNow')) {
@@ -84,6 +124,6 @@ export async function runOnboarding(
   } else if (summary === t('onboarding.openDashboard')) {
     await run('quotaDeck.openDashboard');
   } else if (summary === t('onboarding.configureAnother')) {
-    await runOnboarding(writer, t, configured);
+    await runOnboarding(writer, t, configured, scope);
   }
 }

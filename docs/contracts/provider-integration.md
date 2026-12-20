@@ -64,7 +64,7 @@ Two places outside the surfaces carry the id as well:
 ## 5. The strings
 
 - `src/localization/messages.ts` — the key registry
-- `src/localization/en-us.ts`, `zh-cn.ts`, `zh-tw.ts` — the three bundles
+- `src/localization/en-us.ts`, `zh-cn.ts`, `zh-tw.ts`, `ja-jp.ts`, `ko-kr.ts`, `es-es.ts`, `fr-fr.ts`, `pt-br.ts`, `nl-nl.ts`, `tr-tr.ts`, `az-az.ts` — the eleven bundles (`src/core/languages.ts` is the single list)
 - `package.nls*.json` — the command title and the provider's manifest strings
 
 The message-key families a provider adds to:

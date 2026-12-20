@@ -10,6 +10,7 @@ export interface CommandHandlers {
   configureGlm(): Promise<void>;
   loginQwen(): Promise<void>;
   configureProviders(): Promise<void>;
+  configureProvidersInternational(): Promise<void>;
   showHelp(): Promise<void>;
   checkConnection(): Promise<void>;
   openSettings(): Promise<void>;
@@ -41,6 +42,10 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
   const configureProviders = vscode.commands.registerCommand('quotaDeck.configureProviders', () =>
     handlers.configureProviders(),
   );
+  const configureProvidersInternational = vscode.commands.registerCommand(
+    'quotaDeck.configureProvidersInternational',
+    () => handlers.configureProvidersInternational(),
+  );
   const showHelp = vscode.commands.registerCommand('quotaDeck.showHelp', () => handlers.showHelp());
   const checkConnection = vscode.commands.registerCommand('quotaDeck.checkConnection', () =>
     handlers.checkConnection(),
@@ -59,6 +64,7 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
     configureGlm,
     loginQwen,
     configureProviders,
+    configureProvidersInternational,
     showHelp,
     checkConnection,
     openSettings,

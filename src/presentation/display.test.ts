@@ -358,3 +358,27 @@ describe('staleStateLabel', () => {
     ).toBe(t('state.loginExpired'));
   });
 });
+
+describe('QwenCloud display helpers', () => {
+  it('names QwenCloud and keeps five-hour windows in snapshot order', () => {
+    expect(providerDisplayName('qwen-global')).toBe('QwenCloud');
+    const snapshot = makeSnapshot('qwen-global', {
+      'qwen.tokenPlan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            { cycle: 'fiveHour', usedRatio: 0.25, resetAt: 123 },
+            { cycle: 'weekly', usedRatio: 0.5, resetAt: null },
+            { cycle: 'monthly', usedRatio: 0.75, resetAt: null },
+          ],
+        },
+      },
+    });
+    expect(qwenTokenPlanWindows(snapshot)).toEqual([
+      { cycle: 'fiveHour', remainingPercent: 75, resetAt: 123 },
+      { cycle: 'weekly', remainingPercent: 50, resetAt: null },
+      { cycle: 'monthly', remainingPercent: 25, resetAt: null },
+    ]);
+  });
+});

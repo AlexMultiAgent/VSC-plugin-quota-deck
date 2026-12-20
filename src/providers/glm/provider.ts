@@ -5,12 +5,13 @@ import type {
   ConnectionState,
   NormalizedError,
   ProviderCapabilities,
+  ProviderId,
   ProviderSnapshot,
   QuotaProvider,
   SecretReader,
 } from '../../core/types';
 import { SHANGHAI, type RangeId } from '../../core/time';
-import { ENDPOINTS, ORIGINS } from '../endpoints';
+import { ENDPOINTS } from '../endpoints';
 import { FOREIGN_CREDENTIAL_ERROR, foreignCredentialVendor } from '../credentialShape';
 import { readGlmEnvelope, readGlmPlan } from './shape';
 
@@ -19,11 +20,17 @@ const CAPABILITIES: readonly CapabilityDescriptor[] = [
 ];
 
 export class GlmProvider implements QuotaProvider {
-  readonly id = 'glm' as const;
-  readonly displayName = 'GLM';
   private apiKey: string | undefined;
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    readonly id: Extract<ProviderId, 'glm' | 'glm-global'>,
+    readonly origin: string,
+    private readonly http: HttpClient,
+  ) {}
+
+  get displayName(): string {
+    return this.id === 'glm' ? 'GLM' : 'GLM (Z.ai)';
+  }
 
   getCapabilities(): ProviderCapabilities {
     return { capabilities: CAPABILITIES };
@@ -70,7 +77,7 @@ export class GlmProvider implements QuotaProvider {
     if (foreign !== undefined) {
       return { kind: 'failed', error: { kind: 'auth', message: FOREIGN_CREDENTIAL_ERROR[foreign] } };
     }
-    const result = await this.http.getJson(`${ORIGINS['glm']}${ENDPOINTS['glm.plan']}`, {
+    const result = await this.http.getJson(`${this.origin}${ENDPOINTS['glm.plan']}`, {
       // The key goes out bare: the vendor's client sends it that way, and the
       // `bearer` option would add a `Bearer ` prefix it does not use.
       headers: { Authorization: this.apiKey },

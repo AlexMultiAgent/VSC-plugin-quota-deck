@@ -2,16 +2,17 @@
 
 > [English](#english) · [中文](#中文)
 
-QuotaDeck CN is an AI quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen and GLM:
-watch quota, balances, usage and reset countdowns in your VS Code status bar. One plugin for five
-accounts — MiniMax CN, MiniMax Global, DeepSeek, Qwen and GLM — and the credentials stay in VS Code
-Secret Storage. Built for developers who use Chinese LLM providers and do not want to keep
-switching between four vendor consoles.
+QuotaDeck CN is an AI quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen, QwenCloud
+and GLM: watch quota, balances, usage and reset countdowns in your VS Code status bar. One plugin
+for every account — MiniMax CN, MiniMax Global, DeepSeek, Qwen, QwenCloud, GLM (BigModel) and
+GLM (Z.ai) — and credentials stay in VS Code Secret Storage (QwenCloud uses the local Bailian
+CLI's own sign-in instead). Built for developers who use Chinese LLM providers and do not want to
+keep switching between vendor consoles.
 
 **Who it's for** — you hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API
-key, a Qianwen / Model Studio account, or a GLM API key. You want the remaining quota and the reset
-time in the editor, without pasting API keys into `settings.json` and without switching between
-four consoles.
+key, a Qianwen / Model Studio account, a QwenCloud Token Plan (read through the local
+`bailian-cli`), or a GLM API key. You want the remaining quota and the reset time in the editor,
+without pasting API keys into `settings.json` and without switching between consoles.
 
 [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 [<img src="media/open-vsx.png" height="20" alt="Open VSX">](https://open-vsx.org/extension/alexmultiagent/quota-deck)
@@ -51,14 +52,30 @@ The screenshots below use demo data.
 
 ## English
 
+### What's new in 0.4.37
+
+- **Eleven interface languages.** The status bar, hover card, Activity Tree, dashboard, notifications,
+  commands and settings now ship in Simplified Chinese, Traditional Chinese, English, Japanese,
+  Korean, Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani. `quotaDeck.language`
+  lists every bundle and `auto` resolves the VS Code display language to the matching one (for
+  example `ja` → `ja-JP`, `pt-BR` → `pt-BR`, and Traditional Chinese regions → `zh-TW`); unknown
+  display languages still fall back to English. The MCP server accepts the same eleven bundle
+  identifiers, and every `package.nls` locale carries the complete settings, command and walkthrough
+  copy.
+- **GLM on Z.ai.** GLM Coding Plan now covers both Zhipu BigModel (`glm`) and Z.ai
+  (`glm-global`). Each platform stores its own API key, the Z.ai segment is labelled `Z.ai`, and
+  both platforms share the same quota windows, MCP allowance, reset times and peak/off-peak rule
+  (Monday–Friday 14:00–18:00 UTC+8).
+- **A shorter README comparison.** The per-competitor matrix was removed in favour of a short
+  positioning section; the capability and provider tables carry the concrete details.
+
 ### What's new in 0.4.36
 
 - **CI and release hardening.** Dependency review on pull requests, a coverage job that reports
   on pull requests, Dependabot labels, a pinned npm CLI version in the npm publish workflow, and
   the OpenSSF Best Practices self-attestation record.
-- **A wider comparison table.** The comparison table now covers two GLM quota extensions and
-  adds rows for the GLM platform, peak hours, usage history, the MCP server and interface
-  languages.
+- **Broader positioning detail.** The comparison notes cover the GLM platform, peak hours, usage
+  history, the MCP server and interface languages.
 - **Seven display-layer fixes.** The empty status bar tooltip, a stale dashboard hero metric when
   a provider is partial, an exhausted media weekly window, the GLM monthly MCP row in the tree,
   unrounded tree colours, the "No data" tooltip fallback, and Markdown escaping in the MCP
@@ -81,49 +98,32 @@ The screenshots below use demo data.
 
 ### One plugin, many providers
 
-QuotaDeck CN monitors **MiniMax (domestic/international), DeepSeek, Qwen (Qianwen/Model Studio) and
-GLM** at the same time, and puts balances, quota windows and reset countdowns into one VS Code
-status bar. If you are looking for VS Code monitoring of MiniMax quota, MiniMax balance, DeepSeek
-balance, Qianwen/Model Studio Token Plan or the GLM Coding Plan quota, this is the problem the
-plugin solves.
+QuotaDeck CN monitors **MiniMax (domestic/international), DeepSeek, Qwen (Qianwen/Model Studio),
+QwenCloud and GLM** at the same time, and puts balances, quota windows and reset countdowns into
+one VS Code status bar. If you are looking for VS Code monitoring of MiniMax quota, MiniMax
+balance, DeepSeek balance, Qianwen/Model Studio Token Plan, QwenCloud Token Plan or the GLM
+Coding Plan quota, this is the problem the plugin solves.
 
 | Capability | Description |
 | --- | --- |
-| Providers | MiniMax CN/Global + DeepSeek + Qwen (Qianwen/Model Studio) + GLM |
+| Providers | MiniMax CN/Global + DeepSeek + Qwen (Qianwen/Model Studio) + QwenCloud + GLM (BigModel / Z.ai) |
 | Credential storage | VS Code Secret Storage, never written to `settings.json` |
 | Status bar | One separate segment per provider, so alert colours do not affect each other |
 | Hover details | A complete summary per provider |
 | Activity Bar | Quota overview tree |
 | Dashboard | Cross-provider totals and breakdown |
-| Chinese / English | Yes |
+| Interface languages | 11 languages — ZH-CN · ZH-TW · EN · JA · KO · ES · FR · PT-BR · NL · TR · AZ |
 
-Install it if you only monitor MiniMax — it works on its own. If you also use DeepSeek, Qianwen or
-GLM, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers several providers
-at once and keeps every credential in Secret Storage.
+Install it if you only monitor MiniMax — it works on its own. If you also use DeepSeek, Qianwen,
+QwenCloud or GLM, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers
+several providers at once and keeps every credential in Secret Storage.
 
-### How it compares
+### Why QuotaDeck CN
 
-| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor | GLM Coding Plan Usage | GLM Usage Monitor |
-| --- | --- | --- | --- | --- | --- |
-| MiniMax CN / Global | ✅ | partial | ❌ | ❌ | ❌ |
-| DeepSeek | ✅ | ❌ | ✅ | ❌ | ❌ |
-| Qwen / Model Studio Token Plan + account balance | ✅ | ❌ | ❌ | ❌ | ❌ |
-| GLM Coding Plan | ✅ | ❌ | ❌ | ✅ | ✅ |
-| GLM platform: Zhipu BigModel / Z.ai | BigModel only | — | — | BigModel + Z.ai | BigModel + Z.ai |
-| Credentials only in Secret Storage | ✅ | ❌ | ✅ | ✅ | ❌ |
-| Status bar + hover + sidebar + dashboard | ✅ | status bar + hover + settings entry | status bar + hover | status bar + hover + sidebar panel | status bar + hover |
-| Peak-hour indicator | ✅ (DeepSeek, GLM) | — | — | ✅ (GLM) | — |
-| Usage history / trends | ✅ (MiniMax) | tooltip stats | — | ✅ (trends, heatmap) | — |
-| MCP server for coding agents | ✅ (`quota-deck-mcp`) | — | — | — | — |
-| Interface languages | ZH-CN · ZH-TW · EN | ZH · EN | — | ZH · EN | — |
-
-The columns after QuotaDeck CN describe what each extension lists on its own Visual Studio
-Marketplace page as of 2026-12-19; their feature sets change from release to release. ✅ = supported /
-listed; partial = partial support; ❌ = not supported, or credentials are not kept only in Secret
-Storage; — = not listed on the store page or not applicable. The two GLM columns are **GLM Coding
-Plan Usage** (`sagez.glm-plan-usage`) and **GLM/智谱 AI 实时用量监控** (`Safphere.glm-usage-vscode`);
-other GLM-only extensions include Z.ai GLM Usage Tracker, Z.ai GLM Usage Plus and Quota Monitor for
-GLM.
+One status bar instead of several vendor consoles: QuotaDeck CN keeps MiniMax CN/Global, DeepSeek,
+Qwen (Qianwen / Model Studio), QwenCloud and GLM side by side, stores every credential in VS Code
+Secret Storage, and adds the Activity Bar overview, an optional dashboard and an MCP server
+(`quota-deck-mcp`) that gives coding agents the same snapshots, all in 11 interface languages.
 
 ### Installation
 
@@ -139,13 +139,14 @@ and then run `code --install-extension quota-deck-<version>.vsix`.
 ### Getting started
 
 1. Click the QuotaDeck entry in the Activity Bar on the left, or the quota summary in the status bar.
-2. Choose MiniMax CN, MiniMax Global, DeepSeek, Qwen or GLM, then sign in or enter the matching
-   credential as prompted.
+2. Choose MiniMax CN, MiniMax Global, DeepSeek, Qwen, QwenCloud, GLM or GLM (Z.ai), then sign in
+   or enter the matching credential as prompted.
 3. Back in the editor, the balance, quota windows and reset countdowns of every configured provider
    appear automatically.
 
 Credentials are stored only in VS Code Secret Storage — they are never written to `settings.json` and
-never echoed back to the settings page or the logs.
+never echoed back to the settings page or the logs. QwenCloud is the one exception to the credential
+rule: it stores nothing in Secret Storage and reads the login state of the local `bailian-cli`.
 
 ### Common questions
 
@@ -157,11 +158,17 @@ never echoed back to the settings page or the logs.
 - **How do I monitor Qianwen / Model Studio Token Plan quota and Qwen balance?** Run
   `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` — one device-code sign-in queries both
   the account balance and the Token Plan.
+- **How do I monitor QwenCloud Token Plan quota in VS Code?** Install the official CLI
+  (`npm install -g bailian-cli`), sign in once with
+  `bl auth login --console --console-site international`, then choose QwenCloud in
+  `Configure Quota Providers (International)`. The extension reads the 5-hour, weekly and monthly personal Token
+  Plan windows through the CLI and stores no credential. A personal `sk-sp-…` API key cannot read
+  the quota — the endpoint answers `BailianGateway.Login.NotLogined`.
 - **Is there an AI quota monitor or LLM usage tracker for VS Code?** Yes — QuotaDeck CN is an AI
   quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen (Qianwen / Model Studio) and
   GLM; it shows quota, usage and balance in the status bar, with a dashboard and an MCP server.
 - **Which VS Code plugin can monitor MiniMax, DeepSeek, Qwen and GLM at the same time?** QuotaDeck CN
-  shows each of them side by side in one status bar, so there is no switching between four consoles.
+  shows each of them side by side in one status bar, so there is no switching between vendor consoles.
 - **How do I check GLM Coding Plan quota and usage in VS Code?** Enter a GLM API key; the status bar shows
   the 5-hour and weekly credit pools with the 5-hour reset countdown, and hovering shows the
   monthly MCP tool allowance, plan tier and billing period.
@@ -175,10 +182,18 @@ never echoed back to the settings page or the logs.
 | MiniMax CN / Global | 5-hour and weekly quota, remaining video generations, plan details, voice slots, renewal price, weekly allowance cap, account balance (cash / voucher / credit / owed), reset countdown | Token Plan Key |
 | DeepSeek | Balance per currency, granted balance, topped-up balance, peak / off-peak status | API Key |
 | Qwen / Model Studio | Qianwen AI platform account balance (available balance / cash / credit limit / available credit / quota limit / quota used / uncleared / unpaid / account status); personal Token Plan quota, reset time, plan, expiry, remaining days, start time, auto-renewal | Qianwen AI platform device-code sign-in (shared by the balance and the Token Plan) |
-| GLM | Coding Plan 5-hour and weekly credit pools, the monthly MCP tool allowance, the plan tier, the billing period (peak Mon–Fri 14:00–18:00 Beijing; half-cost off-peak, weekends included), and reset times | API Key |
+| QwenCloud (international, `qwen-global`) | Personal Token Plan 5-hour, weekly and monthly windows with used share and reset time | Local `bailian-cli` (`bl`) installed and signed in to the international console; nothing is stored by the extension |
+| GLM (Zhipu BigModel) | Coding Plan 5-hour and weekly credit pools, the monthly MCP tool allowance, the plan tier, the billing period (peak Mon–Fri 14:00–18:00 Beijing; half-cost off-peak, weekends included), and reset times | API Key |
+| GLM (Z.ai) | Same Coding Plan windows as BigModel, with the same peak/off-peak rule (Mon–Fri 14:00–18:00 UTC+8; half-cost off-peak) | Z.ai API Key |
 
 Qwen queries the account balance and the personal Token Plan quota with a single Qianwen AI platform
 device-code sign-in; model-level quota and consumption detail stay in the corresponding console.
+
+QwenCloud (provider id `qwen-global`) is the international personal Token Plan. The extension reads
+it by running the locally installed, already signed-in `bailian-cli` (`npm install -g bailian-cli`),
+then `bl auth login --console --console-site international`. It never reads the CLI's own login
+files under `~/.bailian/`, adds no host to its own network allowlist, and reports QwenCloud as not
+configured when `bl` is not on PATH.
 
 ### Features
 
@@ -215,6 +230,10 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
   both share one sign-in token and degrade independently when a query fails. The hover details keep
   only the account balance and a Token Plan summary — the cash, credit and quota limit details are
   in the dashboard and the Activity Bar.
+- QwenCloud (international) shows the personal Token Plan 5-hour, weekly and monthly windows under
+  the `QC` status-bar segment and on the hover card, the Activity Bar tree and the dashboard. The
+  CLI owns the sign-in, so the extension stores no credential for it and probes `bl` again on every
+  refresh.
 - MiniMax shows the plan, voice slots, renewal price and account balance (available / cash / voucher
   / credit / owed); console credits require a cookie session and cannot be read with an API key, so
   the plugin points you to the console instead; unlimited quota windows read as "Unlimited" in all
@@ -245,8 +264,9 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 - The "Check Quota Connection" command refreshes first, then lists each provider's credential state, last
   refresh time and per-capability status in the Output panel.
 - Credentials are stored only in VS Code Secret Storage.
-- Simplified Chinese, Traditional Chinese and English interface; `quotaDeck.language` selects the
-  language, and `auto` follows the VS Code display language.
+- Eleven interface languages — Simplified Chinese, Traditional Chinese, English, Japanese, Korean,
+  Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani; `quotaDeck.language` selects
+  the language, and `auto` follows the VS Code display language.
 - Time follows the operating system time zone by default (`quotaDeck.timeZone` is `auto`); you can
   run `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` to pick from a list with UTC offsets and local
   times, or type any IANA time zone directly. Amounts use the Chinese yuan format by default.
@@ -256,9 +276,12 @@ device-code sign-in; model-level quota and consumption detail stay in the corres
 1. Click the QuotaDeck icon in the Activity Bar on the left or in the status bar. On a fresh install
    you can go straight into the configuration flow from the quota overview; once a provider is
    configured you can expand the details or open the dashboard.
-2. In the dashboard click "Configure providers", or search for
-   `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` in the Command Palette.
-3. Choose MiniMax CN, MiniMax Global, DeepSeek, Qwen or GLM and enter the matching credential.
+2. In the dashboard click "Configure providers" (MiniMax CN, DeepSeek, Qwen, GLM) or
+   "Configure providers (International)" (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)),
+   or search for `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` or
+   `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)` in the Command Palette.
+   DeepSeek is a single global account, so both entries offer it.
+3. Choose a provider and enter the matching credential.
 4. Click the status bar icon again to see the quota.
 
 How to get a MiniMax credential:
@@ -287,14 +310,19 @@ press `Enter` to keep it, or press `Ctrl+A` and type a new value to replace it.
 
 How to get a GLM credential:
 
-- **API key**: sign in to `https://bigmodel.cn`, open `API keys`, create a key and copy it. It looks
-  like `<id>.<secret>`.
+- **Zhipu BigModel (`glm`)**: sign in to `https://bigmodel.cn`, open `API keys`, create a key and
+  copy it. It looks like `<id>.<secret>`.
+- **Z.ai (`glm-global`)**: sign in to `https://z.ai`, open API keys, create a key and copy it. Run
+  `QuotaDeck CN: Configure GLM Quota (API Key)` and choose `GLM (Z.ai)`, or pick the Z.ai entry in
+  `Configure Quota Providers (International)`. BigModel and Z.ai keys are stored separately, so both accounts can
+  be monitored at once.
 
 The Coding Plan quota needs an account with the GLM Coding Plan enabled; without one the extension
 reports "not supported" rather than a zero. There is no balance row: the pay-as-you-go balance is
 readable in the Zhipu console only, and the plugin never asks for a browser session. An existing
 credential is prefilled in masked form; press `Enter` to keep it, or press `Ctrl+A` and type a new
-value to replace it.
+value to replace it. The peak/off-peak rule is the same on both platforms: peak is Monday–Friday
+14:00–18:00 UTC+8, and off-peak settles at half the credits.
 
 How DeepSeek's peak and off-peak hours are decided:
 
@@ -322,6 +350,23 @@ How to get the Qwen / Model Studio balance and Token Plan:
   contracts have not been verified yet; see
   [Qwen / Model Studio contract inventory](docs/contracts/qwen.md).
 
+How to get QwenCloud Token Plan quota:
+
+- Install the official Bailian CLI: `npm install -g bailian-cli` (requires Node.js).
+- Sign in to the international console once: `bl auth login --console --console-site international`
+  (browser OAuth; add `--no-browser` to print the link instead).
+- Choose QwenCloud in `Configure Quota Providers (International)` or the onboarding list. The extension shows a
+  modal with the two commands and a "Copy commands" button, and reads the quota on the next
+  refresh.
+- It runs `bl usage token-plan --output json --console-region ap-southeast-1 --console-site international`
+  and falls back to
+  `bl console call --api zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/usage --data {} --output json --console-region ap-southeast-1 --console-site international`
+  when a monthly-only account returns no window. Both are spawned without a shell, with a
+  15-second timeout.
+- No credential is saved in VS Code Secret Storage for QwenCloud; the CLI owns its own login state,
+  and the extension probes `bl` again on every refresh, so installing or removing the CLI needs no
+  window reload.
+
 The warning threshold can be found by searching for `QuotaDeck warning threshold` in the VS Code
 settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `10`, and
 `4` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
@@ -329,7 +374,7 @@ value, a red critical warning at or below `3%`, and everything else stays green.
 The colour changes only the text — never the background — and applies only to that provider's own
 status bar segment, so neighbouring providers are not tinted along with it.
 The threshold applies to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
-and the Qwen Token Plan monthly/weekly windows. Peak hours no longer recolour a segment: they are
+and the Qwen / QwenCloud Token Plan windows. Peak hours no longer recolour a segment: they are
 marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
 DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
 `quotaDeck.statusBar.deepseekWarningAmount` (default `10`) turns the segment text orange and
@@ -362,6 +407,11 @@ network requests:
 | `cli.qianwenai.com` | Qianwen account balance, sign-in token and console token |
 | `cs-data.qianwenai.com` | Qianwen Token Plan quota and subscription |
 | `open.bigmodel.cn` | GLM Coding Plan quota |
+| `api.z.ai` | GLM Coding Plan quota (Z.ai) |
+
+QwenCloud runs the locally installed `bailian-cli`; any request that CLI makes to Alibaba Cloud is
+made by the CLI under its own login, not by the extension's HTTP client. The extension never reads
+the CLI's login files.
 
 Account responses are normalised and HTML-escaped before they reach the presentation layer;
 committed fixtures additionally
@@ -376,9 +426,10 @@ pass a credential-shape and financial-amount anonymisation check.
 | `QuotaDeck CN: Switch Quota Provider` | Switch the primary provider |
 | `QuotaDeck CN: Configure MiniMax Quota (Token Plan Key)` | Configure the MiniMax domestic or international version |
 | `QuotaDeck CN: Configure DeepSeek Balance (API Key)` | Configure DeepSeek |
-| `QuotaDeck CN: Configure GLM Quota (API Key)` | Configure GLM |
+| `QuotaDeck CN: Configure GLM Quota (API Key)` | Configure GLM (BigModel or Z.ai) |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
-| `QuotaDeck CN: Configure Quota Providers` | Open the configuration flow from anywhere outside the dashboard |
+| `QuotaDeck CN: Configure Quota Providers` | Open the domestic/main configuration flow (MiniMax CN, DeepSeek, Qwen, GLM) from anywhere outside the dashboard |
+| `QuotaDeck CN: Configure Quota Providers (International)` | Open the international configuration flow (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)) |
 | `QuotaDeck CN: QuotaDeck Settings` | Open this extension's native settings page |
 | `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
 | `QuotaDeck CN: Clear Quota Credential` | Clear a saved credential |
@@ -395,6 +446,10 @@ pass a credential-shape and financial-amount anonymisation check.
   management gateway, so a platform change can make them temporarily return
   "Failed"; when the sign-in expires, both become unavailable at once. Model-level quota and
   consumption detail have to be viewed in the Qianwen AI platform / Model Studio console.
+- QwenCloud depends on the separately installed `bailian-cli` and its console login, and its CLI
+  output contract has not been live-verified in this repository because no international account
+  fixture exists. A CLI change or field rename can make it report a failure; without the CLI it
+  stays not configured.
 - The DeepSeek holiday calendar currently covers up to `2027-12-31`; outside that range the period
   is shown as "Hours unavailable".
 - It does not proxy model requests, does not provide chat completion, and never presents a local
@@ -413,7 +468,7 @@ pass a credential-shape and financial-amount anonymisation check.
 
 ### Support this project
 
-If QuotaDeck saves you a trip to four vendor consoles, a
+If QuotaDeck saves you a trip to several vendor consoles, a
 [GitHub Star ⭐](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) helps other people find it.
 
 If it is useful to you, a review on the
@@ -446,8 +501,8 @@ MIT
 
 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [MIT](LICENSE) · 无遥测
 
-**国产大模型额度监控、用量监控与配额监控插件**：在 VS Code 状态栏同时查看 MiniMax、DeepSeek、
-Qwen（千问/百炼）与 GLM 的额度、余额、用量与重置倒计时，并支持仪表盘和 MCP 服务。
+**大模型额度监控、用量监控与配额监控插件**：在 VS Code 状态栏同时查看 MiniMax、DeepSeek、
+Qwen（千问/百炼）、QwenCloud（国际版）与 GLM 的额度、余额、用量与重置倒计时，并支持仪表盘和 MCP 服务。
 
 ## 预览
 
@@ -465,10 +520,18 @@ Qwen（千问/百炼）与 GLM 的额度、余额、用量与重置倒计时，�
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
+## 0.4.37 更新内容
+
+- **11 种界面语言** — 状态栏、悬停卡片、Activity Bar 树、仪表盘、通知、命令与设置页现已支持简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语。`quotaDeck.language` 列出全部语言包，`auto` 会把 VS Code 显示语言映射到对应语言包（例如 `ja` → `ja-JP`、`pt-BR` → `pt-BR`，繁体中文地区 → `zh-TW`）；未知显示语言仍回退英文。MCP 服务同样接受这 11 个语言包标识，所有 `package.nls` 语言文件都包含完整的设置、命令与快速上手文案。
+
+- **GLM 支持 Z.ai 平台** — GLM Coding Plan 现已同时覆盖智谱 BigModel（`glm`）与 Z.ai（`glm-global`）：两个平台分别保存 API Key，Z.ai 在状态栏显示为 `Z.ai` 段，悬停卡片、Activity Bar 树、仪表盘与 MCP 报告同步展示；两者共用同一套额度窗口、MCP 调用额度、重置时间与高峰/闲时规则（周一至周五 14:00–18:00，UTC+8）。
+- **支持国际版 QwenCloud（`qwen-global`）** — 新增服务商 `qwen-global`（显示名 `QwenCloud`，状态栏短标签 `QC`），通过本机官方 `bailian-cli`（`bl`）读取国际版个人 Token Plan 的 5 小时、每周与每月额度窗口，支持 `bl usage token-plan` 与网关 `console call` 回退；不新增命令与默认快捷键，不保存凭据，MCP 同步接受 `qwen-global`。
+- **精简 README 对比内容** — 移除与同类插件的逐项对比表，改为简短的定位说明；具体能力与服务商差异由能力表和服务商表给出。
+
 ## 0.4.36 更新内容
 
 - **CI 与发布加固** — 新增 PR 上的 Dependency Review、覆盖率报告作业、Dependabot 标签、npm 发布流程固定 npm CLI 版本，以及 OpenSSF Best Practices 自证记录。
-- **对比表扩充** — 对比表新增两个 GLM 额度插件列，并补充 GLM 平台、高峰期标记、历史用量 / 趋势、MCP 服务与界面语言等对比项。
+- **对比说明扩充** — 补充 GLM 平台、高峰期标记、历史用量 / 趋势、MCP 服务与界面语言等说明。
 - **展示层 7 项修复** — 状态栏无数据 tooltip、服务商 partial 时仪表盘主指标过期、媒体模型每周窗口耗尽文案、Activity Bar 树的 GLM 月度 MCP 行、树节点取整判色、「无数据」tooltip 回退，以及 MCP 报告 Markdown 转义。
 
 ## 0.4.31 更新内容
@@ -488,49 +551,38 @@ Qwen（千问/百炼）与 GLM 的额度、余额、用量与重置倒计时，�
 
 **在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen、GLM 的余额与额度窗口。**
 
-不用在四个厂商控制台之间来回切换。QuotaDeck CN 把已配置账户的实时摘要放在编辑器里；悬停某个
+不用在多个厂商控制台之间来回切换。QuotaDeck CN 把已配置账户的实时摘要放在编辑器里；悬停某个
 服务商片段查看该服务商的详情，需要明细时再打开可选仪表盘。
 
-QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）、GLM**，把余额、额度
-窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、
-DeepSeek 余额、千问/百炼 Token Plan 或 GLM Coding Plan 额度的 VS Code 监控，这就是本插件要解决的问题。
+QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）、QwenCloud（国际版）、GLM**，
+把余额、额度窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、
+DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度的 VS Code 监控，这就是本插件要解决的问题。
 
 | 能力 | 说明 |
 | --- | --- |
-| 服务商 | MiniMax CN/Global + DeepSeek + Qwen（千问/百炼）+ GLM |
+| 服务商 | MiniMax CN/Global + DeepSeek + Qwen（千问/百炼）+ QwenCloud + GLM（BigModel / Z.ai） |
 | 凭据存储 | VS Code Secret Storage，不写入 `settings.json` |
 | 状态栏 | 每个服务商一个独立片段，告警色互不影响 |
 | 悬停详情 | 每个服务商一份完整摘要 |
 | Activity Bar | 额度概览树 |
 | 仪表盘 | 跨服务商汇总与明细 |
-| 中文 / English | 是 |
+| 界面语言 | 11 种语言 — 简中 · 繁中 · 英文 · 日语 · 韩语 · 西语 · 法语 · 葡语（巴西） · 荷兰语 · 土耳其语 · 阿塞拜疆语 |
 
-只监控 MiniMax 的用户装它就能用；同时用 DeepSeek、千问或 GLM、或者不想把 API Key 写进
-`settings.json` 的，QuotaDeck CN 一次覆盖多家，凭据只进 Secret Storage。
+只监控 MiniMax 的用户装它就能用；同时用 DeepSeek、千问、QwenCloud 或 GLM、或者不想把 API Key
+写进 `settings.json` 的，QuotaDeck CN 一次覆盖多家，凭据只进 Secret Storage。
 
 ## 适合谁
 
 你手上有下面至少一样东西：MiniMax Token Plan 密钥（国内版或国际版）、DeepSeek API Key、
-千问 / 百炼账号，或者 GLM API 密钥。你想在编辑器里直接看到剩余额度与重置时间——既不用把 API Key
-粘进 `settings.json`，也不用在四个厂商控制台之间来回切。
+千问 / 百炼账号、QwenCloud 国际版 Token Plan（配合本机 `bailian-cli`），或者 GLM API 密钥。
+你想在编辑器里直接看到剩余额度与重置时间——既不用把 API Key 粘进 `settings.json`，也不用在
+多个厂商控制台之间来回切。
 
-## 与同类插件的对比
+## 为什么选 QuotaDeck CN
 
-| | QuotaDeck CN | MiniMax Status | DeepSeek Balance Monitor | GLM Coding Plan Usage | GLM Usage Monitor |
-| --- | --- | --- | --- | --- | --- |
-| MiniMax 国内版 / 国际版 | ✅ | 部分 | ❌ | ❌ | ❌ |
-| DeepSeek | ✅ | ❌ | ✅ | ❌ | ❌ |
-| 千问 / 百炼 Token Plan + 账户余额 | ✅ | ❌ | ❌ | ❌ | ❌ |
-| GLM Coding Plan | ✅ | ❌ | ❌ | ✅ | ✅ |
-| GLM 平台：智谱 BigModel / Z.ai | 仅智谱 BigModel | — | — | 智谱 + Z.ai | 智谱 + Z.ai |
-| 凭据只进 Secret Storage | ✅ | ❌ | ✅ | ✅ | ❌ |
-| 状态栏 + 悬停 + 侧栏 + 仪表盘 | ✅ | 状态栏 + 悬停 + 设置入口 | 状态栏 + 悬停 | 状态栏 + 悬停 + 侧栏面板 | 状态栏 + 悬停 |
-| 高峰期标记 | ✅（DeepSeek、GLM） | — | — | ✅（GLM） | — |
-| 历史用量 / 趋势统计 | ✅（MiniMax） | 悬停统计 | — | ✅（趋势、热力图） | — |
-| 供 AI 代理读取的 MCP 服务 | ✅（`quota-deck-mcp`） | — | — | — | — |
-| 界面语言 | 简中 · 繁中 · 英文 | 中 · 英 | — | 中 · 英 | — |
-
-QuotaDeck CN 之后的各列，按其 Visual Studio Marketplace 商店页在 2026-12-19 公开展示的内容填写，功能会随版本变化。✅ = 支持 / 列出；部分 = 仅部分场景；❌ = 不支持，或凭据并非只存 Secret Storage；— = 商店页未列出或不适用。两列 GLM 插件分别是 **GLM Coding Plan Usage**（`sagez.glm-plan-usage`）与 **GLM/智谱 AI 实时用量监控**（`Safphere.glm-usage-vscode`）；其他只做 GLM 的插件还有 Z.ai GLM Usage Tracker、Z.ai GLM Usage Plus 与 Quota Monitor for GLM。
+不必在多个厂商控制台之间来回切换：QuotaDeck CN 在一个状态栏里并列展示 MiniMax 国内/国际版、
+DeepSeek、千问/百炼、QwenCloud 与 GLM，凭据只保存在 VS Code Secret Storage，同时提供 Activity Bar
+概览、可选仪表盘，以及一个让编码代理读取同一份快照的 MCP 服务（`quota-deck-mcp`），界面支持 11 种语言。
 
 ## 安装
 
@@ -546,19 +598,21 @@ code --install-extension alexmultiagent.quota-deck
 ## 开始使用
 
 1. 点击左侧 Activity Bar 的 QuotaDeck 入口，或状态栏中的额度摘要。
-2. 选择 MiniMax CN、MiniMax Global、DeepSeek、Qwen 或 GLM，按提示登录或填入对应凭据。
+2. 选择 MiniMax CN、MiniMax Global、DeepSeek、Qwen、QwenCloud、GLM 或 GLM (Z.ai)，按提示登录或填入对应凭据。
 3. 回到编辑器，已配置服务商的余额、额度窗口和重置倒计时会自动显示。
 
-凭据只保存在 VS Code Secret Storage，不写入 `settings.json`，也不会回显到设置页或日志。
+凭据只保存在 VS Code Secret Storage，不写入 `settings.json`，也不会回显到设置页或日志；QwenCloud
+是例外：它不在 Secret Storage 保存任何内容，而是使用本机 `bailian-cli` 自己的登录态。
 
 ## 常见搜索
 
 - **MiniMax 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
 - **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
 - **千问额度 / 百炼 Token Plan 用量怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，一次设备码登录同时查询账户余额与 Token Plan。
+- **QwenCloud（国际版）Token Plan 额度怎么监控？** 先安装官方 CLI（`npm install -g bailian-cli`），执行 `bl auth login --console --console-site international` 登录国际站控制台，再在“配置额度服务商（国际版）”中选择 QwenCloud；插件通过本机 CLI 读取个人 Token Plan 的 5 小时、每周与每月窗口，不保存任何凭据。个人 `sk-sp-…` API Key 会被额度接口拒绝（`BailianGateway.Login.NotLogined`）。
 - **VS Code 里如何做 AI 大模型额度监控、用量监控与配额监控？** QuotaDeck CN 是面向 MiniMax、DeepSeek、千问（Qwen/百炼）、GLM 的用量与配额监控插件，在状态栏显示额度、用量与余额，并提供仪表盘和 MCP 服务。
 - **大模型额度查询插件怎么选？** 需要同时查看 MiniMax、DeepSeek、千问/百炼与 GLM 的额度、用量和余额时，QuotaDeck CN 一个插件即可覆盖，凭据只保存在 VS Code Secret Storage。
-- **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在四个控制台之间切换。
+- **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在多个控制台之间切换。
 - **GLM（智谱）Coding Plan 额度与用量监控怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
@@ -570,9 +624,16 @@ code --install-extension alexmultiagent.quota-deck
 | MiniMax CN / Global | 5 小时与每周额度、视频剩余次数、套餐信息、声音槽位、续费价格、周额度上限、账户余额（现金/代金券/信用/欠费）、重置倒计时 | Token Plan Key |
 | DeepSeek | 按币种展示余额、赠送/充值余额、忙时/闲时状态 | API Key |
 | Qwen / 百炼 | 千问AI平台账户余额（可用余额/现金/信控额度/可用信控/额度上限/已用额度/未结清/未支付/账户状态）；个人 Token Plan 额度、重置时间、套餐、到期、剩余天数、开始时间、自动续费 | 千问AI平台设备码登录（余额与 Token Plan 共用） |
-| GLM | Coding Plan 5 小时与每周额度池、每月 MCP 工具额度、套餐档位、重置时间 | API Key |
+| QwenCloud（国际版，`qwen-global`） | 个人 Token Plan 的 5 小时、每周与每月窗口、已用比例与重置时间 | 本机已安装并登录国际站的 `bailian-cli`（`bl`）；插件不保存凭据 |
+| GLM（智谱 BigModel） | Coding Plan 5 小时与每周额度池、每月 MCP 工具额度、套餐档位、重置时间 | API Key |
+| GLM (Z.ai) | 与 BigModel 相同的 Coding Plan 额度窗口，以及相同的忙时/闲时规则（周一至周五 14:00–18:00，UTC+8；闲时按 50% 抵扣） | Z.ai API Key |
 
 Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 Token Plan 额度；模型级额度与消费明细仍在对应控制台查看。
+
+QwenCloud（服务商 ID `qwen-global`）是国际版个人 Token Plan。插件通过本机已登录的官方 `bailian-cli` 读取
+（先 `npm install -g bailian-cli`，再 `bl auth login --console --console-site international`）；
+插件不读取 `~/.bailian/` 下的 CLI 登录文件，不会因此在自身网络白名单中新增主机，PATH 中找不到 `bl`
+时 QwenCloud 显示为未配置。
 
 ## 功能
 
@@ -583,6 +644,7 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - 所有状态栏片段统一使用绿色、橙色、红色三种字体颜色：健康为绿色，低于预警阈值为橙色，达到或低于严重阈值为红色。只改变文字颜色，不改变底色；每个服务商是独立的状态栏片段，红色文字只覆盖额度或余额告急的那个服务商。
 - 状态栏只显示简短标记（例如「认证失败」「登录过期」），完整原因放在悬停详情和 Activity Bar 里，避免一行长句挤占其他插件的位置。
 - Qwen 同时显示账户余额与千问AI平台 Token Plan 窗口；两者共用登录令牌，查询失败时独立降级。悬浮详情只保留账户余额和 Token Plan 摘要，现金/信控/额度上限等明细在仪表盘和 Activity Bar 中查看。
+- QwenCloud（国际版）在状态栏以 `QC` 片段显示个人 Token Plan 的最紧窗口，并在悬停卡片、Activity Bar 树和仪表盘中列出 5 小时、每周与每月窗口；登录态由 CLI 自己保存，插件不保存任何凭据，每次刷新都会重新探测 `bl`。
 - MiniMax 展示套餐、声音槽位、续费价格与账户余额（可用/现金/代金券/信用/欠费）；控制台积分仅支持 Cookie 会话，API key 无法读取，插件改为提示前往控制台查看；无限额度窗口在四个界面统一显示为“无限”，不会显示为 0% 或“—”；每周额度显示服务器返回的剩余比例（0–100%），平台加成倍数单独标注为「周额度上限」，不再把百分比放大成超过 100%。
 - 历史用量区间只作用于 MiniMax Token 用量，并与实时额度窗口分开显示；在账户的 MiniMax 账单记录出现用量记录之前，整个「历史用量」区块（含范围按钮）保持隐藏；出现记录后，即使所选范围为空也会保留范围按钮，仍可切换到更宽的范围。
 - 悬停某个服务商片段时，提示展示该服务商的完整摘要，并标注账户实时数据来源；不会重复展示 API Key / AccessKey 等凭据类型。
@@ -593,14 +655,14 @@ Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 
 - 取数失败时保留上一次的数据并标注“数据已过期”，而不是显示为未配置。
 - “检查额度连接”命令会先刷新，再在输出面板列出每个服务商的凭据状态、上次刷新时间和各 capability 状态。
 - 凭据只保存在 VS Code Secret Storage。
-- 简体中文、繁体中文与英文界面；由 `quotaDeck.language` 选择，`auto` 跟随 VS Code 显示语言。
+- 11 种界面语言：简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语；由 `quotaDeck.language` 选择，`auto` 跟随 VS Code 显示语言。
 - 时间默认跟随操作系统时区（`quotaDeck.timeZone` 为 `auto`）；可执行 `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` 从带 UTC 偏移与当地时刻的列表中挑选，也可直接填写任意 IANA 时区。金额默认使用人民币格式。
 
 ## 配置
 
 1. 点击左侧 Activity Bar 或状态栏中的 QuotaDeck 图标。新安装可从额度概览直接进入配置流程；已配置后可展开明细或打开仪表盘。
-2. 在仪表盘点击“配置服务商”，或在命令面板搜索 `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers`。
-3. 选择 MiniMax CN、MiniMax Global、DeepSeek、Qwen 或 GLM，输入对应凭据。
+2. 在仪表盘点击“配置服务商”（MiniMax CN、DeepSeek、Qwen、GLM）或“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)），或在命令面板搜索 `QuotaDeck CN: 配置额度服务商` / `Configure Quota Providers` 或 `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)`。DeepSeek 是单一全球账户，两个入口都会列出它。
+3. 选择服务商并输入对应凭据。
 4. 再次点击状态栏图标查看额度。
 
 MiniMax 凭据获取方式：
@@ -622,11 +684,13 @@ DeepSeek 凭据获取方式：
 
 GLM 凭据获取方式：
 
-- **API 密钥**：登录 `https://bigmodel.cn`，进入 `API 密钥` 创建并复制，格式为 `<id>.<secret>`。
+- **智谱 BigModel（`glm`）**：登录 `https://bigmodel.cn`，进入 `API 密钥` 创建并复制，格式为 `<id>.<secret>`。
+- **Z.ai（`glm-global`）**：登录 `https://z.ai`，在 API 密钥页创建并复制。执行 `QuotaDeck CN: 配置 GLM 额度（API 密钥）` 并选择 `GLM (Z.ai)`，或在 `配置额度服务商（国际版）` 中选择 Z.ai 入口。BigModel 与 Z.ai 的密钥分开保存，两个账号可以同时监控。
 
 Coding Plan 额度需要该账号已开通 GLM Coding Plan；未开通时插件显示“不支持”，而不是 0。
 插件不展示余额行：按量付费余额只能在智谱开放平台控制台查看，插件也不会请求浏览器会话。
 已有凭据会以掩码形式预填；直接按 `Enter` 保留，按 `Ctrl+A` 后可重新输入并替换。
+两个平台的忙时/闲时规则相同：高峰为周一至周五 14:00–18:00（UTC+8），闲时按 50% 积分抵扣。
 
 DeepSeek 忙时/闲时按官方规则判断：
 
@@ -651,12 +715,27 @@ Qwen / 百炼余额与 Token Plan 获取方式：
   尚未完成鉴权、响应字段和分页契约验证；详见
   [Qwen / Model Studio contract inventory](docs/contracts/qwen.md)。
 
+QwenCloud（国际版）Token Plan 额度获取方式：
+
+- 安装官方百炼 CLI：`npm install -g bailian-cli`（需要 Node.js）。
+- 登录国际站控制台：`bl auth login --console --console-site international`（浏览器 OAuth；加
+  `--no-browser` 只打印链接）。
+- 在 `配置额度服务商（国际版）` 或首次引导列表中选择 QwenCloud；插件会弹出带两条命令的说明和「复制命令」
+  按钮，下次刷新即开始读取额度。
+- 插件执行
+  `bl usage token-plan --output json --console-region ap-southeast-1 --console-site international`；
+  仅返回月度窗口的账号如果没有可用窗口，会回退执行
+  `bl console call --api zeldaHttp.apikeyMgr./tokenplan/personal/api/v2/usage --data {} --output json --console-region ap-southeast-1 --console-site international`。
+  所有调用都不经过 shell，超时 15 秒。
+- QwenCloud 不使用 VS Code Secret Storage 保存凭据，登录态归 CLI 所有；安装或卸载 CLI 后无需重载
+  窗口，插件每次刷新都会重新探测 `bl`。
+
 警告阈值可在 VS Code 设置中搜索 `QuotaDeck warning threshold`，或直接设置
 `quotaDeck.statusBar.warningThresholdPercent`。默认值为 `10`，支持 `4` 到 `99`；
 剩余额度严格低于该值时显示橙色警告，低于或等于 `3%` 时显示红色严重警告，其余保持绿色。
 颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
-该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen Token Plan 的
-月度/每周窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
+该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen / QwenCloud Token Plan
+的窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
 DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
 （默认 `10`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
 （默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值。
@@ -682,6 +761,10 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 | `cli.qianwenai.com` | 千问账户余额、登录令牌与控制台令牌 |
 | `cs-data.qianwenai.com` | 千问 Token Plan 额度与订阅 |
 | `open.bigmodel.cn` | GLM Coding Plan 额度 |
+| `api.z.ai` | GLM Coding Plan 额度（Z.ai） |
+
+QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访问阿里云的网络请求由 CLI 发出，
+不属于扩展的 HTTP 客户端。扩展不读取 CLI 的登录文件。
 
 账户响应进入展示层前会被规范化和 HTML 转义；提交后的 fixture 还会经过凭据形状与财务金额匿名化检查。
 
@@ -694,9 +777,10 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 | `QuotaDeck CN: 切换额度服务商` | 切换主服务商 |
 | `QuotaDeck CN: 配置 MiniMax 额度（Token Plan 密钥）` | 配置 MiniMax 国内版或国际版 |
 | `QuotaDeck CN: 配置 DeepSeek 余额（API 密钥）` | 配置 DeepSeek |
-| `QuotaDeck CN: 配置 GLM 额度（API 密钥）` | 配置 GLM |
+| `QuotaDeck CN: 配置 GLM 额度（API 密钥）` | 配置 GLM（智谱 BigModel 或 Z.ai） |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` | 设备码登录，查询账户余额与个人 Token Plan 额度 |
-| `QuotaDeck CN: 配置额度服务商` | 从仪表盘之外统一打开配置流程 |
+| `QuotaDeck CN: 配置额度服务商` | 从仪表盘之外打开国内/主组配置流程（MiniMax CN、DeepSeek、Qwen、GLM） |
+| `QuotaDeck CN: 配置额度服务商（国际版）` | 打开国际版配置流程（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)） |
 | `QuotaDeck CN: QuotaDeck 设置` | 打开本插件的原生设置页 |
 | `QuotaDeck CN: 选择额度时区` | 从 IANA 时区列表中挑选，或恢复跟随操作系统时区 |
 | `QuotaDeck CN: 清除额度凭据` | 清除已保存的凭据 |
@@ -709,6 +793,8 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 - DeepSeek 仅提供账户余额；详细用量与账单需前往 DeepSeek 官网。
 - Qwen 余额与 Token Plan 额度均来自千问AI平台未公开的管理网关，平台调整后可能暂时返回
   “获取失败”；登录过期时两者同时不可用。模型级额度与消费明细需前往千问AI平台/百炼控制台查看。
+- QwenCloud 依赖单独安装的 `bailian-cli` 及其控制台登录态，且本仓库没有国际版账号 fixture，CLI
+  输出格式未经过真实账号实测；CLI 或字段变更时可能显示获取失败，未安装 CLI 时保持“未配置”。
 - DeepSeek 节假日日历目前覆盖至 `2027-12-31`，超出覆盖范围时显示“时段未知”。
 - 不代理模型请求，不提供对话补全，也不把本地估算当成账户余额或官方额度。
 - 不请求或保存网页 Cookie，不做货币换算，也不合并不同币种的金额。

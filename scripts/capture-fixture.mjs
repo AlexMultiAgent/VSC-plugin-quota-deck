@@ -28,15 +28,15 @@ function deepseekEndpoints(capability) {
   }];
 }
 
-function glmEndpoints(capability) {
+function glmEndpoints(provider, capability) {
   const path = endpoints[capability];
   if (path === undefined) throw new Error(`unknown GLM capability: ${capability}`);
   if (capability !== 'glm.plan') {
     throw new Error(`unsupported GLM capability: ${capability}`);
   }
   return [{
-    url: `${origins.glm}${path}`,
-    auth: { kind: 'raw', env: credentials.glm.apiKeyEnv },
+    url: `${origins[provider]}${path}`,
+    auth: { kind: 'raw', env: credentials[provider].apiKeyEnv },
   }];
 }
 
@@ -45,7 +45,7 @@ function specsFor(provider, capability) {
     return minimaxEndpoints(provider, capability);
   }
   if (provider === 'deepseek') return deepseekEndpoints(capability);
-  if (provider === 'glm') return glmEndpoints(capability);
+  if (provider === 'glm' || provider === 'glm-global') return glmEndpoints(provider, capability);
   throw new Error(`unknown provider: ${provider}`);
 }
 
@@ -97,7 +97,7 @@ for (const spec of specs) {
 }
 
 const body = bodies[0];
-if (provider === 'glm' && typeof body === 'object' && body !== null && body.code !== 200) {
+if ((provider === 'glm' || provider === 'glm-global') && typeof body === 'object' && body !== null && body.code !== 200) {
   console.error(`${specs[0].url} answered code ${body.code}: ${String(body.msg)}`);
   console.error('GLM reports its errors inside an HTTP 200; refusing to write a failure as a fixture.');
   process.exit(2);

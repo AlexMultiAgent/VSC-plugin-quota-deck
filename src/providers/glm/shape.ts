@@ -54,6 +54,9 @@ export function readGlmEnvelope(body: unknown): GlmEnvelope {
 const WINDOW_BY_UNIT_AND_NUMBER: Record<string, GlmWindow['window']> = {
   '3/5': 'fiveHour',
   '6/1': 'weekly',
+  // Z.ai and newer credit plans report the weekly window as 6/7 (seven days)
+  // where BigModel reports 6/1 (one week).
+  '6/7': 'weekly',
   '5/1': 'toolMonthly',
 };
 

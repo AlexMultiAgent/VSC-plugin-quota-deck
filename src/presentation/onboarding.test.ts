@@ -11,6 +11,7 @@ function writer(): CredentialWriter {
     configureDeepSeek: vi.fn().mockResolvedValue(undefined),
     configureGlm: vi.fn().mockResolvedValue(undefined),
     loginQwen: vi.fn().mockResolvedValue(undefined),
+    configureQwenCloud: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -26,7 +27,9 @@ describe('runOnboarding', () => {
       'MiniMax Global',
       'DeepSeek',
       'Qwen',
+      'QwenCloud',
       'GLM',
+      'GLM (Z.ai)',
     ]);
   });
 
@@ -60,6 +63,22 @@ describe('runOnboarding', () => {
     expect(target.configureDeepSeek).not.toHaveBeenCalled();
   });
 
+  it('explains the QwenCloud CLI setup when QwenCloud is picked', async () => {
+    state.quickPickResults = ['QwenCloud', 'Finish'];
+    const target = writer();
+    await runOnboarding(target, t);
+    expect(target.configureQwenCloud).toHaveBeenCalled();
+    expect(target.loginQwen).not.toHaveBeenCalled();
+  });
+
+  it('configures the picked GLM platform', async () => {
+    state.quickPickResults = ['GLM (Z.ai)', 'Finish'];
+    const target = writer();
+    await runOnboarding(target, t);
+    expect(target.configureGlm).toHaveBeenCalledWith('glm-global');
+    expect(target.configureMiniMax).not.toHaveBeenCalled();
+  });
+
   it('shows the next-step summary', async () => {
     state.quickPickResults = ['DeepSeek', 'Finish'];
     await runOnboarding(writer(), t);
@@ -90,10 +109,55 @@ describe('runOnboarding', () => {
       configureDeepSeek: vi.fn(async () => { configured = true; }),
       configureGlm: vi.fn(async () => { configured = true; }),
       loginQwen: vi.fn(async () => { configured = true; }),
+      configureQwenCloud: vi.fn(async () => { configured = true; }),
     };
     state.quickPickResults = ['MiniMax CN', 'Finish'];
     await runOnboarding(target, t, () => ({ 'minimax-cn': configured, deepseek: false }));
     const summary = state.quickPickOffered[1] as string[];
     expect(summary).not.toContain('MiniMax CN — Not configured');
+  });
+
+  it('offers only the domestic providers in the domestic flow', async () => {
+    state.quickPickResults = [undefined];
+    await runOnboarding(writer(), t, () => ({}), 'domestic');
+    const offered = state.quickPickOffered[0] as Array<{ label: string }>;
+    expect(offered.map((item) => item.label)).toEqual(['MiniMax CN', 'DeepSeek', 'Qwen', 'GLM']);
+  });
+
+  it('offers the international providers plus DeepSeek in the international flow', async () => {
+    state.quickPickResults = [undefined];
+    await runOnboarding(writer(), t, () => ({}), 'international');
+    const offered = state.quickPickOffered[0] as Array<{ label: string }>;
+    expect(offered.map((item) => item.label)).toEqual([
+      'MiniMax Global',
+      'DeepSeek',
+      'QwenCloud',
+      'GLM (Z.ai)',
+    ]);
+  });
+
+  it('keeps the international scope when configuring another provider', async () => {
+    state.quickPickResults = ['DeepSeek', 'Configure another', undefined];
+    await runOnboarding(writer(), t, () => ({}), 'international');
+    const reopened = state.quickPickOffered[2] as Array<{ label: string }>;
+    expect(reopened.map((item) => item.label)).toEqual([
+      'MiniMax Global',
+      'DeepSeek',
+      'QwenCloud',
+      'GLM (Z.ai)',
+    ]);
+  });
+
+  it('lists pending providers for the active scope only', async () => {
+    state.quickPickResults = ['DeepSeek', 'Finish'];
+    await runOnboarding(
+      writer(),
+      t,
+      { 'minimax-cn': false, 'minimax-global': false },
+      'international',
+    );
+    const summary = state.quickPickOffered[1] as string[];
+    expect(summary).not.toContain('MiniMax CN — Not configured');
+    expect(summary).toContain('MiniMax Global — Not configured');
   });
 });

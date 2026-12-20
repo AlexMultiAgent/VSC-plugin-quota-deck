@@ -25,6 +25,7 @@ export function showFirstRunWelcome(
   storage: WelcomeStorage,
   t: Translator,
   onConfigure: () => void,
+  onConfigureInternational: () => void,
   hasCredential: boolean,
 ): void {
   if (hasCredential) {
@@ -36,9 +37,12 @@ export function showFirstRunWelcome(
   // `showInformationMessage` resolves when the notification is dismissed, not
   // when it is shown, so the configuration must run from the click handler and
   // must never be awaited before the work it triggers.
+  const configure = t('welcome.configure');
+  const configureInternational = t('welcome.configureInternational');
   void vscode.window
-    .showInformationMessage(t('welcome.message'), t('welcome.configure'))
+    .showInformationMessage(t('welcome.message'), configure, configureInternational)
     .then((choice) => {
-      if (choice === t('welcome.configure')) onConfigure();
+      if (choice === configure) onConfigure();
+      if (choice === configureInternational) onConfigureInternational();
     });
 }

@@ -63,6 +63,23 @@ describe('QuotaOverviewProvider', () => {
     });
   });
 
+  it('maps the international configuration action to its command', () => {
+    const tree = new QuotaOverviewProvider();
+    const configure: OverviewItem = {
+      ...provider,
+      id: 'configureInternational',
+      label: '配置服务商（国际版）',
+      state: 'muted',
+      action: { kind: 'configureProvidersInternational', title: '配置服务商（国际版）' },
+      children: [],
+    };
+    tree.update([configure]);
+    expect(tree.getTreeItem(configure).command).toEqual({
+      command: 'quotaDeck.configureProvidersInternational',
+      title: '配置服务商（国际版）',
+    });
+  });
+
   it('leaves detail rows unclickable and collapsed', () => {
     const tree = new QuotaOverviewProvider();
     const node = tree.getTreeItem(leaf);

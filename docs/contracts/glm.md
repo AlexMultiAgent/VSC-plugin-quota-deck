@@ -99,6 +99,7 @@ allowance comes back as either. The `unit`/`number` pair is stable.
 | --- | --- | --- |
 | 3 | 5 | 5-hour credit pool |
 | 6 | 1 | weekly credit pool |
+| 6 | 7 | weekly credit pool (Z.ai and newer credit plans report seven days) |
 | 5 | 1 | monthly MCP / tool-call allowance |
 
 ### The percentage is the share already used
@@ -147,6 +148,68 @@ depend on the time of day. From the vendor's plan overview
   a healthy window at peak stays green rather than reading as a low-quota
   warning; the tooltip paints the same period on the GLM card, and the
   dashboard badge colours it through `hoursState`.
+
+## Z.ai (`glm-global`)
+
+Z.ai is the second platform for the same GLM Coding Plan, shipped as its own provider
+id `glm-global` beside Zhipu BigModel (`glm`). Each platform keeps its own origin
+and its own stored API key, so the two accounts can be watched side by side.
+
+| | BigModel (`glm`) | Z.ai (`glm-global`) |
+| --- | --- | --- |
+| Origin | `https://open.bigmodel.cn` | `https://api.z.ai` |
+| Endpoint | `GET /api/monitor/usage/quota/limit` | `GET /api/monitor/usage/quota/limit` |
+| Extension credential slot | `glm` / `api-key` | `glm-global` / `api-key` |
+| MCP environment variable | `GLM_API_KEY` | `ZAI_API_KEY` |
+| Display name | `GLM` | `GLM (Z.ai)` |
+| Status bar label | `GLM` | `Z.ai` |
+
+The Z.ai response is read by the same `readGlmEnvelope` / `readGlmPlan` parser under
+the same `glm.plan` capability id. The parser keys windows by `unit`/`number`, not
+by `type`, and accepts the weekly window both as `6/1` (BigModel) and `6/7` (Z.ai
+and newer credit plans), so either `TOKENS_LIMIT` or `CREDIT_LIMIT` rows read the
+same way. `data.level` is optional — Z.ai responses seen in public implementations
+omit it — and a missing level reads as `null`.
+
+The peak/off-peak rule is shared (`src/providers/glm/period.ts`): Z.ai's official
+coding-plan overview (`docs.z.ai/devpack/overview`, read 2026-12-20) states the
+same window — Monday–Friday 14:00–18:00 Singapore Standard Time (UTC+8) — and the
+same 50 % off-peak credit rate.
+
+**What was measured.** Nothing on the wire for Z.ai. No Z.ai key was available in
+this repository, so this part of the contract rests on the vendor's own plugin and
+public documentation, cross-checked against peer implementations (read 2026-12-20):
+
+- The vendor plugin `zai-org/zai-coding-plugins`
+  (`plugins/glm-plan-usage/skills/usage-query-skill/scripts/query-usage.mjs`) picks
+  the platform from `ANTHROPIC_BASE_URL` (`https://api.z.ai/api/anthropic` versus
+  `https://open.bigmodel.cn/api/anthropic` / `dev.bigmodel.cn`) and calls
+  `<origin>/api/monitor/usage/quota/limit` with `Authorization: <token>` — the raw
+  `ANTHROPIC_AUTH_TOKEN`, without a `Bearer` prefix. It reads `model-usage` and
+  `tool-usage` with the same header; this extension calls only `quota/limit`.
+- The endpoint is internal: it is not in Z.ai's public API reference and is used by
+  the subscription UI and official tooling (OpenUsage's provider notes and
+  ai-usage-bar's z.ai spike both say so). It can change without notice.
+- Separate keys per platform are the norm: OpenUsage, ai-usage-bar and
+  opencode-glm-quota read `ZAI_API_KEY` for `api.z.ai` (some falling back to
+  `GLM_API_KEY`), opencode-glm-quota reads `ZHIPU_API_KEY` for BigModel, and
+  sagez.glm-plan-usage asks for a `baseUrl` plus one key for the chosen platform.
+  That matches this extension's two credential slots.
+- Peer auth headers disagree: the vendor plugin, sagez.glm-plan-usage and
+  opencode-glm-quota send the bare key; j4rviscmd.vscode-zai-usage, OpenUsage and
+  `demartis.vscode-zai-usage-plus` send `Bearer <key>`. The bare form is the one
+  the vendor plugin sends and the one this extension sends; `api.z.ai` is evidently
+  tolerant of both, as `open.bigmodel.cn` is.
+- Peers describe two weekly markers and two limit types: OpenUsage and ai-usage-bar
+  report `unit: 6, number: 7` alongside `unit: 6, number: 1`, and newer credit
+  plans return `CREDIT_LIMIT` rows with the same `unit`/`number` pairs as
+  `TOKENS_LIMIT`. The parser accepts both.
+
+The first capture with a real Z.ai key should confirm the envelope against
+`scripts/capture-fixture.mjs --provider glm-global` — in particular whether an auth
+failure arrives as HTTP 401/403 (handled by the transport check) or as
+`success: false` inside HTTP 200 with a code other than 1000/1001 (which would
+currently surface as malformed).
 
 ## What the API key can and cannot reach
 
@@ -239,7 +302,8 @@ captured; the moment an account with a plan is available,
 
 | Capability | Status | Reason |
 | --- | --- | --- |
-| `glm.plan` | cross-checked | the envelope and the codes are measured; the success payload is not |
+| `glm.plan` (`glm`) | cross-checked | the envelope and the codes are measured; the success payload is not |
+| `glm.plan` (`glm-global`) | cross-checked | vendor plugin and docs agree on endpoint, bare key and weekly markers; not probed with a real Z.ai key |
 
 ## Endpoints
 
@@ -276,6 +340,9 @@ These hold whether or not the live shape has been confirmed.
 ```bash
 export GLM_API_KEY=…
 node scripts/capture-fixture.mjs --provider glm --capability glm.plan --case standard
+# or, for the Z.ai platform:
+export ZAI_API_KEY=…
+node scripts/capture-fixture.mjs --provider glm-global --capability glm.plan --case standard
 npm run guard:fixtures
 ```
 

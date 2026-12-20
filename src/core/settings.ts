@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import { AUTO_TIME_ZONE, resolveTimeZone } from './time';
+import { LANGUAGE_PREFERENCES, type Language } from './languages';
 import { isProviderId, type ProviderId } from './types';
 
-export type Language = 'auto' | 'zh-CN' | 'zh-TW' | 'en-US';
+export type { Language } from './languages';
 export type StatusBarMode = 'all' | 'focused';
 
 export interface Settings {
@@ -18,7 +19,15 @@ export interface Settings {
   readonly timeZone: string;
 }
 
-const DEFAULT_ORDER: ProviderId[] = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'glm'];
+const DEFAULT_ORDER: ProviderId[] = [
+  'minimax-cn',
+  'minimax-global',
+  'deepseek',
+  'qwen',
+  'qwen-global',
+  'glm',
+  'glm-global',
+];
 export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
 /** DeepSeek balance (displayed amount, yuan for a CNY balance) that turns the segment orange. */
 export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 10;
@@ -31,6 +40,13 @@ const DEFAULT_TIME_ZONE = AUTO_TIME_ZONE;
 
 function clamp(value: number, min: number, max: number, fallback: number): number {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : fallback));
+}
+
+function isLanguage(value: unknown): value is Language {
+  return (
+    typeof value === 'string' &&
+    (LANGUAGE_PREFERENCES as readonly string[]).includes(value)
+  );
 }
 
 function numberSetting(value: unknown, fallback: number): number {
@@ -89,10 +105,7 @@ export function readSettings(): Settings {
   const providerOrder = validOrder.length > 0 ? [...new Set(validOrder)] : [...DEFAULT_ORDER];
 
   return {
-    language:
-      languageValue === 'zh-CN' || languageValue === 'zh-TW' || languageValue === 'en-US'
-        ? languageValue
-        : 'auto',
+    language: isLanguage(languageValue) ? languageValue : 'auto',
     refreshIntervalSeconds: clamp(
       refreshSeconds,
       MIN_REFRESH_INTERVAL_SECONDS,

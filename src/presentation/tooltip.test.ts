@@ -1615,3 +1615,40 @@ describe('tooltip failure and muted inline styles', () => {
     );
   });
 });
+
+describe('QwenCloud tooltip card', () => {
+  it('shows the three QwenCloud Token Plan windows', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { cycle: 'fiveHour', usedRatio: 0.2, resetAt: null },
+              { cycle: 'weekly', usedRatio: 0.5, resetAt: null },
+              { cycle: 'monthly', usedRatio: 0.9, resetAt: null },
+            ],
+          },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['qwen-global'], t);
+    expect(html).toContain('QwenCloud');
+    expect(html).toContain(t('tooltip.window.fiveHour'));
+    expect(html).toContain(t('tooltip.window.weekly'));
+    expect(html).toContain(t('tooltip.window.monthly'));
+    expect(html).toContain('80%');
+    expect(html).toContain('50%');
+    expect(html).toContain('10%');
+  });
+
+  it('hides QwenCloud when the CLI is unavailable', () => {
+    const snapshots = {
+      'qwen-global': makeSnapshot('qwen-global', {
+        'qwen.tokenPlan': { kind: 'unconfigured', reason: 'bailian-cli not found' },
+      }),
+    };
+    expect(renderTooltip(snapshots, ['qwen-global'], t)).not.toContain('QwenCloud');
+  });
+});
