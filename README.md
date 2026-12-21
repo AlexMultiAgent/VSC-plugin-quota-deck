@@ -1,40 +1,43 @@
-# QuotaDeck CN — MiniMax / DeepSeek / Qwen / GLM Quota Monitor
+<p align="center">
+  <img src="media/icon.png" width="88" alt="QuotaDeck CN">
+</p>
 
-> [English](#english) · [中文](#中文)
+<h1 align="center">QuotaDeck CN</h1>
 
-QuotaDeck CN is an AI quota monitor and LLM usage tracker for MiniMax, DeepSeek, Qwen, QwenCloud
-and GLM: watch quota, balances, usage and reset countdowns in your VS Code status bar. One plugin
-for every account — MiniMax CN, MiniMax Global, DeepSeek, Qwen, QwenCloud, GLM (BigModel) and
-GLM (Z.ai) — and credentials stay in VS Code Secret Storage (QwenCloud uses the local Bailian
-CLI's own sign-in instead). Built for developers who use Chinese LLM providers and do not want to
-keep switching between vendor consoles.
+<p align="center">
+  <strong>MiniMax · DeepSeek · Qwen · GLM quota, balance and usage — right in your VS Code status bar.</strong><br/>
+  One status bar for every MiniMax, DeepSeek, Qwen and GLM account: quota windows, reset countdowns, hover details, a dashboard and an MCP server.<br/>
+  Credentials stay in VS Code Secret Storage, never in <code>settings.json</code>.
+</p>
 
-**Who it's for** — you hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API
-key, a Qianwen / Model Studio account, a QwenCloud Token Plan (read through the local
-`bailian-cli`), or a GLM API key. You want the remaining quota and the reset time in the editor,
-without pasting API keys into `settings.json` and without switching between consoles.
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
+</p>
 
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
-[<img src="media/open-vsx.png" height="20" alt="Open VSX">](https://open-vsx.org/extension/alexmultiagent/quota-deck)
-[![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck/badge)](https://api.scorecard.dev/projects/github.com/AlexMultiAgent/VSC-plugin-quota-deck)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
-[![CI](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
+<p align="center">
+  <a href="#english">English</a> · <a href="#中文">中文</a>
+</p>
 
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [Issue Tracker](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [Apache-2.0](LICENSE) · No telemetry
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck">Install from Marketplace</a> ·
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck">Open VSX (Cursor · Windsurf · VSCodium)</a> ·
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck">GitHub</a> ·
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues">Issues</a> ·
+  No telemetry
+</p>
 
 ![QuotaDeck CN — MiniMax, DeepSeek, Qwen and GLM quota windows and balances](media/banner.png)
 
-**Install / 安装** — search **QuotaDeck CN** in the VS Code Marketplace, or run:
-
-```bash
-code --install-extension alexmultiagent.quota-deck
+```text
+MM ⚠ 12% ⌚ 3h0m · Week 81%    DS ¥42.10    QW ¥120.50    GLM 58% ⌚ 1h15m · Week 88%
 ```
 
-Using Cursor, Windsurf or VSCodium? Install the same extension from [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck).
+## English
 
-## Preview
+### Preview
 
 The screenshots below use demo data.
 
@@ -50,53 +53,13 @@ The screenshots below use demo data.
 
 ![Activity Bar quota overview](media/screenshots/activity-bar.en-US.png)
 
-## English
+### Why QuotaDeck CN
 
-### What's new in 0.4.37
-
-- **Eleven interface languages.** The status bar, hover card, Activity Tree, dashboard and
-  notifications now ship in Simplified Chinese, Traditional Chinese, English, Japanese, Korean,
-  Spanish, French, Brazilian Portuguese, Dutch, Turkish and Azerbaijani. `quotaDeck.language` lists
-  every runtime bundle and `auto` resolves the VS Code display language to the matching one (for
-  example `ja` → `ja-JP`, `pt-BR` → `pt-BR`, and Traditional Chinese regions → `zh-TW`); unknown
-  display languages still fall back to English. Command titles, settings descriptions and the
-  walkthrough are localized through `package.nls` and follow the VS Code display language, so they
-  can differ from `quotaDeck.language` when you override it. The MCP server accepts the same eleven
-  bundle identifiers, and every `package.nls` locale carries the complete settings, command and
-  walkthrough copy.
-- **GLM on Z.ai.** GLM Coding Plan now covers both Zhipu BigModel (`glm`) and Z.ai
-  (`glm-global`). Each platform stores its own API key, the Z.ai segment is labelled `Z.ai`, and
-  both platforms share the same quota windows, MCP allowance, reset times and peak/off-peak rule
-  (Monday–Friday 14:00–18:00 UTC+8).
-- **A shorter README comparison.** The per-competitor matrix was removed in favour of a short
-  positioning section; the capability and provider tables carry the concrete details.
-
-### What's new in 0.4.36
-
-- **CI and release hardening.** Dependency review on pull requests, a coverage job that reports
-  on pull requests, Dependabot labels, a pinned npm CLI version in the npm publish workflow, and
-  the OpenSSF Best Practices self-attestation record.
-- **Broader positioning detail.** The comparison notes cover the GLM platform, peak hours, usage
-  history, the MCP server and interface languages.
-- **Seven display-layer fixes.** The empty status bar tooltip, a stale dashboard hero metric when
-  a provider is partial, an exhausted media weekly window, the GLM monthly MCP row in the tree,
-  unrounded tree colours, the "No data" tooltip fallback, and Markdown escaping in the MCP
-  report.
-
-### What's new in 0.4.31
-
-- **GLM (Zhipu BigModel) joins the status bar.** Add a GLM API key to track the Coding Plan's
-  5-hour and weekly credit pools, the monthly MCP tool allowance and the reset times, with the
-  peak billing window (Monday–Friday 14:00–18:00 Beijing time) marked wherever DeepSeek's is.
-- **One colour rule for every provider.** Status bar text colour now answers only how much quota
-  or balance is left — green, orange or red text, never a coloured background. GLM peak hours no
-  longer repaint the segment orange, and DeepSeek's colour follows two new balance thresholds
-  (`quotaDeck.statusBar.deepseekWarningAmount`, default 5, and `deepseekCriticalAmount`, default
-  2); both providers mark peak hours with a trailing `$(flame)` icon and add nothing off-peak.
-- **Traditional Chinese** — `quotaDeck.language` accepts `zh-TW`, and `auto` picks it up from a
-  Traditional Chinese VS Code (Taiwan, Hong Kong, Macao, `zh-Hant`).
-- **A Settings button on the dashboard** — the action row now ends with a gear that opens this
-  extension's own settings page.
+- **One status bar, seven providers.** MiniMax CN / Global, DeepSeek, Qwen (Qianwen / Model Studio), QwenCloud and GLM (BigModel / Z.ai) side by side — no tab hopping between vendor consoles.
+- **Credentials stay in Secret Storage.** API keys never touch `settings.json`, logs or the settings page. QwenCloud uses the local `bailian-cli` sign-in instead.
+- **Hover for the full picture.** Every status bar segment has its own hover card with quota windows, reset countdowns and account details; the Activity Bar tree and the optional dashboard show every provider together.
+- **Peak / off-peak at a glance.** DeepSeek and GLM segments flag their peak pricing windows with a flame, while colour keeps answering only how much quota or balance is left.
+- **Built for agents too.** The `quota-deck-mcp` MCP server serves the same snapshots to Claude Code, Cursor and other MCP clients, and the interface ships in 11 languages.
 
 ### One plugin, many providers
 
@@ -120,35 +83,37 @@ Install it if you only monitor MiniMax — it works on its own. If you also use 
 QwenCloud or GLM, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers
 several providers at once and keeps every credential in Secret Storage.
 
-### Why QuotaDeck CN
+### Who it's for
 
-One status bar instead of several vendor consoles: QuotaDeck CN keeps MiniMax CN/Global, DeepSeek,
-Qwen (Qianwen / Model Studio), QwenCloud and GLM side by side, stores every credential in VS Code
-Secret Storage, and adds the Activity Bar overview, an optional dashboard and an MCP server
-(`quota-deck-mcp`) that gives coding agents the same snapshots, all in 11 interface languages.
+You hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API key, a Qianwen /
+Model Studio account, a QwenCloud Token Plan (read through the local `bailian-cli`), or a GLM API
+key. You want the remaining quota and reset time in the editor, without pasting API keys into
+`settings.json` and without switching between consoles.
 
-### Installation
+### Quick start
 
-Search for **QuotaDeck CN** in the VS Code Marketplace, or run:
+1. Install **QuotaDeck CN** from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) — or search **QuotaDeck CN** in the Extensions view (`Ctrl+Shift+X`) and click **Install**. In Cursor, Windsurf or VSCodium, install it from [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck).
+2. Click the QuotaDeck entry in the Activity Bar or the status bar, choose a provider and enter its credential:
+   - **MiniMax CN / Global** — a Token Plan key from [platform.minimaxi.com](https://platform.minimaxi.com/subscribe/token-plan) (domestic) or [platform.minimax.io](https://platform.minimax.io) (international)
+   - **DeepSeek** — an API key from [platform.deepseek.com](https://platform.deepseek.com) → API Keys
+   - **Qwen / Model Studio** — run `QuotaDeck CN: Sign in to Qianwen AI (Qwen / Model Studio)` for the device-code sign-in
+   - **GLM** — an API key from [bigmodel.cn](https://bigmodel.cn) (BigModel) or [z.ai](https://z.ai) (Z.ai)
+   - **QwenCloud** — install the official CLI (`npm install -g bailian-cli`) and run `bl auth login --console --console-site international`
+3. The remaining quota, balance and reset countdown appear in the status bar. Hover a segment for details, or click it to open the dashboard.
+
+Credentials are stored only in VS Code Secret Storage — they are never written to `settings.json` and
+never echoed back to the settings page or the logs. QwenCloud is the one exception to the credential
+rule: it stores nothing in Secret Storage and reads the login state of the local `bailian-cli`.
+
+Command-line and CI users can also install with:
 
 ```bash
 code --install-extension alexmultiagent.quota-deck
 ```
 
-You can also download the VSIX from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
-and then run `code --install-extension quota-deck-<version>.vsix`.
-
-### Getting started
-
-1. Click the QuotaDeck entry in the Activity Bar on the left, or the quota summary in the status bar.
-2. Choose MiniMax CN, MiniMax Global, DeepSeek, Qwen, QwenCloud, GLM or GLM (Z.ai), then sign in
-   or enter the matching credential as prompted.
-3. Back in the editor, the balance, quota windows and reset countdowns of every configured provider
-   appear automatically.
-
-Credentials are stored only in VS Code Secret Storage — they are never written to `settings.json` and
-never echoed back to the settings page or the logs. QwenCloud is the one exception to the credential
-rule: it stores nothing in Secret Storage and reads the login state of the local `bailian-cli`.
+Or download the VSIX from [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
+or [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) and run
+`code --install-extension quota-deck-<version>.vsix`.
 
 ### Common questions
 
@@ -176,6 +141,14 @@ rule: it stores nothing in Secret Storage and reads the login state of the local
   monthly MCP tool allowance, plan tier and billing period.
 - **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
   Storage.
+- **Is QuotaDeck CN free and open source?** Yes — Apache-2.0, no telemetry and no paid tier.
+  [GitHub Sponsors](https://github.com/sponsors/AlexMultiAgent) is optional.
+- **Does it work in Cursor, Windsurf or VSCodium?** Yes — install the same extension from
+  [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck); those editors read Open VSX
+  instead of the Microsoft Marketplace.
+- **Where does my data go?** The extension calls only the fixed vendor hosts listed under
+  [Privacy](#privacy), stores credentials in VS Code Secret Storage, collects no telemetry and never
+  proxies model requests. QwenCloud goes through the locally installed `bailian-cli`.
 
 ### Supported providers
 
@@ -495,18 +468,52 @@ You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMul
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the behaviour expected in issues and pull requests
 - [CHANGELOG.md](CHANGELOG.md) — every released change, version by version
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
+[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
+[![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
+
 ### License
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ---
 
+<p align="center">
+  <img src="media/icon.png" width="88" alt="QuotaDeck CN">
+</p>
+
+<h1 align="center">QuotaDeck CN</h1>
+
+<p align="center">
+  <strong>MiniMax · DeepSeek · Qwen · GLM 额度、余额与用量 —— 就在 VS Code 状态栏里。</strong><br/>
+  国产大模型额度监控、用量监控与配额监控：额度窗口、重置倒计时、悬停详情、仪表盘与 MCP 服务，一个状态栏全部搞定。<br/>
+  凭据只保存在 VS Code Secret Storage，绝不写入 <code>settings.json</code>。
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="#english">English</a> · <a href="#中文">中文</a>
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck">从 Marketplace 安装</a> ·
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck">Open VSX（Cursor · Windsurf · VSCodium）</a> ·
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck">GitHub</a> ·
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues">问题反馈</a> ·
+  无遥测
+</p>
+
+```text
+MM ⚠ 12% ⌚ 3h0m · 周 81%    DS ¥42.10    QW ¥120.50    GLM 58% ⌚ 1h15m · 周 88%
+```
+
 # 中文
-
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) · [问题反馈](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/issues) · [⭐ Star](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck) · [Apache-2.0](LICENSE) · 无遥测
-
-**大模型额度监控、用量监控与配额监控插件**：在 VS Code 状态栏同时查看 MiniMax、DeepSeek、
-Qwen（千问/百炼）、QwenCloud（国际版）与 GLM 的额度、余额、用量与重置倒计时，并支持仪表盘和 MCP 服务。
 
 ## 预览
 
@@ -524,32 +531,13 @@ Qwen（千问/百炼）、QwenCloud（国际版）与 GLM 的额度、余额、�
 
 ![中文 Activity Bar 额度概览](media/screenshots/activity-bar.zh-CN.png)
 
-## 0.4.37 更新内容
+## 为什么选 QuotaDeck CN
 
-- **11 种界面语言** — 状态栏、悬停卡片、Activity Bar 树、仪表盘与通知现已支持简体中文、繁体中文、英文、日语、韩语、西班牙语、法语、巴西葡萄牙语、荷兰语、土耳其语与阿塞拜疆语。`quotaDeck.language` 列出全部运行时语言包，`auto` 会把 VS Code 显示语言映射到对应语言包（例如 `ja` → `ja-JP`、`pt-BR` → `pt-BR`，繁体中文地区 → `zh-TW`）；未知显示语言仍回退英文。命令标题、设置说明与快速上手（walkthrough）通过 `package.nls` 本地化并跟随 VS Code 显示语言，因此手动覆盖 `quotaDeck.language` 时两者可能不一致。MCP 服务同样接受这 11 个语言包标识，所有 `package.nls` 语言文件都包含完整的设置、命令与快速上手文案。
-
-- **GLM 支持 Z.ai 平台** — GLM Coding Plan 现已同时覆盖智谱 BigModel（`glm`）与 Z.ai（`glm-global`）：两个平台分别保存 API Key，Z.ai 在状态栏显示为 `Z.ai` 段，悬停卡片、Activity Bar 树、仪表盘与 MCP 报告同步展示；两者共用同一套额度窗口、MCP 调用额度、重置时间与高峰/闲时规则（周一至周五 14:00–18:00，UTC+8）。
-- **支持国际版 QwenCloud（`qwen-global`）** — 新增服务商 `qwen-global`（显示名 `QwenCloud`，状态栏短标签 `QC`），通过本机官方 `bailian-cli`（`bl`）读取国际版个人 Token Plan 的 5 小时、每周与每月额度窗口，支持 `bl usage token-plan` 与网关 `console call` 回退；不新增命令与默认快捷键，不保存凭据，MCP 同步接受 `qwen-global`。
-- **精简 README 对比内容** — 移除与同类插件的逐项对比表，改为简短的定位说明；具体能力与服务商差异由能力表和服务商表给出。
-
-## 0.4.36 更新内容
-
-- **CI 与发布加固** — 新增 PR 上的 Dependency Review、覆盖率报告作业、Dependabot 标签、npm 发布流程固定 npm CLI 版本，以及 OpenSSF Best Practices 自证记录。
-- **对比说明扩充** — 补充 GLM 平台、高峰期标记、历史用量 / 趋势、MCP 服务与界面语言等说明。
-- **展示层 7 项修复** — 状态栏无数据 tooltip、服务商 partial 时仪表盘主指标过期、媒体模型每周窗口耗尽文案、Activity Bar 树的 GLM 月度 MCP 行、树节点取整判色、「无数据」tooltip 回退，以及 MCP 报告 Markdown 转义。
-
-## 0.4.31 更新内容
-
-- **新增 GLM（智谱 BigModel）支持** — 填入 GLM API 密钥即可查看 Coding Plan 的 5 小时与每周额度池、
-  每月 MCP 工具额度与重置时间；高峰计费时段（周一至周五 14:00–18:00，北京时间）在状态栏、悬停
-  卡片、仪表盘与 Activity Bar 树中与 DeepSeek 的忙时一样标注。
-- **所有服务商统一配色规则** — 状态栏文字颜色只回答额度或余额还剩多少：绿色、橙色或红色文字，
-  不再使用红色警示背景。GLM 高峰时段不再整段转橙；DeepSeek 改为按剩余余额判断预警，新增
-  `quotaDeck.statusBar.deepseekWarningAmount`（默认 5）与 `deepseekCriticalAmount`（默认 2）；
-  DeepSeek 与 GLM 的高峰时段都只在段尾显示 `$(flame)` 图标，闲时不加图标。
-- **繁体中文** — `quotaDeck.language` 接受 `zh-TW`，`auto` 会从繁体的 VS Code 显示语言
-  （台湾、香港、澳门、`zh-Hant`）自动选中。
-- **仪表盘新增设置按钮** — 动作行末尾的齿轮直接打开本插件的设置页。
+- **一个状态栏，七家服务商。** MiniMax 国内/国际版、DeepSeek、Qwen（千问/百炼）、QwenCloud 与 GLM（BigModel / Z.ai）并列展示，不用在多个厂商控制台之间来回切换。
+- **凭据只进 Secret Storage。** API Key 不会写入 `settings.json`、日志或设置页；QwenCloud 改用本机 `bailian-cli` 自己的登录态。
+- **悬停看全貌。** 每个状态栏片段都有自己的悬停卡片，显示额度窗口、重置倒计时与账户明细；Activity Bar 树和可选仪表盘把全部服务商放在一起。
+- **峰时 / 闲时一眼可见。** DeepSeek 与 GLM 片段在高峰计费时段显示火焰图标，文字颜色始终只回答额度或余额还剩多少。
+- **也给编码代理用。** `quota-deck-mcp` MCP 服务把同一份快照提供给 Claude Code、Cursor 等客户端，界面支持 11 种语言。
 
 ## 一个插件，多家额度
 
@@ -582,31 +570,29 @@ DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度
 你想在编辑器里直接看到剩余额度与重置时间——既不用把 API Key 粘进 `settings.json`，也不用在
 多个厂商控制台之间来回切。
 
-## 为什么选 QuotaDeck CN
+## 快速开始
 
-不必在多个厂商控制台之间来回切换：QuotaDeck CN 在一个状态栏里并列展示 MiniMax 国内/国际版、
-DeepSeek、千问/百炼、QwenCloud 与 GLM，凭据只保存在 VS Code Secret Storage，同时提供 Activity Bar
-概览、可选仪表盘，以及一个让编码代理读取同一份快照的 MCP 服务（`quota-deck-mcp`），界面支持 11 种语言。
+1. 从 [Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck) 安装 **QuotaDeck CN** —— 或在 VS Code 扩展视图（`Ctrl+Shift+X`）搜索 **QuotaDeck CN** 并点击“安装”。Cursor、Windsurf、VSCodium 用户请从 [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) 安装。
+2. 点击左侧 Activity Bar 的 QuotaDeck 入口或状态栏摘要，选择服务商并填入对应凭据：
+   - **MiniMax 国内 / 国际版** —— [platform.minimaxi.com](https://platform.minimaxi.com/subscribe/token-plan)（国内）或 [platform.minimax.io](https://platform.minimax.io)（国际）的 Token Plan 密钥
+   - **DeepSeek** —— [platform.deepseek.com](https://platform.deepseek.com) → API Keys 的 API Key
+   - **Qwen / 百炼** —— 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）` 完成设备码登录
+   - **GLM** —— [bigmodel.cn](https://bigmodel.cn)（BigModel）或 [z.ai](https://z.ai)（Z.ai）的 API Key
+   - **QwenCloud** —— 安装官方 CLI（`npm install -g bailian-cli`），执行 `bl auth login --console --console-site international`
+3. 剩余额度、余额与重置倒计时会自动出现在状态栏；悬停片段查看详情，点击即可打开仪表盘。
 
-## 安装
+凭据只保存在 VS Code Secret Storage，不写入 `settings.json`，也不会回显到设置页或日志；QwenCloud
+是例外：它不在 Secret Storage 保存任何内容，而是使用本机 `bailian-cli` 自己的登录态。
 
-在 VS Code Marketplace 搜索 **QuotaDeck CN**，或运行：
+命令行 / CI 用户也可以运行：
 
 ```bash
 code --install-extension alexmultiagent.quota-deck
 ```
 
 也可从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
-下载 VSIX，再执行 `code --install-extension quota-deck-<version>.vsix`。
-
-## 开始使用
-
-1. 点击左侧 Activity Bar 的 QuotaDeck 入口，或状态栏中的额度摘要。
-2. 选择 MiniMax CN、MiniMax Global、DeepSeek、Qwen、QwenCloud、GLM 或 GLM (Z.ai)，按提示登录或填入对应凭据。
-3. 回到编辑器，已配置服务商的余额、额度窗口和重置倒计时会自动显示。
-
-凭据只保存在 VS Code Secret Storage，不写入 `settings.json`，也不会回显到设置页或日志；QwenCloud
-是例外：它不在 Secret Storage 保存任何内容，而是使用本机 `bailian-cli` 自己的登录态。
+或 [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases) 下载 VSIX，再执行
+`code --install-extension quota-deck-<version>.vsix`。
 
 ## 常见搜索
 
@@ -620,6 +606,9 @@ code --install-extension alexmultiagent.quota-deck
 - **GLM（智谱）Coding Plan 额度与用量监控怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
+- **QuotaDeck CN 免费吗？开源吗？** 免费且开源，Apache-2.0 许可证，无遥测、无付费档；[GitHub Sponsors](https://github.com/sponsors/AlexMultiAgent) 赞助为可选。
+- **支持 Cursor、Windsurf、VSCodium 吗？** 支持，从 [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) 安装同一扩展即可。
+- **数据会发到哪里？** 只访问下文「隐私」列出的固定厂商域名；凭据只保存在 VS Code Secret Storage，不采集遥测，也不代理模型请求。QwenCloud 通过本机安装的 `bailian-cli` 取数。
 
 ## 支持范围
 
@@ -834,6 +823,10 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 - [SECURITY.md](SECURITY.md) — 如何私密上报安全问题
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — issue 与 PR 中的行为准则
 - [CHANGELOG.md](CHANGELOG.md) — 逐版本的完整改动记录
+
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
+[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
+[![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
 
 ## License
 

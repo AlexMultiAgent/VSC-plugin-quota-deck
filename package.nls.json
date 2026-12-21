@@ -1,6 +1,6 @@
 {
   "extension.displayName": "MiniMax DeepSeek Qwen GLM Quota Monitor & Usage Tracker — QuotaDeck CN",
-  "extension.description": "Track MiniMax, DeepSeek, Qwen (Qianwen/Model Studio) and GLM quota, usage and balance in the VS Code status bar. A quota monitor and usage tracker with Token Plan windows, reset countdowns, a dashboard, an MCP server and Secret Storage.",
+  "extension.description": "Monitor MiniMax, DeepSeek, Qwen and GLM quota, usage and balance in the VS Code status bar — Token Plan windows, reset countdowns, dashboard, MCP server, Secret Storage.",
   "capabilities.untrustedWorkspaces.description": "Reads a credential from Secret Storage and calls vendor APIs, so it is disabled in untrusted workspaces.",
   "walkthrough.title": "QuotaDeck CN Getting Started",
   "walkthrough.description": "Connect MiniMax, DeepSeek, GLM or Qianwen AI and watch your quota and balance in the status bar.",

@@ -2,6 +2,16 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.39 — 2026-12-21
+
+**English summary** — Marketplace listing conversion pass. The README now opens with a centered hero (icon, tagline, one-row badge strip, install links and a real status bar sample, followed by the preview screenshots), replaces the long introduction with short feature bullets, adds a three-step Quick start with credential links and answers three pre-install questions (license, Cursor/Windsurf/VSCodium, data destinations). The duplicated "What's new" sections are removed from the README — the Marketplace Changelog tab renders `CHANGELOG.md` — and the OpenSSF Scorecard badge is dropped, with Best Practices, npm and Releases moved to the footer. The listing description in `package.nls.json`, `package.nls.zh-cn.json` and `package.nls.zh-tw.json` is rewritten as a single sentence with the provider names and features up front. Six keywords that ranked outside the top 50 in the 2026-12-21 audit (`deepseek`, `quota`, `coding plan`, `mcp`, `mcp server`, `token usage`) are replaced by measured terms: `llm quota` (already ranked 5 with sub-100-install rivals at the top) and five Chinese queries that returned zero results marketplace-wide (`余额提醒`, `额度提醒`, `配额提醒`, `千问余额`, `大模型余额`).
+
+- 重排 README 首屏（中英文）：居中 hero（图标、一句话、单行徽章、安装链接、真实状态栏片段）→ 三张预览截图 → 为什么选（5 条短 bullet）→ 快速开始（3 步 + 各平台凭据获取链接）→ 常见问题（新增免费/开源、Cursor/Windsurf/VSCodium、数据去向 3 条）→ 其余详情。
+- 删除 README 中重复的「更新内容」段落（0.4.37 / 0.4.36 / 0.4.31），版本记录统一由 `CHANGELOG.md` 承载（Marketplace 的 Changelog 标签）。
+- 移除 OpenSSF Scorecard 徽章；OpenSSF Best Practices、npm 与 GitHub Releases 徽章移至文末「项目文档」。
+- `package.nls.json`、`package.nls.zh-cn.json`、`package.nls.zh-tw.json` 的 `extension.description` 改写为单句，前置服务商与核心能力。
+- Marketplace 关键词按 2026-12-21 实测（`scripts/marketplace-audit.mjs`，索引新鲜）调整：移除 6 个在前 50 名外的词（`deepseek`、`quota`、`coding plan`、`mcp`、`mcp server`、`token usage`），补入 `llm quota`（实测第 5，前排竞品安装量均不足 100）与 5 个全市场零结果的中文查询（`余额提醒`、`额度提醒`、`配额提醒`、`千问余额`、`大模型余额`）。关键词仍为 51 个。
+
 ## 0.4.38 — 2026-12-20
 
 **English summary** — The Configure Providers entries now say which platform region they configure in every one of the eleven languages — the Mainland China entry is labelled as such and the international entry carries a globe icon instead of a second key — and the README explains that `quotaDeck.language` controls the runtime interface while command titles, settings and the walkthrough follow the VS Code display language through `package.nls`. USD balances render with the dollar sign (`$12.30`, other non-CNY currencies keep their ISO code), and the project moves from MIT to Apache-2.0 with a `NOTICE` file carried by both the VSIX and the MCP tarball. The MCP package is bumped to 0.1.8 because its bundle carries the changed presentation and localization sources.

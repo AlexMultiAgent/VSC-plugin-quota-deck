@@ -1,6 +1,6 @@
 {
   "extension.displayName": "MiniMax DeepSeek Qwen GLM 额度监控与用量追踪 — QuotaDeck CN",
-  "extension.description": "国产大模型额度监控、用量监控与配额监控：在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen（千问/百炼）、GLM 的额度查询、余额、Token Plan 窗口与重置倒计时，支持仪表盘与 MCP 服务，凭据保存在 Secret Storage。",
+  "extension.description": "在 VS Code 状态栏监控 MiniMax、DeepSeek、Qwen（千问/百炼）、GLM 的额度、用量与余额：Token Plan 窗口、重置倒计时、仪表盘、MCP 服务，凭据只存 Secret Storage。",
   "capabilities.untrustedWorkspaces.description": "需要读取 Secret Storage 中的凭据并访问厂商接口，因此在不受信任的工作区中禁用。",
   "walkthrough.title": "QuotaDeck CN 快速上手",
   "walkthrough.description": "接入 MiniMax、DeepSeek、GLM 或千问 AI，在状态栏实时查看额度与余额。",
