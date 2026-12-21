@@ -319,7 +319,8 @@ provider must have supplied a number (a missing one is contract drift and throws
 `numberOrNull` when the provider may legitimately omit it. Never substitute `0` for a missing
 number.
 
-`src/presentation/display.ts` holds the shared display helpers: `formatMoney`,
+`src/presentation/display.ts` holds the shared display helpers: `formatMoney` (CNY → `¥`,
+USD → `$`, other currencies use their ISO code),
 `selectPrimaryCurrency`, `providerDisplayName`, `pickTightestWindow`, `formatDateTime`,
 `formatExpiryRemaining`, `formatRemainingDays`, `quotaStateText`, `isSignInExpired` and
 `formatWeeklyAllowance`. Use them instead of writing another copy.
@@ -467,49 +468,34 @@ far less than they look like they should. Measured against the live `extensionqu
 extensions with 2 installs outrank ones with 40 — so a competitor whose title carries the phrase
 beats us regardless of its install count. Two of our own queries are decisive: `quwen quota` and
 `minimax quota` rank us first because our title names those products, while `usage tracker` and
-`balance monitor` rank us nowhere because our title said neither. Keep the displayName's three
-product names at the front and the category phrases (`Quota Monitor`, `Usage Tracker`) contiguous
-in it; the brand name goes last, where it costs nothing.
+`balance monitor` rank us nowhere because our title said neither. Keep the displayName's product names at the front (four since v0.4.41: MiniMax, DeepSeek, Qwen,
+GLM) and the category phrases (`Quota Monitor`, `Balance Monitor`, `Usage Tracker`) contiguous in
+it; the brand name goes last, where it costs nothing.
 
-The manifest now declares **51 keywords** (expanded in v0.4.36), so the earlier note that the list
-was capped at 30 entries and a 31st keyword was dropped no longer describes `package.json`;
-re-measure with `scripts/marketplace-audit.mjs` before assuming the extra entries are indexed.
-Every Chinese keyword earns its place — `额度监控`, `国产大模型`, `千问` and `百炼` each rank this
-extension first for their phrase. Add a keyword only when a measurement shows the phrase finds us:
-the v0.4.36 pass added search phrases (`ai quota`, `llm usage tracker`, `用量监控`, `配额监控`,
-`千问额度`, `大模型额度`) as well as `coding plan`, `deepseek api` and `minimax api` that an earlier
-audit had dropped.
+The manifest declares **64 keywords** since v0.4.41 (51 from v0.4.36, rotated in v0.4.39–v0.4.41),
+so the earlier note that the list was capped at 30 entries and a 31st keyword was dropped no
+longer describes `package.json`. Every slot must come from a fresh-index measurement: the
+0.4.39–0.4.41 passes dropped terms that ranked outside the top 50 (or were already in the title)
+and added measured terms (`llm quota`, `余额查询`, `额度预警`, `通义千问余额`, `用量统计`, …).
+Pure Chinese phrases are indexed normally (`深度求索`, `智谱额度`); a **mixed Chinese-and-Latin
+query loses its Chinese part**: `千问 api` returns REST-API testing tools and no quota extension
+at all, so never spend a keyword slot on a mixed-script phrase.
 
-A **mixed Chinese-and-Latin query loses its Chinese part**: `千问 api` returns REST-API testing
-tools and no quota extension at all, so `千问 api` as a keyword changed nothing. A pure Chinese
-phrase is indexed normally (`深度求索` took the extension from absent to a result). Match the
-script of the query you want to win, and do not spend a keyword slot on a mixed-script phrase.
-
-Re-measured 2026-12-14 after GLM support: `glm quota` ranks **first on the title alone** — 13
+Measured 2026-12-14 after GLM support: `glm quota` ranks **first on the title alone** — 13
 installs beat a 549-install competitor whose title lacks the pair, confirming the title rule for
-GLM — but `glm coding plan` ranked nowhere because two competitors carry it in their *titles*
-(`GLM Coding Plan Usage`), and `智谱额度` returned **zero results marketplace-wide**: no
-extension indexes the bigram, so the keyword makes us the only result for it, the way `深度求索`
-did. The 2026-12-09 audit's dead slots were dropped after re-measurement (`minimax api`,
-`deepseek api`, `状态栏` — each absent from the top 30 despite the keyword) and `glm coding
-plan`, `zhipu quota` and `智谱额度` took their places. `minimax quota` is now third
-(DenizhanDaklr's 22 k-install "MiniMax (coding)" title match took the first slot): a title match
-with real installs beats ours, so the ranking is not ours to win back with keywords.
+GLM — while `glm coding plan` ranked nowhere because two competitors carry it in their *titles*,
+and `智谱额度` returned **zero results marketplace-wide**, making us its only result the way
+`深度求索` did. `minimax quota` is third (a 22 k-install "MiniMax (coding)" title match beats us):
+a title match with real installs is not ours to win back with keywords.
 
-Re-measured 2026-12-17 and the gallery's text search was serving a stale snapshot. Across
-`python`, `claude code`, `ai`, `quota` and `copilot` the newest `lastUpdated` any search result
-carried was 2026-12-03, while the detail query (`filterType: 7`) returned 2026-12-15 for
-`ms-python.python` and `anthropic.claude-code`; our own search entry still reported version
-0.4.6 (2026-11-23) with the old displayName and its 16 old tags, so `glm quota`,
-`quota monitor` and `智谱额度` showed no trace of us even though `npx vsce show` confirms the
-0.4.31 listing carries the four-provider title, 30 keywords and GLM tags. The notes above record
-the index tracking 0.4.22 on 12-11 (`深度求索`) and GLM on 12-14, so it appears to have rolled
-back or frozen at the 12-03 state after those measurements. Do not rotate keywords on ranks read
-from a stale index: every current slot was chosen from a live measurement (0.4.22–0.4.28), and a
-swap now would undo one of those decisions without being able to measure the replacement.
-`node scripts/marketplace-audit.mjs` compares the listing's detail record with its search
-snapshot and ranks the keyword set; run it before any keyword change and only trust the ranks
-when it reports the index as fresh.
+On 2026-12-17 the gallery's text search served a **stale snapshot**: across `python`,
+`claude code`, `ai`, `quota` and `copilot` the newest `lastUpdated` was 2026-12-03 while the
+detail query (`filterType: 7`) returned 2026-12-15, and our search entry still reported 0.4.6 —
+so ranks measured that day are unusable. The index was fresh again by 2026-12-21 (the v0.4.39
+audit found all 51 keywords inside the top 50), and the current 64 slots come from the
+v0.4.39–v0.4.41 fresh-index measurements. `node scripts/marketplace-audit.mjs` compares the
+listing's detail record with its search snapshot and ranks the keyword set; run it before any
+keyword change and only trust the ranks when it reports the index as fresh.
 
 The Marketplace renders **one** README and does not localize it: the `Details` asset returns the
 same `README.md` whatever `Accept-Language` says, and `README.en.md` is never used there. That is
@@ -601,7 +587,10 @@ These are product and security rules, not implementation details — do not trad
   `quotaDeck.language` selects the bundle (`auto` follows `vscode.env.language`; `zh-TW`, `zh-HK`,
   `zh-Mo` and `zh-Hant` resolve to Traditional, and `ja`/`ko`/`es`/`fr`/`pt`/`nl`/`tr`/`az` prefixes
   resolve to their bundle, with everything else falling back to English); any `quotaDeck.*`
-  configuration change re-resolves the translator and re-runs `refreshAll()`. **Adding a language**
+  configuration change re-resolves the translator and re-runs `refreshAll()`. It controls only the
+  runtime surfaces (status bar, tooltip, tree, dashboard, MCP); manifest strings (command titles,
+  setting descriptions, walkthrough, viewsWelcome) come from `package.nls*.json` and follow the
+  VS Code display language. **Adding a language**
   also touches `core/languages.ts` (`RESOLVED_LANGUAGES`, `Language`, `ResolvedLanguage`, the one
   list imported by `localization/index.ts`, `dashboard/protocol.ts`, `dashboard/webview/main.ts`
   and `mcp/src/languages.ts`), the `localization/index.ts` bundle map and `resolveLanguage` prefix
