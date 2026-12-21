@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.40",
+  "version": "0.4.41",
   "publisher": "alexmultiagent",
   "license": "Apache-2.0",
   "repository": {
@@ -67,7 +67,20 @@
     "vscode quota monitor",
     "mcp quota",
     "余额查询",
-    "额度预警"
+    "额度预警",
+    "deepseek",
+    "balance",
+    "deepseek balance monitor",
+    "deepseek 余额",
+    "tongyi",
+    "tongyiqianwen",
+    "通义",
+    "通义千问余额",
+    "用量统计",
+    "用量查询",
+    "用量提醒",
+    "用量预警",
+    "模型用量"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [

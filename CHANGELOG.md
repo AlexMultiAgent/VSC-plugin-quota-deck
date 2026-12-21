@@ -2,6 +2,14 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.41 — 2026-12-21
+
+**English summary** — Third Marketplace pass, aimed at the three weakest keywords of the 0.4.40 audit: `deepseek balance` (rank 19), `通义千问` (13) and `用量` (15). The ranking data showed the top results for `deepseek balance` all carry both "DeepSeek" and "Balance" in their titles and the top `用量` results carry `用量` in their titles, so the default displayName becomes "MiniMax DeepSeek Qwen GLM Quota Monitor, Balance Monitor & Usage Tracker — QuotaDeck CN" — adding Balance Monitor while keeping Quota Monitor and Usage Tracker contiguous, product names first and the brand last — and the zh-CN/zh-TW titles add 余额监控. The keyword set grows from 51 to 64 with terms probed on the live index: `deepseek`, `balance`, `deepseek balance monitor`, `deepseek 余额`, `tongyi`, `tongyiqianwen`, `通义`, `通义千问余额`, `用量统计`, `用量查询`, `用量提醒`, `用量预警` and `模型用量`.
+
+- 针对 0.4.40 审计中最弱的三个关键词（`deepseek balance` 第 19、`通义千问` 第 13、`用量` 第 15）做第三轮优化。
+- 默认 `displayName` 改为 `MiniMax DeepSeek Qwen GLM Quota Monitor, Balance Monitor & Usage Tracker — QuotaDeck CN`：新增 `Balance Monitor`，同时保持 `Quota Monitor` 与 `Usage Tracker` 连续、产品名前置、品牌名置尾；`zh-CN` / `zh-TW` 标题同步加入「余额监控 / 餘額監控」。
+- 关键词从 51 个扩充到 64 个：补入 `deepseek`、`balance`、`deepseek balance monitor`、`deepseek 余额`（对应 `deepseek balance` 第 19 与前排标题均为 DeepSeek + Balance 的实测）、`tongyi`、`tongyiqianwen`、`通义`、`通义千问余额`（对应 `通义千问` 的多标签写法）、`用量统计`、`用量查询`、`用量提醒`、`用量预警`、`模型用量`（对应 `用量` 第 15 与多个零结果中文查询）。
+
 ## 0.4.40 — 2026-12-21
 
 **English summary** — Second Marketplace keyword rotation, driven by the fresh 0.4.39 audit where all 51 keywords ranked inside the top 50. Seven weak or title-redundant keywords (`usage tracker`, `ai quota`, `deepseek api`, `quota monitor`, `minimax`, `qwen`, `ai usage tracker`) are replaced while keeping 51 slots: `z.ai quota`, `token plan quota`, `token plan monitor`, `vscode quota monitor`, `mcp quota`, `余额查询` and `额度预警`. Each replacement was probed on the live index — `z.ai quota`, `vscode quota monitor` and `额度预警` currently return no result for this listing, `余额查询` has one competitor with 3 installs, and the token-plan terms ranked 5–14 behind rivals with fewer than 250 installs.
