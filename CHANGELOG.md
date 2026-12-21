@@ -2,6 +2,14 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.40 — 2026-12-21
+
+**English summary** — Second Marketplace keyword rotation, driven by the fresh 0.4.39 audit where all 51 keywords ranked inside the top 50. Seven weak or title-redundant keywords (`usage tracker`, `ai quota`, `deepseek api`, `quota monitor`, `minimax`, `qwen`, `ai usage tracker`) are replaced while keeping 51 slots: `z.ai quota`, `token plan quota`, `token plan monitor`, `vscode quota monitor`, `mcp quota`, `余额查询` and `额度预警`. Each replacement was probed on the live index — `z.ai quota`, `vscode quota monitor` and `额度预警` currently return no result for this listing, `余额查询` has one competitor with 3 installs, and the token-plan terms ranked 5–14 behind rivals with fewer than 250 installs.
+
+- 按 2026-12-21 新鲜索引的 0.4.39 审计（51 个关键词全部在前 50 内）进行第二轮关键词轮换，仍保持 51 个。
+- 移除 7 个偏低或与标题重复的词：`usage tracker`、`ai quota`、`deepseek api`、`quota monitor`、`minimax`、`qwen`、`ai usage tracker`（其中 `usage tracker`、`quota monitor`、`minimax`、`qwen` 已出现在 displayName 中）。
+- 补入 7 个实测词：`z.ai quota`、`token plan quota`、`token plan monitor`、`vscode quota monitor`、`mcp quota`、`余额查询`、`额度预警`；前三个英文词与 `vscode quota monitor` 当前未进前 50，`余额查询` 仅有 1 个 3 安装竞品，`额度预警` 全市场零结果，`token plan quota` / `token plan monitor` 分别排第 5 / 第 14 且前排竞品安装量均低于 250。
+
 ## 0.4.39 — 2026-12-21
 
 **English summary** — Marketplace listing conversion pass. The README now opens with a centered hero (icon, tagline, one-row badge strip, install links and a real status bar sample, followed by the preview screenshots), replaces the long introduction with short feature bullets, adds a three-step Quick start with credential links and answers three pre-install questions (license, Cursor/Windsurf/VSCodium, data destinations). The duplicated "What's new" sections are removed from the README — the Marketplace Changelog tab renders `CHANGELOG.md` — and the OpenSSF Scorecard badge is dropped, with Best Practices, npm and Releases moved to the footer. The listing description in `package.nls.json`, `package.nls.zh-cn.json` and `package.nls.zh-tw.json` is rewritten as a single sentence with the provider names and features up front. Six keywords that ranked outside the top 50 in the 2026-12-21 audit (`deepseek`, `quota`, `coding plan`, `mcp`, `mcp server`, `token usage`) are replaced by measured terms: `llm quota` (already ranked 5 with sub-100-install rivals at the top) and five Chinese queries that returned zero results marketplace-wide (`余额提醒`, `额度提醒`, `配额提醒`, `千问余额`, `大模型余额`).
