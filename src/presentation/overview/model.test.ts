@@ -54,6 +54,42 @@ describe('buildOverviewItems', () => {
     expect(items[0]?.children[2]?.description).toBe('剩余 3/3 次 · 已使用 0 次');
   });
 
+  it('lists media model rows but not MiniMax text-model rows', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [],
+              models: [
+                { model: 'video', remaining: 3, total: 3, used: 0, remainingPercent: 100 },
+                {
+                  model: 'MiniMax-M2.7',
+                  remaining: 50,
+                  total: 100,
+                  used: 50,
+                  remainingPercent: 50,
+                },
+              ],
+            },
+          },
+        }),
+      },
+      configured: { 'minimax-cn': true },
+      order: ['minimax-cn'],
+      t: zh,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+    const labels = (items[0]?.children ?? []).map((child) => child.label);
+    expect(labels).toContain('视频');
+    expect(labels).not.toContain('MiniMax-M2.7');
+  });
+
   it('shows the days remaining beside the MiniMax subscription expiry', () => {
     const now = Date.parse('2026-11-20T00:00:00.000Z');
     const items = buildOverviewItems({
@@ -793,6 +829,47 @@ it('marks the Qwen node failed when a Token Plan fails but the balance is live',
   expect(items[0]?.state).toBe('failed');
   expect(items[0]?.stateLabel).toBe('Failed');
   expect(items[0]?.description).toBe('Failed');
+});
+
+it('labels a failed Qwen Token Plan subscription with its own capability', () => {
+  const items = buildOverviewItems({
+    snapshots: {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            availableAmount: 1,
+            availableCashAmount: 1,
+            creditAmount: 0,
+            quotaLimit: null,
+            currency: 'CNY',
+          },
+        },
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.5, resetAt: null }] },
+        },
+        'qwen.tokenPlanSubscription': {
+          kind: 'failed',
+          error: { kind: 'network', message: 'error.network' },
+        },
+      }),
+    },
+    configured: { qwen: true },
+    order: ['qwen'],
+    t,
+    pricing: 'offPeak',
+    timeZone: 'Asia/Shanghai',
+    warningThresholdPercent: 20,
+  });
+
+  const group = items[0]?.children.find((child) => child.id === 'provider:qwen:tokenPlanGroup');
+  const row = group?.children.find((child) => child.state === 'failed');
+  expect(row?.id).toBe('provider:qwen:tokenPlanSubscriptionFailed');
+  expect(row?.label).toBe(t('capability.qwen.tokenPlanSubscription'));
+  expect(row?.description).toBe(t('error.network'));
 });
 
 it('keeps a stale Qwen balance explicit when Token Plan windows are present', () => {

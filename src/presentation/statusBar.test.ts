@@ -130,6 +130,29 @@ describe('renderStatusBarText', () => {
     expect(text).toContain(t('statusBar.error.network'));
   });
 
+  it('shows a failed Qwen balance beside a live Token Plan', () => {
+    const snapshots = {
+      qwen: makeSnapshot('qwen', {
+        'qwen.accountBalance': {
+          kind: 'failed',
+          error: { kind: 'network', message: 'error.network' },
+        },
+        'qwen.tokenPlan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { windows: [{ cycle: 'monthly', usedRatio: 0.1, resetAt: null }] },
+        },
+      }),
+    };
+
+    const segments = renderStatusBarSegments(snapshots, ['qwen'], t);
+
+    expect(segments[0]!.text).toContain('90%');
+    expect(segments[0]!.text).toContain('$(error)');
+    expect(segments[0]!.text).toContain(t('statusBar.error.network'));
+    expect(segments[0]!.tone).toBe('warning');
+  });
+
   it('marks DeepSeek peak hours with a trailing flame and leaves off-peak unmarked', () => {
     const snapshots = {
       deepseek: makeSnapshot('deepseek', {
@@ -1306,7 +1329,7 @@ describe('StatusBarPresenter', () => {
     );
   });
 
-  it('shows a live Qwen window when the balance is unavailable', () => {
+  it('shows the live Qwen window and reports the failed balance', () => {
     const snapshots = {
       qwen: makeSnapshot('qwen', {
         'qwen.accountBalance': {
@@ -1322,7 +1345,7 @@ describe('StatusBarPresenter', () => {
     };
 
     expect(renderStatusBarText(snapshots, ['qwen'], t)).toBe(
-      '$(pulse) QW $(check) Plan 38%',
+      `$(pulse) QW $(error) Plan 38% · ${t('statusBar.error.auth')}`,
     );
   });
 

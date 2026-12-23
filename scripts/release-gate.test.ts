@@ -103,6 +103,37 @@ describe('checkVersionConsistency', () => {
       changedFiles: ['CLAUDE.md', 'docs/superpowers/specs/2026-11-16-quota-deck-cn-design.md'],
     })).toEqual([]);
   });
+
+  it('rejects uncommitted shipping changes while the tagged commit is HEAD', () => {
+    expect(checkVersionConsistency({
+      ...releaseReady,
+      tagCommit: 'new-commit',
+      dirtyFiles: ['README.md'],
+    })).toContain(
+      'Version 0.2.2 is already tagged at new-commit but uncommitted changes ship in the VSIX: ' +
+      'README.md. Commit them and bump the version before packaging.',
+    );
+  });
+
+  it('accepts uncommitted non-shipping changes while the tagged commit is HEAD', () => {
+    expect(checkVersionConsistency({
+      ...releaseReady,
+      tagCommit: 'new-commit',
+      dirtyFiles: ['scripts/release-gate.mjs', 'CLAUDE.md'],
+    })).toEqual([]);
+  });
+
+  it('includes uncommitted shipping changes when the tag is behind HEAD', () => {
+    expect(checkVersionConsistency({
+      ...releaseReady,
+      tagCommit: 'released-commit',
+      changedFiles: ['CLAUDE.md'],
+      dirtyFiles: ['README.md'],
+    })).toContain(
+      'Version 0.2.2 is already tagged at released-commit but HEAD is new-commit; ' +
+      'README.md changed and ships in the VSIX. Bump the version before packaging.',
+    );
+  });
 });
 
 describe('shipsInVsix', () => {

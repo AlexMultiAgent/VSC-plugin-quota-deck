@@ -77,6 +77,56 @@ function changingBalanceFetch() {
   });
 }
 
+describe('provider order reconciliation in commands', () => {
+  beforeEach(() => __reset());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('keeps a reconciled provider order after switching the primary provider', async () => {
+    state.configuration.set('quotaDeck.statusBar.providerOrder', ['deepseek']);
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      text: async () => JSON.stringify({ is_available: true, balance_infos: [] }),
+    });
+    const ctx = context({
+      'quotaDeck.deepseek.apiKey': `sk-${'a'.repeat(32)}`,
+      'quotaDeck.glm.apiKey': `${'a'.repeat(32)}.secret`,
+    });
+    const vscodeModule = await import('vscode');
+    const original = vscodeModule.workspace.getConfiguration.bind(vscodeModule.workspace);
+    vi.spyOn(vscodeModule.workspace, 'getConfiguration').mockImplementation((section?: string) => {
+      const config = original(section);
+      return {
+        ...config,
+        update(key: string, value: unknown, target?: unknown) {
+          if (key === 'statusBar.providerOrder') {
+            return Promise.reject(new Error('settings are read-only'));
+          }
+          return config.update(key, value, target as never);
+        },
+      };
+    });
+
+    await activate(ctx as never);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const visibleTexts = (): string[] =>
+      state.statusBarItems.filter((item) => item.visible).map((item) => item.text);
+    expect(visibleTexts().some((text) => text.includes('DS'))).toBe(true);
+    expect(visibleTexts().some((text) => text.includes('GLM'))).toBe(true);
+
+    state.quickPickResults.push('GLM');
+    await state.registeredCommands.get('quotaDeck.switchProvider')!();
+
+    expect(visibleTexts().some((text) => text.includes('GLM'))).toBe(true);
+    expect(visibleTexts().some((text) => text.includes('DS'))).toBe(true);
+    for (const subscription of ctx.subscriptions) subscription.dispose();
+  });
+});
+
 describe('status bar refresh', () => {
   beforeEach(() => __reset());
   afterEach(() => vi.useRealTimers());

@@ -466,7 +466,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await vscode.workspace
           .getConfiguration('quotaDeck')
           .update('statusBar.primaryProvider', picked.id);
-        settings = readSettings();
+        settings = currentSettings();
         const pricing = pricingState(Date.now());
         statusBar.update(
           coordinator.getLast(),
@@ -497,7 +497,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         });
         if (picked === undefined || typeof picked !== 'object' || !('zone' in picked)) return;
         await vscode.workspace.getConfiguration('quotaDeck').update('timeZone', picked.zone);
-        settings = readSettings();
+        settings = currentSettings();
         coordinator.setTimeZone(settings.timeZone);
         const pricing = pricingState(Date.now());
         refreshTooltip(pricing);

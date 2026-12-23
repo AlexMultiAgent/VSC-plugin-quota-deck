@@ -346,6 +346,72 @@ describe('glmQuotaWindows', () => {
       quantity: { remaining: 480, total: 500, label: '480/500 uses' },
     });
   });
+
+  it('labels an exhausted GLM tool allowance as exhausted', () => {
+    const snapshot = makeSnapshot('glm', {
+      'glm.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          level: 'pro',
+          windows: [
+            {
+              window: 'toolMonthly',
+              remainingPercent: null,
+              remainingPercentSource: null,
+              resetAt: null,
+              total: 500,
+              used: 500,
+              remaining: 0,
+            },
+          ],
+        },
+      },
+    });
+
+    const windows = glmQuotaWindows(snapshot, en);
+    expect(windows[0]?.quantity).toMatchObject({
+      remaining: 0,
+      total: 500,
+      label: '0/500 uses Exhausted',
+    });
+  });
+
+  it('drops a duplicated cached window kind', () => {
+    const snapshot = makeSnapshot('glm', {
+      'glm.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          level: 'pro',
+          windows: [
+            {
+              window: 'weekly',
+              remainingPercent: 80,
+              remainingPercentSource: 'field',
+              resetAt: null,
+              total: null,
+              used: null,
+              remaining: null,
+            },
+            {
+              window: 'weekly',
+              remainingPercent: 60,
+              remainingPercentSource: 'field',
+              resetAt: null,
+              total: null,
+              used: null,
+              remaining: null,
+            },
+          ],
+        },
+      },
+    });
+
+    const windows = glmQuotaWindows(snapshot, en);
+    expect(windows.map((window) => window.key)).toEqual(['weekly']);
+    expect(windows[0]?.remainingPercent).toBe(80);
+  });
 });
 
 describe('staleStateLabel', () => {

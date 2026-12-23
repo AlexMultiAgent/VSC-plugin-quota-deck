@@ -62,6 +62,39 @@ describe('readGlmPlan', () => {
     expect(plan.windows[1]?.resetAt).toBe(1_800_100_000_000);
   });
 
+  it('keeps one weekly window when the server sends both weekly markers', () => {
+    const plan = readGlmPlan(
+      envelope([
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 1, percentage: 20 }),
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 7, percentage: 40 }),
+      ]),
+    );
+    expect(plan.windows).toHaveLength(1);
+    expect(plan.windows[0]?.window).toBe('weekly');
+    expect(plan.windows[0]?.remainingPercent).toBe(60);
+  });
+
+  it('prefers the newer weekly marker regardless of the limits order', () => {
+    const plan = readGlmPlan(
+      envelope([
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 7, percentage: 40 }),
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 1, percentage: 20 }),
+      ]),
+    );
+    expect(plan.windows).toHaveLength(1);
+    expect(plan.windows[0]?.remainingPercent).toBe(60);
+  });
+
+  it('deduplicates two limit types describing the same window', () => {
+    const plan = readGlmPlan(
+      envelope([
+        limit({ type: 'TOKENS_LIMIT', unit: 6, number: 1, percentage: 20 }),
+        limit({ type: 'CREDIT_LIMIT', unit: 6, number: 1, percentage: 40 }),
+      ]),
+    );
+    expect(plan.windows.map((window) => window.window)).toEqual(['weekly']);
+  });
+
   it('reports the windows in a fixed order, whatever order the server sends', () => {
     const plan = readGlmPlan(
       envelope([limit({ unit: 5, number: 1 }), limit({ unit: 6, number: 1 }), limit({ unit: 3, number: 5 })]),

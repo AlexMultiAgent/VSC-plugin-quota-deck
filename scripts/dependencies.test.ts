@@ -118,6 +118,14 @@ describe('the CI workflow', () => {
     expect(workflow).toMatch(/release-gate\.mjs --static/);
     expect(workflow).toMatch(/vsce package --no-dependencies --out "\$\{\{ runner\.temp \}\}\//);
   });
+
+  it('gives the Scorecard job contents: read alongside its write permissions', () => {
+    // A job-level permissions block replaces the workflow-level one, so a
+    // job that reads the repository has to repeat contents: read itself.
+    const workflow = readFileSync(resolve(ROOT, '.github/workflows/scorecard.yml'), 'utf8');
+    const job = workflow.slice(workflow.indexOf('jobs:'));
+    expect(job).toMatch(/permissions:\s*\n\s*contents:\s*read/);
+  });
 });
 
 describe('the documents that ship in the VSIX', () => {

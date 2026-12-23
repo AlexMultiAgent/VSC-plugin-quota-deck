@@ -234,6 +234,18 @@ export function pickTightestWindow<T extends QuotaWindowLike>(
 }
 
 /**
+ * Whether a MiniMax `model_remains` row gets a quota row of its own.
+ *
+ * `general` carries the coding plan's five-hour and weekly pools (read as
+ * windows), and `MiniMax-M*` rows are the text models those pools already
+ * cover. Every surface uses this rule so the tooltip, the Activity Bar tree
+ * and the dashboard list the same model allowances.
+ */
+export function isMediaQuotaModel(model: string): boolean {
+  return model !== 'general' && !model.includes('MiniMax-M');
+}
+
+/**
  * MiniMax's quota windows, as the shared view.
  *
  * The weekly window resets on a fixed calendar boundary, so it does not
@@ -286,6 +298,9 @@ function glmPlanWindows(plan: unknown): GlmWindow[] {
     ) {
       continue;
     }
+    // A snapshot cached before `readGlmPlan` deduplicated window kinds may
+    // still carry two weekly rows; the first one is the one to show.
+    if (windows.some((existing) => existing.window === window.window)) continue;
     const remainingPercentSource =
       window.remainingPercentSource === 'computed' ||
       window.remainingPercentSource === 'field'
@@ -340,7 +355,9 @@ export function glmQuotaWindows(
         ? {
             remaining: window.remaining,
             total: window.total,
-            label: `${window.remaining}/${window.total} ${t('tooltip.times')}`,
+            label:
+              `${window.remaining}/${window.total} ${t('tooltip.times')}` +
+              (window.remaining <= 0 ? ` ${t('quota.exhausted')}` : ''),
           }
         : null,
     unlimited: false,

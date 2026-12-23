@@ -390,6 +390,36 @@ describe('renderTooltip', () => {
     expect(visibleText).not.toContain('视频▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰0%');
   });
 
+  it('lists media model rows but not MiniMax text-model rows', () => {
+    const snapshots = {
+      'minimax-cn': makeSnapshot('minimax-cn', {
+        'minimax.plan': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [],
+            models: [
+              { model: 'video', remaining: 3, remainingPercent: 100, total: 3, used: 0 },
+              {
+                model: 'MiniMax-M2.7',
+                remaining: 50,
+                remainingPercent: 50,
+                total: 100,
+                used: 50,
+              },
+            ],
+          },
+        },
+      }),
+    };
+
+    const html = renderTooltip(snapshots, ['minimax-cn'], zh);
+    const visibleText = html.replace(/<[^>]+>/g, '');
+
+    expect(visibleText).toContain('视频');
+    expect(visibleText).not.toContain('MiniMax-M2.7');
+  });
+
   it('marks the five-hour balance as blocked when the weekly quota is spent', () => {
     const snapshots = {
       'minimax-cn': makeSnapshot('minimax-cn', {

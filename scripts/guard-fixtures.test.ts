@@ -1,5 +1,23 @@
+import { execFileSync } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { findSecretLikeValues } from './guard-fixtures.mjs';
+
+const scriptsDir = dirname(fileURLToPath(import.meta.url));
+
+describe('fixture guard entry point', () => {
+  it('finds the committed fixtures even when launched from another directory', () => {
+    const output = execFileSync(
+      process.execPath,
+      [resolve(scriptsDir, 'guard-fixtures.mjs')],
+      { cwd: scriptsDir, encoding: 'utf8' },
+    );
+    const match = /Fixture guard OK: (\d+) files scanned\./.exec(output);
+    expect(match).not.toBeNull();
+    expect(Number(match![1])).toBeGreaterThan(0);
+  });
+});
 
 describe('findSecretLikeValues', () => {
   it('finds nothing in a clean payload', () => {

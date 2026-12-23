@@ -21,6 +21,25 @@ describe('shipped-file guard', () => {
     }
   });
 
+  it('rejects repository maintenance files and tooling that .vscodeignore excludes', () => {
+    for (const entry of [
+      '.github/workflows/ci.yml',
+      '.vscode/settings.json',
+      '.vscode-test/run.js',
+      '.gitignore',
+      'CLAUDE.md',
+      'CLAUDE.local.md',
+      'CONTRIBUTING.md',
+      'CODE_OF_CONDUCT.md',
+      'SECURITY.md',
+      'SUPPORT.md',
+      'notes.ts',
+      'quota-deck-0.4.42.vsix',
+    ]) {
+      expect(forbiddenPackageEntry(entry), entry).toBe(true);
+    }
+  });
+
   it('accepts the files the extension actually ships', () => {
     for (const entry of [
       'dist/extension.js',

@@ -1,7 +1,10 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FINANCIAL_KEY_PATTERN, REDACTED, SECRET_KEY_PATTERN, SECRET_PATTERNS } from './sanitize.mjs';
 import { NON_SECRET_FIELDS } from './secret-patterns.mjs';
+
+const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 const NON_SECRET_FIELD_NAMES = new Set(NON_SECRET_FIELDS);
 
@@ -48,13 +51,17 @@ function walk(dir) {
 }
 
 function main() {
-  const root = resolve(process.cwd(), 'src', 'test', 'fixtures');
+  const root = resolve(repoRoot, 'src', 'test', 'fixtures');
   let files;
   try {
     files = walk(root);
-  } catch {
-    console.log('Fixture guard OK: 0 files scanned.');
-    return;
+  } catch (error) {
+    console.error(`Fixture guard failed: could not read ${root}: ${String(error)}`);
+    process.exit(1);
+  }
+  if (files.length === 0) {
+    console.error('Fixture guard failed: no fixture files found.');
+    process.exit(1);
   }
 
   const failures = [];
@@ -62,7 +69,7 @@ function main() {
     if (!file.endsWith('.json')) continue;
     const parsed = JSON.parse(readFileSync(file, 'utf8'));
     for (const hit of findSecretLikeValues(parsed)) {
-      failures.push(`${relative(process.cwd(), file)} → ${hit.path}`);
+      failures.push(`${relative(repoRoot, file)} → ${hit.path}`);
     }
   }
 

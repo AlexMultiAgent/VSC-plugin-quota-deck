@@ -233,15 +233,15 @@ function segmentTone(
   }
   if (id === 'qwen' || id === 'qwen-global') {
     const window = tightestQwenWindow(snapshot);
-    const stale = [
+    const degraded = [
       snapshot?.capabilities['qwen.accountBalance'],
       snapshot?.capabilities['qwen.tokenPlan'],
-    ].some((state) => state?.kind === 'stale');
+    ].some((state) => state?.kind === 'stale' || state?.kind === 'failed');
     let tone: QuotaTone = 'warning';
     if (window !== undefined) {
       tone = quotaTone(window.remainingPercent, warningThresholdPercent);
     }
-    return stale && tone === 'positive' ? 'warning' : tone;
+    return degraded && tone === 'positive' ? 'warning' : tone;
   }
   const windows = miniMaxQuotaWindows(snapshot, t);
   const window = pickTightestWindow(windows);
@@ -378,6 +378,7 @@ export function renderStatusBarSegments(
       const balanceLive = balanceState?.kind === 'ok' || balanceState?.kind === 'stale';
       const planState = snapshot.capabilities['qwen.tokenPlan'];
       const planFailed = planState?.kind === 'failed' ? planState : undefined;
+      const balanceFailed = balanceState?.kind === 'failed' ? balanceState : undefined;
       const window = tightestQwenWindow(snapshot);
       if (balanceLive || window !== undefined) {
         const parts: string[] = [];
@@ -387,15 +388,22 @@ export function renderStatusBarSegments(
             `${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%`,
           );
         }
-        // A live balance must not hide a failed Token Plan: the two use the
-        // same credential but degrade independently.
-        if (planFailed !== undefined) parts.push(shortErrorLabel(planFailed.error.message, t));
+        // A live Token Plan must not hide a failed balance, and a live balance
+        // must not hide a failed Token Plan: the two degrade independently.
+        const failures = [balanceFailed, planFailed].filter(
+          (state): state is NonNullable<typeof state> => state !== undefined,
+        );
+        for (const label of new Set(
+          failures.map((state) => shortErrorLabel(state.error.message, t)),
+        )) {
+          parts.push(label);
+        }
         const stale = staleMarker(
           [balanceState, snapshot.capabilities['qwen.tokenPlan']],
           t,
         );
         const icon =
-          planFailed !== undefined
+          failures.length > 0
             ? STATUS_ICON.critical
             : window === undefined
               ? STATUS_ICON.neutral

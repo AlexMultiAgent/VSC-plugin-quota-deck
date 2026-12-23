@@ -26,6 +26,7 @@ import {
   glmCreditWindows,
   glmQuotaWindows,
   isFiniteTimestamp,
+  isMediaQuotaModel,
   miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
@@ -383,7 +384,7 @@ function miniMaxChildren(
 
   for (const model of plan?.models ?? []) {
     if (
-      model.model === 'general' ||
+      !isMediaQuotaModel(model.model) ||
       model.total == null ||
       model.total <= 0 ||
       model.remaining == null ||
@@ -739,14 +740,22 @@ function qwenItem(options: OverviewOptions): OverviewItem {
   }
 
   const failed = [
-    snapshot?.capabilities['qwen.tokenPlan'],
-    snapshot?.capabilities['qwen.tokenPlanSubscription'],
-  ].find((state) => state?.kind === 'failed');
-  if (failed?.kind === 'failed') {
-    const message = options.t(failed.error.message);
-    planChildren.push({
+    {
       id: 'provider:qwen:tokenPlanFailed',
-      label: options.t('capability.qwen.tokenPlan'),
+      key: 'capability.qwen.tokenPlan' as const,
+      state: snapshot?.capabilities['qwen.tokenPlan'],
+    },
+    {
+      id: 'provider:qwen:tokenPlanSubscriptionFailed',
+      key: 'capability.qwen.tokenPlanSubscription' as const,
+      state: snapshot?.capabilities['qwen.tokenPlanSubscription'],
+    },
+  ].find((candidate) => candidate.state?.kind === 'failed');
+  if (failed?.state?.kind === 'failed') {
+    const message = options.t(failed.state.error.message);
+    planChildren.push({
+      id: failed.id,
+      label: options.t(failed.key),
       description: message,
       tooltip: message,
       state: 'failed',

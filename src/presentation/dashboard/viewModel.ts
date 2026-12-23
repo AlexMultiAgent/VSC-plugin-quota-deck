@@ -27,6 +27,7 @@ import {
   formatWeeklyAllowance,
   glmQuotaWindows,
   isFiniteTimestamp,
+  isMediaQuotaModel,
   miniMaxQuotaWindows,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -180,7 +181,7 @@ function mediaMeters(
   const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
   if (plan === undefined) return [];
   return withAvailability(plan).models.flatMap((model) => {
-    if (model.model === 'general' || model.model.includes('MiniMax-M')) return [];
+    if (!isMediaQuotaModel(model.model)) return [];
     const meters: QuotaMeter[] = [];
     const modelName =
       model.model === 'video' ? t('tooltip.model.video') : model.model;

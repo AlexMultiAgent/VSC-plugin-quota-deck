@@ -72,9 +72,26 @@ export function shipsInVsix(file) {
  * bumped yet, so this check is deliberately kept out of the pull-request
  * run -- see `contentFailures()` and the `--static` flag.
  */
-export function checkTagConsistency({ version, tagCommit, headCommit, changedFiles }) {
-  if (tagCommit === undefined || headCommit === undefined || tagCommit === headCommit) {
+export function checkTagConsistency({
+  version,
+  tagCommit,
+  headCommit,
+  changedFiles,
+  dirtyFiles,
+}) {
+  if (tagCommit === undefined || headCommit === undefined) {
     return [];
+  }
+  if (tagCommit === headCommit) {
+    // A clean checkout compares equal, but a dirty working tree still ends up
+    // in `vsce package`: an uncommitted change to a shipped file would go out
+    // under the version that is already tagged.
+    const shipping = [...new Set((dirtyFiles ?? []).filter((file) => shipsInVsix(file)))];
+    if (shipping.length === 0) return [];
+    return [
+      `Version ${version} is already tagged at ${tagCommit} but uncommitted changes ship in ` +
+      `the VSIX: ${shipping.join(', ')}. Commit them and bump the version before packaging.`,
+    ];
   }
   if (changedFiles === undefined) {
     return [
@@ -82,7 +99,11 @@ export function checkTagConsistency({ version, tagCommit, headCommit, changedFil
       'the changed files could not be determined, so bump the version before packaging.',
     ];
   }
-  const shipping = changedFiles.filter((file) => shipsInVsix(file));
+  const shipping = [
+    ...new Set(
+      [...changedFiles, ...(dirtyFiles ?? [])].filter((file) => shipsInVsix(file)),
+    ),
+  ];
   if (shipping.length === 0) return [];
   return [
     `Version ${version} is already tagged at ${tagCommit} but HEAD is ${headCommit}; ` +
@@ -98,6 +119,7 @@ export function checkVersionConsistency({
   tagCommit,
   headCommit,
   changedFiles,
+  dirtyFiles,
 }) {
   const failures = [];
   const changelogVersion = changelog.match(
@@ -116,7 +138,7 @@ export function checkVersionConsistency({
       `${changelogVersion ?? '(missing)'}.`,
     );
   }
-  failures.push(...checkTagConsistency({ version, tagCommit, headCommit, changedFiles }));
+  failures.push(...checkTagConsistency({ version, tagCommit, headCommit, changedFiles, dirtyFiles }));
   return failures;
 }
 
@@ -247,9 +269,32 @@ function gitChangedFiles(root, from, to) {
   }
 }
 
+function gitWorkingTreeFiles(root) {
+  try {
+    const tracked = execFileSync(
+      'git',
+      ['diff', '--name-only', '--no-renames', 'HEAD'],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const untracked = execFileSync(
+      'git',
+      ['ls-files', '--others', '--exclude-standard'],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const lines = `${tracked}\n${untracked}`
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    return [...new Set(lines)];
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The tag comparison, on its own: where the release tag sits relative to
- * HEAD, and which files that gap puts into the VSIX.
+ * HEAD, and which files that gap puts into the VSIX. Uncommitted working-tree
+ * changes count too, because `vsce package` snapshots the working tree.
  */
 function tagFailures(root) {
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
@@ -263,6 +308,7 @@ function tagFailures(root) {
       tagCommit !== undefined && headCommit !== undefined
         ? gitChangedFiles(root, tagCommit, headCommit)
         : undefined,
+    dirtyFiles: gitWorkingTreeFiles(root),
   });
 }
 

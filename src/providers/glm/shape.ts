@@ -60,11 +60,30 @@ const WINDOW_BY_UNIT_AND_NUMBER: Record<string, GlmWindow['window']> = {
   '5/1': 'toolMonthly',
 };
 
-function windowKind(record: Record<string, unknown>): GlmWindow['window'] | undefined {
+/**
+ * When several markers describe the same window, the newer one wins
+ * regardless of the order the server sent them in. `6/7` is the newer weekly
+ * marker; two rows with the same marker keep the first.
+ */
+const WINDOW_MARKER_PRIORITY: Record<string, number> = {
+  '3/5': 0,
+  '6/7': 1,
+  '6/1': 2,
+  '5/1': 3,
+};
+
+interface WindowMarker {
+  readonly key: string;
+  readonly window: GlmWindow['window'];
+}
+
+function windowMarker(record: Record<string, unknown>): WindowMarker | undefined {
   const unit = numberOrNull(record['unit']);
   const number = numberOrNull(record['number']);
   if (unit === null || number === null) return undefined;
-  return WINDOW_BY_UNIT_AND_NUMBER[`${unit}/${number}`];
+  const key = `${unit}/${number}`;
+  const window = WINDOW_BY_UNIT_AND_NUMBER[key];
+  return window === undefined ? undefined : { key, window };
 }
 
 /**
@@ -140,13 +159,21 @@ export function readGlmPlan(body: unknown): GlmPlan {
   if (!Array.isArray(limits)) throw new ShapeError('glm.data.limits');
   const rawLevel = data['level'];
   const level = typeof rawLevel === 'string' ? rawLevel : null;
-  const windows: GlmWindow[] = [];
+  const byWindow = new Map<GlmWindow['window'], { priority: number; window: GlmWindow }>();
   for (const entry of limits) {
     const record = asRecord(entry, 'glm.data.limits[]');
-    const window = windowKind(record);
-    if (window === undefined) continue;
-    windows.push(readWindow(record, window));
+    const marker = windowMarker(record);
+    if (marker === undefined) continue;
+    const priority = WINDOW_MARKER_PRIORITY[marker.key] ?? Number.MAX_SAFE_INTEGER;
+    const existing = byWindow.get(marker.window);
+    if (existing === undefined || priority < existing.priority) {
+      byWindow.set(marker.window, {
+        priority,
+        window: readWindow(record, marker.window),
+      });
+    }
   }
+  const windows = [...byWindow.values()].map((entry) => entry.window);
   // A non-empty limits array in which nothing was recognised means the window
   // table does not match the server's plan shape. Silently painting an empty
   // quota card would be a wrong answer with no way to act on it.

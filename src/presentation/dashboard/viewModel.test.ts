@@ -408,6 +408,39 @@ describe('buildDashboardModel', () => {
     ]);
   });
 
+  it('lists media model rows but not MiniMax text-model rows', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [],
+                models: [
+                  { model: 'video', remaining: 3, total: 3, used: 0, remainingPercent: 100 },
+                  {
+                    model: 'MiniMax-M2.7',
+                    remaining: 50,
+                    total: 100,
+                    used: 50,
+                    remainingPercent: 50,
+                  },
+                ],
+              },
+            },
+          }),
+        },
+      }),
+    );
+
+    expect(model.providers[0]!.meters.map((meter) => meter.key)).toEqual([
+      'model:video:current',
+    ]);
+  });
+
   it('labels an empty media weekly window as exhausted rather than blocked', () => {
     const model = buildDashboardModel(
       options({

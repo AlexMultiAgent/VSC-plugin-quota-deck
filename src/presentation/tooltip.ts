@@ -29,6 +29,7 @@ import {
   formatWeeklyAllowance,
   glmQuotaWindows,
   isFiniteTimestamp,
+  isMediaQuotaModel,
   miniMaxQuotaWindows,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -293,7 +294,7 @@ function providerRows(
     }
     for (const model of available.models ?? []) {
       if (
-        model.model === 'general' ||
+        !isMediaQuotaModel(model.model) ||
         model.total == null ||
         model.total <= 0 ||
         model.remaining == null
