@@ -206,4 +206,21 @@ describe('bestpractices self-attestation', () => {
     expect(text('repo_url')).toBe('https://github.com/AlexMultiAgent/VSC-plugin-quota-deck');
     expect(text('homepage_url')).toBe('https://github.com/AlexMultiAgent/VSC-plugin-quota-deck');
   });
+
+  it('names the current release version in the release justifications', () => {
+    const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    for (const key of [
+      'maintained',
+      'version_unique',
+      'version_semver',
+      'version_tags',
+      'release_notes',
+      'release_notes_vulns',
+      'tests_are_added',
+    ]) {
+      expect(text(`${key}_justification`), key).toContain(manifest.version);
+    }
+  });
 });

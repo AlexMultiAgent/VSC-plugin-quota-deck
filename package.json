@@ -2,7 +2,7 @@
   "name": "quota-deck",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.4.41",
+  "version": "0.4.42",
   "publisher": "alexmultiagent",
   "license": "Apache-2.0",
   "repository": {

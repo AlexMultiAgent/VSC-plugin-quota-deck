@@ -2,6 +2,24 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.42 — 2026-12-24
+
+**English summary** — A robustness pass over every surface and guard. The Qwen status-bar segment now reports a failed account balance beside a live Token Plan (with the warning tone and error icon) instead of hiding it, and the Activity Bar tree labels a failed Token Plan subscription with its own capability. GLM windows are deduplicated: when the server sends both weekly markers (`6/1` and `6/7`) the newer one wins regardless of order, and a cached snapshot with duplicate window kinds drops the extra row. The GLM monthly MCP tool allowance shows `Exhausted` at zero. All MiniMax `model_remains` surfaces share one media-row filter (`general` and `MiniMax-M*` are excluded). The release gate now checks uncommitted working-tree changes as well as committed history, so a dirty shipping file can no longer be packaged under an already-tagged version. Smaller fixes: provider-order reconciliation now survives the switch-provider and time-zone commands, the fixture guard resolves the repository root from its own location and fails on a missing fixtures directory, the package guard's forbidden list covers the repository maintenance files, the Scorecard job repeats `contents: read`, and the OpenSSF Best Practices self-attestation now names the current release with a test pinning it. The MCP package is bumped to 0.1.9 because its bundle carries the changed provider and presentation sources.
+
+- 修复 Qwen 状态栏在 Token Plan 仍可用时静默隐藏余额获取失败的问题：失败标记与错误图标纳入 segment，tone 不再显示为健康绿色；余额与 Token Plan 的失败文案会去重。
+- 修复 Activity Bar 树在 `qwen.tokenPlanSubscription` 失败时误标为「Token Plan 额度」的问题，按实际失败的 capability 选择标题与节点 id。
+- GLM 额度解析按窗口类型去重：`6/7` 与 `6/1` 同时返回时不受顺序影响地优先保留较新的 `6/7` 标记，并去重同一窗口的重复 limit 行；缓存中旧解析留下的重复窗口也会在展示层丢弃。
+- GLM 月度 MCP 工具调用额度剩余为 0 时，在悬停卡片、仪表盘与 Activity Bar 树统一显示「已用尽 / Exhausted」。
+- MiniMax `model_remains` 的媒体模型筛选收拢到共享 helper：tooltip、Activity Bar 树与仪表盘一致排除 `general` 与 `MiniMax-M*` 行。
+- release gate 现在同时检查未提交的工作区改动与未跟踪文件；当发布文件有未提交改动且版本已打 tag 时拒绝打包。
+- `switchProvider` 与 `pickTimeZone` 改用 `currentSettings()`，保留 `providerOrder` 的追加协调结果。
+- `guard-fixtures.mjs` 改为相对脚本自身位置定位仓库根目录，fixtures 缺失或为空时直接失败，不再静默输出 0 files scanned。
+- `package-contents.mjs` 的禁止打包列表补齐 `.vscodeignore` 中的仓库维护文件、`.ts` 源码与 `.vsix` 产物。
+- Scorecard 作业显式声明 `contents: read`，与 job 级权限替换规则保持一致。
+- `.bestpractices.json` 更新至 0.4.42 的发布信息与最新测试规模，并新增测试断言版本说明与 `package.json` 当前版本一致。
+- README 中英文徽章条上移到首屏 hero，并补齐 OpenSSF Best Practices、npm 与 GitHub Releases 徽章。
+- MCP 包升版至 0.1.9（捆绑的服务商与展示源码有变化）。
+
 ## 0.4.41 — 2026-12-21
 
 **English summary** — Third Marketplace pass, aimed at the three weakest keywords of the 0.4.40 audit: `deepseek balance` (rank 19), `通义千问` (13) and `用量` (15). The ranking data showed the top results for `deepseek balance` all carry both "DeepSeek" and "Balance" in their titles and the top `用量` results carry `用量` in their titles, so the default displayName becomes "MiniMax DeepSeek Qwen GLM Quota Monitor, Balance Monitor & Usage Tracker — QuotaDeck CN" — adding Balance Monitor while keeping Quota Monitor and Usage Tracker contiguous, product names first and the brand last — and the zh-CN/zh-TW titles add 余额监控. The keyword set grows from 51 to 64 with terms probed on the live index: `deepseek`, `balance`, `deepseek balance monitor`, `deepseek 余额`, `tongyi`, `tongyiqianwen`, `通义`, `通义千问余额`, `用量统计`, `用量查询`, `用量提醒`, `用量预警` and `模型用量`.
