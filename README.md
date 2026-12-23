@@ -11,9 +11,12 @@
 </p>
 
 <p align="center">
+  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
-  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/quota-deck-mcp"><img src="https://img.shields.io/npm/v/quota-deck-mcp" alt="npm"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases"><img src="https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
 </p>
 
@@ -468,10 +471,6 @@ You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMul
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the behaviour expected in issues and pull requests
 - [CHANGELOG.md](CHANGELOG.md) — every released change, version by version
 
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
-[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
-[![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
-
 ### License
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
@@ -491,9 +490,12 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 </p>
 
 <p align="center">
+  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
-  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/quota-deck-mcp"><img src="https://img.shields.io/npm/v/quota-deck-mcp" alt="npm"></a>
+  <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases"><img src="https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
 </p>
 
@@ -823,10 +825,6 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 - [SECURITY.md](SECURITY.md) — 如何私密上报安全问题
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — issue 与 PR 中的行为准则
 - [CHANGELOG.md](CHANGELOG.md) — 逐版本的完整改动记录
-
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18386/badge)](https://www.bestpractices.dev/projects/18386)
-[![npm](https://img.shields.io/npm/v/quota-deck-mcp)](https://www.npmjs.com/package/quota-deck-mcp)
-[![GitHub Releases](https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github)](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases)
 
 ## License
 
