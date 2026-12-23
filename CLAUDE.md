@@ -573,7 +573,8 @@ These are product and security rules, not implementation details — do not trad
   launches `node_modules/vitest/vitest.mjs` through `realpathSync.native`; both `npm test` and
   `npm --prefix mcp test` use it. A direct `npx vitest` reproduces the crash on Windows.
 - **TypeScript 7 has no compiler API entry point.** Its main entry exports only `version`; the
-  compiler API is under `typescript/unstable/*`. `scripts/check-ui-localization.mjs` scans string and
+  compiler API is under `typescript/*` — since 7.1 `typescript/ast` (7.0 called it
+  `typescript/unstable/ast`). `scripts/check-ui-localization.mjs` scans string and
   template tokens with `createScanner` — note `SyntaxKind.EndOfFileToken` is now
   `SyntaxKind.EndOfFile`. The root `tsconfig.json` needs `"types": ["node"]` because TypeScript 7 no
   longer auto-includes Node globals. Do not reintroduce a `typescript` 5.x import in `scripts/`.

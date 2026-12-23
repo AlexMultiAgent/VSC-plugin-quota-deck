@@ -6,13 +6,14 @@ import {
   createScanner,
   LanguageVariant,
   SyntaxKind,
-} from 'typescript/unstable/ast';
+} from 'typescript/ast';
 
 const HAN = /\p{Script=Han}/u;
 const IGNORED_DIRECTORIES = new Set(['localization']);
 
 // TypeScript 7 no longer exposes the compiler API from its main entry; the
-// scanner under `unstable/ast` is the supported way to lex a source file.
+// scanner under `typescript/ast` is the supported way to lex a source file
+// (7.0 exposed it as `typescript/unstable/ast`).
 // A scanner cannot tell a regular expression from a division on its own, so a
 // `/` is rescanned as a regex only in token positions where an expression may
 // start. Comments never reach the loop because the scanner skips trivia.

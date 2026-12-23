@@ -55,14 +55,14 @@
   },
   "homepage": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/tree/main/mcp",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/vscode": "^1.101.0",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

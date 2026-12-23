@@ -2,6 +2,17 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.43 — 2026-12-24
+
+**English summary** — Dependency and supply-chain maintenance. The MCP lockfile moves `hono` from 4.13.20 to 4.13.28 (clearing the low-severity GHSA-fchq-xxfc-3c5m Dependabot alert), `@modelcontextprotocol/sdk` moves from 1.32.2 to 1.32.3, and TypeScript moves from 7.0.2 to 7.1.2 in both packages; the UI-localization scanner now imports the scanner API from `typescript/ast`, where TypeScript 7.1 exports it. The npm publish workflow drops its global `npm install -g npm@11.21.3` step because Node 24 already bundles npm 11.21.3, which clears Scorecard's Pinned-Dependencies alert on that command. All open Dependabot alerts are resolved.
+
+- MCP 锁文件中的 `hono` 从 4.13.20 升级到 4.13.28，修复低危 advisory GHSA-fchq-xxfc-3c5m（Dependabot 告警 #5 已自动关闭）。
+- MCP 的 `@modelcontextprotocol/sdk` 从 1.32.2 升级到 1.32.3；根项目与 MCP 的 TypeScript 从 7.0.2 升级到 7.1.2（`@types/node` 保持 22.x 以匹配 Node 22.14 的引擎下限）。
+- `scripts/check-ui-localization.mjs` 改用 TypeScript 7.1 的 `typescript/ast` 入口（7.0 为 `typescript/unstable/ast`），`CLAUDE.md` 同步说明。
+- 发布 npm 工作流移除冗余的 `npm install -g npm@11.21.3` 步骤：Node 24 自带 npm 11.21.3，已满足 trusted publishing 的 11.5.1 下限，同时消除 Scorecard Pinned-Dependencies 告警（`publish-npm.yml` 未固定安装命令）。
+- 新增测试约束 npm 发布工作流使用 Node 24 且不包含未固定的 `npm install` 命令。
+- Dependabot 告警清零；剩余 2 条 Scorecard 告警为仓库级状态（仓库创建不足 90 天的 Maintained，以及 Branch-Protection 设置），不属于依赖问题。
+
 ## 0.4.42 — 2026-12-24
 
 **English summary** — A robustness pass over every surface and guard. The Qwen status-bar segment now reports a failed account balance beside a live Token Plan (with the warning tone and error icon) instead of hiding it, and the Activity Bar tree labels a failed Token Plan subscription with its own capability. GLM windows are deduplicated: when the server sends both weekly markers (`6/1` and `6/7`) the newer one wins regardless of order, and a cached snapshot with duplicate window kinds drops the extra row. The GLM monthly MCP tool allowance shows `Exhausted` at zero. All MiniMax `model_remains` surfaces share one media-row filter (`general` and `MiniMax-M*` are excluded). The release gate now checks uncommitted working-tree changes as well as committed history, so a dirty shipping file can no longer be packaged under an already-tagged version. Smaller fixes: provider-order reconciliation now survives the switch-provider and time-zone commands, the fixture guard resolves the repository root from its own location and fails on a missing fixtures directory, the package guard's forbidden list covers the repository maintenance files, the Scorecard job repeats `contents: read`, and the OpenSSF Best Practices self-attestation now names the current release with a test pinning it. The MCP package is bumped to 0.1.9 because its bundle carries the changed provider and presentation sources.

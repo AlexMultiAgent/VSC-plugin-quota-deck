@@ -126,6 +126,16 @@ describe('the CI workflow', () => {
     const job = workflow.slice(workflow.indexOf('jobs:'));
     expect(job).toMatch(/permissions:\s*\n\s*contents:\s*read/);
   });
+
+  it('uses Node 24 for npm publish without an unpinned npm install command', () => {
+    // Scorecard's Pinned-Dependencies check flags a shell `npm install` that
+    // does not verify a lockfile. Node 24 ships an npm new enough for trusted
+    // publishing (11.5.1 or later), so the workflow needs no global install.
+    const workflow = readFileSync(resolve(ROOT, '.github/workflows/publish-npm.yml'), 'utf8');
+
+    expect(workflow).toMatch(/node-version:\s*'?24'?/);
+    expect(workflow).not.toMatch(/\bnpm\s+(?:install|i|update|install-test)\b/);
+  });
 });
 
 describe('the documents that ship in the VSIX', () => {

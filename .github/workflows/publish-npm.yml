@@ -42,13 +42,12 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          # Trusted publishing needs npm 11.5.1 or later; Node 24 ships npm 11.
+          # Trusted publishing needs npm 11.5.1 or later; Node 24 ships npm 11
+          # (11.21.3 on v24.24.0). Installing npm globally here would trip
+          # Scorecard's Pinned-Dependencies check (an unpinned global install).
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false  # never use caching in release builds
-
-      - name: Use a npm that supports trusted publishing
-        run: npm install -g npm@11.21.3
 
       - name: Check the tag matches the package version
         # The dispatch input reaches the shell through the environment, not
