@@ -224,7 +224,10 @@ configured when `bl` is not on PATH.
   the plugin points you to the console instead; unlimited quota windows read as "Unlimited" in all
   four surfaces, never as 0% or "—"; the weekly quota shows the remaining share returned by the
   server (0–100%), and the platform's allowance multiplier is reported separately as the "weekly
-  allowance cap" instead of inflating the percentage above 100%.
+  allowance cap" instead of inflating the percentage above 100%. The subscription and the account
+  balance degrade independently of the Token Plan: when either query fails, the status bar
+  segment carries a short error marker and the Activity Bar tree lists the failed capability
+  as its own failed row, so a live quota window never hides it.
 - The historical usage range applies only to MiniMax token usage and is displayed separately from
   the live quota windows; the whole section, range buttons included, stays hidden until the
   account's billing records contain a usage record; once they do the buttons remain even when the
@@ -654,7 +657,7 @@ QwenCloud（服务商 ID `qwen-global`）是国际版个人 Token Plan。插件�
 - 状态栏只显示简短标记（例如「认证失败」「登录过期」），完整原因放在悬停详情和 Activity Bar 里，避免一行长句挤占其他插件的位置。
 - Qwen 同时显示账户余额与千问AI平台 Token Plan 窗口；两者共用登录令牌，查询失败时独立降级。悬浮详情只保留账户余额和 Token Plan 摘要，现金/信控/额度上限等明细在仪表盘和 Activity Bar 中查看。
 - QwenCloud（国际版）在状态栏以 `QC` 片段显示个人 Token Plan 的最紧窗口，并在悬停卡片、Activity Bar 树和仪表盘中列出 5 小时、每周与每月窗口；登录态由 CLI 自己保存，插件不保存任何凭据，每次刷新都会重新探测 `bl`。
-- MiniMax 展示套餐、声音槽位、续费价格与账户余额（可用/现金/代金券/信用/欠费）；控制台积分仅支持 Cookie 会话，API key 无法读取，插件改为提示前往控制台查看；无限额度窗口在四个界面统一显示为“无限”，不会显示为 0% 或“—”；每周额度显示服务器返回的剩余比例（0–100%），平台加成倍数单独标注为「周额度上限」，不再把百分比放大成超过 100%。
+- MiniMax 展示套餐、声音槽位、续费价格与账户余额（可用/现金/代金券/信用/欠费）；控制台积分仅支持 Cookie 会话，API key 无法读取，插件改为提示前往控制台查看；无限额度窗口在四个界面统一显示为“无限”，不会显示为 0% 或“—”；每周额度显示服务器返回的剩余比例（0–100%），平台加成倍数单独标注为「周额度上限」，不再把百分比放大成超过 100%。订阅与账户余额的查询失败独立于 Token Plan：任一失败时，状态栏片段追加简短错误标记，Activity Bar 树为该能力单列一条失败行，实时额度窗口不会再掩盖它。
 - 历史用量区间只作用于 MiniMax Token 用量，并与实时额度窗口分开显示；在账户的 MiniMax 账单记录出现用量记录之前，整个「历史用量」区块（含范围按钮）保持隐藏；出现记录后，即使所选范围为空也会保留范围按钮，仍可切换到更宽的范围。
 - 悬停某个服务商片段时，提示展示该服务商的完整摘要，并标注账户实时数据来源；不会重复展示 API Key / AccessKey 等凭据类型。
 - 左侧 Activity Bar 提供额度概览：展开查看各服务商明细，点击服务商打开完整仪表盘；标题栏可刷新、打开仪表盘或进入插件设置。

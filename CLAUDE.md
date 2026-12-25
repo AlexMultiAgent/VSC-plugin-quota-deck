@@ -218,6 +218,16 @@ surface can tell an expired sign-in from a network failure; `staleStateLabel()` 
 primary quota capability failed without a usable percentage uses the `warning` tone and an error
 icon; it must never read as healthy green.
 
+**The capabilities beside a provider's primary quota degrade independently.** A failed or stale
+Qwen account balance / Token Plan subscription, or MiniMax subscription / account balance, keeps
+its segment from reading green (`segmentTone()` demotes a positive tone to `warning`), a failed
+one appends its `shortErrorLabel()` to the segment text and switches the icon to `$(error)`,
+and the stale marker covers the whole set. The Activity Bar node aggregates the same set in
+the order failed > stale > quota tone (`miniMaxItem()` and `qwenItem()` in
+`overview/model.ts`), and a failed MiniMax sibling — which carries no value to list — gets its
+own failed row (`FAILED_SIBLING_ROWS`), so a live window never reads as the whole provider
+being healthy.
+
 VS Code supports one colour and one background per status bar item, so `StatusBarPresenter` creates
 one item per visible provider segment (`renderStatusBarSegments` supplies each segment's tone). Each
 item gets that provider's own tooltip from `refreshTooltip()` (`renderTooltip` with `[id]`); the
@@ -874,6 +884,17 @@ These are product and security rules, not implementation details — do not trad
   data is older than the interval.
 - **An already-aborted `AbortSignal` never fires its `abort` listener.** In `src/core/http.ts` the
   `signal.aborted` check must come before `addEventListener('abort', …)`, or the request hangs.
+- **Every status-bar repaint goes through `updateStatusBar()` in `src/extension.ts`.** It passes
+  the settings fields `statusBar.update()` reads from one place. The call sites used to pass
+  them positionally, and the primary-provider switch was missed when `criticalThresholdPercent`
+  was added: after a switch the segment fell back to the default 3% red line until the next
+  refresh repainted it. A new `statusBar.update()` argument belongs in that helper, never in a
+  call site.
+- **A snapshot is read back only under the provider that wrote it.** `SnapshotCache.load()`
+  rejects an entry whose `providerId` differs from the key's provider (every provider writes its
+  own id, so a mismatch is a corrupted or hand-moved entry), and `Coordinator.loadCached()` reads
+  through `loadPrevious()`, so one unreadable `globalState` key cannot blank every provider
+  painted at startup.
 - **An installed extension keeps running its old bundle until the window reloads.**
   `code --install-extension quota-deck-<version>.vsix` only stages the files; the running extension
   host keeps the previous version until "Developer: Reload Window". A stale install makes fresh
