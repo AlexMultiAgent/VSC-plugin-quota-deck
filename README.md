@@ -354,20 +354,25 @@ How to get QwenCloud Token Plan quota:
   and the extension probes `bl` again on every refresh, so installing or removing the CLI needs no
   window reload.
 
-The warning threshold can be found by searching for `QuotaDeck warning threshold` in the VS Code
-settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent`. The default is `10`, and
+The warning and critical thresholds can be found by searching for `QuotaDeck threshold` in the VS Code
+settings, or set directly as `quotaDeck.statusBar.warningThresholdPercent` and
+`quotaDeck.statusBar.criticalThresholdPercent`. The warning default is `10`, and
 `4` to `99` are supported; an orange warning appears when the remaining quota is strictly below that
-value, a red critical warning at or below `3%`, and everything else stays green.
+value, and everything above stays green. The red critical warning is controlled by
+`quotaDeck.statusBar.criticalThresholdPercent`: the default is `3`, `0` to `99` are supported, a
+value above the warning threshold is clamped to it, and setting it to `0` leaves only a 0% window
+red.
 The colour changes only the text — never the background — and applies only to that provider's own
 status bar segment, so neighbouring providers are not tinted along with it.
-The threshold applies to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
+The thresholds apply to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
 and the Qwen / QwenCloud Token Plan windows. Peak hours no longer recolour a segment: they are
 marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
 DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
 `quotaDeck.statusBar.deepseekWarningAmount` (default `10`) turns the segment text orange and
 `quotaDeck.statusBar.deepseekCriticalAmount` (default `3`) turns it red when the remaining balance
 is at or below that amount in the displayed currency (yuan for a CNY balance); a critical value
-above the warning one is clamped to it. The Qwen account balance is not affected by either
+above the warning one is clamped to it, and setting the warning amount to `0` switches only the
+orange warning off. The Qwen account balance is not affected by either
 threshold. A segment whose quota query failed and that has no percentage to show is marked in
 orange with an error icon instead of reading as green.
 
@@ -734,15 +739,18 @@ QwenCloud（国际版）Token Plan 额度获取方式：
 - QwenCloud 不使用 VS Code Secret Storage 保存凭据，登录态归 CLI 所有；安装或卸载 CLI 后无需重载
   窗口，插件每次刷新都会重新探测 `bl`。
 
-警告阈值可在 VS Code 设置中搜索 `QuotaDeck warning threshold`，或直接设置
-`quotaDeck.statusBar.warningThresholdPercent`。默认值为 `10`，支持 `4` 到 `99`；
-剩余额度严格低于该值时显示橙色警告，低于或等于 `3%` 时显示红色严重警告，其余保持绿色。
+警告与严重警告阈值可在 VS Code 设置中搜索 `QuotaDeck threshold`，或直接设置
+`quotaDeck.statusBar.warningThresholdPercent` 与 `quotaDeck.statusBar.criticalThresholdPercent`。警告阈值默认值为 `10`，支持 `4` 到 `99`；
+剩余额度严格低于该值时显示橙色警告，其余保持绿色。红色严重警告由
+`quotaDeck.statusBar.criticalThresholdPercent` 控制：默认 `3`，支持 `0` 到 `99`，
+高于橙色阈值时会被收敛到橙色阈值，设为 `0` 时仅 0% 的窗口显示为红色。
 颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
 该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen / QwenCloud Token Plan
 的窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
 DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
 （默认 `10`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
-（默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值。
+（默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值；
+将橙色金额设为 `0` 只关闭橙色预警，红色阈值仍然生效。
 Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
 
 额度窗口、重置倒计时与用量区间按 `quotaDeck.timeZone` 指定的时区计算，默认 `auto`，即跟随

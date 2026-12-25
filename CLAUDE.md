@@ -240,7 +240,9 @@ percentage, so it gets its own amount thresholds: `quotaDeck.statusBar.deepseekW
 (default 10) turns the text orange at or below that amount and
 `quotaDeck.statusBar.deepseekCriticalAmount` (default 3) turns it red; above both it stays green.
 The amount is the primary-currency balance the segment prints (yuan for CNY); `readSettings()`
-clamps both at zero and pulls a critical value above the warning one down to it. Peak hours
+clamps both at zero and pulls a critical value above a non-zero warning amount down to it. Setting
+the warning amount to 0 switches only the orange band off: the critical amount is left alone so
+the red warning still works. Peak hours
 (09:00–12:00 and 14:00–18:00 Beijing on working days, from the pricing calendar) mark the segment
 with `$(flame)` instead of recolouring it; an `unavailable` period (calendar out of coverage)
 still prints its text label so a missing flame cannot read as off-peak. The hover tooltip paints
@@ -325,16 +327,19 @@ USD → `$`, other currencies use their ISO code),
 `formatExpiryRemaining`, `formatRemainingDays`, `quotaStateText`, `isSignInExpired` and
 `formatWeeklyAllowance`. Use them instead of writing another copy.
 `src/presentation/quotaTone.ts` is the shared severity function
-(`quotaTone(percent, warningThresholdPercent)` → `positive | warning | critical`) used by
-the status bar, the hover tooltip, the dashboard and the Activity Bar tree — the `warning` line
-follows the user's `quotaDeck.statusBar.warningThresholdPercent` (the setting sits under the
-`statusBar` group — `quotaDeck.warningThresholdPercent` does not exist), defaults to 10 %, accepts
-4 to 99, and `critical` is hard-coded at 3 % (`CRITICAL_THRESHOLD_PERCENT`, exported). There is
-deliberately no fourth stage: the old 50 % yellow `caution` band was
-neither configurable nor described by the setting, so a window at 45 % read as a warning nobody
-could tune away. The threshold applies to every percentage the extension shows, including the
-Qwen Token Plan windows; the status bar's DeepSeek balance has its own amount thresholds and
-guards (see above) instead of a percentage.
+(`quotaTone(percent, warningThresholdPercent, criticalThresholdPercent)` →
+`positive | warning | critical`) used by the status bar, the hover tooltip, the dashboard and the
+Activity Bar tree. The `warning` line follows `quotaDeck.statusBar.warningThresholdPercent` (the
+setting sits under the `statusBar` group — `quotaDeck.warningThresholdPercent` does not exist),
+defaults to 10 %, accepts 4 to 99; the `critical` line follows
+`quotaDeck.statusBar.criticalThresholdPercent`, defaults to 3 % (`CRITICAL_THRESHOLD_PERCENT`),
+accepts 0 to 99, is clamped to the warning threshold, and at 0 keeps only a 0 % window red. The
+critical argument is **required** so a surface that forgets it is a compile error instead of
+silently falling back to the old fixed 3 % floor. There is deliberately no fourth stage: the old
+50 % yellow `caution` band was neither configurable nor described by the setting, so a window at
+45 % read as a warning nobody could tune away. The thresholds apply to every percentage the
+extension shows, including the Qwen Token Plan windows; the status bar's DeepSeek balance has its
+own amount thresholds and guards (see above) instead of a percentage.
 
 The hover tooltip draws its quota track as text, not CSS: VS Code strips much of the styling in a
 hover, and a bar that disappears is worse than a plain one. Every track is 16 cells wide — the
@@ -980,6 +985,8 @@ gate compares the tag with `HEAD`.
   input route: the `language` input names a bundle, not a locale
 - `docs/superpowers/specs/2026-12-19-tone-thresholds-dashboard-legend-design.md` — the tightened
   warning/critical thresholds and the dashboard legend
+- `docs/superpowers/specs/2026-12-25-critical-threshold-design.md` — the configurable percentage
+  critical threshold and the DeepSeek zero-warning semantics
 - `docs/contracts/` — the verified response contract per provider; read it before changing a parser
 - `docs/superpowers/plans/` — the historical implementation plans (structure has since drifted)
 - `MiniMax-AI/cli` (`src/output/quota-table.ts`, `src/utils/quota.ts`) — upstream reference for the
