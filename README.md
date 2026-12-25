@@ -15,6 +15,7 @@
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="https://img.shields.io/open-vsx/dt/alexmultiagent/quota-deck" alt="Open VSX downloads"></a>
   <a href="https://www.npmjs.com/package/quota-deck-mcp"><img src="https://img.shields.io/npm/v/quota-deck-mcp" alt="npm"></a>
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases"><img src="https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
@@ -37,6 +38,8 @@
 ```text
 MM ⚠ 12% ⌚ 3h0m · Week 81%    DS ¥42.10    QW ¥120.50    GLM 58% ⌚ 1h15m · Week 88%
 ```
+
+![QuotaDeck CN — hovering status bar segments shows a separate card for MiniMax, DeepSeek and GLM](media/screenshots/hover-demo.zh-CN.gif)
 
 ## English
 
@@ -120,7 +123,7 @@ or [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/rel
 
 ### Common questions
 
-- **How do I see MiniMax quota in the VS Code status bar?** After configuring a MiniMax Token Plan
+- **How do I see MiniMax Token Plan quota in the VS Code status bar?** After configuring a MiniMax Token Plan
   key, the status bar shows the remaining 5-hour and weekly quota, and hovering shows the reset
   countdown.
 - **How do I see my DeepSeek balance in real time?** Enter a DeepSeek API key; the status bar shows
@@ -144,6 +147,10 @@ or [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/rel
   monthly MCP tool allowance, plan tier and billing period.
 - **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
   Storage.
+- **Why is a provider missing from the status bar?** Only configured providers show a segment. Run
+  `Configure Quota Providers` from the Command Palette, then hover the segment or open the Activity
+  Bar overview tree to see a failure marker; `QuotaDeck CN: Check Quota Connection` writes a full
+  diagnostic report to the Output panel.
 - **Is QuotaDeck CN free and open source?** Yes — Apache-2.0, no telemetry and no paid tier.
   [GitHub Sponsors](https://github.com/sponsors/AlexMultiAgent) is optional.
 - **Does it work in Cursor, Windsurf or VSCodium?** Yes — install the same extension from
@@ -494,6 +501,7 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
+  <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="https://img.shields.io/open-vsx/dt/alexmultiagent/quota-deck" alt="Open VSX downloads"></a>
   <a href="https://www.npmjs.com/package/quota-deck-mcp"><img src="https://img.shields.io/npm/v/quota-deck-mcp" alt="npm"></a>
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/releases"><img src="https://img.shields.io/github/v/release/AlexMultiAgent/VSC-plugin-quota-deck?logo=github" alt="GitHub Releases"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0"></a>
@@ -598,7 +606,7 @@ code --install-extension alexmultiagent.quota-deck
 
 ## 常见搜索
 
-- **MiniMax 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
+- **MiniMax Token Plan 额度怎么在 VS Code 状态栏查看？** 配置 MiniMax Token Plan Key 后，状态栏显示 5 小时与每周剩余额度，悬停可看重置倒计时。
 - **DeepSeek 余额怎么实时显示？** 填入 DeepSeek API Key，状态栏按币种显示余额，并标注忙时/闲时。
 - **千问额度 / 百炼 Token Plan 用量怎么监控？** 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）`，一次设备码登录同时查询账户余额与 Token Plan。
 - **QwenCloud（国际版）Token Plan 额度怎么监控？** 先安装官方 CLI（`npm install -g bailian-cli`），执行 `bl auth login --console --console-site international` 登录国际站控制台，再在“配置额度服务商（国际版）”中选择 QwenCloud；插件通过本机 CLI 读取个人 Token Plan 的 5 小时、每周与每月窗口，不保存任何凭据。个人 `sk-sp-…` API Key 会被额度接口拒绝（`BailianGateway.Login.NotLogined`）。
@@ -608,6 +616,7 @@ code --install-extension alexmultiagent.quota-deck
 - **GLM（智谱）Coding Plan 额度与用量监控怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
+- **配置后状态栏为什么没有显示某个服务商？** 状态栏只显示已配置的服务商片段。在命令面板执行“配置额度服务商”完成配置；悬停片段或打开 Activity Bar 概览树可查看失败原因，执行 `QuotaDeck CN: 检查额度连接` 会把完整诊断报告写入输出面板。
 - **QuotaDeck CN 免费吗？开源吗？** 免费且开源，Apache-2.0 许可证，无遥测、无付费档；[GitHub Sponsors](https://github.com/sponsors/AlexMultiAgent) 赞助为可选。
 - **支持 Cursor、Windsurf、VSCodium 吗？** 支持，从 [Open VSX](https://open-vsx.org/extension/alexmultiagent/quota-deck) 安装同一扩展即可。
 - **数据会发到哪里？** 只访问下文「隐私」列出的固定厂商域名；凭据只保存在 VS Code Secret Storage，不采集遥测，也不代理模型请求。QwenCloud 通过本机安装的 `bailian-cli` 取数。

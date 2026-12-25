@@ -2,6 +2,15 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.44 — 2026-12-25
+
+**English summary** — Marketplace listing polish. The README adds an Open VSX download badge to both hero strips and a recorded hover-card demo GIF (`media/screenshots/hover-demo.zh-CN.gif`) in the top hero, rewrites the MiniMax FAQ question to name Token Plan, and adds a troubleshooting question explaining why a configured provider may be absent from the status bar. Two keywords that measured poorly on the fresh 2026-12-25 audit (`deepseek`, outside the top 50, and `balance`, rank 27) are replaced by two zero-result Chinese long-tail queries (`深度求索余额`, `大模型余额监控`); the keyword count stays at 64. No runtime code changed — the extension bundle is identical to 0.4.43.
+
+- README 中英文首屏徽章条增加 Open VSX 下载量徽章；顶部 hero 增加真实状态栏悬停演示 GIF（`media/screenshots/hover-demo.zh-CN.gif`，660×352，约 8 秒，482 KB）。
+- README 常见搜索 / FAQ：MiniMax 问题改为明确包含“MiniMax Token Plan”的问法；中英文各新增“配置后状态栏为什么没有显示某个服务商？”排查说明（指向配置入口、Activity Bar 概览树与 `检查额度连接` 命令）。
+- Marketplace 关键词按 2026-12-25 新鲜索引审计调整：移除排名失效的 `deepseek`（50 名外）与 `balance`（第 27），补入全市场零结果的 `深度求索余额`、`大模型余额监控`，总数保持 64。
+- 本版本无运行时逻辑改动，仅商店文案、README 与关键词更新。
+
 ## 0.4.43 — 2026-12-24
 
 **English summary** — Dependency and supply-chain maintenance. The MCP lockfile moves `hono` from 4.13.20 to 4.13.28 (clearing the low-severity GHSA-fchq-xxfc-3c5m Dependabot alert), `@modelcontextprotocol/sdk` moves from 1.32.2 to 1.32.3, and TypeScript moves from 7.0.2 to 7.1.2 in both packages; the UI-localization scanner now imports the scanner API from `typescript/ast`, where TypeScript 7.1 exports it. The npm publish workflow drops its global `npm install -g npm@11.21.3` step because Node 24 already bundles npm 11.21.3, which clears Scorecard's Pinned-Dependencies alert on that command. All open Dependabot alerts are resolved.
