@@ -493,7 +493,9 @@ On 2026-12-17 the gallery's text search served a **stale snapshot**: across `pyt
 detail query (`filterType: 7`) returned 2026-12-15, and our search entry still reported 0.4.6 —
 so ranks measured that day are unusable. The index was fresh again by 2026-12-21 (the v0.4.39
 audit found all 51 keywords inside the top 50), and the current 64 slots come from the
-v0.4.39–v0.4.41 fresh-index measurements. `node scripts/marketplace-audit.mjs` compares the
+v0.4.39–v0.4.41 fresh-index measurements, with the 2026-12-25 v0.4.44 audit swapping the two
+dead slots (`deepseek`, outside the top 50, and `balance`, rank 27) for the zero-result
+`深度求索余额` and `大模型余额监控`. `node scripts/marketplace-audit.mjs` compares the
 listing's detail record with its search snapshot and ranks the keyword set; run it before any
 keyword change and only trust the ranks when it reports the index as fresh.
 
@@ -814,6 +816,12 @@ These are product and security rules, not implementation details — do not trad
   countdown, a text quota track and a renamed DeepSeek period all shipped while the listing
   still showed the old UI — and a listing's only visual argument cannot drift. Re-run it after
   any change to a rendered surface, and never hand-edit a PNG.
+- **The hover demo GIF is recorded, not generated.** `media/screenshots/hover-demo.zh-CN.gif`
+  came from a real ScreenToGif recording of hovering the status bar segments in VS Code (cropped
+  to the status bar and hover cards, with static frames merged and the amounts, plan tier,
+  expiry and timestamps masked). `npm run screenshots` does not
+  touch it, so keep it when regenerating the PNGs; replace it with a new recording only when the
+  hover card layout changes.
 - **`media/banner.png` is generated, like the icon.** It comes from `npm run banner` and is the
   README's lead image (1200×800); the generator is deterministic, so never hand-edit it. The
   Marketplace has **no per-extension banner asset** — `galleryBanner` takes only `color` and
