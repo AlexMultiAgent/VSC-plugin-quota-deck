@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { __reset } from '../test/__mocks__/vscode';
 import { makeSnapshot } from '../test/helpers/snapshot';
 import { SnapshotCache } from './cache';
+import type { StorageBackend } from './cache';
 import { Coordinator } from './coordinator';
 import type { ProviderSnapshot, QuotaProvider } from './types';
 
@@ -319,6 +320,33 @@ describe('Coordinator', () => {
 
       const loaded = await coordinator.loadCached();
       expect(loaded['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
+      expect(coordinator.getLast()['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
+    });
+
+    it('skips a cache read that fails and still loads the other providers', async () => {
+      const real = new Map<string, unknown>();
+      const seed = new SnapshotCache(real, {
+        now: () => Date.parse('2026-11-16T00:05:00.000Z'),
+      });
+      await seed.save(cached, 'last7');
+      const storage: StorageBackend = {
+        get: (key) => {
+          if (key.includes('qwen')) throw new Error('storage locked');
+          return real.get(key);
+        },
+        set: (key, value) => real.set(key, value),
+      };
+      const coordinator = new Coordinator({
+        providers: [
+          provider('deepseek', makeSnapshot('deepseek', {})),
+          provider('qwen', makeSnapshot('qwen', {})),
+        ],
+        cache: new SnapshotCache(storage, { now: () => Date.parse('2026-11-16T00:05:00.000Z') }),
+      });
+
+      const loaded = await coordinator.loadCached();
+      expect(loaded['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
+      expect(loaded['qwen']).toBeUndefined();
       expect(coordinator.getLast()['deepseek']?.capabilities['deepseek.balance']?.kind).toBe('ok');
     });
 

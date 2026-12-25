@@ -244,7 +244,9 @@ export class Coordinator {
   async loadCached(range: RangeId = 'last7'): Promise<Partial<Record<ProviderId, ProviderSnapshot>>> {
     const result: Partial<Record<ProviderId, ProviderSnapshot>> = {};
     for (const provider of this.providers) {
-      const cached = await this.cache?.load(provider.id, range);
+      // One unreadable cache key must not blank every provider painted at
+      // startup; loadPrevious already treats a cache read failure as no value.
+      const cached = await this.loadPrevious(provider.id, range);
       if (cached) result[provider.id] = cached;
     }
     // The cached snapshots are the last known state, so surfaces that paint
