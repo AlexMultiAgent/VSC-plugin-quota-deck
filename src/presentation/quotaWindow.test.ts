@@ -96,6 +96,13 @@ describe('quotaWindowRow', () => {
     const row = quotaWindowRow(window({ remainingPercent: 10 }), t, 20, 0);
     expect(row).not.toContain('受每周额度限制');
   });
+
+  it('moves the red track line with the critical threshold', () => {
+    const redRow = quotaWindowRow(window({ remainingPercent: 8 }), t, 20, 0, 8);
+    const orangeRow = quotaWindowRow(window({ remainingPercent: 8 }), t, 20, 0, 3);
+    expect(redRow).toContain('color:var(--vscode-charts-red)');
+    expect(orangeRow).toContain('color:var(--vscode-charts-orange)');
+  });
 });
 
 describe('quotaWindowMeter', () => {
@@ -110,6 +117,20 @@ describe('quotaWindowMeter', () => {
     const meter = quotaWindowMeter(window({ unlimited: true }), t, 20, 'Asia/Shanghai', 0);
     expect(meter.percent).toBeNull();
     expect(meter.valueLabel).toBe('无限');
+  });
+
+  it('moves the critical tone with the configured threshold', () => {
+    const meterAt = (criticalThresholdPercent: number) =>
+      quotaWindowMeter(
+        window({ remainingPercent: 8 }),
+        t,
+        20,
+        'Asia/Shanghai',
+        0,
+        criticalThresholdPercent,
+      ).tone;
+    expect(meterAt(3)).toBe('warning');
+    expect(meterAt(8)).toBe('critical');
   });
 });
 

@@ -28,6 +28,7 @@ describe('plugin settings contribution', () => {
       'quotaDeck.language',
       'quotaDeck.pauseWhenUnfocused',
       'quotaDeck.refreshIntervalSeconds',
+      'quotaDeck.statusBar.criticalThresholdPercent',
       'quotaDeck.statusBar.deepseekCriticalAmount',
       'quotaDeck.statusBar.deepseekWarningAmount',
       'quotaDeck.statusBar.mode',

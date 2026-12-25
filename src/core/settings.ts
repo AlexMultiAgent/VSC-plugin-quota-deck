@@ -14,6 +14,7 @@ export interface Settings {
   readonly primaryProvider: ProviderId;
   readonly providerOrder: ProviderId[];
   readonly warningThresholdPercent: number;
+  readonly criticalThresholdPercent: number;
   readonly deepseekWarningAmount: number;
   readonly deepseekCriticalAmount: number;
   readonly timeZone: string;
@@ -29,6 +30,12 @@ const DEFAULT_ORDER: ProviderId[] = [
   'glm-global',
 ];
 export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
+/**
+ * Percentage at or below which a status-bar segment turns red. Mirrors
+ * `CRITICAL_THRESHOLD_PERCENT` in `presentation/quotaTone.ts`; core must stay
+ * free of presentation imports so the MCP bundle can reuse the tone function.
+ */
+export const DEFAULT_CRITICAL_THRESHOLD_PERCENT = 3;
 /** DeepSeek balance (displayed amount, yuan for a CNY balance) that turns the segment orange. */
 export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 10;
 /** DeepSeek balance at or below which the segment turns red. */
@@ -73,13 +80,30 @@ export function readSettings(): Settings {
   const primary = config.get<string>('statusBar.primaryProvider', 'minimax-cn');
   const order = config.get<unknown[]>('statusBar.providerOrder', DEFAULT_ORDER);
   const pauseWhenUnfocused = config.get<unknown>('pauseWhenUnfocused', true);
-  const warningThreshold = numberSetting(
-    config.get<unknown>('statusBar.warningThresholdPercent'),
+  const warningThresholdPercent = clamp(
+    numberSetting(
+      config.get<unknown>('statusBar.warningThresholdPercent'),
+      DEFAULT_WARNING_THRESHOLD_PERCENT,
+    ),
+    4,
+    99,
     DEFAULT_WARNING_THRESHOLD_PERCENT,
   );
+  // The critical threshold sits at or below the warning one, so the orange
+  // band can never invert; 0 keeps only a 0% window red.
+  const rawCriticalThreshold = Math.max(
+    0,
+    numberSetting(
+      config.get<unknown>('statusBar.criticalThresholdPercent'),
+      DEFAULT_CRITICAL_THRESHOLD_PERCENT,
+    ),
+  );
+  const criticalThresholdPercent = Math.min(rawCriticalThreshold, warningThresholdPercent);
   // DeepSeek's balance is an amount, not a percentage, so it gets its own
   // pair of thresholds. Both are clamped at zero; a critical threshold above
   // the warning one is pulled down to it so the orange band never inverts.
+  // Setting the warning to 0 switches only the orange band off: clamping the
+  // critical threshold to 0 as well would silence the red warning too.
   const deepseekWarningAmount = Math.max(
     0,
     numberSetting(
@@ -87,16 +111,17 @@ export function readSettings(): Settings {
       DEFAULT_DEEPSEEK_WARNING_AMOUNT,
     ),
   );
-  const deepseekCriticalAmount = Math.min(
-    Math.max(
-      0,
-      numberSetting(
-        config.get<unknown>('statusBar.deepseekCriticalAmount'),
-        DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
-      ),
+  const rawDeepseekCriticalAmount = Math.max(
+    0,
+    numberSetting(
+      config.get<unknown>('statusBar.deepseekCriticalAmount'),
+      DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
     ),
-    deepseekWarningAmount,
   );
+  const deepseekCriticalAmount =
+    deepseekWarningAmount > 0
+      ? Math.min(rawDeepseekCriticalAmount, deepseekWarningAmount)
+      : rawDeepseekCriticalAmount;
   const timeZone = resolveTimeZone(config.get<unknown>('timeZone', DEFAULT_TIME_ZONE));
 
   const validOrder = Array.isArray(order)
@@ -116,7 +141,8 @@ export function readSettings(): Settings {
     statusBarMode: modeValue === 'focused' ? 'focused' : 'all',
     primaryProvider: isProviderId(primary) ? primary : 'minimax-cn',
     providerOrder,
-    warningThresholdPercent: clamp(warningThreshold, 4, 99, DEFAULT_WARNING_THRESHOLD_PERCENT),
+    warningThresholdPercent,
+    criticalThresholdPercent,
     deepseekWarningAmount,
     deepseekCriticalAmount,
     timeZone,

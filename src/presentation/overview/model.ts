@@ -37,7 +37,7 @@ import {
   type QwenTokenPlanWindowView,
 } from '../display';
 import { pricingPeriodLongLabel } from '../labels';
-import { quotaTone, type QuotaTone } from '../quotaTone';
+import { CRITICAL_THRESHOLD_PERCENT, quotaTone, type QuotaTone } from '../quotaTone';
 import type { QuotaWindowView } from '../quotaWindow';
 
 export type OverviewState =
@@ -74,6 +74,8 @@ export interface OverviewOptions {
   readonly glmPeriod?: GlmPeriodState;
   readonly timeZone: string;
   readonly warningThresholdPercent: number;
+  /** The red line; defaults to 3 % when the caller does not pass the setting. */
+  readonly criticalThresholdPercent?: number;
   readonly lastRefreshIso?: string | undefined;
   readonly now?: number;
 }
@@ -122,12 +124,22 @@ function quotaStateLabel(blocked: boolean, remainingPercent: number, t: Translat
   return marker === '' ? '' : ` · ${marker}`;
 }
 
-function quotaRow(label: string, percent: number, threshold: number, t: Translator): {
+function criticalThreshold(options: OverviewOptions): number {
+  return options.criticalThresholdPercent ?? CRITICAL_THRESHOLD_PERCENT;
+}
+
+function quotaRow(
+  label: string,
+  percent: number,
+  threshold: number,
+  criticalThresholdPercent: number,
+  t: Translator,
+): {
   readonly tone: QuotaTone;
   readonly state: OverviewState;
   readonly stateLabel: string;
 } {
-  const tone = quotaTone(percent, threshold);
+  const tone = quotaTone(percent, threshold, criticalThresholdPercent);
   return {
     tone,
     state: TONE_STATE[tone],
@@ -286,7 +298,13 @@ function quotaWindowChildren(
     const remaining = clampPercent(window.remainingPercent);
     const percent = Math.round(remaining);
     const used = Math.max(0, 100 - percent);
-    const quota = quotaRow(window.label, remaining, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(
+      window.label,
+      remaining,
+      options.warningThresholdPercent,
+      criticalThreshold(options),
+      options.t,
+    );
     const detail =
       `${options.t('tooltip.remaining')} ${percent}% · ` +
       `${options.t('tooltip.used')} ${used}%` +
@@ -397,7 +415,13 @@ function miniMaxChildren(
       Math.min(100, model.remainingPercent ?? (model.remaining / model.total) * 100),
     );
     const label = modelLabel(model.model, options.t);
-    const quota = quotaRow(label, remaining, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(
+      label,
+      remaining,
+      options.warningThresholdPercent,
+      criticalThreshold(options),
+      options.t,
+    );
     const reset =
       model.resetAt === null
         ? undefined
@@ -440,6 +464,7 @@ function miniMaxChildren(
       weeklyLabel,
       weeklyRemaining,
       options.warningThresholdPercent,
+      criticalThreshold(options),
       options.t,
     );
     const weeklyReset =
@@ -519,6 +544,7 @@ function miniMaxItem(
       tightest.label,
       remaining,
       options.warningThresholdPercent,
+      criticalThreshold(options),
       options.t,
     );
     if (status.state === 'positive') {
@@ -662,7 +688,13 @@ function qwenItem(options: OverviewOptions): OverviewItem {
     const percent = Math.round(remaining);
     const used = Math.max(0, 100 - percent);
     const label = tokenPlanWindowLabel(window.cycle, options.t);
-    const quota = quotaRow(label, remaining, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(
+      label,
+      remaining,
+      options.warningThresholdPercent,
+      criticalThreshold(options),
+      options.t,
+    );
     const reset =
       window.resetAt === null
         ? undefined
@@ -844,6 +876,7 @@ function qwenItem(options: OverviewOptions): OverviewItem {
       tokenPlanWindowLabel(tightest.cycle, options.t),
       remaining,
       options.warningThresholdPercent,
+      criticalThreshold(options),
       options.t,
     );
     state = quota.state;
@@ -902,6 +935,7 @@ function qwenGlobalItem(options: OverviewOptions): OverviewItem {
       tokenPlanWindowLabel(tightest.cycle, options.t),
       remaining,
       options.warningThresholdPercent,
+      criticalThreshold(options),
       options.t,
     );
     state = quota.state;
@@ -964,7 +998,13 @@ function glmItem(
   if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
     const remaining = clampPercent(tightest.remainingPercent);
     const percent = Math.round(remaining);
-    const quota = quotaRow(tightest.label, remaining, options.warningThresholdPercent, options.t);
+    const quota = quotaRow(
+      tightest.label,
+      remaining,
+      options.warningThresholdPercent,
+      criticalThreshold(options),
+      options.t,
+    );
     if (status.state === 'positive') {
       state = quota.state;
       stateLabel = quota.stateLabel;

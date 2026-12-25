@@ -7,7 +7,7 @@ import {
   formatDuration,
   quotaStateText,
 } from './display';
-import { quotaTone, type QuotaTone } from './quotaTone';
+import { CRITICAL_THRESHOLD_PERCENT, quotaTone, type QuotaTone } from './quotaTone';
 
 /**
  * An allowance counted in calls rather than in a share of a quota.
@@ -217,6 +217,7 @@ export function quotaWindowRow(
   t: Translator,
   warningThresholdPercent: number,
   now: number,
+  criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
 ): string {
   if (window.unlimited) {
     return (
@@ -237,7 +238,7 @@ export function quotaWindowRow(
   const remaining = Math.round(percent);
   return (
     `<tr><td>${escapeHtml(window.label)}</td>` +
-    `<td>${bar(percent, quotaTone(percent, warningThresholdPercent))}` +
+    `<td>${bar(percent, quotaTone(percent, warningThresholdPercent, criticalThresholdPercent))}` +
     `${quotaValue(`${remaining}%`)}` +
     `${quotaStateSuffix(window.blocked, percent, t)}</td>` +
     `${resetCell(window.resetAt, now)}</tr>`
@@ -293,6 +294,7 @@ export function quotaWindowMeter(
   warningThresholdPercent: number,
   timeZone: string,
   now: number,
+  criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
 ): QuotaMeter {
   const percent = window.unlimited ? null : share(window.remainingPercent);
   const tone: QuotaMeter['tone'] = window.unlimited
@@ -301,7 +303,7 @@ export function quotaWindowMeter(
       ? 'muted'
       : window.blocked
         ? 'muted'
-        : quotaTone(percent, warningThresholdPercent);
+        : quotaTone(percent, warningThresholdPercent, criticalThresholdPercent);
   const valueLabel = window.unlimited
     ? t('tooltip.unlimited')
     : window.quantity !== null

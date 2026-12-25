@@ -143,6 +143,8 @@ export interface DashboardOptions {
   readonly glmPeriod?: GlmPeriodState;
   readonly timeZone?: string;
   readonly warningThresholdPercent?: number;
+  /** The red line; defaults to 3 % when the caller does not pass the setting. */
+  readonly criticalThresholdPercent?: number;
   readonly now?: number;
 }
 
@@ -174,6 +176,7 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
 function mediaMeters(
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
   timeZone: string,
   now: number,
   t: Translator,
@@ -201,7 +204,9 @@ function mediaMeters(
           model.resetAt == null
             ? null
             : resetLabel(model.resetAt, timeZone, now, t),
-        tone: model.blocked ? 'muted' : quotaTone(percent, warningThresholdPercent),
+        tone: model.blocked
+          ? 'muted'
+          : quotaTone(percent, warningThresholdPercent, criticalThresholdPercent),
       });
     }
     if (
@@ -228,7 +233,7 @@ function mediaMeters(
           model.weeklyResetAt == null
             ? null
             : resetLabel(model.weeklyResetAt, timeZone, now, t),
-        tone: quotaTone(percent, warningThresholdPercent),
+        tone: quotaTone(percent, warningThresholdPercent, criticalThresholdPercent),
       });
     }
     return meters;
@@ -238,6 +243,7 @@ function mediaMeters(
 function qwenTokenPlanMeters(
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
   timeZone: string,
   now: number,
   t: Translator,
@@ -257,7 +263,7 @@ function qwenTokenPlanMeters(
       valueLabel: `${Math.round(percent)}%` + meterStateLabel(false, percent, t),
       resetLabel:
         window.resetAt === null ? null : resetLabel(window.resetAt, timeZone, now, t),
-      tone: quotaTone(percent, warningThresholdPercent),
+      tone: quotaTone(percent, warningThresholdPercent, criticalThresholdPercent),
     };
   });
 }
@@ -272,13 +278,14 @@ function glmMeters(
   snapshot: ProviderSnapshot | undefined,
   t: Translator,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
   timeZone: string,
   now: number,
 ): QuotaMeter[] {
   // The shared meter handles both kinds: a share gets a track, a count gets
   // `trackless: true` and no percentage to compete with a credit pool.
   return glmQuotaWindows(snapshot, t).map((window) =>
-    quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
+    quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now, criticalThresholdPercent),
   );
 }
 
@@ -631,6 +638,8 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
   // Mirrors DEFAULT_WARNING_THRESHOLD_PERCENT in core/settings.ts; this
   // module is bundled into the MCP, which must stay free of vscode imports.
   const warningThresholdPercent = options.warningThresholdPercent ?? 10;
+  const criticalThresholdPercent =
+    options.criticalThresholdPercent ?? CRITICAL_THRESHOLD_PERCENT;
   const now = options.now ?? Date.now();
   const glmPeriod = options.glmPeriod ?? glmPricingState(now);
   const providers: DashboardProvider[] = order.flatMap((id) => {
@@ -638,11 +647,31 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
     const state = health(snapshot);
     if (state === 'not-configured') return [];
     const meters: QuotaMeter[] = miniMaxQuotaWindows(snapshot, t).map((window) =>
-      quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now),
+      quotaWindowMeter(
+        window,
+        t,
+        warningThresholdPercent,
+        timeZone,
+        now,
+        criticalThresholdPercent,
+      ),
     )
-      .concat(mediaMeters(snapshot, warningThresholdPercent, timeZone, now, t))
-      .concat(qwenTokenPlanMeters(snapshot, warningThresholdPercent, timeZone, now, t))
-      .concat(glmMeters(snapshot, t, warningThresholdPercent, timeZone, now));
+      .concat(
+        mediaMeters(snapshot, warningThresholdPercent, criticalThresholdPercent, timeZone, now, t),
+      )
+      .concat(
+        qwenTokenPlanMeters(
+          snapshot,
+          warningThresholdPercent,
+          criticalThresholdPercent,
+          timeZone,
+          now,
+          t,
+        ),
+      )
+      .concat(
+        glmMeters(snapshot, t, warningThresholdPercent, criticalThresholdPercent, timeZone, now),
+      );
     const capabilityStates = snapshot === undefined
       ? []
       : Object.values(snapshot.capabilities);
@@ -796,7 +825,7 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       legendTitle: t('dashboard.legend.title'),
       legendPositive: `${t('dashboard.legend.positive')} ≥ ${warningThresholdPercent}%`,
       legendWarning: `${t('dashboard.legend.warning')} < ${warningThresholdPercent}%`,
-      legendCritical: `${t('dashboard.legend.critical')} ≤ ${CRITICAL_THRESHOLD_PERCENT}%`,
+      legendCritical: `${t('dashboard.legend.critical')} ≤ ${criticalThresholdPercent}%`,
       legendPeakBadge: t('hours.peak'),
       legendOffPeakBadge: t('hours.offPeak'),
       legendPeak: t('dashboard.legend.peak'),

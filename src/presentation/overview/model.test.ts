@@ -1213,4 +1213,35 @@ describe('QwenCloud overview', () => {
     expect(node?.tooltip).toContain(t('error.qwenCloud.loginRequired'));
     expect(node?.children).toEqual([]);
   });
+
+  it('colours a window by the configured critical threshold', () => {
+    const stateFor = (remainingPercent: number, criticalThresholdPercent: number) =>
+      buildOverviewItems({
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false },
+                ],
+                models: [],
+              },
+            },
+          }),
+        },
+        configured: { 'minimax-cn': true },
+        order: ['minimax-cn'],
+        t,
+        pricing: 'offPeak',
+        timeZone: 'Asia/Shanghai',
+        warningThresholdPercent: 20,
+        criticalThresholdPercent,
+      })[0]?.state;
+
+    expect(stateFor(8, 3)).toBe('warning');
+    expect(stateFor(8, 8)).toBe('critical');
+    expect(stateFor(9, 8)).toBe('warning');
+  });
 });

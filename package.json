@@ -326,12 +326,21 @@
           "order": 70,
           "markdownDescription": "%config.warningThresholdPercent.description%"
         },
+        "quotaDeck.statusBar.criticalThresholdPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99,
+          "default": 3,
+          "scope": "window",
+          "order": 71,
+          "markdownDescription": "%config.criticalThresholdPercent.description%"
+        },
         "quotaDeck.statusBar.deepseekWarningAmount": {
           "type": "number",
           "minimum": 0,
           "default": 10,
           "scope": "window",
-          "order": 71,
+          "order": 72,
           "markdownDescription": "%config.deepseekWarningAmount.description%"
         },
         "quotaDeck.statusBar.deepseekCriticalAmount": {
@@ -339,7 +348,7 @@
           "minimum": 0,
           "default": 3,
           "scope": "window",
-          "order": 72,
+          "order": 73,
           "markdownDescription": "%config.deepseekCriticalAmount.description%"
         },
         "quotaDeck.timeZone": {

@@ -35,7 +35,7 @@ import {
   qwenTokenPlanWindows,
   staleStateMessage,
 } from './display';
-import { quotaTone } from './quotaTone';
+import { CRITICAL_THRESHOLD_PERCENT, quotaTone } from './quotaTone';
 import { bar, quotaStateSuffix, quotaValue, quotaWindowRow, resetCell } from './quotaWindow';
 
 const REGION: Record<ProviderId, MessageKey | ''> = {
@@ -168,6 +168,7 @@ function qwenTokenPlanRows(
   timeZone: string,
   now: number,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
 ): string {
   const windows = qwenTokenPlanWindows(snapshot);
   const subscription = capabilityValue<QwenTokenPlanSubscription>(
@@ -183,7 +184,10 @@ function qwenTokenPlanRows(
       const label = tokenPlanWindowLabel(window.cycle, t);
       rows +=
         `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(remaining, quotaTone(remaining, warningThresholdPercent))}` +
+        `<td>${bar(
+          remaining,
+          quotaTone(remaining, warningThresholdPercent, criticalThresholdPercent),
+        )}` +
         `${quotaValue(`${Math.round(remaining)}%`)}` +
         `${quotaStateSuffix(false, remaining, t)}</td>` +
         `${resetCell(window.resetAt, now)}</tr>`;
@@ -225,6 +229,7 @@ function providerRows(
   timeZone: string,
   now: number,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
 ): string {
   if (snapshot === undefined) {
     return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
@@ -244,7 +249,14 @@ function providerRows(
         `<td>${escapeHtml(formatMoney(qwenBalance.availableAmount, qwenBalance.currency))}</td>` +
         `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(qwenBalance.currency)}</td><td></td></tr>`;
     }
-    rows += qwenTokenPlanRows(snapshot, t, timeZone, now, warningThresholdPercent);
+    rows += qwenTokenPlanRows(
+      snapshot,
+      t,
+      timeZone,
+      now,
+      warningThresholdPercent,
+      criticalThresholdPercent,
+    );
     if (rows.length > 0) return rows + stateRows(id, snapshot, t);
   }
 
@@ -261,7 +273,13 @@ function providerRows(
       for (const window of glmQuotaWindows(snapshot, t)) {
         // The shared row handles both kinds: a share draws the track, a
         // count prints its value and draws nothing.
-        const row = quotaWindowRow(window, t, warningThresholdPercent, now);
+        const row = quotaWindowRow(
+          window,
+          t,
+          warningThresholdPercent,
+          now,
+          criticalThresholdPercent,
+        );
         if (row !== '') rows += row;
       }
     }
@@ -289,7 +307,13 @@ function providerRows(
       `<tr><td colspan="4">${escapeHtml(t('capability.minimax.plan'))}</td></tr>`,
     ];
     for (const window of miniMaxQuotaWindows(snapshot, t)) {
-      const row = quotaWindowRow(window, t, warningThresholdPercent, now);
+      const row = quotaWindowRow(
+        window,
+        t,
+        warningThresholdPercent,
+        now,
+        criticalThresholdPercent,
+      );
       if (row !== '') rows.push(row);
     }
     for (const model of available.models ?? []) {
@@ -310,7 +334,10 @@ function providerRows(
       const label = model.model === 'video' ? t('tooltip.model.video') : model.model;
       rows.push(
         `<tr><td>${escapeHtml(label)}</td>` +
-        `<td>${bar(percent, quotaTone(percent, warningThresholdPercent))}` +
+        `<td>${bar(
+          percent,
+          quotaTone(percent, warningThresholdPercent, criticalThresholdPercent),
+        )}` +
         `${quotaValue(`${model.remaining}/${model.total}`)}` +
         `${quotaStateSuffix(model.blocked, percent, t)}</td>` +
         `${resetCell(model.resetAt, now)}</tr>`,
@@ -335,7 +362,10 @@ function providerRows(
       const weeklyPercent = Math.round(weeklyRemaining);
       rows.push(
         `<tr><td>${escapeHtml(`${label} · ${t('tooltip.window.weekly')}`)}</td>` +
-        `<td>${bar(weeklyPercent, quotaTone(weeklyRemaining, warningThresholdPercent))}` +
+        `<td>${bar(
+          weeklyPercent,
+          quotaTone(weeklyRemaining, warningThresholdPercent, criticalThresholdPercent),
+        )}` +
         `${quotaValue(`${model.weeklyRemaining}/${model.weeklyTotal}`)}` +
         `${quotaStateSuffix(false, weeklyRemaining, t)}</td>` +
         `${resetCell(model.weeklyResetAt, now)}</tr>`,
@@ -418,6 +448,7 @@ export function renderTooltip(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   warningThresholdPercent: number = DEFAULT_WARNING_THRESHOLD_PERCENT,
+  criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
 ): string {
   const providerCards = order
@@ -436,7 +467,15 @@ export function renderTooltip(
         `<tr><td class="t-title"><strong>${escapeHtml(providerDisplayName(id))}</strong></td>` +
         `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(region)}</td></tr>` +
         period +
-        providerRows(id, snapshot, t, timeZone, now, warningThresholdPercent) +
+        providerRows(
+          id,
+          snapshot,
+          t,
+          timeZone,
+          now,
+          warningThresholdPercent,
+          criticalThresholdPercent,
+        ) +
         '</table>'
       );
     });

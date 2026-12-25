@@ -282,6 +282,39 @@ describe('renderTooltip', () => {
     expect(barFor(60)).toContain('style="color:var(--vscode-charts-green);">▰');
   });
 
+  it('moves the red bar line with a configured critical threshold', () => {
+    const barFor = (remainingPercent: number, critical: number): string => {
+      const snapshots = {
+        'minimax-cn': makeSnapshot('minimax-cn', {
+          'minimax.plan': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false },
+              ],
+            },
+          },
+        }),
+      };
+      return renderTooltip(
+        snapshots,
+        ['minimax-cn'],
+        t,
+        undefined,
+        'Asia/Shanghai',
+        undefined,
+        Date.parse('2026-11-23T00:00:00.000Z'),
+        20,
+        critical,
+      );
+    };
+
+    expect(barFor(8, 3)).toContain('style="color:var(--vscode-charts-orange);">▰');
+    expect(barFor(8, 8)).toContain('style="color:var(--vscode-charts-red);">▰');
+    expect(barFor(9, 8)).toContain('style="color:var(--vscode-charts-orange);">▰');
+  });
+
   it('labels an exhausted Qwen Token Plan window instead of showing a bare 0 %', () => {
     const snapshots = {
       qwen: makeSnapshot('qwen', {
@@ -1525,6 +1558,7 @@ describe('glm pricing period row', () => {
       'offPeak',
       Date.parse('2026-12-14T06:00:00.000Z'),
       20,
+      3,
       'peak',
     );
     expect(html).toContain(t('hours.peakDetail'));
@@ -1540,6 +1574,7 @@ describe('glm pricing period row', () => {
       'offPeak',
       Date.parse('2026-12-14T06:00:00.000Z'),
       20,
+      3,
       'offPeak',
     );
     expect(html).toContain(t('hours.offPeakDetail'));

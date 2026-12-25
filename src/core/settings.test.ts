@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { __reset } from '../test/__mocks__/vscode';
 import { seedConfiguration } from '../test/helpers/settings';
+import { CRITICAL_THRESHOLD_PERCENT } from '../presentation/quotaTone';
 import { readSettings } from './settings';
 import { systemTimeZone } from './time';
 
@@ -24,6 +25,8 @@ describe('readSettings', () => {
       'glm-global',
     ]);
     expect(settings.warningThresholdPercent).toBe(10);
+    expect(settings.criticalThresholdPercent).toBe(3);
+    expect(settings.criticalThresholdPercent).toBe(CRITICAL_THRESHOLD_PERCENT);
     expect(settings.deepseekWarningAmount).toBe(10);
     expect(settings.deepseekCriticalAmount).toBe(3);
     expect(settings.timeZone).toBe(systemTimeZone());
@@ -53,6 +56,7 @@ describe('readSettings', () => {
       refreshIntervalSeconds: 45,
       'statusBar.primaryProvider': 'minimax-global',
       'statusBar.warningThresholdPercent': 25,
+      'statusBar.criticalThresholdPercent': 8,
       'statusBar.deepseekWarningAmount': 8,
       'statusBar.deepseekCriticalAmount': 3,
     });
@@ -60,17 +64,19 @@ describe('readSettings', () => {
     expect(settings.refreshIntervalSeconds).toBe(45);
     expect(settings.primaryProvider).toBe('minimax-global');
     expect(settings.warningThresholdPercent).toBe(25);
+    expect(settings.criticalThresholdPercent).toBe(8);
     expect(settings.deepseekWarningAmount).toBe(8);
     expect(settings.deepseekCriticalAmount).toBe(3);
   });
 
-  it('clamps DeepSeek balance thresholds at zero and keeps critical at or below warning', () => {
+  it('clamps DeepSeek balance thresholds at zero and keeps critical at or below a non-zero warning', () => {
     seedConfiguration({
       'statusBar.deepseekWarningAmount': -4,
       'statusBar.deepseekCriticalAmount': 3,
     });
     expect(readSettings().deepseekWarningAmount).toBe(0);
-    expect(readSettings().deepseekCriticalAmount).toBe(0);
+    // Switching the orange warning off must not silence the red one as well.
+    expect(readSettings().deepseekCriticalAmount).toBe(3);
 
     seedConfiguration({
       'statusBar.deepseekWarningAmount': 5,
@@ -78,6 +84,29 @@ describe('readSettings', () => {
     });
     expect(readSettings().deepseekWarningAmount).toBe(5);
     expect(readSettings().deepseekCriticalAmount).toBe(5);
+  });
+
+  it('clamps the percentage critical threshold to zero and to the warning threshold', () => {
+    seedConfiguration({
+      'statusBar.warningThresholdPercent': 20,
+      'statusBar.criticalThresholdPercent': 35,
+    });
+    expect(readSettings().criticalThresholdPercent).toBe(20);
+
+    seedConfiguration({ 'statusBar.criticalThresholdPercent': -5 });
+    expect(readSettings().criticalThresholdPercent).toBe(0);
+
+    seedConfiguration({ 'statusBar.criticalThresholdPercent': 'soon' });
+    expect(readSettings().criticalThresholdPercent).toBe(3);
+  });
+
+  it('lowers the critical threshold when the warning threshold is lowered below it', () => {
+    seedConfiguration({
+      'statusBar.warningThresholdPercent': 6,
+      'statusBar.criticalThresholdPercent': 8,
+    });
+    expect(readSettings().warningThresholdPercent).toBe(6);
+    expect(readSettings().criticalThresholdPercent).toBe(6);
   });
 
   it('parses numeric strings and falls back for invalid DeepSeek thresholds', () => {

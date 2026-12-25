@@ -235,6 +235,43 @@ describe('renderStatusBarText', () => {
     expect(segmentAt(11, 10, 3).tone).toBe('positive');
   });
 
+  it('accepts a custom critical percentage threshold', () => {
+    const segmentAt = (remainingPercent: number, critical: number) =>
+      renderStatusBarSegments(
+        {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent, resetAt: null, unlimited: false },
+                ],
+                models: [],
+              },
+            },
+          }),
+        },
+        ['minimax-cn'],
+        t,
+        'all',
+        'minimax-cn',
+        20,
+        undefined,
+        'offPeak',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        critical,
+      )[0]!;
+
+    expect(segmentAt(8, 3).tone).toBe('warning');
+    expect(segmentAt(8, 8).tone).toBe('critical');
+    expect(segmentAt(9, 8).tone).toBe('warning');
+    expect(segmentAt(1, 0).tone).toBe('warning');
+  });
+
   it('never paints an unconfigured or failed provider green', () => {
     // No snapshot at all means the provider was never configured; the tree
     // shows a grey "not configured" glyph beside this segment, so a green

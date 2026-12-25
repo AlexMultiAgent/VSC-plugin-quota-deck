@@ -1594,6 +1594,42 @@ describe('buildDashboardModel freshness and hero', () => {
   it('uses the default warning threshold when none is configured', () => {
     expect(buildDashboardModel(options()).labels.legendWarning).toBe('Low < 10%');
   });
+
+  it('prints the configured critical threshold in the legend', () => {
+    const model = buildDashboardModel(
+      options({ warningThresholdPercent: 25, criticalThresholdPercent: 8 }),
+    );
+    expect(model.labels.legendCritical).toBe('Critical ≤ 8%');
+  });
+
+  it('tones a meter by the configured critical threshold', () => {
+    const toneAt = (criticalThresholdPercent: number) => {
+      const model = buildDashboardModel(
+        options({
+          order: ['minimax-cn'],
+          warningThresholdPercent: 20,
+          criticalThresholdPercent,
+          snapshots: {
+            'minimax-cn': makeSnapshot('minimax-cn', {
+              'minimax.plan': {
+                kind: 'ok',
+                fetchedAt: 'x',
+                data: {
+                  windows: [
+                    { window: 'fiveHour', remainingPercent: 8, resetAt: null, unlimited: false },
+                  ],
+                  models: [],
+                },
+              },
+            }),
+          },
+        }),
+      );
+      return model.providers[0]?.meters[0]?.tone;
+    };
+    expect(toneAt(3)).toBe('warning');
+    expect(toneAt(8)).toBe('critical');
+  });
 });
 
 describe('QwenCloud dashboard card', () => {

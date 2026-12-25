@@ -24,7 +24,7 @@ import {
   type QwenTokenPlanWindowView,
 } from './display';
 import { pricingPeriodLabel } from './labels';
-import { quotaTone, type QuotaTone } from './quotaTone';
+import { CRITICAL_THRESHOLD_PERCENT, quotaTone, type QuotaTone } from './quotaTone';
 import { quotaWindowParts } from './quotaWindow';
 
 export interface BalanceView {
@@ -202,6 +202,7 @@ function segmentTone(
   id: ProviderId,
   snapshot: ProviderSnapshot | undefined,
   warningThresholdPercent: number,
+  criticalThresholdPercent: number,
   t: Translator,
   deepseekWarningAmount: number,
   deepseekCriticalAmount: number,
@@ -220,7 +221,7 @@ function segmentTone(
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
     const tone =
       window !== undefined && window.remainingPercent !== null
-        ? quotaTone(window.remainingPercent, warningThresholdPercent)
+        ? quotaTone(window.remainingPercent, warningThresholdPercent, criticalThresholdPercent)
         : 'warning';
     // A stale plan is not healthy even when the cached share is high.
     const stale = snapshot?.capabilities['glm.plan']?.kind === 'stale';
@@ -239,7 +240,7 @@ function segmentTone(
     ].some((state) => state?.kind === 'stale' || state?.kind === 'failed');
     let tone: QuotaTone = 'warning';
     if (window !== undefined) {
-      tone = quotaTone(window.remainingPercent, warningThresholdPercent);
+      tone = quotaTone(window.remainingPercent, warningThresholdPercent, criticalThresholdPercent);
     }
     return degraded && tone === 'positive' ? 'warning' : tone;
   }
@@ -248,7 +249,7 @@ function segmentTone(
   const stale = snapshot?.capabilities['minimax.plan']?.kind === 'stale';
   let tone: QuotaTone = 'warning';
   if (window !== undefined && window.remainingPercent !== null) {
-    tone = quotaTone(window.remainingPercent, warningThresholdPercent);
+    tone = quotaTone(window.remainingPercent, warningThresholdPercent, criticalThresholdPercent);
   } else if (windows.some((candidate) => candidate.unlimited)) {
     // An unlimited window has no percentage to compare, but it is not a
     // warning: the segment text says Unlimited and the icon must agree.
@@ -323,6 +324,7 @@ export function renderStatusBarSegments(
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
   deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
   deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+  criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -343,6 +345,7 @@ export function renderStatusBarSegments(
       id,
       snapshot,
       warningThresholdPercent,
+      criticalThresholdPercent,
       t,
       deepseekWarningAmount,
       deepseekCriticalAmount,
@@ -454,6 +457,7 @@ export function renderStatusBarText(
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
   deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
   deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+  criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -468,6 +472,7 @@ export function renderStatusBarText(
     glmPeriod,
     deepseekWarningAmount,
     deepseekCriticalAmount,
+    criticalThresholdPercent,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -560,6 +565,7 @@ export class StatusBarPresenter {
     glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
     deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
     deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+    criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -574,6 +580,7 @@ export class StatusBarPresenter {
       glmPeriod,
       deepseekWarningAmount,
       deepseekCriticalAmount,
+      criticalThresholdPercent,
     );
     if (segments.length === 0) {
       this.segmentIds = [];

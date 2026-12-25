@@ -272,6 +272,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       pricing,
       timeZone: settings.timeZone,
       warningThresholdPercent: settings.warningThresholdPercent,
+      criticalThresholdPercent: settings.criticalThresholdPercent,
     });
   }
 
@@ -294,6 +295,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           pricing,
           Date.now(),
           settings.warningThresholdPercent,
+          settings.criticalThresholdPercent,
         ),
       );
       markdown.supportHtml = true;
@@ -316,6 +318,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       pricing,
       timeZone: settings.timeZone,
       warningThresholdPercent: settings.warningThresholdPercent,
+      criticalThresholdPercent: settings.criticalThresholdPercent,
       lastRefreshIso,
     }));
   }
@@ -354,6 +357,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       undefined,
       settings.deepseekWarningAmount,
       settings.deepseekCriticalAmount,
+      settings.criticalThresholdPercent,
     );
     dashboard.update(currentModel(snapshots, pricing));
     refreshTooltip(pricing);
@@ -615,6 +619,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     undefined,
     current.deepseekWarningAmount,
     current.deepseekCriticalAmount,
+    current.criticalThresholdPercent,
   );
   dashboard.update(currentModel(cached, pricing));
   refreshTooltip(pricing);
