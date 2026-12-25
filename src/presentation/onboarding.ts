@@ -96,10 +96,15 @@ export async function runOnboarding(
       id: choice.id,
     })),
     {
+      // `all` is the general first-run gate (opening the dashboard without a
+      // credential), so its title must not claim a region the list does not
+      // have: it offers every provider on both ends.
       title:
         scope === 'international'
           ? t('onboarding.chooseProviderInternational')
-          : t('onboarding.chooseProvider'),
+          : scope === 'domestic'
+            ? t('onboarding.chooseProvider')
+            : t('onboarding.chooseProviderAll'),
     },
   );
   if (picked === undefined) return;

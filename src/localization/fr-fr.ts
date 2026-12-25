@@ -176,6 +176,7 @@ export const frFr: MessageBundle = {
   "tooltip.dataSourceAccount": "Données de compte en direct",
   "onboarding.chooseProvider": "Choisissez un fournisseur de Chine continentale à configurer",
   "onboarding.chooseProviderInternational": "Choisissez un fournisseur international à configurer",
+  "onboarding.chooseProviderAll": "Choisissez un fournisseur à configurer",
   "onboarding.nextStep": "Étape suivante",
   "onboarding.configureAnother": "Configurer un autre",
   "onboarding.refreshNow": "Actualiser",

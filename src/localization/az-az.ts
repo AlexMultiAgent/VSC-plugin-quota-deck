@@ -176,6 +176,7 @@ export const azAz: MessageBundle = {
   "tooltip.dataSourceAccount": "Canlı hesab məlumatları",
   "onboarding.chooseProvider": "Konfiqurasiya ediləcək Materik Çin provayderini seçin",
   "onboarding.chooseProviderInternational": "Konfiqurasiya ediləcək beynəlxalq provayderi seçin",
+  "onboarding.chooseProviderAll": "Konfiqurasiya ediləcək provayderi seçin",
   "onboarding.nextStep": "Növbəti addım",
   "onboarding.configureAnother": "Başqasını konfiqurasiya et",
   "onboarding.refreshNow": "İndi yenilə",

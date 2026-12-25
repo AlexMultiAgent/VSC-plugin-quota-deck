@@ -176,6 +176,7 @@ export const nlNl: MessageBundle = {
   "tooltip.dataSourceAccount": "Live accountgegevens",
   "onboarding.chooseProvider": "Kies een provider uit Vasteland van China om te configureren",
   "onboarding.chooseProviderInternational": "Kies een internationale provider om te configureren",
+  "onboarding.chooseProviderAll": "Kies een provider om te configureren",
   "onboarding.nextStep": "Volgende stap",
   "onboarding.configureAnother": "Nog een configureren",
   "onboarding.refreshNow": "Nu vernieuwen",

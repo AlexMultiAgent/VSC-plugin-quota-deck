@@ -182,6 +182,7 @@ export const state = {
   }>,
   quickPickResults: [] as unknown[],
   quickPickOffered: [] as unknown[][],
+  quickPickOptions: [] as Array<{ title?: string }>,
   informationMessageResults: [] as Array<string | undefined>,
   informationMessageOffered: [] as string[][],
   outputChannels: [] as OutputChannel[],
@@ -210,6 +211,7 @@ export function __reset(): void {
   state.inputBoxOptions = [];
   state.quickPickResults = [];
   state.quickPickOffered = [];
+  state.quickPickOptions = [];
   state.informationMessageResults = [];
   state.informationMessageOffered = [];
   state.outputChannels = [];
@@ -336,8 +338,9 @@ export const window = {
     state.output.push(`input:${options?.title ?? ''}:${options?.placeHolder ?? ''}`);
     return Promise.resolve(state.inputBoxResults.shift());
   },
-  showQuickPick(items: unknown): Promise<unknown> {
+  showQuickPick(items: unknown, options?: { title?: string }): Promise<unknown> {
     state.quickPickOffered.push(items as unknown[]);
+    state.quickPickOptions.push(options ?? {});
     const queued = state.quickPickResults.shift();
     if (typeof queued === 'string') {
       const match = (items as unknown[]).find((item) =>

@@ -160,4 +160,17 @@ describe('runOnboarding', () => {
     expect(summary).not.toContain('MiniMax CN — Not configured');
     expect(summary).toContain('MiniMax Global — Not configured');
   });
+
+  it('titles each picker by the scope it lists', async () => {
+    state.quickPickResults = [undefined];
+    await runOnboarding(writer(), t, () => ({}), 'all');
+    await runOnboarding(writer(), t, () => ({}), 'domestic');
+    await runOnboarding(writer(), t, () => ({}), 'international');
+    expect(state.quickPickOptions.map((options) => options.title)).toEqual([
+      t('onboarding.chooseProviderAll'),
+      t('onboarding.chooseProvider'),
+      t('onboarding.chooseProviderInternational'),
+    ]);
+    expect(t('onboarding.chooseProviderAll')).toBe('Choose a provider to configure');
+  });
 });

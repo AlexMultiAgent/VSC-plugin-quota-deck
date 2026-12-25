@@ -181,6 +181,7 @@ export const zhTw: MessageBundle = {
   'tooltip.dataSourceAccount': '帳戶即時資料',
   'onboarding.chooseProvider': '選擇要設定的中國大陸供應商',
   'onboarding.chooseProviderInternational': '選擇要設定的國際版供應商',
+  'onboarding.chooseProviderAll': '選擇要設定的供應商',
   'onboarding.nextStep': '下一步',
   'onboarding.configureAnother': '再設定一個',
   'onboarding.refreshNow': '立即重新整理',

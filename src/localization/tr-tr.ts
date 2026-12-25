@@ -176,6 +176,7 @@ export const trTr: MessageBundle = {
   "tooltip.dataSourceAccount": "Canlı hesap verileri",
   "onboarding.chooseProvider": "Yapılandırılacak Anakara Çin sağlayıcısını seçin",
   "onboarding.chooseProviderInternational": "Yapılandırılacak uluslararası sağlayıcıyı seçin",
+  "onboarding.chooseProviderAll": "Yapılandırılacak sağlayıcıyı seçin",
   "onboarding.nextStep": "Sonraki adım",
   "onboarding.configureAnother": "Başka bir tane yapılandır",
   "onboarding.refreshNow": "Şimdi yenile",

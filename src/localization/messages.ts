@@ -181,6 +181,7 @@ export const MESSAGES = {
 
   'onboarding.chooseProvider': '选择要配置的中国大陆服务商',
   'onboarding.chooseProviderInternational': '选择要配置的国际版服务商',
+  'onboarding.chooseProviderAll': '选择要配置的服务商',
   'onboarding.nextStep': '下一步',
   'onboarding.configureAnother': '再配置一个',
   'onboarding.refreshNow': '立即刷新',

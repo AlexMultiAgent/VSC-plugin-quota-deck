@@ -187,6 +187,7 @@ export const esEs: MessageBundle = {
   'tooltip.dataSourceAccount': 'Datos en vivo de la cuenta',
   'onboarding.chooseProvider': 'Elige un proveedor de China continental para configurar',
   'onboarding.chooseProviderInternational': 'Elige un proveedor internacional para configurar',
+  'onboarding.chooseProviderAll': 'Elige un proveedor para configurar',
   'onboarding.nextStep': 'Siguiente paso',
   'onboarding.configureAnother': 'Configurar otro',
   'onboarding.refreshNow': 'Actualizar ahora',

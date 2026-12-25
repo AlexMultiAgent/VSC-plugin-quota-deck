@@ -177,6 +177,7 @@ export const enUs: MessageBundle = {
   'tooltip.dataSourceAccount': 'Live account data',
   'onboarding.chooseProvider': 'Choose a Mainland China provider to configure',
   'onboarding.chooseProviderInternational': 'Choose an international provider to configure',
+  'onboarding.chooseProviderAll': 'Choose a provider to configure',
   'onboarding.nextStep': 'Next step',
   'onboarding.configureAnother': 'Configure another',
   'onboarding.refreshNow': 'Refresh now',

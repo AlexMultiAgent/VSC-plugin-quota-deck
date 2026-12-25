@@ -176,6 +176,7 @@ export const jaJp: MessageBundle = {
   "tooltip.dataSourceAccount": "リアルタイムのアカウントデータ",
   "onboarding.chooseProvider": "設定する中国本土版プロバイダーを選択",
   "onboarding.chooseProviderInternational": "設定する国際版プロバイダーを選択",
+  "onboarding.chooseProviderAll": "設定するプロバイダーを選択",
   "onboarding.nextStep": "次のステップ",
   "onboarding.configureAnother": "別のプロバイダーを設定",
   "onboarding.refreshNow": "今すぐ更新",

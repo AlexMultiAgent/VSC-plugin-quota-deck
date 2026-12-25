@@ -176,6 +176,7 @@ export const ptBr: MessageBundle = {
   "tooltip.dataSourceAccount": "Dados da conta em tempo real",
   "onboarding.chooseProvider": "Escolha um provedor da China continental para configurar",
   "onboarding.chooseProviderInternational": "Escolha um provedor internacional para configurar",
+  "onboarding.chooseProviderAll": "Escolha um provedor para configurar",
   "onboarding.nextStep": "Próximo passo",
   "onboarding.configureAnother": "Configurar outro",
   "onboarding.refreshNow": "Atualizar agora",
