@@ -1386,6 +1386,70 @@ describe('StatusBarPresenter', () => {
     );
   });
 
+it('shows a failed Qwen subscription beside a live balance and Token Plan', () => {
+  const snapshots = {
+    qwen: makeSnapshot('qwen', {
+      'qwen.accountBalance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { availableAmount: 10, currency: 'CNY' },
+      },
+      'qwen.tokenPlan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { windows: [{ cycle: 'monthly', usedRatio: 0.1, resetAt: null }] },
+      },
+      'qwen.tokenPlanSubscription': {
+        kind: 'failed',
+        error: { kind: 'network', message: 'error.network' },
+      },
+    }),
+  };
+
+  const [segment] = renderStatusBarSegments(snapshots, ['qwen'], t);
+
+  expect(segment?.text).toContain('90%');
+  expect(segment?.text).toContain('$(error)');
+  expect(segment?.text).toContain(t('statusBar.error.network'));
+  expect(segment?.tone).toBe('warning');
+});
+
+it('downgrades a Qwen segment whose subscription is stale', () => {
+  const snapshots = {
+    qwen: makeSnapshot('qwen', {
+      'qwen.accountBalance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { availableAmount: 10, currency: 'CNY' },
+      },
+      'qwen.tokenPlan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { windows: [{ cycle: 'monthly', usedRatio: 0.1, resetAt: null }] },
+      },
+      'qwen.tokenPlanSubscription': {
+        kind: 'stale',
+        fetchedAt: 'x',
+        data: {
+          status: 'active',
+          specCode: null,
+          startedAt: null,
+          expiresAt: null,
+          remainingDays: null,
+          autoRenew: null,
+        },
+        reason: 'error.qwen.loginExpired',
+      },
+    }),
+  };
+
+  const [segment] = renderStatusBarSegments(snapshots, ['qwen'], t);
+
+  expect(segment?.tone).toBe('warning');
+  expect(segment?.text).toContain(t('statusBar.staleLoginExpired'));
+  expect(segment?.text).not.toContain('$(check)');
+});
+
 describe('glm pricing period', () => {
   const FIXED_NOW = Date.parse('2026-12-14T06:00:00.000Z');
   const glmPlan = (fiveHour: number, weekly: number): CapabilityState => ({

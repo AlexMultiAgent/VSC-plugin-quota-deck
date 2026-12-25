@@ -237,6 +237,7 @@ function segmentTone(
     const degraded = [
       snapshot?.capabilities['qwen.accountBalance'],
       snapshot?.capabilities['qwen.tokenPlan'],
+      snapshot?.capabilities['qwen.tokenPlanSubscription'],
     ].some((state) => state?.kind === 'stale' || state?.kind === 'failed');
     let tone: QuotaTone = 'warning';
     if (window !== undefined) {
@@ -381,6 +382,9 @@ export function renderStatusBarSegments(
       const balanceLive = balanceState?.kind === 'ok' || balanceState?.kind === 'stale';
       const planState = snapshot.capabilities['qwen.tokenPlan'];
       const planFailed = planState?.kind === 'failed' ? planState : undefined;
+      const subscriptionState = snapshot.capabilities['qwen.tokenPlanSubscription'];
+      const subscriptionFailed =
+        subscriptionState?.kind === 'failed' ? subscriptionState : undefined;
       const balanceFailed = balanceState?.kind === 'failed' ? balanceState : undefined;
       const window = tightestQwenWindow(snapshot);
       if (balanceLive || window !== undefined) {
@@ -391,9 +395,9 @@ export function renderStatusBarSegments(
             `${t('statusBar.qwen.plan')} ${Math.round(window.remainingPercent)}%`,
           );
         }
-        // A live Token Plan must not hide a failed balance, and a live balance
-        // must not hide a failed Token Plan: the two degrade independently.
-        const failures = [balanceFailed, planFailed].filter(
+        // Each capability degrades independently: a live window, balance or
+        // subscription must not hide a failed sibling.
+        const failures = [balanceFailed, planFailed, subscriptionFailed].filter(
           (state): state is NonNullable<typeof state> => state !== undefined,
         );
         for (const label of new Set(
@@ -402,7 +406,7 @@ export function renderStatusBarSegments(
           parts.push(label);
         }
         const stale = staleMarker(
-          [balanceState, snapshot.capabilities['qwen.tokenPlan']],
+          [balanceState, planState, subscriptionState],
           t,
         );
         const icon =
