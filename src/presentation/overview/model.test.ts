@@ -908,6 +908,75 @@ it('keeps a stale Qwen balance explicit when Token Plan windows are present', ()
   expect(items[0]?.description).toBe('Stale');
 });
 
+describe('MiniMax node aggregation', () => {
+  const livePlan = {
+    kind: 'ok' as const,
+    fetchedAt: 'x',
+    data: {
+      windows: [{ window: 'fiveHour', remainingPercent: 90, resetAt: null, unlimited: false }],
+      models: [],
+    },
+  };
+
+  const build = (capabilities: Parameters<typeof makeSnapshot>[1]) =>
+    buildOverviewItems({
+      snapshots: { 'minimax-cn': makeSnapshot('minimax-cn', capabilities) },
+      configured: { 'minimax-cn': true },
+      order: ['minimax-cn'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+
+  it('marks the node failed when the subscription fails but the Token Plan is live', () => {
+    const items = build({
+      'minimax.plan': livePlan,
+      'minimax.subscription': {
+        kind: 'failed',
+        error: { kind: 'network', message: 'error.network' },
+      },
+    });
+
+    expect(items[0]?.state).toBe('failed');
+    expect(items[0]?.stateLabel).toBe(t('state.failed'));
+    expect(items[0]?.description).toBe(t('state.failed'));
+    expect(items[0]?.tooltip).toContain(t('error.network'));
+  });
+
+  it('lists a failed MiniMax account balance as its own failed row', () => {
+    const items = build({
+      'minimax.plan': livePlan,
+      'minimax.accountBalance': {
+        kind: 'failed',
+        error: { kind: 'timeout', message: 'error.timeout' },
+      },
+    });
+
+    expect(items[0]?.state).toBe('failed');
+    const row = items[0]?.children.find((child) => child.state === 'failed');
+    expect(row?.id).toBe('provider:minimax-cn:accountBalanceFailed');
+    expect(row?.label).toBe(t('capability.minimax.accountBalance'));
+    expect(row?.description).toBe(t('error.timeout'));
+  });
+
+  it('keeps a stale MiniMax subscription explicit when the Token Plan is live', () => {
+    const items = build({
+      'minimax.plan': livePlan,
+      'minimax.subscription': {
+        kind: 'stale',
+        fetchedAt: 'x',
+        data: { expiresAt: null, planName: null },
+        reason: 'error.network',
+      },
+    });
+
+    expect(items[0]?.state).toBe('stale');
+    expect(items[0]?.stateLabel).toBe(t('state.stale'));
+    expect(items[0]?.description).toBe(t('state.stale'));
+  });
+});
+
 describe('glm pricing period row', () => {
   const glmPlan = {
     kind: 'ok' as const,

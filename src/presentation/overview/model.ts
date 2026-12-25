@@ -322,6 +322,23 @@ function quotaWindowChildren(
   });
 }
 
+/**
+ * The MiniMax capabilities that ride beside the Token Plan. Neither owns a
+ * percentage, so a failure in one has nowhere else to show up in the tree.
+ */
+const FAILED_SIBLING_ROWS = [
+  {
+    capabilityId: 'minimax.subscription',
+    key: 'capability.minimax.subscription',
+    rowId: 'subscriptionFailed',
+  },
+  {
+    capabilityId: 'minimax.accountBalance',
+    key: 'capability.minimax.accountBalance',
+    rowId: 'accountBalanceFailed',
+  },
+] as const;
+
 function miniMaxChildren(
   id: 'minimax-cn' | 'minimax-global',
   snapshot: ProviderSnapshot | undefined,
@@ -521,6 +538,24 @@ function miniMaxChildren(
       });
     }
   }
+  // A failed subscription or account balance carries no value to list, so it
+  // would silently disappear while the node read "healthy". Each failed
+  // sibling keeps its own row, named by its capability.
+  for (const sibling of FAILED_SIBLING_ROWS) {
+    const state = snapshot?.capabilities[sibling.capabilityId];
+    if (state?.kind !== 'failed') continue;
+    const message = options.t(state.error.message);
+    children.push({
+      id: `provider:${id}:${sibling.rowId}`,
+      label: options.t(sibling.key),
+      description: message,
+      tooltip: message,
+      state: 'failed',
+      stateLabel: options.t('state.failed'),
+      action: null,
+      children: [],
+    });
+  }
   return children;
 }
 
@@ -533,11 +568,37 @@ function miniMaxItem(
   const windows = miniMaxQuotaWindows(snapshot, options.t);
   const tightest = pickTightestWindow(windows);
   const children = miniMaxChildren(id, snapshot, options);
+  // The MiniMax node aggregates the three capabilities the tooltip lists. A
+  // failed or stale one must win over the quota tone of another: showing
+  // "healthy" while a sibling failed (or silently dropping a stale marker)
+  // misstates the provider. Priority: failed > stale > quota tone > the
+  // plan's own state.
+  const miniMaxCapabilities = [
+    snapshot?.capabilities['minimax.plan'],
+    snapshot?.capabilities['minimax.subscription'],
+    snapshot?.capabilities['minimax.accountBalance'],
+  ];
+  const failedState = miniMaxCapabilities.find((candidate) => candidate?.kind === 'failed');
+  const staleState = miniMaxCapabilities.find((candidate) => candidate?.kind === 'stale');
+
   let state = status.state;
   let stateLabel = status.label;
   let description = stateDescription(status);
+  let detail = status.detail;
 
-  if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
+  if (failedState?.kind === 'failed') {
+    state = 'failed';
+    stateLabel = options.t('state.failed');
+    description = stateLabel;
+    detail = options.t(failedState.error.message);
+  } else if (staleState?.kind === 'stale') {
+    state = 'stale';
+    stateLabel = staleStateLabel(miniMaxCapabilities, options.t);
+    description = stateLabel;
+  } else if (
+    tightest?.remainingPercent !== null &&
+    tightest?.remainingPercent !== undefined
+  ) {
     const remaining = clampPercent(tightest.remainingPercent);
     const percent = Math.round(remaining);
     const quota = quotaRow(
@@ -567,7 +628,7 @@ function miniMaxItem(
     description,
     children,
     options,
-    status.detail,
+    detail,
   );
 }
 
