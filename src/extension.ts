@@ -12,7 +12,7 @@ import { SecretStore } from './core/secrets';
 import { readSettings, type Settings } from './core/settings';
 import { AUTO_TIME_ZONE } from './core/time';
 import type { RangeId } from './core/time';
-import type { ConnectionState, ProviderId } from './core/types';
+import type { ConnectionState, ProviderId, ProviderSnapshot } from './core/types';
 import { resolveLanguage, translatorFor } from './localization';
 import { pricingState, type PricingState } from './providers/deepseek/pricing';
 import { ENDPOINTS } from './providers/endpoints';
@@ -306,6 +306,32 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     statusBar.setTooltips(tooltips);
   }
 
+  /**
+   * Every status-bar repaint reads the same live settings snapshot. Passing
+   * the settings fields from several call sites positionally let the primary
+   * provider switch drop `criticalThresholdPercent` when that setting was
+   * added; one helper keeps the argument list complete.
+   */
+  function updateStatusBar(
+    snapshots: Partial<Record<ProviderId, ProviderSnapshot>> = coordinator.getLast(),
+    pricing: PricingState = pricingState(Date.now()),
+  ): void {
+    statusBar.update(
+      snapshots,
+      settings.providerOrder,
+      settings.statusBarMode,
+      settings.primaryProvider,
+      settings.warningThresholdPercent,
+      configuredProviders(),
+      pricing,
+      undefined,
+      undefined,
+      settings.deepseekWarningAmount,
+      settings.deepseekCriticalAmount,
+      settings.criticalThresholdPercent,
+    );
+  }
+
   function updateOverview(
     snapshots = coordinator.getLast(),
     pricing: PricingState = pricingState(Date.now()),
@@ -345,20 +371,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     appliedRange = requestedRange;
     const pricing = pricingState(Date.now());
     lastRefreshIso = new Date().toISOString();
-    statusBar.update(
-      snapshots,
-      settings.providerOrder,
-      settings.statusBarMode,
-      settings.primaryProvider,
-      settings.warningThresholdPercent,
-      configuredProviders(),
-      pricing,
-      undefined,
-      undefined,
-      settings.deepseekWarningAmount,
-      settings.deepseekCriticalAmount,
-      settings.criticalThresholdPercent,
-    );
+    updateStatusBar(snapshots, pricing);
+
     dashboard.update(currentModel(snapshots, pricing));
     refreshTooltip(pricing);
     updateOverview(snapshots, pricing);
@@ -472,19 +486,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           .update('statusBar.primaryProvider', picked.id);
         settings = currentSettings();
         const pricing = pricingState(Date.now());
-        statusBar.update(
-          coordinator.getLast(),
-          settings.providerOrder,
-          settings.statusBarMode,
-          settings.primaryProvider,
-          settings.warningThresholdPercent,
-          configuredProviders(),
-          pricing,
-          undefined,
-          undefined,
-          settings.deepseekWarningAmount,
-          settings.deepseekCriticalAmount,
-        );
+        updateStatusBar(coordinator.getLast(), pricing);
+
         refreshTooltip(pricing);
       },
       pickTimeZone: async () => {
@@ -605,22 +608,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   scheduler.start(refreshAll);
   const cached = await coordinator.loadCached(range);
   appliedRange = range;
-  const current = currentSettings();
+  settings = currentSettings();
   const pricing = pricingState(Date.now());
-  statusBar.update(
-    cached,
-    current.providerOrder,
-    current.statusBarMode,
-    current.primaryProvider,
-    current.warningThresholdPercent,
-    configuredProviders(),
-    pricing,
-    undefined,
-    undefined,
-    current.deepseekWarningAmount,
-    current.deepseekCriticalAmount,
-    current.criticalThresholdPercent,
-  );
+  updateStatusBar(cached, pricing);
   dashboard.update(currentModel(cached, pricing));
   refreshTooltip(pricing);
   updateOverview(cached, pricing);

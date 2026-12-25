@@ -9,12 +9,18 @@ import {
 import { DEFAULT_SNAPSHOT_MAX_AGE_MS } from './core/cache';
 import { activate, cacheMaxAgeMs } from './extension';
 
-function context(secrets: Readonly<Record<string, string>> = {}) {
+function context(
+  secrets: Readonly<Record<string, string>> = {},
+  globalState: Record<string, unknown> = {},
+) {
   return {
     subscriptions: [] as Array<{ dispose(): void }>,
     globalState: {
-      get: () => undefined,
-      update: () => Promise.resolve(),
+      get: (key: string) => globalState[key],
+      update: (key: string, value: unknown) => {
+        globalState[key] = value;
+        return Promise.resolve();
+      },
     },
     secrets: {
       get: async (key: string) => secrets[key],
@@ -123,6 +129,60 @@ describe('provider order reconciliation in commands', () => {
 
     expect(visibleTexts().some((text) => text.includes('GLM'))).toBe(true);
     expect(visibleTexts().some((text) => text.includes('DS'))).toBe(true);
+    for (const subscription of ctx.subscriptions) subscription.dispose();
+  });
+});
+
+describe('switch provider repaint', () => {
+  beforeEach(() => __reset());
+
+  it('keeps the configured critical threshold after switching the primary provider', async () => {
+    state.configuration.set('quotaDeck.statusBar.providerOrder', ['qwen']);
+    state.configuration.set('quotaDeck.statusBar.warningThresholdPercent', 50);
+    state.configuration.set('quotaDeck.statusBar.criticalThresholdPercent', 20);
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      headers: new Headers(),
+    });
+    const fetchedAt = new Date().toISOString();
+    const store: Record<string, unknown> = {
+      'quotaDeck.snapshot.qwen.last7': {
+        providerId: 'qwen',
+        fetchedAt,
+        capabilities: {
+          'qwen.tokenPlan': {
+            kind: 'ok',
+            fetchedAt,
+            data: { windows: [{ cycle: 'monthly', usedRatio: 0.9, resetAt: null }] },
+          },
+        },
+      },
+    };
+    const ctx = context(
+      {
+        'quotaDeck.qwen.managementToken': JSON.stringify({
+          accessToken: 'token',
+          expiresAt: '2099-01-01T00:00:00Z',
+        }),
+      },
+      store,
+    );
+
+    await activate(ctx as never);
+    const item = state.statusBarItems[0]!;
+    expect((item.color as { id: string }).id).toBe('charts.red');
+
+    // Let the refresh activation started settle before the test ends: the
+    // switch repaint reads that snapshot, and a still-pending refresh must
+    // not repaint after the subscription disposal into the next test.
+    await vi.waitFor(() => expect(item.text).toContain('过期'));
+    expect((item.color as { id: string }).id).toBe('charts.red');
+
+    state.quickPickResults.push('Qwen');
+    await state.registeredCommands.get('quotaDeck.switchProvider')!();
+
+    expect((item.color as { id: string }).id).toBe('charts.red');
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });
 });
