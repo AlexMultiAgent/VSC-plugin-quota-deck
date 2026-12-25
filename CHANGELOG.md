@@ -2,6 +2,20 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.46 — 2026-12-25
+
+**English summary** — Reliability fixes across the painted surfaces, no new features. Switching the primary provider no longer repaints the status bar with the default 3% critical threshold: every repaint now reads the same settings snapshot through one helper, so the configured red line survives a switch. A failed or stale capability that sits beside a provider's main quota can no longer hide behind it: the Qwen Token Plan subscription joins the balance and the plan in the status bar segment's error marker and stale marker, and the MiniMax subscription and account balance do the same in the status bar segment and the Activity Bar node, which also lists each failed MiniMax sibling as its own failed row. At startup one unreadable snapshot cache key no longer blanks every provider, and a snapshot stored under another provider's key is rejected instead of being painted as that provider's data. The regional onboarding picker titles now match the buttons that open them. The README and `CLAUDE.md` document the sibling-failure rule.
+
+- 修复切换主服务商（`Switch Provider`）后状态栏退回默认 3% 红线的问题：该处理函数按位置传参时漏掉了后来加入的 `criticalThresholdPercent`，切换后的片段在下次刷新前一直按默认阈值着色；现在所有状态栏重绘统一经过 `extension.ts` 的 `updateStatusBar()`，读取同一份设置。
+- 状态栏：Qwen 的 Token Plan 订阅（`qwen.tokenPlanSubscription`）与账户余额、Token Plan 一样独立降级——任一失败时片段追加去重后的简短错误标记并改用 `$(error)` 图标，任一过期时显示过期标记，绿色不再盖过失败或过期的兄弟能力。
+- 状态栏：MiniMax 的订阅（`minimax.subscription`）与账户余额（`minimax.accountBalance`）失败或过期时，片段不再因为 Token Plan 窗口充足而显示为绿色；失败原因以简短标记追加在片段末尾，图标改为 `$(error)`，过期标记覆盖三项能力。
+- Activity Bar 树：MiniMax 节点按 失败 > 过期 > 额度色调 聚合 Token Plan、订阅与账户余额三项能力（与 Qwen 节点一致）；失败的订阅或账户余额各自单列一条失败行（`provider:minimax-…:subscriptionFailed` / `accountBalanceFailed`），不再因为「没有数值可列」而静默消失。
+- 启动缓存：`Coordinator.loadCached()` 改经 `loadPrevious()` 读取，单个 `globalState` 键读取抛错时只跳过该服务商，其余服务商的缓存照常绘制；`SnapshotCache.load()` 拒绝 `providerId` 与键不一致的快照，避免把别的服务商的数据画到当前服务商上。
+- 引导弹窗：「配置 MiniMax」「配置 GLM」两个命令的区域选择标题改用 `onboarding.chooseProviderAll`（「选择要配置的服务商」），与其按钮一致；中国大陆 / 国际版两个入口的标题改为「选择要配置的服务商（中国大陆）」/「（国际版）」，11 个语言包同步。
+- 新增测试：主服务商切换后阈值保持、跨服务商缓存拒绝、单键缓存读取失败容错，以及状态栏与 Activity Bar 树对兄弟能力失败的聚合。
+- README 中英文功能说明与 `CLAUDE.md` 同步补充兄弟能力独立降级的规则。
+- MCP 包未改代码，但 `src/localization/*` 在其打包范围内，`src/core` 也在 `publish-npm.yml` 的看守路径内，下次 `mcp-v*` 发布前需升版 `mcp/package.json`。
+
 ## 0.4.45 — 2026-12-25
 
 **English summary** — The percentage critical threshold becomes a setting. `quotaDeck.statusBar.criticalThresholdPercent` (default 3, 0 to 99, clamped to the warning threshold, 0 keeps only a 0% window red) now drives the red line on every surface — status bar, hover tooltip, Activity Bar tree and dashboard legend — instead of the hard-coded 3%, and `quotaTone()` takes the critical threshold as a required argument so a surface cannot silently fall back to the old constant. Setting DeepSeek's orange threshold to 0 no longer drags its red threshold to 0: 0 switches off only the orange warning. The onboarding picker opened before any credential exists (opening the dashboard from the icon) now has its own “Choose a provider to configure” title instead of borrowing the Mainland China title while listing all seven providers. The walkthrough, the 11 manifest locale bundles and the README document both thresholds.
