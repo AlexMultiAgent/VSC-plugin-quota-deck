@@ -2,6 +2,19 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.4.45 — 2026-12-25
+
+**English summary** — The percentage critical threshold becomes a setting. `quotaDeck.statusBar.criticalThresholdPercent` (default 3, 0 to 99, clamped to the warning threshold, 0 keeps only a 0% window red) now drives the red line on every surface — status bar, hover tooltip, Activity Bar tree and dashboard legend — instead of the hard-coded 3%, and `quotaTone()` takes the critical threshold as a required argument so a surface cannot silently fall back to the old constant. Setting DeepSeek's orange threshold to 0 no longer drags its red threshold to 0: 0 switches off only the orange warning. The onboarding picker opened before any credential exists (opening the dashboard from the icon) now has its own “Choose a provider to configure” title instead of borrowing the Mainland China title while listing all seven providers. The walkthrough, the 11 manifest locale bundles and the README document both thresholds.
+
+- 新增设置 `quotaDeck.statusBar.criticalThresholdPercent`（默认 `3`，支持 `0` 到 `99`，高于橙色阈值时收敛到橙色阈值，设为 `0` 时仅 0% 的窗口显示为红色）；状态栏、悬浮提示、Activity Bar 树与仪表盘图例统一读取该值，取代原先写死的 3%。
+- `quotaTone()` 的临界阈值参数改为必填，漏传即编译失败，避免某个表面悄悄退回旧的固定 3%。
+- 修复 DeepSeek 把橙色金额阈值设为 `0` 时连带把红色阈值压成 0 的问题：设为 `0` 现在只关闭橙色预警，红色预警仍按 `criticalAmount` 生效；说明文案同步为「橙色预警开启时…收敛」。
+- 11 个 `package.nls*.json` 新增 `config.criticalThresholdPercent.description`，更新 `config.warningThresholdPercent.description` 中写死的「3%」、walkthrough 第 3 步（警告与严重警告阈值）与 DeepSeek 临界金额说明；README 中英文搜索提示改为 `QuotaDeck threshold`。
+- 新增 `docs/superpowers/specs/2026-12-25-critical-threshold-design.md`，并同步 `CLAUDE.md` 的阈值规则。
+- 新增测试覆盖设置钳制、`quotaTone` 可配置红线，以及状态栏、悬浮卡、Activity Bar 树、仪表盘与计量条的自定义阈值。
+- 修复未配置凭据时「打开仪表盘」进入的通用引导复用了中国大陆标题的问题：列表包含全部 7 个服务商，标题却写着「选择要配置的中国大陆服务商」；现新增 `onboarding.chooseProviderAll`（「选择要配置的服务商」）在 11 个语言包中，标题按列表范围区分。
+- MCP 包未改代码，但 `dashboard/viewModel.ts` 与 `quotaTone.ts` 在其打包范围内，下次 `mcp-v*` 发布前需升版 `mcp/package.json`。
+
 ## 0.4.44 — 2026-12-25
 
 **English summary** — Marketplace listing polish. The README adds an Open VSX download badge to both hero strips and a recorded hover-card demo GIF (`media/screenshots/hover-demo.zh-CN.gif`) in the top hero, rewrites the MiniMax FAQ question to name Token Plan, and adds a troubleshooting question explaining why a configured provider may be absent from the status bar. Two keywords that measured poorly on the fresh 2026-12-25 audit (`deepseek`, outside the top 50, and `balance`, rank 27) are replaced by two zero-result Chinese long-tail queries (`深度求索余额`, `大模型余额监控`); the keyword count stays at 64. No runtime code changed — the extension bundle is identical to 0.4.43.
