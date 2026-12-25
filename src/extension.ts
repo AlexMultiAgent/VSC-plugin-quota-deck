@@ -514,7 +514,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             { label: providerDisplayName('minimax-cn'), id: 'minimax-cn' as const },
             { label: providerDisplayName('minimax-global'), id: 'minimax-global' as const },
           ],
-          { title: t('onboarding.chooseProvider') },
+          { title: t('onboarding.chooseProviderAll') },
         );
         if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
         await writer.configureMiniMax(picked.id);
@@ -528,7 +528,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             { label: providerDisplayName('glm'), id: 'glm' as const },
             { label: providerDisplayName('glm-global'), id: 'glm-global' as const },
           ],
-          { title: t('onboarding.chooseProvider') },
+          { title: t('onboarding.chooseProviderAll') },
         );
         if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
         await writer.configureGlm(picked.id);

@@ -383,6 +383,8 @@ describe('MiniMax configuration command', () => {
 
     const offered = state.quickPickOffered.at(-1) as Array<{ label: string }>;
     expect(offered.map((item) => item.label)).toEqual(['MiniMax CN', 'MiniMax Global']);
+    // The picker offers both regions, so its title must not name one of them.
+    expect(state.quickPickOptions.at(-1)?.title).toBe('Choose a provider to configure');
     expect(state.inputBoxOptions[0]?.title).toBe('MiniMax Global — Token Plan Key');
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });
