@@ -1450,6 +1450,87 @@ it('downgrades a Qwen segment whose subscription is stale', () => {
   expect(segment?.text).not.toContain('$(check)');
 });
 
+it('shows a failed MiniMax account balance beside a live Token Plan', () => {
+  const snapshots = {
+    'minimax-cn': makeSnapshot('minimax-cn', {
+      'minimax.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            { window: 'fiveHour', remainingPercent: 90, resetAt: null, unlimited: false },
+          ],
+        },
+      },
+      'minimax.accountBalance': {
+        kind: 'failed',
+        error: { kind: 'network', message: 'error.network' },
+      },
+    }),
+  };
+
+  const [segment] = renderStatusBarSegments(snapshots, ['minimax-cn'], t);
+
+  expect(segment?.text).toContain('90%');
+  expect(segment?.text).toContain('$(error)');
+  expect(segment?.text).toContain(t('statusBar.error.network'));
+  expect(segment?.tone).toBe('warning');
+});
+
+it('shows a failed MiniMax subscription beside a live Token Plan', () => {
+  const snapshots = {
+    'minimax-cn': makeSnapshot('minimax-cn', {
+      'minimax.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            { window: 'fiveHour', remainingPercent: 90, resetAt: null, unlimited: false },
+          ],
+        },
+      },
+      'minimax.subscription': {
+        kind: 'failed',
+        error: { kind: 'timeout', message: 'error.timeout' },
+      },
+    }),
+  };
+
+  const [segment] = renderStatusBarSegments(snapshots, ['minimax-cn'], t);
+
+  expect(segment?.text).toContain('90%');
+  expect(segment?.text).toContain('$(error)');
+  expect(segment?.text).toContain(t('statusBar.error.timeout'));
+  expect(segment?.tone).toBe('warning');
+});
+
+it('downgrades a MiniMax segment whose subscription is stale', () => {
+  const snapshots = {
+    'minimax-cn': makeSnapshot('minimax-cn', {
+      'minimax.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: {
+          windows: [
+            { window: 'fiveHour', remainingPercent: 90, resetAt: null, unlimited: false },
+          ],
+        },
+      },
+      'minimax.subscription': {
+        kind: 'stale',
+        fetchedAt: 'x',
+        data: { expiresAt: null, planName: null },
+        reason: 'error.network',
+      },
+    }),
+  };
+
+  const [segment] = renderStatusBarSegments(snapshots, ['minimax-cn'], t);
+
+  expect(segment?.tone).toBe('warning');
+  expect(segment?.text).toContain(t('statusBar.stale'));
+  expect(segment?.text).not.toContain('$(check)');
+});
 describe('glm pricing period', () => {
   const FIXED_NOW = Date.parse('2026-12-14T06:00:00.000Z');
   const glmPlan = (fiveHour: number, weekly: number): CapabilityState => ({

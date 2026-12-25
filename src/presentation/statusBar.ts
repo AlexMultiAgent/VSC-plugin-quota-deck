@@ -247,7 +247,14 @@ function segmentTone(
   }
   const windows = miniMaxQuotaWindows(snapshot, t);
   const window = pickTightestWindow(windows);
-  const stale = snapshot?.capabilities['minimax.plan']?.kind === 'stale';
+  // The subscription and the account balance degrade independently of the
+  // Token Plan, and the tooltip lists their failures beside it: a live
+  // window must not paint the whole provider green over a failed sibling.
+  const degraded = [
+    snapshot?.capabilities['minimax.plan'],
+    snapshot?.capabilities['minimax.subscription'],
+    snapshot?.capabilities['minimax.accountBalance'],
+  ].some((state) => state?.kind === 'stale' || state?.kind === 'failed');
   let tone: QuotaTone = 'warning';
   if (window !== undefined && window.remainingPercent !== null) {
     tone = quotaTone(window.remainingPercent, warningThresholdPercent, criticalThresholdPercent);
@@ -256,7 +263,7 @@ function segmentTone(
     // warning: the segment text says Unlimited and the icon must agree.
     tone = 'positive';
   }
-  return stale && tone === 'positive' ? 'warning' : tone;
+  return degraded && tone === 'positive' ? 'warning' : tone;
 }
 
 export function visibleProviderIds(
@@ -442,8 +449,27 @@ export function renderStatusBarSegments(
       const state = unavailableState(snapshot, t);
       return { id, text: `${label} ${state.icon} ${state.label}`, tone };
     }
-    const icon = STATUS_ICON[tone];
-    const stale = staleMarker([snapshot.capabilities['minimax.plan']], t);
+    // Each capability degrades independently: a live Token Plan must not
+    // hide a failed subscription or account balance. A stale plan still
+    // renders its cached windows, so the marker covers all three.
+    const subscriptionState = snapshot.capabilities['minimax.subscription'];
+    const subscriptionFailed =
+      subscriptionState?.kind === 'failed' ? subscriptionState : undefined;
+    const balanceState = snapshot.capabilities['minimax.accountBalance'];
+    const balanceFailed = balanceState?.kind === 'failed' ? balanceState : undefined;
+    const failures = [subscriptionFailed, balanceFailed].filter(
+      (state): state is NonNullable<typeof state> => state !== undefined,
+    );
+    for (const failure of new Set(
+      failures.map((state) => shortErrorLabel(state.error.message, t)),
+    )) {
+      parts.push(failure);
+    }
+    const stale = staleMarker(
+      [snapshot.capabilities['minimax.plan'], subscriptionState, balanceState],
+      t,
+    );
+    const icon = failures.length > 0 ? STATUS_ICON.critical : STATUS_ICON[tone];
     return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
   });
 }
