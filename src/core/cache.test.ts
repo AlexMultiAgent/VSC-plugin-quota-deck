@@ -281,6 +281,14 @@ describe('SnapshotCache', () => {
     expect(await cache.load('deepseek', 'last7')).toBeUndefined();
   });
 
+  it('rejects a snapshot stored under another provider key', async () => {
+    const storage = new Map<string, unknown>([[
+      'quotaDeck.snapshot.deepseek.last7',
+      { ...snapshot, providerId: 'qwen' },
+    ]]);
+    expect(await cacheWith(storage).load('deepseek', 'last7')).toBeUndefined();
+  });
+
   it('waits for the storage write to finish before resolving', async () => {
     let persisted = false;
     const cache = new SnapshotCache({

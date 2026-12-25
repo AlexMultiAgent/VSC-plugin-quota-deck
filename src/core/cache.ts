@@ -46,11 +46,11 @@ const RETIRED_DEEPSEEK_CAPABILITIES = new Set([
 ]);
 const RETIRED_MINIMAX_CAPABILITIES = new Set(['minimax.points']);
 
-function isSnapshot(value: unknown): value is ProviderSnapshot {
+function isSnapshot(value: unknown, providerId: ProviderId): value is ProviderSnapshot {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Partial<ProviderSnapshot>;
   return (
-    typeof candidate.providerId === 'string' &&
+    candidate.providerId === providerId &&
     typeof candidate.fetchedAt === 'string' &&
     typeof candidate.capabilities === 'object' &&
     candidate.capabilities !== null &&
@@ -193,7 +193,7 @@ export class SnapshotCache {
 
   async load(providerId: ProviderId, range: RangeId): Promise<ProviderSnapshot | undefined> {
     const raw = this.storage.get(this.key(providerId, range));
-    if (!isSnapshot(raw)) return undefined;
+    if (!isSnapshot(raw, providerId)) return undefined;
     const cleaned = withoutInvalidCapabilities(withoutRetiredCapabilities(raw));
     const snapshot = withoutLegacyMiniMaxPlan(cleaned);
     return this.withExpiry(snapshot, this.now());
