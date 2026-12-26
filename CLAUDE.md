@@ -7,6 +7,9 @@ completion.
 
 ## Commands
 
+Node ≥ 22.14 and a local Chrome install (only `npm run screenshots` needs Chrome). Run
+`npm install` once at the repo root; the MCP package keeps its own lockfile.
+
 ```bash
 npm run typecheck        # tsc --noEmit
 npm test                 # vitest run via scripts/run-vitest.mjs
@@ -16,7 +19,7 @@ npm run build            # esbuild → dist/extension.js + dist/webview.js
 npm run watch            # rebuild both bundles on change
 npm run icon             # regenerate media/icon.png from scripts/make-icon.mjs
 npm run banner           # regenerate media/banner.png from scripts/make-banner.mjs
-npm run screenshots      # regenerate media/screenshots/*.png from the real renderers
+npm run screenshots      # regenerate media/screenshots/*.png from the real renderers (needs local Chrome)
 npm run check:locales    # package.nls*.json key parity + manifest %placeholder% resolution
 npm run check:i18n       # production sources must not contain hardcoded Chinese UI text
 npm run guard:fixtures   # committed fixtures: no secret-shaped or non-zero financial values
@@ -55,14 +58,12 @@ Pushing a `v*` tag runs `.github/workflows/publish.yml`, which re-runs typecheck
 `npm run package`, then publishes that VSIX through Marketplace Trusted Publishing
 (`npx @vscode/vsce@4.1.1 publish --oidc`, no PAT) and attaches the same VSIX to a GitHub Release named
 after the tag. The publisher's Trusted Publishing policy must name this repository and workflow.
-The same job also publishes the VSIX to Open VSX with the namespace-scoped, publishing-only
-`OVSX_PAT` secret. `ovsx` reads it from the environment, so the workflow passes it only through
-`env:` and never on the command line. `ovsx` ≥ 1.4.0 also supports Open VSX's OIDC trusted
-publishing (`--trusted-publishing`, enabled automatically when the CI system provides an ID token
-and no access token is given), but the PAT path stays the default until the Open VSX namespace
-has a trusted publisher registered. Its post-publish scanner can quarantine a
-version without failing the CLI — a new namespace/extension pair stays inactive until the
-namespace has an OWNER — so verify the Open VSX listing, not the command's exit code.
+The same job also publishes the VSIX to Open VSX with `npx --yes ovsx@1.5.0 publish`. When
+`OVSX_PAT` is set, it passes the namespace-scoped, publishing-only token only through `env:`
+(never the command line); when the secret is absent and the runner supplies an OIDC ID token,
+`ovsx` falls back to Open VSX trusted publishing automatically. Its post-publish scanner can
+quarantine a version without failing the CLI — a new namespace/extension pair stays inactive
+until the namespace has an OWNER — so verify the Open VSX listing, not the command's exit code.
 Publishing by hand is `npx vsce publish --packagePath quota-deck-<version>.vsix` with a Marketplace
 PAT (`VSCE_PAT`). A successful "Publish to the Visual Studio Marketplace" step does not mean the
 version is visible: the public listing lags the publish by several minutes while the gallery
@@ -95,7 +96,7 @@ The webview script is loaded via `webview.asWebviewUri()` — never a raw `file:
 ```text
 src/
   core/          provider-agnostic: types, coordinator, scheduler, http, cache, secrets, settings, time,
-                 errors, capability (typed reader for capability data), providerOrder
+                 errors, capability (typed reader for capability data), providerOrder, languages
   providers/     one folder per vendor class (four folders, seven providers — MiniMaxProvider is
                  instantiated for both minimax-cn and minimax-global, GlmProvider for both glm and
                  glm-global, and QwenCloudProvider for qwen-global); each owns its endpoints,
@@ -468,8 +469,9 @@ and its range buttons, the only way to reach a wider range. A failed usage fetch
 value also hides the section.
 
 **The dashboard carries a legend under its action row.** The three quota-colour labels print the
-effective threshold — `warningThresholdPercent` and the exported `CRITICAL_THRESHOLD_PERCENT` — not
-literals, so a user who raised the threshold sees their own number. Its CSS variables are the same
+effective threshold — `warningThresholdPercent` and the configured `criticalThresholdPercent`
+(defaulting to `CRITICAL_THRESHOLD_PERCENT`) — not literals, so a user who raised the threshold
+sees their own number. Its CSS variables are the same
 ones `.meter-value.is-*` uses, so a palette change moves both; the peak / off-peak row appears only
 when a provider card carries an `hoursLabel` (DeepSeek or GLM). Legend strings are model-carried in
 `DashboardLabels`, not `DashboardLocalization`: that payload is only the loading-state text shown
