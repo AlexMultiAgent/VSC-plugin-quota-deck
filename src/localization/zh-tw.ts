@@ -101,7 +101,7 @@ export const zhTw: MessageBundle = {
   'dashboard.minimax.voiceSlots': '語音槽位',
   'dashboard.minimax.renewalPrice': '續約價格',
   'dashboard.minimax.weeklyAllowance': '週額度上限',
-  'dashboard.minimax.cost': '消費金額',
+  "dashboard.minimax.intervalAllowance": "5 小時額度上限",  'dashboard.minimax.cost': '消費金額',
   'dashboard.minimax.planName': '方案',
   'dashboard.glm.planName': '方案',
   'dashboard.glm.mcpQuota': 'MCP 工具額度',

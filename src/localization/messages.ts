@@ -99,7 +99,7 @@ export const MESSAGES = {
   'dashboard.minimax.voiceSlots': '声音槽位',
   'dashboard.minimax.renewalPrice': '续费价格',
   'dashboard.minimax.weeklyAllowance': '周额度上限',
-  'dashboard.minimax.cost': '消费金额',
+"dashboard.minimax.intervalAllowance": "5 小时额度上限",  'dashboard.minimax.cost': '消费金额',
   'dashboard.minimax.planName': '套餐',
   'dashboard.glm.planName': 'Plan',
   'dashboard.glm.mcpQuota': 'MCP tool allowance',

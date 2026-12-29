@@ -96,6 +96,7 @@ export const trTr: MessageBundle = {
   "dashboard.minimax.voiceSlots": "Ses yuvaları",
   "dashboard.minimax.renewalPrice": "Yenileme fiyatı",
   "dashboard.minimax.weeklyAllowance": "Haftalık ödenek",
+"dashboard.minimax.intervalAllowance": "5 saatlik limit",
   "dashboard.minimax.cost": "Maliyet",
   "dashboard.minimax.planName": "Plan",
   "dashboard.glm.planName": "Plan",

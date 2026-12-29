@@ -96,6 +96,7 @@ export const nlNl: MessageBundle = {
   "dashboard.minimax.voiceSlots": "Stemposities",
   "dashboard.minimax.renewalPrice": "Verlengingsprijs",
   "dashboard.minimax.weeklyAllowance": "Wekelijks tegoed",
+"dashboard.minimax.intervalAllowance": "5-uurslimiet",
   "dashboard.minimax.cost": "Kosten",
   "dashboard.minimax.planName": "Plan",
   "dashboard.glm.planName": "Plan",

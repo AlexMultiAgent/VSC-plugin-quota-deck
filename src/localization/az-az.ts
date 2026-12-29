@@ -96,6 +96,7 @@ export const azAz: MessageBundle = {
   "dashboard.minimax.voiceSlots": "Səs yuvaları",
   "dashboard.minimax.renewalPrice": "Yenilənmə qiyməti",
   "dashboard.minimax.weeklyAllowance": "Həftəlik müavinət",
+"dashboard.minimax.intervalAllowance": "5 saatlik limit",
   "dashboard.minimax.cost": "Xərc",
   "dashboard.minimax.planName": "Plan",
   "dashboard.glm.planName": "Plan",

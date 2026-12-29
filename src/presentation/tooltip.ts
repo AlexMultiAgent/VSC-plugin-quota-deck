@@ -26,12 +26,12 @@ import {
   formatExpiryRemaining,
   formatMoney,
   formatRemainingDays,
-  formatWeeklyAllowance,
   glmQuotaWindows,
   isFiniteTimestamp,
   isMediaQuotaModel,
   kimiBoosterView,
   kimiQuotaWindows,
+  miniMaxAllowanceRows,
   miniMaxQuotaWindows,
   moonshotBalanceView,
   providerDisplayName,
@@ -429,14 +429,10 @@ function providerRows(
         `${resetCell(model.weeklyResetAt, now)}</tr>`,
       );
     }
-    if (
-      typeof plan.weeklyBoostPermille === 'number' &&
-      Number.isFinite(plan.weeklyBoostPermille) &&
-      plan.weeklyBoostPermille !== 1000
-    ) {
+    for (const allowance of miniMaxAllowanceRows(plan)) {
       rows.push(
-        `<tr><td>${escapeHtml(t('dashboard.minimax.weeklyAllowance'))}</td>` +
-        `<td>${escapeHtml(formatWeeklyAllowance(plan.weeklyBoostPermille))}</td>` +
+        `<tr><td>${escapeHtml(t(allowance.labelKey))}</td>` +
+        `<td>${escapeHtml(allowance.value)}</td>` +
         '<td></td><td></td></tr>',
       );
     }

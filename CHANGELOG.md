@@ -16,6 +16,7 @@ Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with 
 - `HttpClient` 的失败结果现在附带解析后的 JSON 响应体（可选 `body` 字段），供服务商按响应文案分类拒绝原因；`http.test.ts` 覆盖带 JSON 体与非 JSON 体的失败响应。
 - MCP 包同步：`KIMI_CN_API_KEY`、`KIMI_GLOBAL_API_KEY`、`MOONSHOT_CN_API_KEY`、`MOONSHOT_GLOBAL_API_KEY` 环境变量，工具描述与 README 更新，`mcp/package.json` 升至 0.1.11。
 - 市场关键词按 2026-12-30 实测换槽（共 64 槽不变）：`glm coding plan`（第 8，被竞品标题压制且 `glm quota`/`glm coding plan usage` 已覆盖）与 `tongyi`（第 8，被 `tongyiqianwen`/`通义` 覆盖）换入零结果的 `kimi quota` 与 `moonshot quota`；`scripts/marketplace-audit.mjs` 的查询清单同步加入 kimi/moonshot 探针。
+- MiniMax 适配新的 M Plan 套餐代际：`minimax.plan` 建立按区域的回退链——官方 CLI 的 `api.minimaxi.com/v1/token_plan/remains`（与旧端点同构）与权威百分比端点 `api.minimax.cn/backend/account/token_plan/remains_percent` 依次作为回退；信封拒绝（1004/1016）不回退，HTTP/形状失败才切下一链，全链失败报最后一链。`remains_percent` 解析器按实测语义换算：**剩余 = (total − used) / total**（同分钟交叉验证：used 41%/total 150% ↔ 旧端点剩余 72%），`-1` 计数哨兵按无计数处理，计数行使用显式 `remains_count`；服务端声明的 `current_weekly_total_percent` 优先作为「周额度上限」（M Plan 账户无 boost 字段也能正确显示），乘数后缀仅在有 boost 时渲染；`interval_boost_permille`（5 小时加成）解析就绪、出现前不显示。两份新 fixture 与契约文档（含全球主机待验证项）同步落库。
 - 新增测试：两个服务商的解析器、provider 分类、四界面渲染、设置钳制、凭据拒绝、过期文案；反转 `types`/`settings`/`providerOrder`/`onboarding`/`switcher`/`commands`/`extension` 等固定 7 个服务商 ID 的断言至 11 个。
 
 ## 0.4.46 — 2026-12-25

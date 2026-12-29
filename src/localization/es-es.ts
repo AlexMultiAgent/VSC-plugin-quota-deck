@@ -101,6 +101,7 @@ export const esEs: MessageBundle = {
   'dashboard.minimax.voiceSlots': 'Espacios de voz',
   'dashboard.minimax.renewalPrice': 'Precio de renovación',
   'dashboard.minimax.weeklyAllowance': 'Asignación semanal',
+'dashboard.minimax.intervalAllowance': 'Límite de 5 horas',
   'dashboard.minimax.cost': 'Coste',
   'dashboard.minimax.planName': 'Plan',
   'dashboard.glm.planName': 'Plan',

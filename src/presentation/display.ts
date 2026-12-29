@@ -6,6 +6,7 @@ import { withAvailability } from '../providers/minimax/shape';
 import type { QwenTokenPlan, QwenTokenPlanCycle } from '../providers/qwen/shape';
 import type { GlmPlan, GlmWindow } from '../providers/glm/shape';
 import type { KimiUsage, KimiWindow } from '../providers/kimi/shape';
+import type { MessageKey } from '../localization/messages';
 import type { Translator } from '../localization';
 import type { QuotaWindowView } from './quotaWindow';
 
@@ -192,6 +193,60 @@ export function formatWeeklyBoost(permille: number): string {
   return `${(permille / 1000).toLocaleString('en-US', {
     maximumFractionDigits: 3,
   })}×`;
+}
+
+/** One allowance row of the MiniMax plan: the weekly total, or the 5-hour boost. */
+export interface MiniMaxAllowanceRow {
+  readonly key: 'weekly' | 'interval';
+  readonly labelKey: MessageKey;
+  readonly value: string;
+}
+
+/**
+ * The MiniMax allowance rows a plan carries, in display order.
+ *
+ * The weekly row prefers the server-declared total (`remains_percent` path —
+ * the only source an M Plan account has, since its boost field is empty) and
+ * appends the multiplier only when a boost exists; a legacy plan keeps the
+ * boost-only rendering. The 5-hour row ships dark until a payload carries
+ * `interval_boost_permille`.
+ */
+export function miniMaxAllowanceRows(plan: MiniMaxPlan | undefined): MiniMaxAllowanceRow[] {
+  const rows: MiniMaxAllowanceRow[] = [];
+  if (plan === undefined) return rows;
+  const weeklyBoost =
+    typeof plan.weeklyBoostPermille === 'number' &&
+    Number.isFinite(plan.weeklyBoostPermille) &&
+    plan.weeklyBoostPermille !== 1000
+      ? plan.weeklyBoostPermille
+      : null;
+  if (typeof plan.weeklyTotalPercent === 'number' && Number.isFinite(plan.weeklyTotalPercent)) {
+    rows.push({
+      key: 'weekly',
+      labelKey: 'dashboard.minimax.weeklyAllowance',
+      value:
+        `${Math.round(plan.weeklyTotalPercent)}%` +
+        (weeklyBoost === null ? '' : ` · ${formatWeeklyBoost(weeklyBoost)}`),
+    });
+  } else if (weeklyBoost !== null) {
+    rows.push({
+      key: 'weekly',
+      labelKey: 'dashboard.minimax.weeklyAllowance',
+      value: formatWeeklyAllowance(weeklyBoost),
+    });
+  }
+  if (
+    typeof plan.intervalBoostPermille === 'number' &&
+    Number.isFinite(plan.intervalBoostPermille) &&
+    plan.intervalBoostPermille !== 1000
+  ) {
+    rows.push({
+      key: 'interval',
+      labelKey: 'dashboard.minimax.intervalAllowance',
+      value: formatWeeklyAllowance(plan.intervalBoostPermille),
+    });
+  }
+  return rows;
 }
 
 /**

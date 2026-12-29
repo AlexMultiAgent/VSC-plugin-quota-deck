@@ -96,6 +96,7 @@ export const jaJp: MessageBundle = {
   "dashboard.minimax.voiceSlots": "ボイス枠",
   "dashboard.minimax.renewalPrice": "更新料金",
   "dashboard.minimax.weeklyAllowance": "週間許容量",
+"dashboard.minimax.intervalAllowance": "5時間枠の上限",
   "dashboard.minimax.cost": "費用",
   "dashboard.minimax.planName": "プラン",
   "dashboard.glm.planName": "プラン",

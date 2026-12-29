@@ -96,6 +96,7 @@ export const frFr: MessageBundle = {
   "dashboard.minimax.voiceSlots": "Emplacements vocaux",
   "dashboard.minimax.renewalPrice": "Prix de renouvellement",
   "dashboard.minimax.weeklyAllowance": "Allocation hebdomadaire",
+"dashboard.minimax.intervalAllowance": "Plafond 5 heures",
   "dashboard.minimax.cost": "Coût",
   "dashboard.minimax.planName": "Forfait",
   "dashboard.glm.planName": "Forfait",

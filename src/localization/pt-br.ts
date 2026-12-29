@@ -96,6 +96,7 @@ export const ptBr: MessageBundle = {
   "dashboard.minimax.voiceSlots": "Slots de voz",
   "dashboard.minimax.renewalPrice": "Preço de renovação",
   "dashboard.minimax.weeklyAllowance": "Franquia semanal",
+"dashboard.minimax.intervalAllowance": "Limite de 5 horas",
   "dashboard.minimax.cost": "Custo",
   "dashboard.minimax.planName": "Plano",
   "dashboard.glm.planName": "Plano",

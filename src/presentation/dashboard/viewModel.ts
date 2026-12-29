@@ -25,8 +25,8 @@ import {
   formatDateTimeWithSeconds,
   formatExpiryRemaining,
   formatMoney,
-  formatWeeklyAllowance,
   glmQuotaWindows,
+  miniMaxAllowanceRows,
   isFiniteTimestamp,
   isMediaQuotaModel,
   kimiBoosterView,
@@ -425,15 +425,8 @@ function providerDetails(
       });
     }
     const plan = capabilityValue<MiniMaxPlan>(snapshot, 'minimax.plan');
-    if (
-      typeof plan?.weeklyBoostPermille === 'number' &&
-      Number.isFinite(plan.weeklyBoostPermille) &&
-      plan.weeklyBoostPermille !== 1000
-    ) {
-      details.push({
-        label: t('dashboard.minimax.weeklyAllowance'),
-        value: formatWeeklyAllowance(plan.weeklyBoostPermille),
-      });
+    for (const allowance of miniMaxAllowanceRows(plan)) {
+      details.push({ label: t(allowance.labelKey), value: allowance.value });
     }
     const balance = capabilityValue<MiniMaxAccountBalance>(
       snapshot,

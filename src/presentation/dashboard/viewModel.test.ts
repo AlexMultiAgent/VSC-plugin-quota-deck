@@ -1759,3 +1759,57 @@ describe('Moonshot dashboard card', () => {
     expect(model.hero).toBeNull();
   });
 });
+
+describe('MiniMax allowance details', () => {
+  it('shows the server total with the multiplier and the 5-hour allowance', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: {
+                windows: [],
+                models: [],
+                weeklyTotalPercent: 150,
+                weeklyBoostPermille: 1500,
+                intervalBoostPermille: 1200,
+                weeklyPercentBasis: 'total',
+              },
+            },
+          }),
+        },
+      }),
+    );
+    const details = model.providers[0]!.details;
+    expect(details).toContainEqual({ label: 'Weekly allowance', value: '150% · 1.5×' });
+    expect(details).toContainEqual({
+      label: t('dashboard.minimax.intervalAllowance'),
+      value: '120% · 1.2×',
+    });
+  });
+
+  it('shows the server total without a multiplier when no boost exists', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['minimax-cn'],
+        snapshots: {
+          'minimax-cn': makeSnapshot('minimax-cn', {
+            'minimax.plan': {
+              kind: 'ok',
+              fetchedAt: 'x',
+              data: { windows: [], models: [], weeklyTotalPercent: 150, weeklyPercentBasis: 'total' },
+            },
+          }),
+        },
+      }),
+    );
+    const details = model.providers[0]!.details;
+    expect(details).toContainEqual({ label: 'Weekly allowance', value: '150%' });
+    expect(details.some((detail) => detail.label === t('dashboard.minimax.intervalAllowance'))).toBe(
+      false,
+    );
+  });
+});

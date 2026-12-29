@@ -1816,3 +1816,40 @@ describe('Moonshot tooltip card', () => {
     expect(html).toContain(t('tooltip.region.international'));
   });
 });
+
+describe('MiniMax allowance rows', () => {
+  const planSnapshot = (plan: Record<string, unknown>) =>
+    makeSnapshot('minimax-cn', {
+      'minimax.plan': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { windows: [], models: [], weeklyPercentBasis: 'total', ...plan },
+      },
+    });
+  const htmlFor = (plan: Record<string, unknown>) =>
+    renderTooltip({ 'minimax-cn': planSnapshot(plan) }, ['minimax-cn'], t);
+
+  it('prefers the server weekly total over the boost derivation', () => {
+    const html = htmlFor({ weeklyTotalPercent: 150 });
+    expect(html).toContain(t('dashboard.minimax.weeklyAllowance'));
+    expect(html).toContain('150%');
+    expect(html).not.toContain('1.5×');
+  });
+
+  it('adds the multiplier when a boost sits beside the server total', () => {
+    const html = htmlFor({ weeklyTotalPercent: 150, weeklyBoostPermille: 1500 });
+    expect(html).toContain('150% · 1.5×');
+  });
+
+  it('keeps the legacy boost-only rendering', () => {
+    const html = htmlFor({ weeklyBoostPermille: 1500 });
+    expect(html).toContain('150% · 1.5×');
+  });
+
+  it('renders the 5-hour allowance row only when a boost exists', () => {
+    const html = htmlFor({ intervalBoostPermille: 1200 });
+    expect(html).toContain(t('dashboard.minimax.intervalAllowance'));
+    expect(html).toContain('120% · 1.2×');
+    expect(htmlFor({})).not.toContain(t('dashboard.minimax.intervalAllowance'));
+  });
+});

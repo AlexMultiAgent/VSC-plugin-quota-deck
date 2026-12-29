@@ -96,6 +96,7 @@ export const koKr: MessageBundle = {
   "dashboard.minimax.voiceSlots": "보이스 슬롯",
   "dashboard.minimax.renewalPrice": "갱신 가격",
   "dashboard.minimax.weeklyAllowance": "주간 허용량",
+"dashboard.minimax.intervalAllowance": "5시간 한도",
   "dashboard.minimax.cost": "비용",
   "dashboard.minimax.planName": "플랜",
   "dashboard.glm.planName": "플랜",
