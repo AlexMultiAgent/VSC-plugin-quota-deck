@@ -32,6 +32,10 @@ describe('provider endpoints', () => {
     expect(ORIGINS['minimax-cn']).toMatch(/^https:\/\//);
     expect(ORIGINS['minimax-global']).toMatch(/^https:\/\//);
     expect(ENDPOINTS['minimax.accountBalance']).toBe('/account/query_balance');
+    expect(ORIGINS['minimax-api']).toBe('https://api.minimaxi.com');
+    expect(ORIGINS['minimax-backend']).toBe('https://api.minimax.cn');
+    expect(ENDPOINTS['minimax.tokenPlanRemains']).toBe('/v1/token_plan/remains');
+    expect(ENDPOINTS['minimax.remainsPercent']).toBe('/backend/account/token_plan/remains_percent');
     expect(ORIGINS['deepseek-api']).toMatch(/^https:\/\//);
     expect(ORIGINS).not.toHaveProperty('deepseek-platform');
     expect(ORIGINS['glm']).toMatch(/^https:\/\//);

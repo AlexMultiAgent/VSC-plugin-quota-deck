@@ -2,6 +2,8 @@
   "origins": {
     "minimax-cn": "https://www.minimaxi.com",
     "minimax-global": "https://www.minimax.io",
+    "minimax-api": "https://api.minimaxi.com",
+    "minimax-backend": "https://api.minimax.cn",
     "deepseek-api": "https://api.deepseek.com",
     "qwen-auth": "https://t.qianwenai.com",
     "qwen-cli": "https://cli.qianwenai.com",
@@ -15,6 +17,8 @@
   },
   "endpoints": {
     "minimax.plan": "/v1/api/openplatform/coding_plan/remains",
+    "minimax.tokenPlanRemains": "/v1/token_plan/remains",
+    "minimax.remainsPercent": "/backend/account/token_plan/remains_percent",
     "minimax.subscription": "/v1/api/openplatform/charge/combo/cycle_audio_resource_package?biz_line=2&cycle_type=1&resource_package_type=7",
     "minimax.tokenUsage": "/account/amount?page=1&limit=100&aggregate=false",
     "deepseek.balance": "/user/balance",

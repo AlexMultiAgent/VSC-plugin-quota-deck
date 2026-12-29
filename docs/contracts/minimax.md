@@ -2,11 +2,12 @@
 
 Checked on 2026-11-20 against a live domestic Token Plan key (`sk-cp-…`) on
 `https://www.minimaxi.com`. Captured payloads live in
-`src/test/fixtures/minimax-cn/`.
+`src/test/fixtures/minimax-cn/`. The M Plan query paths below were probed and
+captured on 2026-12-30 with the same key.
 
 | Capability | Status | Credential |
 | --- | --- | --- |
-| `minimax.plan` | verified | Token Plan key |
+| `minimax.plan` | verified | Token Plan key (all three CN paths — see the M Plan section) |
 | `minimax.subscription` | verified | Token Plan key |
 | `minimax.tokenUsage` | verified | Token Plan key |
 | `minimax.accountBalance` | verified | Token Plan key (same key as the plan) |
@@ -213,3 +214,51 @@ Removed in v0.2.11: the endpoint is cookie-authenticated, and the extension no
 longer accepts a web-session Cookie. `src/core/cache.ts` lists the capability in
 `RETIRED_MINIMAX_CAPABILITIES` so snapshots cached before the removal are
 stripped of it.
+
+## The M Plan generation and the two new query paths
+
+The new M Plan (Go / Explore / Build / Scale) is the official successor to the
+Token Plan. Both query paths below were probed and captured on 2026-12-30 with
+a CN Token Plan key; every rejection keeps the body-level envelope rule
+(**HTTP 200** + `base_resp.status_code` ≠ 0).
+
+### `GET https://api.minimaxi.com/v1/token_plan/remains`
+
+The official CLI's quota endpoint. The payload is **isomorphic to
+`coding_plan/remains`** — same `model_remains[]`, same fields, same
+remaining-count semantics — verified against same-minute fetches of both
+hosts. Rejection: `base_resp.status_code` 1004. The extension uses it as the
+second link of the plan fallback chain.
+
+### `GET https://api.minimax.cn/backend/account/token_plan/remains_percent`
+
+The official docs' authoritative percent endpoint; it answers a Token Plan
+key too. Same `model_remains[]` rows, but:
+
+- counts are **`-1` sentinels** on count-free rows (Token Plan `general`),
+  while counted rows (video) carry an **explicit
+  `total_count` / `used_count` / `remains_count`** triple — the
+  remaining/used ambiguity of the old endpoint does not exist here;
+- `current_interval_used_percent` / `current_weekly_used_percent` are
+  **strings with `%` and used semantics** (`"100%"`, `"41%"`), paired with
+  `current_interval_total_percent` / `current_weekly_total_percent`
+  (`"100%"`, `"150%"`);
+- **no `weekly_boost_permille`** anywhere; `base_resp` envelope present
+  (1016 "invalid api key" on a bad key, still HTTP 200).
+
+**The inversion is `remaining = (total − used) / total`, not `100 − used`.**
+Live cross-check in the same minute: this endpoint reported weekly used
+41 % of total 150 % while `coding_plan/remains` reported weekly remaining
+72 % — `1 − 41/150 ≈ 72.7 %`, which the server truncates to 72. A parser
+that subtracts the used share from 100 reads 59 % and is wrong by 13 points.
+
+### Pending observation
+
+- `interval_boost_permille` (a 5-hour-window boost, reported by community
+  tools) has never appeared in a captured payload. The parser reads it from
+  the `general` row first (beside `weekly_boost_permille`), then from the
+  plan root, accepting the `interval_boost_permill` spelling; the display
+  row ships dark until a payload carries it.
+- The global hosts (`api.minimax.io` / a global backend) were not probed —
+  a CN key cannot answer them. `minimax-global` keeps the old endpoint
+  alone until a global-key probe lands.
