@@ -459,3 +459,26 @@ describe('MiniMax plan fallback chain', () => {
     expect(calls.filter((url) => url.includes('remains')).length).toBe(1);
   });
 });
+
+describe('MiniMax plan chain abort', () => {
+  it('stops the chain once the caller aborts mid-way', async () => {
+    const calls: string[] = [];
+    const controller = new AbortController();
+    const getJson = vi.fn().mockImplementation(async (url: string) => {
+      calls.push(String(url));
+      // The caller gives up as the first link fails; the remaining links
+      // must not fire.
+      controller.abort();
+      return { ok: false, error: { kind: 'network', message: 'error.network' } };
+    });
+    const provider = new MiniMaxProvider('minimax-cn', 'https://www.minimaxi.com', {
+      getJson,
+    } as unknown as HttpClient);
+    await provider.connect(secretReader({ 'minimax-cn:token-plan-key': 'token' }));
+
+    const snapshot = await provider.fetchSnapshot(controller.signal);
+
+    expect(snapshot.capabilities['minimax.plan']).toMatchObject({ kind: 'failed' });
+    expect(calls.filter((url) => url.includes('remains')).length).toBe(1);
+  });
+});

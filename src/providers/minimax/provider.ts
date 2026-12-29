@@ -157,6 +157,9 @@ export class MiniMaxProvider implements QuotaProvider {
       error: { kind: 'malformed', message: 'error.malformed' },
     };
     for (const link of links) {
+      // The caller may have given up while a previous link was in flight;
+      // its signal decides whether the next link is worth an attempt.
+      if (signal.aborted === true) break;
       const result = await this.http.getJson(link.url, {
         bearer: this.tokenPlanKey,
         signal,

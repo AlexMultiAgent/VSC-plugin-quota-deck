@@ -238,7 +238,10 @@ key too. Same `model_remains[]` rows, but:
 - counts are **`-1` sentinels** on count-free rows (Token Plan `general`),
   while counted rows (video) carry an **explicit
   `total_count` / `used_count` / `remains_count`** triple — the
-  remaining/used ambiguity of the old endpoint does not exist here;
+  remaining/used ambiguity of the old endpoint does not exist here. The
+  extension reads `total_count` and `remains_count` only; the explicit
+  `used_count` is not read, so a self-inconsistent triple surfaces as the
+  conservative `remains`-based value;
 - `current_interval_used_percent` / `current_weekly_used_percent` are
   **strings with `%` and used semantics** (`"100%"`, `"41%"`), paired with
   `current_interval_total_percent` / `current_weekly_total_percent`
