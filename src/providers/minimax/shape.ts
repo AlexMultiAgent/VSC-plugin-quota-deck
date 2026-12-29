@@ -53,6 +53,17 @@ export interface MiniMaxPlan {
    * the marker, so `src/core/cache.ts` drops it instead of painting 131 %.
    */
   readonly weeklyPercentBasis: 'total' | 'legacy';
+  /**
+   * The weekly total the server itself declares (`current_weekly_total_percent`,
+   * remains_percent path) — present for M Plan accounts whose boost field is
+   * empty. null on the legacy path, where the total derives from the boost.
+   */
+  readonly weeklyTotalPercent: number | null;
+  /**
+   * A 5-hour-window boost, reported by community tools but never seen in a
+   * captured payload; the display row ships dark until one carries it.
+   */
+  readonly intervalBoostPermille: number | null;
 }
 
 export interface MiniMaxSubscription {
@@ -243,6 +254,143 @@ export function readMiniMaxPlan(response: unknown): MiniMaxPlan {
 }
 
 /**
+ * A percent the remains_percent endpoint ships as a `"41%"` string (or a bare
+ * number). Anything else is absent.
+ */
+function percentValue(value: unknown): number | null {
+  if (typeof value === 'string' && /^-?\d+(\.\d+)?%$/.test(value.trim())) {
+    return Number(value.trim().slice(0, -1));
+  }
+  return numberOrNull(value);
+}
+
+/**
+ * The remaining share from the server's used/total percent pair.
+ *
+ * The relation is `remaining = (total − used) / total` — live-cross-checked
+ * against the old endpoint (used 41 % of a 150 % total ↔ 72 % remaining), so
+ * subtracting the used share from 100 would read 59 % and be wrong by 13
+ * points. A row without a usable positive total has no share at all.
+ */
+function remainingFromPercentPair(
+  record: Record<string, unknown>,
+  kind: 'interval' | 'weekly',
+): number | null {
+  const used = percentValue(record[`current_${kind}_used_percent`]);
+  const total = percentValue(record[`current_${kind}_total_percent`]);
+  if (total === null || total <= 0 || used === null) return null;
+  return Math.max(0, Math.min(100, ((total - used) / total) * 100));
+}
+
+/**
+ * The explicit `total / used / remains` triple of the remains_percent path.
+ *
+ * Count-free rows carry `-1` sentinels; both counts are only usable when the
+ * total is positive, and `remains_count` is the remaining count outright —
+ * the old endpoint's `usage_count`-is-remaining ambiguity does not exist here.
+ */
+function countsQuota(
+  record: Record<string, unknown>,
+  kind: 'interval' | 'weekly',
+): Quota {
+  const total = numberOrNull(record[`current_${kind}_total_count`]);
+  const remains = numberOrNull(record[`current_${kind}_remains_count`]);
+  return readQuota(
+    total !== null && total > 0 ? total : null,
+    remains !== null && remains > 0 ? remains : null,
+    null,
+  );
+}
+
+/**
+ * Parse the `remains_percent` payload — the authoritative percent endpoint of
+ * the M Plan generation, which answers Token Plan keys as well.
+ *
+ * The window shares come from the server's used/total percent pairs (see
+ * `remainingFromPercentPair` for the inversion), counts from the explicit
+ * triple, and the weekly total the server declares feeds the 周额度上限 row
+ * for accounts whose boost field is empty.
+ */
+export function readMiniMaxRemainsPercent(response: unknown): MiniMaxPlan {
+  const root = asRecord(response, 'root');
+  const rows = root.model_remains;
+  if (!Array.isArray(rows) || rows.length === 0) {
+    throw new Error('unknown response shape: model_remains');
+  }
+
+  const records = rows.map((row) => asRecord(row, 'model_remains[]'));
+  const general = records.find((row) => String(row.model_name ?? '') === 'general');
+  if (general === undefined) {
+    throw new Error('unknown response shape: model_remains has no general row');
+  }
+
+  const intervalStatus = numberOrNull(general.current_interval_status);
+  const weeklyStatus = numberOrNull(general.current_weekly_status);
+  const unavailablePlan =
+    numberOrNull(general.current_interval_total_count) === 0 &&
+    numberOrNull(general.current_weekly_total_count) === 0 &&
+    intervalStatus === 3 &&
+    weeklyStatus === 3;
+  const fiveHourUnlimited = !unavailablePlan && intervalStatus === 3;
+  const weeklyUnlimited =
+    !unavailablePlan && (weeklyStatus === 3 || general.weekly_unlimited === true);
+
+  const intervalPercent = fiveHourUnlimited ? null : remainingFromPercentPair(general, 'interval');
+  const weeklyPercent = weeklyUnlimited ? null : remainingFromPercentPair(general, 'weekly');
+
+  const windows: (Omit<MiniMaxWindow, 'blocked'>)[] = [
+    {
+      window: 'fiveHour',
+      remainingPercent: intervalPercent,
+      remainingPercentSource: intervalPercent === null ? null : 'field',
+      resetAt: asTimestamp(general.end_time),
+      unlimited: fiveHourUnlimited,
+    },
+  ];
+  const weeklyTotal = numberOrNull(general.current_weekly_total_count);
+  if (weeklyTotal !== null || weeklyPercent !== null || weeklyUnlimited) {
+    windows.push({
+      window: 'weekly',
+      remainingPercent: weeklyPercent,
+      remainingPercentSource: weeklyPercent === null ? null : 'field',
+      resetAt: asTimestamp(general.weekly_end_time),
+      unlimited: weeklyUnlimited,
+    });
+  }
+
+  const models: (Omit<MiniMaxModel, 'blocked'>)[] = records.map((record) => {
+    const quota = countsQuota(record, 'interval');
+    const weeklyQuota = countsQuota(record, 'weekly');
+    return {
+      model: String(record.model_name ?? ''),
+      total: quota.total,
+      remaining: quota.remaining,
+      used: quota.used,
+      remainingPercent: quota.remainingPercent,
+      resetAt: asTimestamp(record.end_time),
+      weeklyTotal: weeklyQuota.total,
+      weeklyRemaining: weeklyQuota.remaining,
+      weeklyUsed: weeklyQuota.used,
+      weeklyRemainingPercent: weeklyQuota.remainingPercent,
+      weeklyResetAt: asTimestamp(record.weekly_end_time),
+    };
+  });
+
+  return withAvailability({
+    windows,
+    models,
+    weeklyBoostPermille: numberOrNull(general.weekly_boost_permille),
+    weeklyPercentBasis: 'total',
+    weeklyTotalPercent: percentValue(general.current_weekly_total_percent),
+    intervalBoostPermille: numberOrNull(
+      general.current_interval_boost_permille ??
+        root.interval_boost_permille ??
+        root.interval_boost_permill,
+    ),
+  });
+}
+
+/**
  * The plan before the availability flags are derived. The parts are optional
  * because a cached snapshot written by an older build may not carry them.
  */
@@ -251,6 +399,8 @@ export interface MiniMaxPlanDraft {
   readonly models?: readonly (Omit<MiniMaxModel, 'blocked'>)[];
   readonly weeklyBoostPermille?: number | null;
   readonly weeklyPercentBasis?: 'total' | 'legacy';
+  readonly weeklyTotalPercent?: number | null;
+  readonly intervalBoostPermille?: number | null;
 }
 
 /**
@@ -313,6 +463,8 @@ export function withAvailability(plan: MiniMaxPlanDraft): MiniMaxPlan {
   return {
     weeklyBoostPermille: plan.weeklyBoostPermille ?? null,
     weeklyPercentBasis: plan.weeklyPercentBasis === 'total' ? 'total' : 'legacy',
+    weeklyTotalPercent: finiteOrNull(plan.weeklyTotalPercent),
+    intervalBoostPermille: finiteOrNull(plan.intervalBoostPermille),
     weeklyExhausted,
     windows: windows.map((window) => ({
       ...window,

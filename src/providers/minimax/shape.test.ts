@@ -3,6 +3,7 @@ import { loadFixture } from '../../test/helpers/fixture';
 import {
   readMiniMaxAccountBalance,
   readMiniMaxPlan,
+  readMiniMaxRemainsPercent,
   readMiniMaxSubscription,
   readMiniMaxTokenUsage,
   withAvailability,
@@ -594,5 +595,131 @@ describe('MiniMax zero timestamp sentinel', () => {
       },
     });
     expect(subscription.expiresAt).toBe(Date.parse('2027-03-01T00:00:00Z'));
+  });
+});
+
+describe('readMiniMaxRemainsPercent', () => {
+  // Reconstructed from the live payload captured on 2026-12-30
+  // (src/test/fixtures/minimax-cn/remainsPercent/standard.json).
+  const payload = {
+    model_remains: [
+      {
+        model_name: 'general',
+        current_interval_total_count: -1,
+        current_interval_used_count: -1,
+        current_interval_remains_count: -1,
+        current_interval_used_percent: '100%',
+        current_interval_total_percent: '100%',
+        current_interval_status: 2,
+        current_weekly_total_count: -1,
+        current_weekly_used_count: -1,
+        current_weekly_remains_count: -1,
+        current_weekly_used_percent: '41%',
+        current_weekly_total_percent: '150%',
+        current_weekly_status: 1,
+      },
+      {
+        model_name: 'video',
+        current_interval_total_count: 3,
+        current_interval_used_count: 0,
+        current_interval_remains_count: 3,
+        current_interval_used_percent: '0%',
+        current_interval_total_percent: '100%',
+        current_interval_status: 1,
+        current_weekly_total_count: 21,
+        current_weekly_used_count: 0,
+        current_weekly_remains_count: 21,
+        current_weekly_used_percent: '0%',
+        current_weekly_total_percent: '100%',
+        current_weekly_status: 1,
+      },
+    ],
+    base_resp: { status_code: 0, status_msg: 'success' },
+  };
+
+  it('computes remaining from (total − used) / total, never 100 − used', () => {
+    const plan = readMiniMaxRemainsPercent(payload);
+    const weekly = plan.windows.find((window) => window.window === 'weekly');
+    expect(weekly?.remainingPercent).toBeCloseTo(((150 - 41) / 150) * 100, 5);
+    expect(weekly?.remainingPercentSource).toBe('field');
+    const fiveHour = plan.windows.find((window) => window.window === 'fiveHour');
+    expect(fiveHour?.remainingPercent).toBe(0);
+    expect(plan.windows.map((window) => window.window)).toEqual(['fiveHour', 'weekly']);
+  });
+
+  it('reads the video counts from the explicit remains triple', () => {
+    const plan = readMiniMaxRemainsPercent(payload);
+    const video = plan.models.find((model) => model.model === 'video');
+    expect(video).toMatchObject({ total: 3, remaining: 3, used: 0, remainingPercent: 100 });
+    const general = plan.models.find((model) => model.model === 'general');
+    expect(general).toMatchObject({ total: null, remaining: null, used: null });
+  });
+
+  it('extracts the server weekly total and a boost from either lookup position', () => {
+    expect(readMiniMaxRemainsPercent(payload).weeklyTotalPercent).toBe(150);
+    expect(readMiniMaxRemainsPercent(payload).intervalBoostPermille).toBeNull();
+    const rowBoost = readMiniMaxRemainsPercent({
+      model_remains: [
+        { ...payload.model_remains[0], current_interval_boost_permille: 1200 },
+        payload.model_remains[1],
+      ],
+    });
+    expect(rowBoost.intervalBoostPermille).toBe(1200);
+    const rootBoost = readMiniMaxRemainsPercent({
+      model_remains: payload.model_remains,
+      interval_boost_permill: 1300,
+    });
+    expect(rootBoost.intervalBoostPermille).toBe(1300);
+  });
+
+  it('keeps the unlimited and not-in-plan status rules', () => {
+    const plan = readMiniMaxRemainsPercent({
+      model_remains: [
+        { ...payload.model_remains[0], current_interval_status: 3 },
+        payload.model_remains[1],
+      ],
+    });
+    expect(plan.windows[0]?.unlimited).toBe(true);
+    const absent = readMiniMaxRemainsPercent({
+      model_remains: [
+        {
+          model_name: 'general',
+          current_interval_total_count: 0,
+          current_interval_used_percent: '0%',
+          current_interval_total_percent: '0%',
+          current_interval_status: 3,
+          current_weekly_total_count: 0,
+          current_weekly_used_percent: '0%',
+          current_weekly_total_percent: '0%',
+          current_weekly_status: 3,
+        },
+      ],
+    });
+    expect(absent.windows[0]?.unlimited).toBe(false);
+    expect(absent.windows[0]?.remainingPercent).toBeNull();
+  });
+
+  it('drops a window whose total_percent is missing and rejects a drifted payload', () => {
+    const plan = readMiniMaxRemainsPercent({
+      model_remains: [
+        {
+          model_name: 'general',
+          current_interval_used_percent: '30%',
+          current_weekly_used_percent: '41%',
+          current_weekly_total_percent: '150%',
+          current_interval_status: 1,
+          current_weekly_status: 1,
+        },
+      ],
+    });
+    // The five-hour window stays (like readMiniMaxPlan's) but carries no
+    // share; the surfaces omit a null percent at render time.
+    const fiveHour = plan.windows.find((window) => window.window === 'fiveHour');
+    expect(fiveHour?.remainingPercent).toBeNull();
+    const weekly = plan.windows.find((window) => window.window === 'weekly');
+    expect(weekly?.remainingPercent).toBeCloseTo(((150 - 41) / 150) * 100, 5);
+    expect(() => readMiniMaxRemainsPercent({ base_resp: { status_code: 0 } })).toThrow(
+      /unknown response shape/,
+    );
   });
 });
