@@ -70,14 +70,15 @@ The screenshots below use demo data.
 ### One plugin, many providers
 
 QuotaDeck CN monitors **MiniMax (domestic/international), DeepSeek, Qwen (Qianwen/Model Studio),
-QwenCloud and GLM** at the same time, and puts balances, quota windows and reset countdowns into
-one VS Code status bar. If you are looking for VS Code monitoring of MiniMax quota, MiniMax
-balance, DeepSeek balance, Qianwen/Model Studio Token Plan, QwenCloud Token Plan or the GLM
-Coding Plan quota, this is the problem the plugin solves.
+QwenCloud, GLM, Kimi Coding Plan and Moonshot** at the same time, and puts balances, quota windows
+and reset countdowns into one VS Code status bar. If you are looking for VS Code monitoring of
+MiniMax quota, MiniMax balance, DeepSeek balance, Qianwen/Model Studio Token Plan, QwenCloud
+Token Plan, the GLM Coding Plan quota, Kimi quota or Moonshot balance, this is the problem the
+plugin solves.
 
 | Capability | Description |
 | --- | --- |
-| Providers | MiniMax CN/Global + DeepSeek + Qwen (Qianwen/Model Studio) + QwenCloud + GLM (BigModel / Z.ai) |
+| Providers | MiniMax CN/Global + DeepSeek + Qwen (Qianwen/Model Studio) + QwenCloud + GLM (BigModel / Z.ai) + Kimi (CN/Global) + Moonshot (CN/Global) |
 | Credential storage | VS Code Secret Storage, never written to `settings.json` |
 | Status bar | One separate segment per provider, so alert colours do not affect each other |
 | Hover details | A complete summary per provider |
@@ -86,14 +87,14 @@ Coding Plan quota, this is the problem the plugin solves.
 | Interface languages | 11 languages — ZH-CN · ZH-TW · EN-US · JA · KO · ES · FR · PT-BR · NL · TR · AZ |
 
 Install it if you only monitor MiniMax — it works on its own. If you also use DeepSeek, Qianwen,
-QwenCloud or GLM, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers
+QwenCloud, GLM, Kimi or Moonshot, or you would rather not put API keys in `settings.json`, QuotaDeck CN covers
 several providers at once and keeps every credential in Secret Storage.
 
 ### Who it's for
 
 You hold at least one of: a MiniMax Token Plan key (CN or Global), a DeepSeek API key, a Qianwen /
-Model Studio account, a QwenCloud Token Plan (read through the local `bailian-cli`), or a GLM API
-key. You want the remaining quota and reset time in the editor, without pasting API keys into
+Model Studio account, a QwenCloud Token Plan (read through the local `bailian-cli`), a GLM API key,
+a Kimi Coding Plan API key or a Moonshot open-platform API key. You want the remaining quota and reset time in the editor, without pasting API keys into
 `settings.json` and without switching between consoles.
 
 ### Quick start
@@ -104,6 +105,8 @@ key. You want the remaining quota and reset time in the editor, without pasting 
    - **DeepSeek** — an API key from [platform.deepseek.com](https://platform.deepseek.com) → API Keys
    - **Qwen / Model Studio** — run `QuotaDeck CN: Sign in to Qianwen AI (Qwen / Model Studio)` for the device-code sign-in
    - **GLM** — an API key from [bigmodel.cn](https://bigmodel.cn) (BigModel) or [z.ai](https://z.ai) (Z.ai)
+   - **Kimi** — a Coding Plan API key (`sk-kimi-…`) from the Kimi Code Console on [www.kimi.com/code/console](https://www.kimi.com/code/console) (CN) or `www.kimi.ai` (Global)
+   - **Moonshot** — an open-platform API key (`sk-ms-…`) from [platform.moonshot.cn](https://platform.moonshot.cn) → API Keys (CN) or `platform.moonshot.ai` (Global)
    - **QwenCloud** — install the official CLI (`npm install -g bailian-cli`) and run `bl auth login --console --console-site international`
 3. The remaining quota, balance and reset countdown appear in the status bar. Hover a segment for details, or click it to open the dashboard.
 
@@ -145,6 +148,12 @@ or [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/rel
 - **How do I check GLM Coding Plan quota and usage in VS Code?** Enter a GLM API key; the status bar shows
   the 5-hour and weekly credit pools with the 5-hour reset countdown, and hovering shows the
   monthly MCP tool allowance, plan tier and billing period.
+- **How do I monitor Kimi Coding Plan quota in VS Code?** Enter a Kimi Coding Plan API key
+  (`sk-kimi-…`); the status bar shows the 5-hour, weekly and monthly windows with reset countdowns,
+  and the hover card lists the booster balance.
+- **How do I check my Moonshot (Kimi open platform) API balance?** Enter a Moonshot API key
+  (`sk-ms-…`); the status bar shows the available balance (CNY for the CN platform, USD for the
+  global one), coloured by the Moonshot amount thresholds.
 - **Are API keys written to `settings.json`?** No. Credentials are stored only in VS Code Secret
   Storage.
 - **Why is a provider missing from the status bar?** Only configured providers show a segment. Run
@@ -170,6 +179,10 @@ or [GitHub Releases](https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/rel
 | QwenCloud (international, `qwen-global`) | Personal Token Plan 5-hour, weekly and monthly windows with used share and reset time | Local `bailian-cli` (`bl`) installed and signed in to the international console; nothing is stored by the extension |
 | GLM (Zhipu BigModel) | Coding Plan 5-hour and weekly credit pools, the monthly MCP tool allowance, the plan tier, the billing period (peak Mon–Fri 14:00–18:00 Beijing; half-cost off-peak, weekends included), and reset times | API Key |
 | GLM (Z.ai) | Same Coding Plan windows as BigModel, with the same peak/off-peak rule (Mon–Fri 14:00–18:00 UTC+8; half-cost off-peak) | Z.ai API Key |
+| Kimi (CN, `kimi`) | Coding Plan 5-hour, weekly and monthly (shared pool / Kimi Code) windows with reset countdowns; booster wallet balance; an exhausted refusal is reported as quota exhaustion | Coding Plan API Key (`sk-kimi-…`) |
+| Kimi (Global, `kimi-global`) | Same windows on `api.kimi.ai`; keys are not shared with the CN platform | Global Coding Plan API Key |
+| Moonshot (CN, `moonshot`) | Open-platform balance: available, voucher and cash amounts, labelled CNY | API Key (`sk-ms-…`) |
+| Moonshot (Global, `moonshot-global`) | Same balance on `api.moonshot.ai`, labelled USD; keys are not shared with the CN platform | Global API Key |
 
 Qwen queries the account balance and the personal Token Plan quota with a single Qianwen AI platform
 device-code sign-in; model-level quota and consumption detail stay in the corresponding console.
@@ -266,8 +279,8 @@ configured when `bl` is not on PATH.
 1. Click the QuotaDeck icon in the Activity Bar on the left or in the status bar. On a fresh install
    you can go straight into the configuration flow from the quota overview; once a provider is
    configured you can expand the details or open the dashboard.
-2. In the dashboard click "Configure providers (Mainland China)" (MiniMax CN, DeepSeek, Qwen, GLM) or
-   "Configure providers (International)" (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)),
+2. In the dashboard click "Configure providers (Mainland China)" (MiniMax CN, DeepSeek, Qwen, GLM, Kimi, Moonshot) or
+   "Configure providers (International)" (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai), Kimi Global, Moonshot Global),
    or search for `QuotaDeck CN: 配置额度服务商（中国大陆）` / `Configure Quota Providers (Mainland China)` or
    `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)` in the Command Palette.
    DeepSeek is a single global account, so both entries offer it.
@@ -313,6 +326,26 @@ readable in the Zhipu console only, and the plugin never asks for a browser sess
 credential is prefilled in masked form; press `Enter` to keep it, or press `Ctrl+A` and type a new
 value to replace it. The peak/off-peak rule is the same on both platforms: peak is Monday–Friday
 14:00–18:00 UTC+8, and off-peak settles at half the credits.
+
+How to get a Kimi credential:
+
+- **Kimi Coding Plan (`kimi`)**: create a Coding Plan API key (`sk-kimi-…`) at the Kimi Code
+  Console (`https://www.kimi.com/code/console`). The key reads the coding usage endpoint: the
+  five-hour, weekly and monthly windows are shown with reset countdowns, and the booster wallet
+  balance is listed in the hover card and the dashboard.
+- **Kimi Global (`kimi-global`)**: create the key on the Kimi Code Console of `https://www.kimi.ai`.
+  The two platforms' keys are not interchangeable.
+- A key without a Coding Plan is reported as "not supported"; an exhausted refusal (HTTP 403/429
+  with quota copy) is reported as quota exhaustion, never as a number.
+
+How to get a Moonshot credential:
+
+- **Moonshot CN (`moonshot`)**: sign in to `https://platform.moonshot.cn`, open API Keys and
+  create a key (`sk-ms-…`). The balance is labelled CNY.
+- **Moonshot Global (`moonshot-global`)**: create the key at `https://platform.moonshot.ai`. The
+  balance is labelled USD, and the two platforms' keys are not interchangeable.
+- The balance endpoint is the official `GET /v1/users/me/balance`; detailed usage and billing stay
+  on the platform console.
 
 How DeepSeek's peak and off-peak hours are decided:
 
@@ -368,14 +401,17 @@ red.
 The colour changes only the text — never the background — and applies only to that provider's own
 status bar segment, so neighbouring providers are not tinted along with it.
 The thresholds apply to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
-and the Qwen / QwenCloud Token Plan windows. Peak hours no longer recolour a segment: they are
+GLM's credit pools, the Qwen / QwenCloud Token Plan windows and the Kimi Coding Plan windows. Peak hours no longer recolour a segment: they are
 marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
 DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
 `quotaDeck.statusBar.deepseekWarningAmount` (default `10`) turns the segment text orange and
 `quotaDeck.statusBar.deepseekCriticalAmount` (default `3`) turns it red when the remaining balance
 is at or below that amount in the displayed currency (yuan for a CNY balance); a critical value
 above the warning one is clamped to it, and setting the warning amount to `0` switches only the
-orange warning off. The Qwen account balance is not affected by either
+orange warning off. Moonshot has its own pair of amount thresholds:
+`quotaDeck.statusBar.moonshotWarningAmount` (default `10`) and
+`quotaDeck.statusBar.moonshotCriticalAmount` (default `3`), counted in the displayed balance
+(yuan for the CN balance, dollars for the global one). The Qwen account balance is not affected by either
 threshold. A segment whose quota query failed and that has no percentage to show is marked in
 orange with an error icon instead of reading as green.
 
@@ -403,6 +439,10 @@ network requests:
 | `cs-data.qianwenai.com` | Qianwen Token Plan quota and subscription |
 | `open.bigmodel.cn` | GLM Coding Plan quota |
 | `api.z.ai` | GLM Coding Plan quota (Z.ai) |
+| `api.kimi.com` | Kimi Coding Plan usage (CN) |
+| `api.kimi.ai` | Kimi Coding Plan usage (Global) |
+| `api.moonshot.cn` | Moonshot open-platform balance (CN) |
+| `api.moonshot.ai` | Moonshot open-platform balance (Global) |
 
 QwenCloud runs the locally installed `bailian-cli`; any request that CLI makes to Alibaba Cloud is
 made by the CLI under its own login, not by the extension's HTTP client. The extension never reads
@@ -422,9 +462,11 @@ pass a credential-shape and financial-amount anonymisation check.
 | `QuotaDeck CN: Configure MiniMax Quota (Token Plan Key)` | Configure the MiniMax domestic or international version |
 | `QuotaDeck CN: Configure DeepSeek Balance (API Key)` | Configure DeepSeek |
 | `QuotaDeck CN: Configure GLM Quota (API Key)` | Configure GLM (BigModel or Z.ai) |
+| `QuotaDeck CN: Configure Kimi Coding Plan (API Key)` | Configure the Kimi Coding Plan (CN or Global) |
+| `QuotaDeck CN: Configure Moonshot Balance (API Key)` | Configure the Moonshot open-platform balance (CN or Global) |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` / `Sign in to Qianwen AI (Qwen / Model Studio)` | Device-code sign-in, queries the account balance and the personal Token Plan quota |
-| `QuotaDeck CN: Configure Quota Providers (Mainland China)` | Open the Mainland China configuration flow (MiniMax CN, DeepSeek, Qwen, GLM) from anywhere outside the dashboard |
-| `QuotaDeck CN: Configure Quota Providers (International)` | Open the international configuration flow (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)) |
+| `QuotaDeck CN: Configure Quota Providers (Mainland China)` | Open the Mainland China configuration flow (MiniMax CN, DeepSeek, Qwen, GLM, Kimi, Moonshot) from anywhere outside the dashboard |
+| `QuotaDeck CN: Configure Quota Providers (International)` | Open the international configuration flow (MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai), Kimi Global, Moonshot Global) |
 | `QuotaDeck CN: QuotaDeck Settings` | Open this extension's native settings page |
 | `QuotaDeck CN: 选择额度时区` / `Pick Quota Time Zone` | Pick from the IANA time zone list, or go back to following the operating system time zone |
 | `QuotaDeck CN: Clear Quota Credential` | Clear a saved credential |
@@ -447,6 +489,9 @@ pass a credential-shape and financial-amount anonymisation check.
   stays not configured.
 - The DeepSeek holiday calendar currently covers up to `2027-12-31`; outside that range the period
   is shown as "Hours unavailable".
+- Kimi Coding Plan quota is read from the same usage route the official CLI uses; its contract is
+  community-verified and has not been live-captured in this repository yet. A key without the
+  Coding Plan reports "not supported".
 - It does not proxy model requests, does not provide chat completion, and never presents a local
   estimate as an account balance or an official quota.
 - It does not request or store web cookies, does not convert currencies and does not combine amounts
@@ -559,18 +604,18 @@ MM ⚠ 12% ⌚ 3h0m · 周 81%    DS ¥42.10    QW ¥120.50    GLM 58% ⌚ 1h15m
 
 ## 一个插件，多家额度
 
-**在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen、GLM 的余额与额度窗口。**
+**在 VS Code 状态栏查看 MiniMax、DeepSeek、Qwen、GLM、Kimi、Moonshot 的余额与额度窗口。**
 
 不用在多个厂商控制台之间来回切换。QuotaDeck CN 把已配置账户的实时摘要放在编辑器里；悬停某个
 服务商片段查看该服务商的详情，需要明细时再打开可选仪表盘。
 
-QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）、QwenCloud（国际版）、GLM**，
+QuotaDeck CN 同时监控 **MiniMax（国内/国际）、DeepSeek、Qwen（千问/百炼）、QwenCloud（国际版）、GLM、Kimi 编码套餐、Moonshot**，
 把余额、额度窗口和重置倒计时放在同一个 VS Code 状态栏里。如果你在找 MiniMax 额度、MiniMax 余额、
-DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度的 VS Code 监控，这就是本插件要解决的问题。
+DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度、Kimi 额度或 Moonshot 余额的 VS Code 监控，这就是本插件要解决的问题。
 
 | 能力 | 说明 |
 | --- | --- |
-| 服务商 | MiniMax CN/Global + DeepSeek + Qwen（千问/百炼）+ QwenCloud + GLM（BigModel / Z.ai） |
+| 服务商 | MiniMax CN/Global + DeepSeek + Qwen（千问/百炼）+ QwenCloud + GLM（BigModel / Z.ai）+ Kimi（CN/Global）+ Moonshot（CN/Global） |
 | 凭据存储 | VS Code Secret Storage，不写入 `settings.json` |
 | 状态栏 | 每个服务商一个独立片段，告警色互不影响 |
 | 悬停详情 | 每个服务商一份完整摘要 |
@@ -578,13 +623,14 @@ DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度
 | 仪表盘 | 跨服务商汇总与明细 |
 | 界面语言 | 11 种语言 — 简中 · 繁中 · 英文 · 日语 · 韩语 · 西语 · 法语 · 葡语（巴西） · 荷兰语 · 土耳其语 · 阿塞拜疆语 |
 
-只监控 MiniMax 的用户装它就能用；同时用 DeepSeek、千问、QwenCloud 或 GLM、或者不想把 API Key
+只监控 MiniMax 的用户装它就能用；同时用 DeepSeek、千问、QwenCloud、GLM、Kimi 或 Moonshot、或者不想把 API Key
 写进 `settings.json` 的，QuotaDeck CN 一次覆盖多家，凭据只进 Secret Storage。
 
 ## 适合谁
 
 你手上有下面至少一样东西：MiniMax Token Plan 密钥（国内版或国际版）、DeepSeek API Key、
-千问 / 百炼账号、QwenCloud 国际版 Token Plan（配合本机 `bailian-cli`），或者 GLM API 密钥。
+千问 / 百炼账号、QwenCloud 国际版 Token Plan（配合本机 `bailian-cli`）、GLM API 密钥、
+Kimi 编码套餐 API Key 或 Moonshot 开放平台 API Key。
 你想在编辑器里直接看到剩余额度与重置时间——既不用把 API Key 粘进 `settings.json`，也不用在
 多个厂商控制台之间来回切。
 
@@ -596,6 +642,8 @@ DeepSeek 余额、千问/百炼或 QwenCloud Token Plan、GLM Coding Plan 额度
    - **DeepSeek** —— [platform.deepseek.com](https://platform.deepseek.com) → API Keys 的 API Key
    - **Qwen / 百炼** —— 执行 `QuotaDeck CN: 登录千问AI平台（千问/百炼）` 完成设备码登录
    - **GLM** —— [bigmodel.cn](https://bigmodel.cn)（BigModel）或 [z.ai](https://z.ai)（Z.ai）的 API Key
+   - **Kimi** —— 在 [www.kimi.com/code/console](https://www.kimi.com/code/console)（国内）或 `www.kimi.ai`（国际版）的 Kimi Code Console 创建的编码套餐 API Key（`sk-kimi-…`）
+   - **Moonshot** —— 在 [platform.moonshot.cn](https://platform.moonshot.cn) → API Keys（国内）或 `platform.moonshot.ai`（国际版）创建的开放平台 API Key（`sk-ms-…`）
    - **QwenCloud** —— 安装官方 CLI（`npm install -g bailian-cli`），执行 `bl auth login --console --console-site international`
 3. 剩余额度、余额与重置倒计时会自动出现在状态栏；悬停片段查看详情，点击即可打开仪表盘。
 
@@ -623,6 +671,8 @@ code --install-extension alexmultiagent.quota-deck
 - **哪个 VS Code 插件能同时监控 MiniMax、DeepSeek、Qwen、GLM？** QuotaDeck CN 在一个状态栏里并列展示各家，不需要在多个控制台之间切换。
 - **GLM（智谱）Coding Plan 额度与用量监控怎么在 VS Code 查看？** 填入 GLM API 密钥后，状态栏显示 5 小时与每周
   额度池以及 5 小时窗口的重置倒计时，悬停可查看每月 MCP 工具额度、套餐档位与计费时段。
+- **Kimi 编码套餐额度怎么在 VS Code 监控？** 填入 Kimi 编码套餐 API Key（`sk-kimi-…`），状态栏显示 5 小时、每周与每月窗口及重置倒计时，悬停可查看加油包余额。
+- **Moonshot（Kimi 开放平台）余额怎么查？** 填入 Moonshot API Key（`sk-ms-…`），状态栏显示可用余额（国内为人民币、国际版为美元），颜色按 Moonshot 金额阈值变化。
 - **API Key 会写进 `settings.json` 吗？** 不会，凭据只保存在 VS Code Secret Storage。
 - **配置后状态栏为什么没有显示某个服务商？** 状态栏只显示已配置的服务商片段。在命令面板执行“配置额度服务商”完成配置；悬停片段或打开 Activity Bar 概览树可查看失败原因，执行 `QuotaDeck CN: 检查额度连接` 会把完整诊断报告写入输出面板。
 - **QuotaDeck CN 免费吗？开源吗？** 免费且开源，Apache-2.0 许可证，无遥测、无付费档；[GitHub Sponsors](https://github.com/sponsors/AlexMultiAgent) 赞助为可选。
@@ -639,6 +689,10 @@ code --install-extension alexmultiagent.quota-deck
 | QwenCloud（国际版，`qwen-global`） | 个人 Token Plan 的 5 小时、每周与每月窗口、已用比例与重置时间 | 本机已安装并登录国际站的 `bailian-cli`（`bl`）；插件不保存凭据 |
 | GLM（智谱 BigModel） | Coding Plan 5 小时与每周额度池、每月 MCP 工具额度、套餐档位、重置时间 | API Key |
 | GLM (Z.ai) | 与 BigModel 相同的 Coding Plan 额度窗口，以及相同的忙时/闲时规则（周一至周五 14:00–18:00，UTC+8；闲时按 50% 抵扣） | Z.ai API Key |
+| Kimi（国内，`kimi`） | 编码套餐 5 小时、每周与每月（共享池 / Kimi Code）窗口及重置倒计时；加油包余额；额度用尽时按「已用尽」提示 | 编码套餐 API Key（`sk-kimi-…`） |
+| Kimi（国际版，`kimi-global`） | 同样的窗口，读取 `api.kimi.ai`；与国内平台密钥不通用 | 国际版编码套餐 API Key |
+| Moonshot（国内，`moonshot`） | 开放平台余额：可用余额、代金券余额、现金余额，币种为人民币 | API Key（`sk-ms-…`） |
+| Moonshot（国际版，`moonshot-global`） | 同样的余额，读取 `api.moonshot.ai`，币种为美元；与国内平台密钥不通用 | 国际版 API Key |
 
 Qwen 通过一次千问AI平台设备码登录同时查询账户余额和个人 Token Plan 额度；模型级额度与消费明细仍在对应控制台查看。
 
@@ -673,7 +727,7 @@ QwenCloud（服务商 ID `qwen-global`）是国际版个人 Token Plan。插件�
 ## 配置
 
 1. 点击左侧 Activity Bar 或状态栏中的 QuotaDeck 图标。新安装可从额度概览直接进入配置流程；已配置后可展开明细或打开仪表盘。
-2. 在仪表盘点击“配置服务商（中国大陆）”（MiniMax CN、DeepSeek、Qwen、GLM）或“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)），或在命令面板搜索 `QuotaDeck CN: 配置额度服务商（中国大陆）` / `Configure Quota Providers (Mainland China)` 或 `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)`。DeepSeek 是单一全球账户，两个入口都会列出它。
+2. 在仪表盘点击“配置服务商（中国大陆）”（MiniMax CN、DeepSeek、Qwen、GLM、Kimi、Moonshot）或“配置服务商（国际版）”（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)、Kimi Global、Moonshot Global），或在命令面板搜索 `QuotaDeck CN: 配置额度服务商（中国大陆）` / `Configure Quota Providers (Mainland China)` 或 `QuotaDeck CN: 配置额度服务商（国际版）` / `Configure Quota Providers (International)`。DeepSeek 是单一全球账户，两个入口都会列出它。
 3. 选择服务商并输入对应凭据。
 4. 再次点击状态栏图标查看额度。
 
@@ -703,6 +757,19 @@ Coding Plan 额度需要该账号已开通 GLM Coding Plan；未开通时插件�
 插件不展示余额行：按量付费余额只能在智谱开放平台控制台查看，插件也不会请求浏览器会话。
 已有凭据会以掩码形式预填；直接按 `Enter` 保留，按 `Ctrl+A` 后可重新输入并替换。
 两个平台的忙时/闲时规则相同：高峰为周一至周五 14:00–18:00（UTC+8），闲时按 50% 积分抵扣。
+
+Kimi 凭据获取方式：
+
+- **Kimi 编码套餐（`kimi`）**：在 Kimi Code Console（`https://www.kimi.com/code/console`）创建编码套餐 API Key（`sk-kimi-…`）。
+  该密钥读取编码套餐用量接口：状态栏与卡片展示 5 小时、每周与每月窗口及重置倒计时，悬停卡片和仪表盘列出加油包余额。
+- **Kimi 国际版（`kimi-global`）**：在 `https://www.kimi.ai` 的 Kimi Code Console 创建，两个平台的密钥不通用。
+- 没有编码套餐的密钥显示“不支持”；额度用尽的拒绝（HTTP 403/429 且携带额度文案）按额度用尽提示，而不会显示成数字。
+
+Moonshot 凭据获取方式：
+
+- **Moonshot 国内（`moonshot`）**：登录 `https://platform.moonshot.cn`，进入 API Keys 创建密钥（`sk-ms-…`），余额以人民币显示。
+- **Moonshot 国际版（`moonshot-global`）**：在 `https://platform.moonshot.ai` 创建密钥，余额以美元显示，两个平台的密钥不通用。
+- 余额接口为官方 `GET /v1/users/me/balance`；详细用量与账单仍在平台控制台查看。
 
 DeepSeek 忙时/闲时按官方规则判断：
 
@@ -748,12 +815,14 @@ QwenCloud（国际版）Token Plan 额度获取方式：
 `quotaDeck.statusBar.criticalThresholdPercent` 控制：默认 `3`，支持 `0` 到 `99`，
 高于橙色阈值时会被收敛到橙色阈值，设为 `0` 时仅 0% 的窗口显示为红色。
 颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
-该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口，以及 Qwen / QwenCloud Token Plan
-的窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
+该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口、GLM 的额度池、Qwen / QwenCloud Token Plan
+的窗口以及 Kimi 编码套餐窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
 DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
 （默认 `10`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
 （默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值；
 将橙色金额设为 `0` 只关闭橙色预警，红色阈值仍然生效。
+Moonshot 也有自己的金额阈值：`quotaDeck.statusBar.moonshotWarningAmount`（默认 `10`）与
+`quotaDeck.statusBar.moonshotCriticalAmount`（默认 `3`），按显示的余额计算（国内为元，国际版为美元）。
 Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
 
 额度窗口、重置倒计时与用量区间按 `quotaDeck.timeZone` 指定的时区计算，默认 `auto`，即跟随
@@ -777,6 +846,10 @@ Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展
 | `cs-data.qianwenai.com` | 千问 Token Plan 额度与订阅 |
 | `open.bigmodel.cn` | GLM Coding Plan 额度 |
 | `api.z.ai` | GLM Coding Plan 额度（Z.ai） |
+| `api.kimi.com` | Kimi 编码套餐用量（国内） |
+| `api.kimi.ai` | Kimi 编码套餐用量（国际版） |
+| `api.moonshot.cn` | Moonshot 开放平台余额（国内） |
+| `api.moonshot.ai` | Moonshot 开放平台余额（国际版） |
 
 QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访问阿里云的网络请求由 CLI 发出，
 不属于扩展的 HTTP 客户端。扩展不读取 CLI 的登录文件。
@@ -793,9 +866,11 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 | `QuotaDeck CN: 配置 MiniMax 额度（Token Plan 密钥）` | 配置 MiniMax 国内版或国际版 |
 | `QuotaDeck CN: 配置 DeepSeek 余额（API 密钥）` | 配置 DeepSeek |
 | `QuotaDeck CN: 配置 GLM 额度（API 密钥）` | 配置 GLM（智谱 BigModel 或 Z.ai） |
+| `QuotaDeck CN: 配置 Kimi 编码套餐（API Key）` | 配置 Kimi 编码套餐（国内或国际版） |
+| `QuotaDeck CN: 配置 Moonshot 余额（API Key）` | 配置 Moonshot 开放平台余额（国内或国际版） |
 | `QuotaDeck CN: 登录千问AI平台（千问/百炼）` | 设备码登录，查询账户余额与个人 Token Plan 额度 |
-| `QuotaDeck CN: 配置额度服务商（中国大陆）` | 从仪表盘之外打开中国大陆配置流程（MiniMax CN、DeepSeek、Qwen、GLM） |
-| `QuotaDeck CN: 配置额度服务商（国际版）` | 打开国际版配置流程（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)） |
+| `QuotaDeck CN: 配置额度服务商（中国大陆）` | 从仪表盘之外打开中国大陆配置流程（MiniMax CN、DeepSeek、Qwen、GLM、Kimi、Moonshot） |
+| `QuotaDeck CN: 配置额度服务商（国际版）` | 打开国际版配置流程（MiniMax Global、DeepSeek、QwenCloud、GLM (Z.ai)、Kimi Global、Moonshot Global） |
 | `QuotaDeck CN: QuotaDeck 设置` | 打开本插件的原生设置页 |
 | `QuotaDeck CN: 选择额度时区` | 从 IANA 时区列表中挑选，或恢复跟随操作系统时区 |
 | `QuotaDeck CN: 清除额度凭据` | 清除已保存的凭据 |
@@ -811,6 +886,8 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 - QwenCloud 依赖单独安装的 `bailian-cli` 及其控制台登录态，且本仓库没有国际版账号 fixture，CLI
   输出格式未经过真实账号实测；CLI 或字段变更时可能显示获取失败，未安装 CLI 时保持“未配置”。
 - DeepSeek 节假日日历目前覆盖至 `2027-12-31`，超出覆盖范围时显示“时段未知”。
+- Kimi 编码套餐额度读取自官方 CLI 使用的同一用量接口，契约来自社区证据，尚未在本仓库完成实机抓包；
+  没有编码套餐的密钥会显示“不支持”。
 - 不代理模型请求，不提供对话补全，也不把本地估算当成账户余额或官方额度。
 - 不请求或保存网页 Cookie，不做货币换算，也不合并不同币种的金额。
 

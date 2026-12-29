@@ -17,6 +17,8 @@ import type {
   MiniMaxTokenUsage,
 } from '../src/providers/minimax/shape';
 import type { DeepSeekBalance } from '../src/providers/deepseek/shape';
+import type { KimiUsage } from '../src/providers/kimi/shape';
+import type { MoonshotBalance } from '../src/providers/moonshot/shape';
 import type { QwenTokenPlan } from '../src/providers/qwen/shape';
 import type { GlmPlan } from '../src/providers/glm/shape';
 
@@ -98,6 +100,8 @@ const GLOBAL_FETCHED_AT = '2026-12-10T04:28:11Z';
 const DEEPSEEK_FETCHED_AT = '2026-12-10T04:29:58Z';
 const QWEN_FETCHED_AT = '2026-12-10T04:29:41Z';
 const GLM_FETCHED_AT = '2026-12-10T04:29:55Z';
+const KIMI_FETCHED_AT = '2026-12-10T04:29:54Z';
+const MOONSHOT_FETCHED_AT = '2026-12-10T04:29:53Z';
 
 const cnPlan: MiniMaxPlan = {
   windows: [
@@ -267,6 +271,22 @@ const glmPlan: GlmPlan = {
   ],
 };
 
+/** Kimi Coding Plan usage: two windows and a booster wallet. */
+const kimiUsage: KimiUsage = {
+  windows: [
+    { window: 'fiveHour', remainingPercent: 72, resetAt: at('2026-12-10T06:30:00Z') },
+    { window: 'weekly', remainingPercent: 61, resetAt: at('2026-12-14T00:00:00Z') },
+  ],
+  booster: { remaining: 20, currency: 'CNY' },
+};
+
+/** Moonshot open-platform balance (CNY). */
+const moonshotBalance: MoonshotBalance = {
+  available: 48.5,
+  voucher: 10,
+  cash: 38.5,
+};
+
 /** The one demo snapshot every surface renders. */
 export function demoSnapshots(language: DemoLanguage = 'zh-CN'): Partial<Record<ProviderId, ProviderSnapshot>> {
   return {
@@ -310,6 +330,20 @@ export function demoSnapshots(language: DemoLanguage = 'zh-CN'): Partial<Record<
         'glm.plan': ok(glmPlan, GLM_FETCHED_AT),
       },
     },
+    kimi: {
+      providerId: 'kimi',
+      fetchedAt: KIMI_FETCHED_AT,
+      capabilities: {
+        'kimi.usage': ok(kimiUsage, KIMI_FETCHED_AT),
+      },
+    },
+    moonshot: {
+      providerId: 'moonshot',
+      fetchedAt: MOONSHOT_FETCHED_AT,
+      capabilities: {
+        'moonshot.balance': ok(moonshotBalance, MOONSHOT_FETCHED_AT),
+      },
+    },
   };
 }
 
@@ -320,6 +354,12 @@ export function demoConfigured(): Record<ProviderId, boolean> {
     'minimax-global': true,
     deepseek: true,
     qwen: true,
+    'qwen-global': true,
     glm: true,
+    'glm-global': true,
+    kimi: true,
+    'kimi-global': true,
+    moonshot: true,
+    'moonshot-global': true,
   };
 }

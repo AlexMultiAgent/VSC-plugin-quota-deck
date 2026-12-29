@@ -1,7 +1,7 @@
 # QuotaDeck CN
 
 Read-only VS Code extension (`alexmultiagent.quota-deck`) that shows MiniMax / DeepSeek / Qwen /
-GLM quota, balance, usage and reset windows in the status bar, a hover tooltip, an Activity Bar
+GLM / Kimi / Moonshot quota, balance, usage and reset windows in the status bar, a hover tooltip, an Activity Bar
 overview tree, and an optional dashboard. It never proxies model requests and never provides chat
 completion.
 
@@ -92,10 +92,11 @@ The webview script is loaded via `webview.asWebviewUri()` — never a raw `file:
 src/
   core/          provider-agnostic: types, coordinator, scheduler, http, cache, secrets, settings, time,
                  errors, capability (typed reader for capability data), providerOrder, languages
-  providers/     one folder per vendor class (four folders, seven providers — MiniMaxProvider is
+  providers/     one folder per vendor class (six folders, eleven providers — MiniMaxProvider is
                  instantiated for both minimax-cn and minimax-global, GlmProvider for both glm and
-                 glm-global, and QwenCloudProvider for qwen-global); each owns its endpoints,
-                 credentials, request signing and parsers
+                 glm-global, QwenCloudProvider for qwen-global, KimiProvider for both kimi and
+                 kimi-global, and MoonshotProvider for both moonshot and moonshot-global); each
+                 owns its endpoints, credentials, request signing and parsers
                  endpoints.json is the single source for every endpoint and credential env var
                  endpoints.ts = typed view over that JSON; registry.ts = buildProviders()
                  shape.ts = vendor-neutral primitives; <vendor>/shape.ts = raw payload shapes
@@ -109,6 +110,12 @@ src/
                  parses the management device flow and stored token, qwen/login.ts runs it;
                  qwen/blcli.ts wraps the official bailian-cli (`bl`) for qwen-global and
                  qwen/globalProvider.ts assembles its Token Plan capability
+                 kimi/ and moonshot/ are the two Kimi-side families: kimi/ owns the coding-plan
+                 usage (kimi.usage: 5-hour, weekly and the grayscale monthly windows; used_ratio
+                 is a used share, inverted at parse time; a 403/429 carrying quota-exhausted
+                 copy becomes error.quotaExhausted.*, a 404 becomes unsupported) and moonshot/
+                 owns the open-platform balance (moonshot.balance: available / voucher / cash,
+                 no currency field — the provider id labels CNY or USD at display time)
                  credentialShape.ts = the cross-vendor credential shapes, so a key pasted into the
                  wrong provider's prompt is refused at the input box and named in the failure message
   presentation/  statusBar, tooltip, quotaWindow, overview/ (Activity Bar tree), onboarding, welcome, commands,
