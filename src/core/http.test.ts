@@ -298,6 +298,35 @@ describe('HttpClient', () => {
     expect(failure(result).kind).toBe('network');
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('attaches a parsed JSON body to a failed result', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      jsonResponse(
+        { error: { type: 'rate_limit_reached_error', message: "You've reached your 5-hour usage limit" } },
+        { status: 403 },
+      ),
+    );
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1 });
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(result).toEqual({
+      ok: false,
+      error: { kind: 'auth', message: 'error.auth', status: 403 },
+      body: { error: { type: 'rate_limit_reached_error', message: "You've reached your 5-hour usage limit" } },
+    });
+  });
+
+  it('omits the body when a failing response is not JSON', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      headers: new Map<string, string>(),
+      text: () => Promise.resolve('<html>bad gateway</html>'),
+    } as unknown as Response);
+    const client = new HttpClient({ timeoutMs: 1_000, maxAttempts: 1 });
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.body).toBeUndefined();
+  });
 });
 
   it('sends a POST without a body or content type', async () => {

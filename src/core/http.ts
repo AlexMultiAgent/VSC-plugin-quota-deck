@@ -17,7 +17,7 @@ export interface RequestOptions {
 
 export type JsonResult =
   | { readonly ok: true; readonly body: unknown }
-  | { readonly ok: false; readonly error: NormalizedError };
+  | { readonly ok: false; readonly error: NormalizedError; readonly body?: unknown };
 
 interface AttemptResult {
   readonly ok: true;
@@ -28,6 +28,12 @@ interface AttemptResult {
 interface AttemptFailure {
   readonly ok: false;
   readonly error: NormalizedError;
+  /**
+   * The parsed JSON body of a non-2xx response, when it parses within the
+   * size limit. A provider classifies some refusals (for example a quota
+   * exhausted copy behind HTTP 403) by this payload.
+   */
+  readonly body?: unknown;
   /** True when the caller's signal ended the request, so retrying is pointless. */
   readonly externalAbort: boolean;
 }
@@ -226,10 +232,13 @@ export class HttpClient {
     for (;;) {
       const result = await this.attempt(method, url, body, options);
       if (result.ok) return { ok: true, body: result.body };
-      if (result.externalAbort) return { ok: false, error: result.error };
+      const carried = result.body === undefined ? {} : { body: result.body };
+      if (result.externalAbort) return { ok: false, error: result.error, ...carried };
       const retryable = result.error.kind === 'network' || result.error.kind === 'timeout';
       attempt += 1;
-      if (!retryable || attempt >= this.options.maxAttempts) return { ok: false, error: result.error };
+      if (!retryable || attempt >= this.options.maxAttempts) {
+        return { ok: false, error: result.error, ...carried };
+      }
       const base = this.options.backoffBaseMs ?? 1_000;
       const waited = await delay(base * 2 ** (attempt - 1), options.signal);
       if (!waited) return { ok: false, error: normalizeError({ name: 'AbortError' }) };
@@ -274,12 +283,20 @@ export class HttpClient {
 
       if (!response.ok) {
         const retry = retryAfterMs(response.headers);
-        // The error response is not read, so its body has to be cancelled or
-        // an open connection stays held until the garbage collector runs.
+        // Read the error body best-effort so a provider can classify the
+        // refusal by its payload (a quota-exhausted copy behind HTTP 403).
+        // A body that is not JSON or does not fit leaves `body` absent, and
+        // is cancelled below so an open connection is not held.
+        let errorBody: unknown;
         try {
-          await response.body?.cancel();
+          errorBody = JSON.parse(await readBody(response, this.maxResponseBytes));
         } catch {
-          // The status error is what the caller needs; a failed discard is not.
+          errorBody = undefined;
+          try {
+            await response.body?.cancel();
+          } catch {
+            // The status error is what the caller needs; a failed discard is not.
+          }
         }
         return {
           ok: false,
@@ -287,6 +304,7 @@ export class HttpClient {
             status: response.status,
             ...(retry !== undefined ? { retryAfterMs: retry } : {}),
           }),
+          ...(errorBody === undefined ? {} : { body: errorBody }),
           externalAbort: externallyAborted(),
         };
       }
