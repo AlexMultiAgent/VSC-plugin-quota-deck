@@ -1,7 +1,7 @@
 {
   "name": "quota-deck-mcp",
-  "version": "0.1.10",
-  "description": "MCP server exposing MiniMax, DeepSeek, Qwen and GLM quota, balance and reset windows.",
+  "version": "0.1.11",
+  "description": "MCP server exposing MiniMax, DeepSeek, Qwen, GLM, Kimi and Moonshot quota, balance and reset windows.",
   "type": "module",
   "bin": {
     "quota-deck-mcp": "dist/index.js"
@@ -41,7 +41,9 @@
     "token-plan",
     "coding-plan",
     "llm",
-    "vscode"
+    "vscode",
+    "kimi",
+    "moonshot"
   ],
   "author": "AlexMultiAgent",
   "license": "Apache-2.0",

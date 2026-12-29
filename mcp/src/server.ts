@@ -49,8 +49,9 @@ export function createServer(): McpServer {
     {
       title: 'Get AI quota, balance and reset windows',
       description:
-        'Read MiniMax CN/Global, DeepSeek, Qwen and GLM account balances, quota windows and reset ' +
-        `times. Credentials are read from the server environment (${allCredentialEnvNames().join(', ')}); ` +
+        'Read MiniMax CN/Global, DeepSeek, Qwen/QwenCloud, GLM (BigModel / Z.ai), Kimi Coding ' +
+        'Plan and Moonshot account balances, quota windows and reset times. Credentials are read ' +
+        `from the server environment (${allCredentialEnvNames().join(', ')}); ` +
         'this tool never accepts or returns secrets. A provider without a configured ' +
         'credential is reported as not-configured instead of a zero value.',
       inputSchema: TOOL_INPUT_SCHEMA,

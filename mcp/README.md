@@ -1,7 +1,7 @@
 # QuotaDeck MCP
 
-Read-only MCP server for MiniMax CN/Global, DeepSeek, Qwen and GLM (BigModel / Z.ai) account
-balances, quota windows, reset times and MiniMax usage. It reuses the parsing code of the
+Read-only MCP server for MiniMax CN/Global, DeepSeek, Qwen, GLM (BigModel / Z.ai), Kimi Coding
+Plan and Moonshot account balances, quota windows, reset times and MiniMax usage. It reuses the parsing code of the
 [QuotaDeck CN](https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck)
 VS Code extension and never proxies model requests.
 
@@ -54,7 +54,11 @@ Claude Code (`~/.claude.json`, a project `.mcp.json`, or `claude mcp add`):
         "DEEPSEEK_API_KEY": "...",
         "QWEN_MANAGEMENT_TOKEN": "{\"accessToken\":\"...\",\"expiresAt\":\"...\"}",
         "GLM_API_KEY": "...",
-        "ZAI_API_KEY": "..."
+        "ZAI_API_KEY": "...",
+        "KIMI_CN_API_KEY": "...",
+        "KIMI_GLOBAL_API_KEY": "...",
+        "MOONSHOT_CN_API_KEY": "...",
+        "MOONSHOT_GLOBAL_API_KEY": "..."
       }
     }
   }
@@ -74,7 +78,11 @@ Settings → MCP → Add server writes the same file):
         "MINIMAX_CN_TOKEN_PLAN": "...",
         "DEEPSEEK_API_KEY": "...",
         "GLM_API_KEY": "...",
-        "ZAI_API_KEY": "..."
+        "ZAI_API_KEY": "...",
+        "KIMI_CN_API_KEY": "...",
+        "KIMI_GLOBAL_API_KEY": "...",
+        "MOONSHOT_CN_API_KEY": "...",
+        "MOONSHOT_GLOBAL_API_KEY": "..."
       }
     }
   }
@@ -97,6 +105,10 @@ Only set the variables for the accounts you actually use.
 | QwenCloud (international) | — (no environment variable) | Read through the local `bailian-cli` (`bl`) and its own console login: `npm install -g bailian-cli`, then `bl auth login --console --console-site international`. Without the CLI on the server process's `PATH`, QwenCloud is reported as `not-configured`. |
 | GLM (BigModel) | `GLM_API_KEY` | API key (`<id>.<secret>`) created at bigmodel.cn → API keys. The account needs the GLM Coding Plan enabled to read the Coding Plan quota. |
 | GLM (Z.ai) | `ZAI_API_KEY` | API key created at z.ai. Uses the same quota contract as BigModel on `api.z.ai`; the account needs the GLM Coding Plan enabled on Z.ai. |
+| Kimi (CN) | `KIMI_CN_API_KEY` | Coding-plan API key (`sk-kimi-…`) created at the Kimi Code Console (`www.kimi.com/code/console`). Five-hour, weekly and monthly windows plus the booster balance. |
+| Kimi (Global) | `KIMI_GLOBAL_API_KEY` | Coding-plan API key for `api.kimi.ai`. Keys are not shared with the CN platform. |
+| Moonshot (CN) | `MOONSHOT_CN_API_KEY` | Open-platform API key (`sk-ms-…`) from platform.moonshot.cn; the balance is labeled CNY. |
+| Moonshot (Global) | `MOONSHOT_GLOBAL_API_KEY` | Open-platform API key from platform.moonshot.ai; the balance is labeled USD. Keys are not shared with the CN platform. |
 
 Credentials are read from the process environment only. The server never touches VS Code Secret
 Storage, never logs a value it reads, and never accepts a credential as a tool argument. QwenCloud
@@ -110,7 +122,7 @@ from the server process's `PATH`.
 
 | Input | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` \| `qwen-global` \| `glm` \| `glm-global` | all | Limit the report to one provider. |
+| `provider` | `minimax-cn` \| `minimax-global` \| `deepseek` \| `qwen` \| `qwen-global` \| `glm` \| `glm-global` \| `kimi` \| `kimi-global` \| `moonshot` \| `moonshot-global` | all | Limit the report to one provider. |
 | `range` | `today` \| `yesterday` \| `last7` \| `last30` \| `thisMonth` \| `lastMonth` | `last7` | MiniMax usage range; other providers ignore it. Not shown when there is no usage history. |
 | `language` | `en-US` \| `zh-CN` \| `zh-TW` \| `ja-JP` \| `ko-KR` \| `es-ES` \| `fr-FR` \| `pt-BR` \| `nl-NL` \| `tr-TR` \| `az-AZ` | `en-US` | Label language. A bundle identifier, not a locale: `zh-HK`, `zh-MO`, `zh-Hant`, `pt-PT`, `fr-CA` and similar display locales are not accepted. |
 
