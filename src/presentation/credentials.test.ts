@@ -6,6 +6,7 @@ import {
   clearCredential,
   configureDeepSeek,
   configureGlm,
+  configureKimi,
   configureMiniMax,
   pickStoredCredential,
 } from './credentials';
@@ -265,5 +266,44 @@ describe('configureGlm', () => {
     );
     expect(await store.read('glm', 'api-key')).toBeUndefined();
     expect(state.inputBoxOptions[0]!.prompt).toContain('z.ai');
+  });
+});
+
+describe('configureKimi', () => {
+  beforeEach(() => __reset());
+
+  it('stores the global coding-plan key separately and points at the global console', async () => {
+    state.inputBoxResults = ['  sk-kimi-global-key  '];
+    const store = new SecretStore(SecretStorage);
+
+    await configureKimi(store, 'kimi-global', t);
+
+    expect(await store.read('kimi-global', 'api-key')).toBe('sk-kimi-global-key');
+    expect(await store.read('kimi', 'api-key')).toBeUndefined();
+    expect(state.inputBoxOptions[0]!.prompt).toContain('www.kimi.ai');
+  });
+
+  it('refuses a key that belongs to another provider', async () => {
+    state.inputBoxResults = ['existing'];
+    const store = new SecretStore(SecretStorage);
+    await configureKimi(store, 'kimi', t);
+    const validate = state.inputBoxOptions[0]!.validateInput!;
+    expect(validate('sk-0123456789abcdef0123456789abcdef')).toContain('DeepSeek');
+    expect(validate('sk-kimi-abc123')).toBeUndefined();
+    expect(validate('')).toBeDefined();
+  });
+
+  it('offers both Kimi rows in the stored-credential picker', async () => {
+    const store = new SecretStore(SecretStorage);
+    await store.write('kimi', 'api-key', 'sk-kimi-cn');
+    await store.write('kimi-global', 'api-key', 'sk-kimi-global');
+
+    await pickStoredCredential(store, t);
+
+    const offered = state.quickPickOffered[0] as Array<{ label: string }>;
+    expect(offered.map((item) => item.label)).toEqual([
+      t('credentials.kimi.apiKey'),
+      t('credentials.kimiGlobal.apiKey'),
+    ]);
   });
 });

@@ -2,6 +2,7 @@ import type { HttpClient } from '../core/http';
 import type { QuotaProvider } from '../core/types';
 import { DeepSeekProvider } from './deepseek/provider';
 import { GlmProvider } from './glm/provider';
+import { KimiProvider } from './kimi/provider';
 import { MiniMaxProvider } from './minimax/provider';
 import { QwenProvider } from './qwen/provider';
 import { QwenCloudProvider } from './qwen/globalProvider';
@@ -34,5 +35,7 @@ export function buildProviders(http: HttpClient, options: BuildProvidersOptions 
     new QwenCloudProvider(options.qwenCloudCli ?? new BailianCli()),
     new GlmProvider('glm', ORIGINS['glm'], http),
     new GlmProvider('glm-global', ORIGINS['glm-global'], http),
+    new KimiProvider('kimi', ORIGINS['kimi'], http),
+    new KimiProvider('kimi-global', ORIGINS['kimi-global'], http),
   ];
 }

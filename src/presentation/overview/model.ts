@@ -27,6 +27,8 @@ import {
   glmQuotaWindows,
   isFiniteTimestamp,
   isMediaQuotaModel,
+  kimiBoosterView,
+  kimiQuotaWindows,
   miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
@@ -1084,6 +1086,63 @@ function glmItem(
   );
 }
 
+function kimiItem(
+  id: Extract<ProviderId, 'kimi' | 'kimi-global'>,
+  options: OverviewOptions,
+): OverviewItem {
+  const snapshot = options.snapshots[id];
+  const status = primaryStatus(snapshot, 'kimi.usage', options.t);
+  const windows = kimiQuotaWindows(snapshot, options.t);
+  const tightest = pickTightestWindow(windows);
+  const children: OverviewItem[] = [];
+
+  const booster = kimiBoosterView(snapshot);
+  if (booster !== null) {
+    const value = formatMoney(booster.remaining, booster.currency);
+    children.push({
+      id: `provider:${id}:booster`,
+      label: options.t('dashboard.kimi.booster'),
+      description: value,
+      tooltip: detailTooltip(options.t('dashboard.kimi.booster'), value),
+      state: 'muted',
+      stateLabel: '',
+      action: null,
+      children: [],
+    });
+  }
+  children.push(...quotaWindowChildren(id, windows, options));
+
+  let state = status.state;
+  let stateLabel = status.label;
+  let description = stateDescription(status);
+  if (tightest?.remainingPercent !== null && tightest?.remainingPercent !== undefined) {
+    const remaining = clampPercent(tightest.remainingPercent);
+    const percent = Math.round(remaining);
+    const quota = quotaRow(
+      tightest.label,
+      remaining,
+      options.warningThresholdPercent,
+      criticalThreshold(options),
+      options.t,
+    );
+    if (status.state === 'positive') {
+      state = quota.state;
+      stateLabel = quota.stateLabel;
+      description = `${tightest.label} ${percent}%`;
+    }
+  }
+  return providerItem(
+    id,
+    providerDisplayName(id),
+    state,
+    stateLabel,
+    description,
+    children,
+    options,
+    status.detail,
+  );
+}
+
 export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
   const selected = options.order.filter((id) => options.configured[id] === true);
   if (selected.length === 0) {
@@ -1127,6 +1186,7 @@ export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
     if (id === 'qwen-global') return qwenGlobalItem(options);
     if (id === 'glm') return glmItem('glm', options);
     if (id === 'glm-global') return glmItem('glm-global', options);
+    if (id === 'kimi' || id === 'kimi-global') return kimiItem(id, options);
     throw new Error(`no overview item for provider ${id}`);
   });
 }

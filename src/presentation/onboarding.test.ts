@@ -12,6 +12,7 @@ function writer(): CredentialWriter {
     configureGlm: vi.fn().mockResolvedValue(undefined),
     loginQwen: vi.fn().mockResolvedValue(undefined),
     configureQwenCloud: vi.fn().mockResolvedValue(undefined),
+    configureKimi: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -30,6 +31,8 @@ describe('runOnboarding', () => {
       'QwenCloud',
       'GLM',
       'GLM (Z.ai)',
+      'Kimi',
+      'Kimi Global',
     ]);
   });
 
@@ -79,6 +82,14 @@ describe('runOnboarding', () => {
     expect(target.configureMiniMax).not.toHaveBeenCalled();
   });
 
+  it('configures the picked Kimi platform', async () => {
+    state.quickPickResults = ['Kimi Global', 'Finish'];
+    const target = writer();
+    await runOnboarding(target, t);
+    expect(target.configureKimi).toHaveBeenCalledWith('kimi-global');
+    expect(target.configureMiniMax).not.toHaveBeenCalled();
+  });
+
   it('shows the next-step summary', async () => {
     state.quickPickResults = ['DeepSeek', 'Finish'];
     await runOnboarding(writer(), t);
@@ -110,6 +121,7 @@ describe('runOnboarding', () => {
       configureGlm: vi.fn(async () => { configured = true; }),
       loginQwen: vi.fn(async () => { configured = true; }),
       configureQwenCloud: vi.fn(async () => { configured = true; }),
+      configureKimi: vi.fn(async () => { configured = true; }),
     };
     state.quickPickResults = ['MiniMax CN', 'Finish'];
     await runOnboarding(target, t, () => ({ 'minimax-cn': configured, deepseek: false }));
@@ -121,7 +133,13 @@ describe('runOnboarding', () => {
     state.quickPickResults = [undefined];
     await runOnboarding(writer(), t, () => ({}), 'domestic');
     const offered = state.quickPickOffered[0] as Array<{ label: string }>;
-    expect(offered.map((item) => item.label)).toEqual(['MiniMax CN', 'DeepSeek', 'Qwen', 'GLM']);
+    expect(offered.map((item) => item.label)).toEqual([
+      'MiniMax CN',
+      'DeepSeek',
+      'Qwen',
+      'GLM',
+      'Kimi',
+    ]);
   });
 
   it('offers the international providers plus DeepSeek in the international flow', async () => {
@@ -133,6 +151,7 @@ describe('runOnboarding', () => {
       'DeepSeek',
       'QwenCloud',
       'GLM (Z.ai)',
+      'Kimi Global',
     ]);
   });
 
@@ -145,6 +164,7 @@ describe('runOnboarding', () => {
       'DeepSeek',
       'QwenCloud',
       'GLM (Z.ai)',
+      'Kimi Global',
     ]);
   });
 

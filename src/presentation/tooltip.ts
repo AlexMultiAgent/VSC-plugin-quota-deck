@@ -30,6 +30,8 @@ import {
   glmQuotaWindows,
   isFiniteTimestamp,
   isMediaQuotaModel,
+  kimiBoosterView,
+  kimiQuotaWindows,
   miniMaxQuotaWindows,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -46,6 +48,8 @@ const REGION: Record<ProviderId, MessageKey | ''> = {
   'qwen-global': '',
   glm: '',
   'glm-global': '',
+  kimi: 'tooltip.region.domestic',
+  'kimi-global': 'tooltip.region.international',
 };
 
 interface BalanceEntry {
@@ -83,6 +87,8 @@ const TIP_CAPABILITIES: Record<ProviderId, readonly string[]> = {
   'qwen-global': ['qwen.tokenPlan'],
   glm: ['glm.plan'],
   'glm-global': ['glm.plan'],
+  kimi: ['kimi.usage'],
+  'kimi-global': ['kimi.usage'],
 };
 
 const CAPABILITY_TITLE: Record<string, MessageKey> = {
@@ -94,6 +100,7 @@ const CAPABILITY_TITLE: Record<string, MessageKey> = {
   'qwen.tokenPlan': 'capability.qwen.tokenPlan',
   'qwen.tokenPlanSubscription': 'capability.qwen.tokenPlanSubscription',
   'glm.plan': 'capability.glm.plan',
+  'kimi.usage': 'capability.kimi.usage',
 };
 
 function capabilityTitle(capability: string, t: Translator): string {
@@ -233,6 +240,31 @@ function providerRows(
 ): string {
   if (snapshot === undefined) {
     return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
+  }
+
+  if (id === 'kimi' || id === 'kimi-global') {
+    const windows = kimiQuotaWindows(snapshot, t);
+    if (windows.length > 0) {
+      let rows = `<tr><td colspan="4">${escapeHtml(t('capability.kimi.usage'))}</td></tr>`;
+      for (const window of windows) {
+        const row = quotaWindowRow(
+          window,
+          t,
+          warningThresholdPercent,
+          now,
+          criticalThresholdPercent,
+        );
+        if (row !== '') rows += row;
+      }
+      const booster = kimiBoosterView(snapshot);
+      if (booster !== null) {
+        rows +=
+          `<tr><td>${escapeHtml(t('dashboard.kimi.booster'))}</td>` +
+          `<td>${escapeHtml(formatMoney(booster.remaining, booster.currency))}</td>` +
+          '<td></td><td></td></tr>';
+      }
+      return rows + stateRows(id, snapshot, t);
+    }
   }
 
   if (id === 'qwen' || id === 'qwen-global') {

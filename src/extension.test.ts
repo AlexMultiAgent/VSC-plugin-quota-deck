@@ -499,6 +499,7 @@ describe('QwenCloud configuration entry', () => {
       'deepseek',
       'qwen-global',
       'glm-global',
+      'kimi-global',
     ]);
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });
@@ -519,6 +520,7 @@ describe('QwenCloud configuration entry', () => {
       'deepseek',
       'qwen',
       'glm',
+      'kimi',
     ]);
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });

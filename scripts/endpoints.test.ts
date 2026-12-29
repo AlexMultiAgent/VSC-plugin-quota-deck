@@ -14,6 +14,7 @@ describe('provider endpoints', () => {
       'src/providers/qwen/provider.ts',
       'src/providers/qwen/blcli.ts',
       'src/providers/glm/provider.ts',
+      'src/providers/kimi/provider.ts',
     ];
     for (const file of providerSources) {
       const source = readFileSync(join(root, file), 'utf8');
@@ -34,6 +35,9 @@ describe('provider endpoints', () => {
     expect(ORIGINS).not.toHaveProperty('deepseek-platform');
     expect(ORIGINS['glm']).toMatch(/^https:\/\//);
     expect(ORIGINS['glm-global']).toBe('https://api.z.ai');
+    expect(ORIGINS['kimi']).toBe('https://api.kimi.com');
+    expect(ORIGINS['kimi-global']).toBe('https://api.kimi.ai');
+    expect(ENDPOINTS['kimi.usage']).toBe('/coding/v1/usages');
   });
 
   it('does not retain DeepSeek platform detail endpoints', () => {

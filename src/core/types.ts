@@ -1,7 +1,17 @@
 import type { MessageKey } from '../localization/messages';
 import type { RangeId } from './time';
 
-export const PROVIDER_IDS = ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'qwen-global', 'glm', 'glm-global'] as const;
+export const PROVIDER_IDS = [
+  'minimax-cn',
+  'minimax-global',
+  'deepseek',
+  'qwen',
+  'qwen-global',
+  'glm',
+  'glm-global',
+  'kimi',
+  'kimi-global',
+] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export function isProviderId(value: string): value is ProviderId {

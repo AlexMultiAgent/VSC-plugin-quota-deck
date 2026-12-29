@@ -7,6 +7,7 @@ export interface CredentialWriter {
   configureMiniMax(providerId: 'minimax-cn' | 'minimax-global'): Promise<void>;
   configureDeepSeek(): Promise<void>;
   configureGlm(providerId: 'glm' | 'glm-global'): Promise<void>;
+  configureKimi(providerId: 'kimi' | 'kimi-global'): Promise<void>;
   loginQwen(): Promise<void>;
   configureQwenCloud(): Promise<void>;
 }
@@ -18,12 +19,19 @@ interface ProviderChoice {
 
 export type ProviderScope = 'all' | 'domestic' | 'international';
 
-const DOMESTIC_PROVIDERS: readonly ProviderId[] = ['minimax-cn', 'deepseek', 'qwen', 'glm'];
+const DOMESTIC_PROVIDERS: readonly ProviderId[] = [
+  'minimax-cn',
+  'deepseek',
+  'qwen',
+  'glm',
+  'kimi',
+];
 const INTERNATIONAL_PROVIDERS: readonly ProviderId[] = [
   'minimax-global',
   'deepseek',
   'qwen-global',
   'glm-global',
+  'kimi-global',
 ];
 
 const CHOICES: ProviderChoice[] = [
@@ -34,6 +42,8 @@ const CHOICES: ProviderChoice[] = [
   { id: 'qwen-global', label: providerDisplayName('qwen-global') },
   { id: 'glm', label: providerDisplayName('glm') },
   { id: 'glm-global', label: providerDisplayName('glm-global') },
+  { id: 'kimi', label: providerDisplayName('kimi') },
+  { id: 'kimi-global', label: providerDisplayName('kimi-global') },
 ];
 
 const SUMMARY_PROVIDERS: ProviderId[] = [
@@ -44,6 +54,8 @@ const SUMMARY_PROVIDERS: ProviderId[] = [
   'qwen-global',
   'glm',
   'glm-global',
+  'kimi',
+  'kimi-global',
 ];
 
 function providersForScope(scope: ProviderScope): readonly ProviderId[] {
@@ -117,6 +129,8 @@ export async function runOnboarding(
     await writer.configureQwenCloud();
   } else if (picked.id === 'glm' || picked.id === 'glm-global') {
     await writer.configureGlm(picked.id);
+  } else if (picked.id === 'kimi' || picked.id === 'kimi-global') {
+    await writer.configureKimi(picked.id);
   } else {
     await writer.configureMiniMax(picked.id);
   }

@@ -1828,3 +1828,86 @@ describe('QwenCloud status bar segment', () => {
     expect(text).toContain(t('statusBar.error.unknown'));
   });
 });
+
+describe('Kimi status bar segment', () => {
+  const FIXED_NOW = Date.parse('2026-12-30T04:00:00.000Z');
+  type KimiWindowSeed = {
+    window: 'fiveHour' | 'weekly' | 'monthlyTotal' | 'monthlyCode';
+    remainingPercent: number;
+    resetAt: number | null;
+  };
+  const kimiSnapshot = (windows: KimiWindowSeed[], stale = false): ProviderSnapshot =>
+    makeSnapshot('kimi', {
+      'kimi.usage': stale
+        ? {
+            kind: 'stale',
+            fetchedAt: '2026-12-30T04:00:00.000Z',
+            data: { windows, booster: null },
+            reason: 'error.network',
+          }
+        : {
+            kind: 'ok',
+            fetchedAt: '2026-12-30T04:00:00.000Z',
+            data: { windows, booster: null },
+          },
+    });
+  const segmentFor = (snapshot: ProviderSnapshot) =>
+    renderStatusBarSegments(
+      { kimi: snapshot },
+      ['kimi'],
+      t,
+      'all',
+      'minimax-cn',
+      10,
+      { kimi: true },
+      'offPeak',
+      FIXED_NOW,
+      'offPeak',
+    )[0];
+
+  it('leads with the five-hour share and prints the weekly window behind it', () => {
+    const segment = segmentFor(
+      kimiSnapshot([
+        { window: 'fiveHour', remainingPercent: 84, resetAt: FIXED_NOW + 4 * 3_600_000 },
+        { window: 'weekly', remainingPercent: 50, resetAt: FIXED_NOW + 3 * 86_400_000 },
+      ]),
+    );
+    expect(segment?.tone).toBe('positive');
+    expect(segment?.text).toBe(
+      `KM $(check) 84% $(clock) 4h0m · ${t('statusBar.window.weekly')} 50% $(clock) 3d0h`,
+    );
+  });
+
+  it('shows the short exhausted marker for a quota-exhausted refusal', () => {
+    const snapshots = {
+      kimi: makeSnapshot('kimi', {
+        'kimi.usage': {
+          kind: 'failed',
+          error: { kind: 'unknown', message: 'error.quotaExhausted.fiveHour' },
+        },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(snapshots, ['kimi'], t);
+    expect(segment?.text).toBe(`KM $(error) ${t('statusBar.error.quotaExhausted')}`);
+    expect(segment?.tone).toBe('warning');
+  });
+
+  it('marks a stale window and never paints it green', () => {
+    const segment = segmentFor(
+      kimiSnapshot([{ window: 'fiveHour', remainingPercent: 100, resetAt: null }], true),
+    );
+    expect(segment?.text).toContain(t('statusBar.stale'));
+    expect(segment?.tone).toBe('warning');
+  });
+
+  it('follows the tightest window for the tone', () => {
+    const segment = segmentFor(
+      kimiSnapshot([
+        { window: 'fiveHour', remainingPercent: 2, resetAt: null },
+        { window: 'weekly', remainingPercent: 100, resetAt: null },
+      ]),
+    );
+    expect(segment?.tone).toBe('critical');
+    expect(segment?.text).toContain('KM $(error) 2%');
+  });
+});

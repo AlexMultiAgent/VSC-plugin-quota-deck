@@ -28,6 +28,8 @@ import {
   glmQuotaWindows,
   isFiniteTimestamp,
   isMediaQuotaModel,
+  kimiBoosterView,
+  kimiQuotaWindows,
   miniMaxQuotaWindows,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -171,6 +173,8 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
   'qwen-global': { light: '#eb6834', dark: '#d95926' },
   glm: { light: '#c026d3', dark: '#d946ef' },
   'glm-global': { light: '#c026d3', dark: '#d946ef' },
+  kimi: { light: '#6d5dfc', dark: '#8b7dff' },
+  'kimi-global': { light: '#6d5dfc', dark: '#8b7dff' },
 };
 
 function mediaMeters(
@@ -285,6 +289,19 @@ function glmMeters(
   // The shared meter handles both kinds: a share gets a track, a count gets
   // `trackless: true` and no percentage to compete with a credit pool.
   return glmQuotaWindows(snapshot, t).map((window) =>
+    quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now, criticalThresholdPercent),
+  );
+}
+
+function kimiMeters(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+  warningThresholdPercent: number,
+  criticalThresholdPercent: number,
+  timeZone: string,
+  now: number,
+): QuotaMeter[] {
+  return kimiQuotaWindows(snapshot, t).map((window) =>
     quotaWindowMeter(window, t, warningThresholdPercent, timeZone, now, criticalThresholdPercent),
   );
 }
@@ -557,6 +574,16 @@ function providerDetails(
       });
     }
   }
+  if (id === 'kimi' || id === 'kimi-global') {
+    const booster = kimiBoosterView(snapshot);
+    if (booster !== null) {
+      details.push({
+        label: t('dashboard.kimi.booster'),
+        value: formatMoney(booster.remaining, booster.currency),
+        group: t('capability.kimi.usage'),
+      });
+    }
+  }
   if (id === 'deepseek') {
     const balance = capabilityValue<DeepSeekBalance>(snapshot, 'deepseek.balance');
     if (balance !== undefined) {
@@ -630,6 +657,8 @@ const HERO_CAPABILITY: Partial<Record<ProviderId, string>> = {
   'qwen-global': 'qwen.tokenPlan',
   glm: 'glm.plan',
   'glm-global': 'glm.plan',
+  kimi: 'kimi.usage',
+  'kimi-global': 'kimi.usage',
 };
 
 export function buildDashboardModel(options: DashboardOptions): DashboardModel {
@@ -671,6 +700,9 @@ export function buildDashboardModel(options: DashboardOptions): DashboardModel {
       )
       .concat(
         glmMeters(snapshot, t, warningThresholdPercent, criticalThresholdPercent, timeZone, now),
+      )
+      .concat(
+        kimiMeters(snapshot, t, warningThresholdPercent, criticalThresholdPercent, timeZone, now),
       );
     const capabilityStates = snapshot === undefined
       ? []

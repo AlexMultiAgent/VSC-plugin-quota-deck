@@ -17,6 +17,7 @@ import {
   formatMoney,
   glmCreditWindows,
   isSignInExpired,
+  kimiQuotaWindows,
   miniMaxQuotaWindows,
   pickTightestWindow,
   qwenTokenPlanWindows,
@@ -40,6 +41,8 @@ const SEGMENT_LABEL: Record<ProviderId, MessageKey> = {
   'qwen-global': 'statusBar.segment.qwenGlobal',
   glm: 'statusBar.segment.glm',
   'glm-global': 'statusBar.segment.glmGlobal',
+  kimi: 'statusBar.segment.kimi',
+  'kimi-global': 'statusBar.segment.kimiGlobal',
 };
 
 /**
@@ -65,6 +68,10 @@ const SHORT_ERROR_LABEL: Partial<Record<MessageKey, MessageKey>> = {
   'error.foreignKey.deepseek': 'statusBar.error.foreignKey',
   'error.foreignKey.qwen': 'statusBar.error.foreignKey',
   'error.foreignKey.glm': 'statusBar.error.foreignKey',
+  'error.foreignKey.kimi': 'statusBar.error.foreignKey',
+  'error.quotaExhausted.fiveHour': 'statusBar.error.quotaExhausted',
+  'error.quotaExhausted.monthly': 'statusBar.error.quotaExhausted',
+  'error.quotaExhausted.credit': 'statusBar.error.quotaExhausted',
 };
 
 function shortErrorLabel(message: MessageKey, t: Translator): string {
@@ -230,6 +237,17 @@ function segmentTone(
     // segment: the flame glyph at the end of the text carries the period, so
     // green keeps meaning "quota healthy" and orange keeps meaning "quota
     // running low".
+    return tone;
+  }
+  if (id === 'kimi' || id === 'kimi-global') {
+    const window = pickTightestWindow(kimiQuotaWindows(snapshot, t));
+    const tone =
+      window !== undefined && window.remainingPercent !== null
+        ? quotaTone(window.remainingPercent, warningThresholdPercent, criticalThresholdPercent)
+        : 'warning';
+    // A stale usage payload is not healthy even when the cached share is high.
+    const stale = snapshot?.capabilities['kimi.usage']?.kind === 'stale';
+    if (stale && tone === 'positive') return 'warning';
     return tone;
   }
   if (id === 'qwen' || id === 'qwen-global') {
@@ -442,6 +460,17 @@ export function renderStatusBarSegments(
       // tooltip and the dashboard spell both periods out.
       const period = glmPeriod === 'peak' ? ` ${PEAK_ICON}` : '';
       return { id, text: `${label} ${icon} ${parts.join(' · ')}${period}${stale}`, tone };
+    }
+
+    if (id === 'kimi' || id === 'kimi-global') {
+      const parts = quotaWindowParts(kimiQuotaWindows(snapshot, t), now, t);
+      if (parts.length === 0) {
+        const state = unavailableState(snapshot, t);
+        return { id, text: `${label} ${state.icon} ${state.label}`, tone };
+      }
+      const icon = STATUS_ICON[tone];
+      const stale = staleMarker([snapshot.capabilities['kimi.usage']], t);
+      return { id, text: `${label} ${icon} ${parts.join(' · ')}${stale}`, tone };
     }
 
     const parts = miniMaxWindowParts(snapshot, t, now);

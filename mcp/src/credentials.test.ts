@@ -40,6 +40,8 @@ describe('envSecretReader', () => {
     expect(credentialEnvNames('qwen')).toContain('QWEN_MANAGEMENT_TOKEN');
     expect(credentialEnvNames('glm')).toContain('GLM_API_KEY');
     expect(credentialEnvNames('glm-global')).toContain('ZAI_API_KEY');
+    expect(credentialEnvNames('kimi')).toContain('KIMI_CN_API_KEY');
+    expect(credentialEnvNames('kimi-global')).toContain('KIMI_GLOBAL_API_KEY');
   });
 });
 

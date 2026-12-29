@@ -1314,3 +1314,42 @@ describe('QwenCloud overview', () => {
     expect(stateFor(9, 8)).toBe('warning');
   });
 });
+
+describe('Kimi Coding Plan overview', () => {
+  it('summarizes the tightest window and lists the windows and booster', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        kimi: makeSnapshot('kimi', {
+          'kimi.usage': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: {
+              windows: [
+                { window: 'fiveHour', remainingPercent: 84, resetAt: null },
+                { window: 'weekly', remainingPercent: 50, resetAt: null },
+              ],
+              booster: { remaining: 20, currency: 'CNY' },
+            },
+          },
+        }),
+      },
+      configured: { kimi: true },
+      order: ['kimi'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const node = items[0];
+    expect(node?.id).toBe('provider:kimi');
+    expect(node?.label).toBe('Kimi');
+    expect(node?.description).toBe(`${t('tooltip.window.weekly')} 50%`);
+    expect(node?.state).toBe('positive');
+    expect(node?.children.map((child) => child.id)).toEqual([
+      'provider:kimi:booster',
+      'provider:kimi:window:fiveHour',
+      'provider:kimi:window:weekly',
+    ]);
+    expect(node?.children[0]?.description).toBe('¥20.00');
+  });
+});

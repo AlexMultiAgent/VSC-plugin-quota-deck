@@ -129,3 +129,26 @@ describe('QwenCloud fallback item', () => {
     expect(item.description).toBe('40%');
   });
 });
+
+describe('Kimi fallback item', () => {
+  it('shows the tightest Kimi coding window', () => {
+    const snapshots = {
+      kimi: makeSnapshot('kimi', {
+        'kimi.usage': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: {
+            windows: [
+              { window: 'fiveHour', remainingPercent: 84, resetAt: null },
+              { window: 'weekly', remainingPercent: 50, resetAt: null },
+            ],
+            booster: null,
+          },
+        },
+      }),
+    };
+    const item = buildFallbackItems(snapshots, ['kimi'], t)[0]!;
+    expect(item.label).toBe('Kimi');
+    expect(item.description).toBe('50%');
+  });
+});

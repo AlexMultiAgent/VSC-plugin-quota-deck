@@ -13,6 +13,8 @@ import {
   formatWeeklyAllowance,
   formatWeeklyTotal,
   glmQuotaWindows,
+  kimiBoosterView,
+  kimiQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -450,5 +452,109 @@ describe('QwenCloud display helpers', () => {
       { cycle: 'weekly', remainingPercent: 50, resetAt: null },
       { cycle: 'monthly', remainingPercent: 25, resetAt: null },
     ]);
+  });
+});
+
+describe('kimiQuotaWindows', () => {
+  const kimiSnapshot = (windows: unknown) =>
+    makeSnapshot('kimi', {
+      'kimi.usage': { kind: 'ok', fetchedAt: 'x', data: { windows, booster: null } },
+    });
+
+  it('returns no windows when the snapshot or its window list is missing', () => {
+    expect(kimiQuotaWindows(undefined, en)).toEqual([]);
+    expect(kimiQuotaWindows(kimiSnapshot('bad'), en)).toEqual([]);
+  });
+
+  it('maps the four window kinds with spelled-out labels and compact short labels', () => {
+    const windows = kimiQuotaWindows(
+      kimiSnapshot([
+        { window: 'fiveHour', remainingPercent: 84, resetAt: 123 },
+        { window: 'weekly', remainingPercent: 50, resetAt: null },
+        { window: 'monthlyTotal', remainingPercent: 70, resetAt: null },
+        { window: 'monthlyCode', remainingPercent: 60, resetAt: 456 },
+      ]),
+      en,
+    );
+    expect(windows.map((window) => window.key)).toEqual([
+      'fiveHour',
+      'weekly',
+      'monthlyTotal',
+      'monthlyCode',
+    ]);
+    expect(windows[0]).toMatchObject({
+      label: en('tooltip.window.fiveHour'),
+      remainingPercent: 84,
+      resetAt: 123,
+      rolling: true,
+      unlimited: false,
+      blocked: false,
+      quantity: null,
+    });
+    expect(windows[0]?.shortLabel).toBeUndefined();
+    expect(windows[1]).toMatchObject({
+      label: en('tooltip.window.weekly'),
+      shortLabel: en('statusBar.window.weekly'),
+      remainingPercent: 50,
+    });
+    expect(windows[2]).toMatchObject({
+      label: en('dashboard.kimi.monthlyTotal'),
+      shortLabel: en('statusBar.kimi.monthlyTotal'),
+    });
+    expect(windows[3]).toMatchObject({
+      label: en('dashboard.kimi.monthlyCode'),
+      shortLabel: en('statusBar.kimi.monthlyCode'),
+      resetAt: 456,
+    });
+  });
+
+  it('drops malformed cached entries and normalizes non-finite resets without throwing', () => {
+    const windows = kimiQuotaWindows(
+      kimiSnapshot([
+        null,
+        {},
+        { window: 'yearly', remainingPercent: 50 },
+        { window: 'fiveHour', remainingPercent: Number.NaN, resetAt: Number.POSITIVE_INFINITY },
+        { window: 'weekly', remainingPercent: 50, resetAt: Number.POSITIVE_INFINITY },
+      ]),
+      en,
+    );
+    expect(windows.map((window) => window.key)).toEqual(['weekly']);
+    expect(windows[0]?.resetAt).toBeNull();
+  });
+});
+
+describe('kimiBoosterView', () => {
+  it('returns the remaining booster allowance', () => {
+    const snapshot = makeSnapshot('kimi', {
+      'kimi.usage': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { windows: [], booster: { remaining: 20, currency: 'CNY' } },
+      },
+    });
+    expect(kimiBoosterView(snapshot)).toEqual({ remaining: 20, currency: 'CNY' });
+  });
+
+  it('returns null for a missing or partial booster', () => {
+    expect(kimiBoosterView(undefined)).toBeNull();
+    expect(
+      kimiBoosterView(
+        makeSnapshot('kimi', {
+          'kimi.usage': { kind: 'ok', fetchedAt: 'x', data: { windows: [], booster: null } },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      kimiBoosterView(
+        makeSnapshot('kimi', {
+          'kimi.usage': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { windows: [], booster: { remaining: 'x', currency: 'CNY' } },
+          },
+        }),
+      ),
+    ).toBeNull();
   });
 });

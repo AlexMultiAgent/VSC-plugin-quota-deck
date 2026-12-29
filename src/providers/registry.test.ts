@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildProviders, MINIMAX_CN_ORIGIN, MINIMAX_GLOBAL_ORIGIN } from './registry';
 import type { BailianCli } from './qwen/blcli';
 import type { GlmProvider } from './glm/provider';
+import type { KimiProvider } from './kimi/provider';
 import type { MiniMaxProvider } from './minimax/provider';
 import type { QwenProvider } from './qwen/provider';
 import { QwenCloudProvider } from './qwen/globalProvider';
@@ -18,7 +19,17 @@ describe('buildProviders', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
+  });
+
+  it('gives the two Kimi instances different origins', () => {
+    const providers = buildProviders({} as HttpClient);
+    const cn = providers.find((provider) => provider.id === 'kimi') as KimiProvider;
+    const global = providers.find((provider) => provider.id === 'kimi-global') as KimiProvider;
+    expect(cn.origin).toBe('https://api.kimi.com');
+    expect(global.origin).toBe('https://api.kimi.ai');
   });
 
   it('gives the two MiniMax instances different origins', () => {

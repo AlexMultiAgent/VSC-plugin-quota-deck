@@ -62,5 +62,8 @@
   "config.deepseekWarningAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントがオレンジ色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 10。色はテキストのみを変更し、背景は変更しません。0 にするとオレンジ色の警告をオフにします。",
   "config.deepseekCriticalAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントが赤色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 3。オレンジ色の警告が有効な場合、オレンジ色のしきい値より大きい値はその値に引き下げられます。色はテキストのみを変更し、背景は変更しません。",
   "config.timeZone.description": "ダッシュボードと Activity Bar の日時、リセットまでのカウントダウン、MiniMax 履歴の日/月の区切りに使うタイムゾーンです。`auto` はオペレーティングシステムのタイムゾーンに従います。`QuotaDeck CN: クォータのタイムゾーンを選択` を実行すると、UTC オフセットと現地時刻付きのすべての IANA タイムゾーンを検索可能なリストから選べます。ここにタイムゾーン名を入力することもできます。プロバイダーが返すリセット時刻や DeepSeek の固定ピーク時間帯スケジュールは変更しません。",
-  "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)",
+  "command.configureKimi.title": "Kimi Coding Plan を設定（API キー）",
+  "config.primaryProvider.kimi": "Kimi Coding Plan のクォータ。",
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan のクォータ（国際版）。"
 }

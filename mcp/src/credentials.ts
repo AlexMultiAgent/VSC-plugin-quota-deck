@@ -13,6 +13,8 @@ const ENV_KEYS: Record<ProviderId, Partial<Record<CredentialKind, string>>> = {
   'qwen-global': {},
   glm: { 'api-key': CREDENTIAL_ENV.glm.apiKeyEnv },
   'glm-global': { 'api-key': CREDENTIAL_ENV['glm-global'].apiKeyEnv },
+  kimi: { 'api-key': CREDENTIAL_ENV.kimi.apiKeyEnv },
+  'kimi-global': { 'api-key': CREDENTIAL_ENV['kimi-global'].apiKeyEnv },
 };
 
 /** The environment variables that can configure a provider, for messages. */

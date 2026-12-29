@@ -23,6 +23,8 @@ describe('readSettings', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
     expect(settings.warningThresholdPercent).toBe(10);
     expect(settings.criticalThresholdPercent).toBe(3);
@@ -156,12 +158,12 @@ describe('readSettings', () => {
   });
 
   it('drops unknown ids and duplicates from the provider order', () => {
-    seedConfiguration({ 'statusBar.providerOrder': ['deepseek', 'kimi', 'deepseek', 'qwen'] });
+    seedConfiguration({ 'statusBar.providerOrder': ['deepseek', 'anthropic', 'deepseek', 'qwen'] });
     expect(readSettings().providerOrder).toEqual(['deepseek', 'qwen']);
   });
 
   it('falls back to the default order when every id is invalid', () => {
-    seedConfiguration({ 'statusBar.providerOrder': ['kimi', 'moonshot'] });
+    seedConfiguration({ 'statusBar.providerOrder': ['anthropic', 'moonshot'] });
     expect(readSettings().providerOrder).toEqual([
       'minimax-cn',
       'minimax-global',
@@ -170,6 +172,8 @@ describe('readSettings', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 

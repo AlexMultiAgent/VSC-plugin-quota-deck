@@ -28,6 +28,8 @@ const DEFAULT_ORDER: ProviderId[] = [
   'qwen-global',
   'glm',
   'glm-global',
+  'kimi',
+  'kimi-global',
 ];
 export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
 /**

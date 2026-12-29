@@ -1675,3 +1675,45 @@ describe('QwenCloud dashboard card', () => {
     expect(model.hero?.sourceLabel).toBe(`QwenCloud · ${t('tooltip.window.monthly')}`);
   });
 });
+
+describe('Kimi Coding Plan dashboard card', () => {
+  it('renders the window meters, the booster detail row, and can supply the hero', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['kimi'],
+        warningThresholdPercent: 20,
+        snapshots: {
+          kimi: makeSnapshot('kimi', {
+            'kimi.usage': {
+              kind: 'ok',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: {
+                windows: [
+                  { window: 'fiveHour', remainingPercent: 84, resetAt: null },
+                  { window: 'weekly', remainingPercent: 5, resetAt: null },
+                ],
+                booster: { remaining: 20, currency: 'CNY' },
+              },
+            },
+          }),
+        },
+      }),
+    );
+    const provider = model.providers[0]!;
+    expect(provider.id).toBe('kimi');
+    expect(provider.name).toBe('Kimi');
+    expect(provider.accountValue).toBeNull();
+    expect(provider.meters.map((meter) => meter.key)).toEqual(['fiveHour', 'weekly']);
+    expect(provider.meters.map((meter) => meter.label)).toEqual([
+      t('tooltip.window.fiveHour'),
+      t('tooltip.window.weekly'),
+    ]);
+    expect(provider.details).toContainEqual({
+      label: t('dashboard.kimi.booster'),
+      value: '¥20.00',
+      group: t('capability.kimi.usage'),
+    });
+    expect(model.hero?.value).toBe('5%');
+    expect(model.hero?.sourceLabel).toBe(`Kimi · ${t('tooltip.window.weekly')}`);
+  });
+});

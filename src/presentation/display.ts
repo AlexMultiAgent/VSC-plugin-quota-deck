@@ -5,6 +5,7 @@ import type { MiniMaxPlan } from '../providers/minimax/shape';
 import { withAvailability } from '../providers/minimax/shape';
 import type { QwenTokenPlan, QwenTokenPlanCycle } from '../providers/qwen/shape';
 import type { GlmPlan, GlmWindow } from '../providers/glm/shape';
+import type { KimiUsage, KimiWindow } from '../providers/kimi/shape';
 import type { Translator } from '../localization';
 import type { QuotaWindowView } from './quotaWindow';
 
@@ -104,6 +105,8 @@ const PROVIDER_DISPLAY_NAMES: Record<ProviderId, string> = {
   'qwen-global': 'QwenCloud',
   glm: 'GLM',
   'glm-global': 'GLM (Z.ai)',
+  kimi: 'Kimi',
+  'kimi-global': 'Kimi Global',
 };
 
 export function providerDisplayName(id: ProviderId): string {
@@ -373,6 +376,110 @@ export function glmCreditWindows(
   t: Translator,
 ): QuotaWindowView[] {
   return glmQuotaWindows(snapshot, t).filter((window) => window.quantity === null);
+}
+
+/**
+ * The Kimi coding-plan windows from a possibly partial cached usage object.
+ *
+ * A cached snapshot bypasses `readKimiUsage`, so the window list and each
+ * entry are validated here: a missing or non-array list reads as empty, an
+ * unknown window kind is dropped, a non-finite share is dropped, and a
+ * non-finite reset collapses to null instead of painting NaN.
+ */
+function kimiUsageWindows(usage: unknown): KimiWindow[] {
+  if (typeof usage !== 'object' || usage === null) return [];
+  const raw = (usage as { windows?: unknown }).windows;
+  if (!Array.isArray(raw)) return [];
+  const windows: KimiWindow[] = [];
+  for (const candidate of raw) {
+    if (typeof candidate !== 'object' || candidate === null) continue;
+    const window = candidate as Record<string, unknown>;
+    const id = window.window;
+    if (
+      id !== 'fiveHour' &&
+      id !== 'weekly' &&
+      id !== 'monthlyTotal' &&
+      id !== 'monthlyCode'
+    ) {
+      continue;
+    }
+    if (windows.some((existing) => existing.window === id)) continue;
+    const percent = finiteOrNull(window.remainingPercent);
+    if (percent === null) continue;
+    windows.push({
+      window: id,
+      remainingPercent: clampPercent(percent),
+      resetAt: isFiniteTimestamp(window.resetAt) ? window.resetAt : null,
+    });
+  }
+  return windows;
+}
+
+/**
+ * Kimi's coding-plan windows, as the shared view.
+ *
+ * The five-hour pool is the segment's headline number and carries no short
+ * label; the weekly and monthly windows behind it keep their own. Every Kimi
+ * window rolls: its refill instant comes from the server, so each one carries
+ * a countdown.
+ */
+export function kimiQuotaWindows(
+  snapshot: ProviderSnapshot | undefined,
+  t: Translator,
+): QuotaWindowView[] {
+  const usage = capabilityValue<KimiUsage>(snapshot, 'kimi.usage');
+  return kimiUsageWindows(usage).map((window): QuotaWindowView => {
+    const shared = {
+      key: window.window,
+      remainingPercent: window.remainingPercent,
+      quantity: null,
+      unlimited: false,
+      blocked: false,
+      resetAt: window.resetAt,
+      rolling: true,
+    };
+    switch (window.window) {
+      case 'fiveHour':
+        return { ...shared, label: t('tooltip.window.fiveHour') };
+      case 'weekly':
+        return {
+          ...shared,
+          label: t('tooltip.window.weekly'),
+          shortLabel: t('statusBar.window.weekly'),
+        };
+      case 'monthlyTotal':
+        return {
+          ...shared,
+          label: t('dashboard.kimi.monthlyTotal'),
+          shortLabel: t('statusBar.kimi.monthlyTotal'),
+        };
+      case 'monthlyCode':
+        return {
+          ...shared,
+          label: t('dashboard.kimi.monthlyCode'),
+          shortLabel: t('statusBar.kimi.monthlyCode'),
+        };
+    }
+  });
+}
+
+export interface KimiBoosterView {
+  readonly remaining: number;
+  readonly currency: string;
+}
+
+/** The Kimi booster wallet's remaining allowance, or null when absent or partial. */
+export function kimiBoosterView(snapshot: ProviderSnapshot | undefined): KimiBoosterView | null {
+  const usage = capabilityValue<KimiUsage>(snapshot, 'kimi.usage');
+  if (typeof usage !== 'object' || usage === null) return null;
+  const booster = (usage as { booster?: unknown }).booster;
+  if (typeof booster !== 'object' || booster === null) return null;
+  const candidate = booster as Record<string, unknown>;
+  if (typeof candidate.remaining !== 'number' || !Number.isFinite(candidate.remaining)) {
+    return null;
+  }
+  if (typeof candidate.currency !== 'string' || candidate.currency.length === 0) return null;
+  return { remaining: candidate.remaining, currency: candidate.currency };
 }
 
 /**

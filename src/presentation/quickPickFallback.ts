@@ -8,6 +8,7 @@ import {
   deepSeekBalanceEntries,
   formatMoney,
   glmCreditWindows,
+  kimiQuotaWindows,
   miniMaxQuotaWindows,
   pickTightestWindow,
   providerDisplayName,
@@ -82,6 +83,10 @@ function tightestPercent(
   }
   if (id === 'glm' || id === 'glm-global') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
+    return window?.remainingPercent ?? undefined;
+  }
+  if (id === 'kimi' || id === 'kimi-global') {
+    const window = pickTightestWindow(kimiQuotaWindows(snapshot, t));
     return window?.remainingPercent ?? undefined;
   }
   return undefined;

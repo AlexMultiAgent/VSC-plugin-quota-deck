@@ -118,6 +118,35 @@ export async function configureGlm(
   }
 }
 
+export async function configureKimi(
+  store: SecretStore,
+  providerId: Extract<ProviderId, 'kimi' | 'kimi-global'>,
+  t: Translator,
+): Promise<void> {
+  const existingApiKey = await store.read(providerId, 'api-key');
+  const apiKey = await askSecret({
+    title: t(
+      providerId === 'kimi-global' ? 'credentials.kimiGlobal.apiKey' : 'credentials.kimi.apiKey',
+    ),
+    placeHolder: t('credentials.kimi.apiKeyPlaceholder'),
+    prompt: t(
+      providerId === 'kimi-global'
+        ? 'credentials.kimiGlobal.apiKeyPrompt'
+        : 'credentials.kimi.apiKeyPrompt',
+    ),
+    ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
+    validateInput: (value) => {
+      const trimmed = value.trim();
+      if (trimmed.length === 0) return t('credentials.kimi.apiKeyRequired');
+      return foreignCredentialMessage(trimmed, 'kimi', t);
+    },
+  });
+  const trimmedApiKey = apiKey?.trim();
+  if (trimmedApiKey !== undefined && trimmedApiKey.length > 0) {
+    await store.write(providerId, 'api-key', trimmedApiKey);
+  }
+}
+
 export async function clearCredential(
   store: SecretStore,
   providerId: ProviderId,
@@ -155,6 +184,12 @@ const CLEARABLE_CREDENTIALS: readonly (StoredCredential & { readonly labelKey: M
     providerId: 'glm-global',
     credential: 'api-key',
     labelKey: 'credentials.glmGlobal.apiKey',
+  },
+  { providerId: 'kimi', credential: 'api-key', labelKey: 'credentials.kimi.apiKey' },
+  {
+    providerId: 'kimi-global',
+    credential: 'api-key',
+    labelKey: 'credentials.kimiGlobal.apiKey',
   },
   { providerId: 'qwen', credential: 'access-key-id', labelKey: 'credentials.qwen.accessKeyId' },
   {

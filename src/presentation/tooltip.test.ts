@@ -1717,3 +1717,61 @@ describe('QwenCloud tooltip card', () => {
     expect(renderTooltip(snapshots, ['qwen-global'], t)).not.toContain('QwenCloud');
   });
 });
+
+describe('Kimi Coding Plan tooltip card', () => {
+  const kimiSnapshot = () =>
+    makeSnapshot('kimi', {
+      'kimi.usage': {
+        kind: 'ok',
+        fetchedAt: '2026-12-30T04:00:00.000Z',
+        data: {
+          windows: [
+            {
+              window: 'fiveHour',
+              remainingPercent: 84,
+              resetAt: Date.parse('2026-12-30T06:00:00.000Z'),
+            },
+            {
+              window: 'weekly',
+              remainingPercent: 50,
+              resetAt: Date.parse('2027-01-02T00:00:00.000Z'),
+            },
+          ],
+          booster: { remaining: 20, currency: 'CNY' },
+        },
+      },
+    });
+
+  it('shows the capability title, bar rows with countdowns, and the booster balance', () => {
+    const html = renderTooltip(
+      { kimi: kimiSnapshot() },
+      ['kimi'],
+      t,
+      '2026-12-30T04:00:00Z',
+      'Asia/Shanghai',
+      'offPeak',
+      Date.parse('2026-12-30T04:00:00.000Z'),
+    );
+    expect(html).toContain(t('capability.kimi.usage'));
+    expect(html).toContain(t('tooltip.window.fiveHour'));
+    expect(html).toContain(t('tooltip.window.weekly'));
+    expect(html).toContain('▰');
+    expect(html).toContain('▱');
+    expect(html).toContain('84%');
+    expect(html).toContain('50%');
+    expect(html).toContain('$(clock)');
+    expect(html).toContain(t('dashboard.kimi.booster'));
+    expect(html).toContain('¥20.00');
+  });
+
+  it('shows the region badge for the CN and global Kimi hosts', () => {
+    expect(renderTooltip({ kimi: kimiSnapshot() }, ['kimi'], t)).toContain(
+      t('tooltip.region.domestic'),
+    );
+    const capability = kimiSnapshot().capabilities['kimi.usage']!;
+    const global = makeSnapshot('kimi-global', { 'kimi.usage': capability });
+    expect(renderTooltip({ 'kimi-global': global }, ['kimi-global'], t)).toContain(
+      t('tooltip.region.international'),
+    );
+  });
+});

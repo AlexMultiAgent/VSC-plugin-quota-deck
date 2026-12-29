@@ -8,6 +8,7 @@ export interface CommandHandlers {
   configureMiniMax(): Promise<void>;
   configureDeepSeek(): Promise<void>;
   configureGlm(): Promise<void>;
+  configureKimi(): Promise<void>;
   loginQwen(): Promise<void>;
   configureProviders(): Promise<void>;
   configureProvidersInternational(): Promise<void>;
@@ -36,6 +37,9 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
   const configureGlm = vscode.commands.registerCommand('quotaDeck.configureGlm', () =>
     handlers.configureGlm(),
   );
+  const configureKimi = vscode.commands.registerCommand('quotaDeck.configureKimi', () =>
+    handlers.configureKimi(),
+  );
   const loginQwen = vscode.commands.registerCommand('quotaDeck.loginQwen', () =>
     handlers.loginQwen(),
   );
@@ -62,6 +66,7 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
     configureMiniMax,
     configureDeepSeek,
     configureGlm,
+    configureKimi,
     loginQwen,
     configureProviders,
     configureProvidersInternational,

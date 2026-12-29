@@ -139,6 +139,11 @@
         "category": "QuotaDeck CN"
       },
       {
+        "command": "quotaDeck.configureKimi",
+        "title": "%command.configureKimi.title%",
+        "category": "QuotaDeck CN"
+      },
+      {
         "command": "quotaDeck.configureProviders",
         "title": "%command.configureProviders.title%",
         "category": "QuotaDeck CN"
@@ -271,7 +276,9 @@
             "qwen",
             "qwen-global",
             "glm",
-            "glm-global"
+            "glm-global",
+            "kimi",
+            "kimi-global"
           ],
           "enumDescriptions": [
             "%config.primaryProvider.minimaxCn%",
@@ -280,7 +287,9 @@
             "%config.primaryProvider.qwen%",
             "%config.primaryProvider.qwenGlobal%",
             "%config.primaryProvider.glm%",
-            "%config.primaryProvider.glmGlobal%"
+            "%config.primaryProvider.glmGlobal%",
+            "%config.primaryProvider.kimi%",
+            "%config.primaryProvider.kimiGlobal%"
           ],
           "default": "minimax-cn",
           "scope": "window",
@@ -290,7 +299,7 @@
         "quotaDeck.statusBar.providerOrder": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 7,
+          "maxItems": 9,
           "uniqueItems": true,
           "items": {
             "type": "string",
@@ -301,7 +310,9 @@
               "qwen",
               "qwen-global",
               "glm",
-              "glm-global"
+              "glm-global",
+              "kimi",
+              "kimi-global"
             ]
           },
           "default": [
@@ -311,7 +322,9 @@
             "qwen",
             "qwen-global",
             "glm",
-            "glm-global"
+            "glm-global",
+            "kimi",
+            "kimi-global"
           ],
           "scope": "window",
           "order": 60,
@@ -400,6 +413,10 @@
         },
         {
           "command": "quotaDeck.configureGlm",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.configureKimi",
           "when": "true"
         },
         {

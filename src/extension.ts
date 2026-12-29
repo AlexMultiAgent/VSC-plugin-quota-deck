@@ -22,6 +22,7 @@ import {
   clearCredential,
   configureDeepSeek,
   configureGlm,
+  configureKimi,
   configureMiniMax,
   pickStoredCredential,
 } from './presentation/credentials';
@@ -408,6 +409,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await reconnect(providerId);
       await refreshAll();
     },
+    configureKimi: async (providerId: 'kimi' | 'kimi-global'): Promise<void> => {
+      await configureKimi(secrets, providerId, t);
+      await reconnect(providerId);
+      await refreshAll();
+    },
     loginQwen: async (): Promise<void> => {
       const signedIn = await loginQwen(secrets, context, t, http, {
         origin: QWEN_AUTH_ORIGIN,
@@ -535,6 +541,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         );
         if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
         await writer.configureGlm(picked.id);
+      },
+      configureKimi: async () => {
+        const picked = await vscode.window.showQuickPick(
+          [
+            { label: providerDisplayName('kimi'), id: 'kimi' as const },
+            { label: providerDisplayName('kimi-global'), id: 'kimi-global' as const },
+          ],
+          { title: t('onboarding.chooseProviderAll') },
+        );
+        if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
+        await writer.configureKimi(picked.id);
       },
       loginQwen: async () => {
         await writer.loginQwen();

@@ -14,6 +14,8 @@ describe('buildSwitcherItems', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 

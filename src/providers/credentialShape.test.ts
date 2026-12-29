@@ -15,6 +15,10 @@ describe('credentialVendor', () => {
     expect(credentialVendor('sk-0123456789abcdef0123456789abcdef')).toBe('deepseek');
   });
 
+  it('recognises the Kimi coding-plan key', () => {
+    expect(credentialVendor('sk-kimi-abc123')).toBe('kimi');
+  });
+
   it('leaves a value nobody recognises alone', () => {
     expect(credentialVendor('token-key')).toBeUndefined();
     expect(credentialVendor('')).toBeUndefined();
@@ -37,6 +41,11 @@ describe('foreignCredentialVendor', () => {
   it('returns nothing for the expected provider', () => {
     expect(foreignCredentialVendor('sk-cp-abc123', 'minimax')).toBeUndefined();
     expect(foreignCredentialVendor('sk-0123456789abcdef0123456789abcdef', 'deepseek')).toBeUndefined();
+  });
+
+  it('names the Kimi and DeepSeek vendors in both directions', () => {
+    expect(foreignCredentialVendor('sk-kimi-abc123', 'deepseek')).toBe('kimi');
+    expect(foreignCredentialVendor('sk-0123456789abcdef0123456789abcdef', 'kimi')).toBe('deepseek');
   });
 
   it('returns nothing for a shape nobody recognises', () => {

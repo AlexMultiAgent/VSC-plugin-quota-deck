@@ -50,23 +50,37 @@ describe('applyProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
     await persist.flush();
     expect(persist.settings).toEqual([order]);
-    expect(persist.states).toEqual([{ appended: ['qwen-global', 'glm', 'glm-global'] }]);
+    expect(persist.states).toEqual([
+      { appended: ['qwen-global', 'glm', 'glm-global', 'kimi', 'kimi-global'] },
+    ]);
     expect(persist.errors).toEqual([]);
   });
 
   it('writes nothing when the order already lists every provider', () => {
     const persist = recorder();
     const order = applyProviderOrder(
-      ['minimax-cn', 'minimax-global', 'deepseek', 'qwen', 'qwen-global', 'glm', 'glm-global'],
+      [
+        'minimax-cn',
+        'minimax-global',
+        'deepseek',
+        'qwen',
+        'qwen-global',
+        'glm',
+        'glm-global',
+        'kimi',
+        'kimi-global',
+      ],
       EMPTY_PROVIDER_ORDER_STATE,
       persist,
     );
     expect(persist.settings).toEqual([]);
     expect(persist.states).toEqual([]);
-    expect(order).toHaveLength(7);
+    expect(order).toHaveLength(9);
   });
 
   it('does not write again once the provider is in the order', async () => {
@@ -134,6 +148,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ] as const;
     const result = reconcileProviderOrder([...stored], EMPTY_PROVIDER_ORDER_STATE);
     expect(result.order).toEqual([...stored]);
@@ -145,7 +161,7 @@ describe('reconcileProviderOrder', () => {
       ['deepseek', 'minimax-global', 'minimax-cn', 'qwen'],
       EMPTY_PROVIDER_ORDER_STATE,
     );
-    expect(result.added).toEqual(['qwen-global', 'glm', 'glm-global']);
+    expect(result.added).toEqual(['qwen-global', 'glm', 'glm-global', 'kimi', 'kimi-global']);
     expect(result.order).toEqual([
       'deepseek',
       'minimax-global',
@@ -154,6 +170,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 
@@ -166,6 +184,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
     expect(result.order).toEqual([
       'qwen',
@@ -175,6 +195,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 
@@ -187,6 +209,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 
@@ -227,6 +251,8 @@ describe('reconcileProviderOrder', () => {
       'qwen-global',
       'glm',
       'glm-global',
+      'kimi',
+      'kimi-global',
     ]);
   });
 });
@@ -237,7 +263,7 @@ describe('parseProviderOrderState', () => {
   });
 
   it('drops unknown ids and duplicates', () => {
-    expect(parseProviderOrderState(['glm', 'kimi', 'glm', 7]).appended).toEqual(['glm']);
+    expect(parseProviderOrderState(['glm', 'anthropic', 'glm', 7]).appended).toEqual(['glm']);
   });
 
   it('treats a missing or malformed value as an empty state', () => {

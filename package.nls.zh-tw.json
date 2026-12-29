@@ -62,5 +62,8 @@
   "config.deepseekWarningAmount.description": "DeepSeek 剩餘餘額低於或等於此金額時，其狀態列區段以橘色文字顯示預警。依狀態列顯示的主要幣別餘額金額計算（人民幣餘額即元）。預設 10。顏色只作用於文字，不改變底色。設為 0 可關閉橘色預警。",
   "config.deepseekCriticalAmount.description": "DeepSeek 剩餘餘額低於或等於此金額時，其狀態列區段以紅色文字顯示嚴重預警。依狀態列顯示的主要幣別餘額金額計算（人民幣餘額即元）。預設 3。橘色警告開啟時，高於橘色門檻時會被收斂至橘色門檻。顏色只作用於文字，不改變底色。",
   "config.timeZone.description": "儀表板與 Activity Bar 的日期時間、重置倒數，以及 MiniMax 歷史用量的日/月界線所使用的時區。`auto` 跟隨作業系統時區。執行 `QuotaDeck CN: 選擇額度時區` 可從可搜尋的 IANA 時區清單（含 UTC 偏移與當地時間）挑選，或在此輸入時區名稱。它不會改變供應商回傳的重置時刻，也不會改變 DeepSeek 固定的尖峰時段排程。",
-  "viewsWelcome.contents": "尚未設定任何供應商。\n\n[設定供應商（中國大陸）](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)\n[登入千問AI平台](command:quotaDeck.loginQwen)"
+  "viewsWelcome.contents": "尚未設定任何供應商。\n\n[設定供應商（中國大陸）](command:quotaDeck.configureProviders)\n[設定供應商（國際版）](command:quotaDeck.configureProvidersInternational)\n[登入千問AI平台](command:quotaDeck.loginQwen)",
+  "command.configureKimi.title": "設定 Kimi 編碼套餐（API Key）",
+  "config.primaryProvider.kimi": "Kimi 編碼套餐額度。",
+  "config.primaryProvider.kimiGlobal": "Kimi 編碼套餐額度（國際版）。"
 }
