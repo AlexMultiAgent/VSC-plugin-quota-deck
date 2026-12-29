@@ -266,4 +266,5 @@ export const trTr: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "platform.moonshot.ai → API Keys adresinde oluşturup kopyalayın (anahtarlar iki platform arasında paylaşılmaz). Kayıtlı değer önceden doldurulmuştur — korumak için Enter'a basın veya Ctrl+A ile yenisini yazın.",
   'credentials.moonshot.apiKeyRequired': "Bir API anahtarı girin; hesap bakiyesini sorgulamak için kullanılır.",
   'credentials.foreignKey.moonshot': "Bu bir Moonshot API anahtarına benziyor (sk-ms- ile başlar). Kaydetmek için \"Moonshot'u yapılandır\" komutunu kullanın.",
+  'state.quotaExhausted': "Kota tükendi",
 };

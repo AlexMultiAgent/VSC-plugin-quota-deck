@@ -291,4 +291,5 @@ export const esEs: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "Créala y cópiala en platform.moonshot.ai → API Keys (las claves no se comparten entre las dos plataformas). El valor guardado está precargado: pulsa Enter para conservarlo o Ctrl+A para escribir uno nuevo.",
   'credentials.moonshot.apiKeyRequired': "Introduce una clave de API; se usa para consultar el saldo de la cuenta.",
   'credentials.foreignKey.moonshot': "Esto parece una clave de API de Moonshot (empieza por sk-ms-). Usa \"Configurar Moonshot\" para guardarla.",
+  'state.quotaExhausted': "Cuota agotada",
 };

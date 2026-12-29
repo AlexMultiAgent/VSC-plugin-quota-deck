@@ -269,4 +269,5 @@ export const enUs: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "Create and copy it at platform.moonshot.ai → API Keys (keys are not shared between the two platforms). The saved value is pre-filled — press Enter to keep it, or Ctrl+A to type a new one.",
   'credentials.moonshot.apiKeyRequired': "Enter an API key; it is used to query the account balance.",
   'credentials.foreignKey.moonshot': "This looks like a Moonshot API key (starts with sk-ms-). Use \"Configure Moonshot\" to store it.",
+  'state.quotaExhausted': "Quota exhausted",
 };

@@ -556,26 +556,53 @@ function signInExpired(states: readonly (CapabilityState | undefined)[]): boolea
   return states.some((state) => state?.kind === 'stale' && isSignInExpired(state.reason));
 }
 
+export type QuotaExhaustedReason =
+  | 'error.quotaExhausted.fiveHour'
+  | 'error.quotaExhausted.monthly'
+  | 'error.quotaExhausted.credit';
+
+/** The three message keys a quota-exhausted refusal replaces a cached value with. */
+export function isQuotaExhausted(reason: string | undefined): reason is QuotaExhaustedReason {
+  return (
+    reason === 'error.quotaExhausted.fiveHour' ||
+    reason === 'error.quotaExhausted.monthly' ||
+    reason === 'error.quotaExhausted.credit'
+  );
+}
+
+function quotaExhaustedReason(
+  states: readonly (CapabilityState | undefined)[],
+): QuotaExhaustedReason | undefined {
+  for (const state of states) {
+    if (state?.kind === 'stale' && isQuotaExhausted(state.reason)) return state.reason;
+  }
+  return undefined;
+}
+
 /**
  * The wording for a value that is out of date.
  *
  * An expired sign-in is named, because it is the one staleness the user can
- * act on; every other reason keeps the generic wording. The badge uses the
- * short form, the tooltip row and the dashboard message the sentence that says
- * what to do.
+ * act on; a cached value replaced by a quota-exhausted refusal says so with
+ * the pool's own sentence; every other reason keeps the generic wording. The
+ * badge uses the short form, the tooltip row and the dashboard message the
+ * sentence that says what to do.
  */
 export function staleStateLabel(
   states: readonly (CapabilityState | undefined)[],
   t: Translator,
 ): string {
-  return signInExpired(states) ? t('state.loginExpired') : t('state.stale');
+  if (signInExpired(states)) return t('state.loginExpired');
+  return quotaExhaustedReason(states) === undefined ? t('state.stale') : t('state.quotaExhausted');
 }
 
 export function staleStateMessage(
   states: readonly (CapabilityState | undefined)[],
   t: Translator,
 ): string {
-  return signInExpired(states) ? t('state.loginExpiredHint') : t('state.stale');
+  if (signInExpired(states)) return t('state.loginExpiredHint');
+  const exhausted = quotaExhaustedReason(states);
+  return exhausted === undefined ? t('state.stale') : t(exhausted);
 }
 
 /**

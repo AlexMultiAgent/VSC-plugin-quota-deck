@@ -266,4 +266,5 @@ export const azAz: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "platform.moonshot.ai → API Keys ünvanında yaradıb köçürün (açarlar iki platform arasında paylaşılmır). Saxlanılmış dəyər artıq doldurulub — saxlamaq üçün Enter, yenisini yazmaq üçün Ctrl+A basın.",
   'credentials.moonshot.apiKeyRequired': "API açarını daxil edin; hesab balansını sorğulamaq üçün istifadə olunur.",
   'credentials.foreignKey.moonshot': "Bu Moonshot API açarına bənzəyir (sk-ms- ilə başlayır). Saxlamaq üçün \"Moonshot-u konfiqurasiya et\" istifadə edin.",
+  'state.quotaExhausted': "Kvota tükənib",
 };

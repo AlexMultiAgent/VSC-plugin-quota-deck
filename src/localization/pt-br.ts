@@ -266,4 +266,5 @@ export const ptBr: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "Crie e copie em platform.moonshot.ai → API Keys (as chaves não são compartilhadas entre as duas plataformas). O valor salvo já está preenchido — pressione Enter para manter ou Ctrl+A para digitar um novo.",
   'credentials.moonshot.apiKeyRequired': "Informe uma chave de API; ela é usada para consultar o saldo da conta.",
   'credentials.foreignKey.moonshot': "Isto parece uma chave de API da Moonshot (começa com sk-ms-). Use \"Configurar Moonshot\" para armazená-la.",
+  'state.quotaExhausted': "Cota esgotada",
 };

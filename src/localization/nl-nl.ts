@@ -266,4 +266,5 @@ export const nlNl: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "Maak en kopieer hem op platform.moonshot.ai → API Keys (sleutels worden niet gedeeld tussen de twee platforms). De opgeslagen waarde is vooraf ingevuld — druk op Enter om te behouden of Ctrl+A om een nieuwe in te voeren.",
   'credentials.moonshot.apiKeyRequired': "Voer een API-sleutel in; die wordt gebruikt om het accountsaldo op te vragen.",
   'credentials.foreignKey.moonshot': "Dit lijkt een Moonshot API-sleutel (begint met sk-ms-). Gebruik \"Moonshot configureren\" om hem op te slaan.",
+  'state.quotaExhausted': "Quotum uitgeput",
 };

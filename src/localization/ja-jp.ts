@@ -266,4 +266,5 @@ export const jaJp: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "platform.moonshot.ai → API Keys で作成してコピーしてください（2 つのプラットフォームでキーは共通ではありません）。保存済みの値は入力済みです。Enter で保持、Ctrl+A で再入力できます。",
   'credentials.moonshot.apiKeyRequired': "API キーを入力してください。アカウント残高の照会に使用されます。",
   'credentials.foreignKey.moonshot': "これは Moonshot の API キー（sk-ms- で始まる）のようです。「Moonshot を設定」で保存してください。",
+  'state.quotaExhausted': "クォータを使い切りました",
 };

@@ -13,6 +13,7 @@ import {
   formatWeeklyAllowance,
   formatWeeklyTotal,
   glmQuotaWindows,
+  isQuotaExhausted,
   kimiBoosterView,
   kimiQuotaWindows,
   moonshotBalanceView,
@@ -22,6 +23,7 @@ import {
   quotaStateText,
   selectPrimaryCurrency,
   staleStateLabel,
+  staleStateMessage,
 } from './display';
 import { makeSnapshot } from '../test/helpers/snapshot';
 
@@ -584,5 +586,44 @@ describe('moonshotBalanceView', () => {
     });
     expect(moonshotBalanceView('moonshot', snapshot({ voucher: 2 }))).toBeUndefined();
     expect(moonshotBalanceView('moonshot', undefined)).toBeUndefined();
+  });
+});
+
+describe('quota-exhausted stale wording', () => {
+  const t = translatorFor('en-US');
+  const exhausted = {
+    kind: 'stale' as const,
+    fetchedAt: 'x',
+    data: null,
+    reason: 'error.quotaExhausted.fiveHour',
+  };
+
+  it('names quota exhaustion when the replacing reason is an exhausted refusal', () => {
+    expect(staleStateLabel([exhausted], t)).toBe(t('state.quotaExhausted'));
+    expect(staleStateMessage([exhausted], t)).toBe(t('error.quotaExhausted.fiveHour'));
+  });
+
+  it('keeps the sign-in expiry precedence when both appear', () => {
+    const expired = {
+      kind: 'stale' as const,
+      fetchedAt: 'x',
+      data: null,
+      reason: 'error.qwen.loginExpired',
+    };
+    expect(staleStateLabel([exhausted, expired], t)).toBe(t('state.loginExpired'));
+    expect(staleStateMessage([exhausted, expired], t)).toBe(t('state.loginExpiredHint'));
+  });
+
+  it('keeps the generic wording for another stale reason', () => {
+    const network = { kind: 'stale' as const, fetchedAt: 'x', data: null, reason: 'error.network' };
+    expect(staleStateLabel([network], t)).toBe(t('state.stale'));
+    expect(staleStateMessage([network], t)).toBe(t('state.stale'));
+  });
+
+  it('classifies only the three exhausted reason keys', () => {
+    expect(isQuotaExhausted('error.quotaExhausted.monthly')).toBe(true);
+    expect(isQuotaExhausted('error.quotaExhausted.credit')).toBe(true);
+    expect(isQuotaExhausted('error.network')).toBe(false);
+    expect(isQuotaExhausted(undefined)).toBe(false);
   });
 });

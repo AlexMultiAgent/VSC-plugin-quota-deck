@@ -276,6 +276,7 @@ export const MESSAGES = {
   'credentials.moonshotGlobal.apiKeyPrompt': "在 platform.moonshot.ai → API Keys 创建并复制（两个平台的 Key 不通用）。已保存值已预填，直接回车保留；Ctrl+A 后可重新输入。",
   'credentials.moonshot.apiKeyRequired': "请填写 API Key；它用于查询账户余额。",
   'credentials.foreignKey.moonshot': "这看起来是 Moonshot 的 API 密钥（sk-ms- 开头）。请改用「配置 Moonshot」保存它。",
+  'state.quotaExhausted': "额度已用尽",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES;

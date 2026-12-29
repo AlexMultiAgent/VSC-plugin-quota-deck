@@ -266,4 +266,5 @@ export const koKr: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "platform.moonshot.ai → API Keys에서 생성해 복사하세요(두 플랫폼의 키는 공유되지 않습니다). 저장된 값이 미리 채워져 있습니다. Enter로 유지하거나 Ctrl+A로 새로 입력하세요.",
   'credentials.moonshot.apiKeyRequired': "API 키를 입력하세요. 계정 잔액 조회에 사용됩니다.",
   'credentials.foreignKey.moonshot': "Moonshot API 키(sk-ms-로 시작)로 보입니다. \"Moonshot 설정\"에서 저장하세요.",
+  'state.quotaExhausted': "할당량이 소진되었습니다",
 };

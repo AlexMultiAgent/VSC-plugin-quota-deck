@@ -272,4 +272,5 @@ export const zhTw: MessageBundle = {
   'credentials.moonshotGlobal.apiKeyPrompt': "在 platform.moonshot.ai → API Keys 建立並複製（兩個平台的金鑰不通用）。已儲存的值已預填，直接按 Enter 保留；Ctrl+A 後可重新輸入。",
   'credentials.moonshot.apiKeyRequired': "請填寫 API Key；它用於查詢帳戶餘額。",
   'credentials.foreignKey.moonshot': "這看起來是 Moonshot 的 API 金鑰（sk-ms- 開頭）。請改用「設定 Moonshot」儲存它。",
+  'state.quotaExhausted': "額度已用盡",
 };
