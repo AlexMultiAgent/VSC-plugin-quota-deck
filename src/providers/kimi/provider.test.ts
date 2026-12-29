@@ -225,3 +225,21 @@ describe('KimiProvider foreign Moonshot keys', () => {
     });
   });
 });
+
+describe('KimiProvider request headers', () => {
+  it('sends a neutral User-Agent with the usage query', async () => {
+    const calls: Array<[string, unknown]> = [];
+    const http = {
+      getJson: vi.fn(async (url: string, options?: unknown) => {
+        calls.push([url, options]);
+        return { ok: true, body: { usages: { limit_5h: { used_ratio: 0 } } } };
+      }),
+    } as unknown as HttpClient;
+    const provider = new KimiProvider('kimi', 'https://api.kimi.com', http);
+    await provider.connect(secretReader({ 'kimi:api-key': 'sk-kimi-test' }));
+    await provider.fetchSnapshot(SIGNAL);
+
+    const options = calls[0]?.[1] as { headers?: Record<string, string> };
+    expect(options?.headers?.['User-Agent']).toBeTruthy();
+  });
+});

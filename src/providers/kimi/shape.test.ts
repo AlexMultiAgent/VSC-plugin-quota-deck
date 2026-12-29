@@ -140,3 +140,42 @@ describe('quotaExhaustedKind', () => {
     expect(quotaExhaustedKind('limit')).toBeUndefined();
   });
 });
+
+describe('readKimiUsage booster semantics', () => {
+  it('hides a wallet the server disabled instead of reading it as spent', () => {
+    const usage = readKimiUsage({
+      usages: { limit_5h: { used_ratio: 0 } },
+      booster_wallet: {
+        status: 'STATUS_DISABLED',
+        balance: { type: 'BOOSTER', amount: 50_000_000, amountLeft: 0 },
+        monthlyChargeLimit: { currency: 'CNY', priceInCents: '1000' },
+      },
+    });
+    expect(usage.booster).toBeNull();
+  });
+
+  it('keeps an enabled or legacy wallet without a status field', () => {
+    const enabled = readKimiUsage({
+      usages: { limit_5h: { used_ratio: 0 } },
+      booster_wallet: {
+        status: 'STATUS_ENABLED',
+        balance: { type: 'BOOSTER', amount: 50_000_000, amountLeft: 20_000_000 },
+        monthlyChargeLimit: { currency: 'CNY', priceInCents: '1000' },
+      },
+    });
+    expect(enabled.booster).toEqual({ remaining: 20, currency: 'CNY' });
+    const legacy = readKimiUsage({
+      usages: { limit_5h: { used_ratio: 0 } },
+      booster_wallet: { balance: { amountLeft: 5_000_000 } },
+    });
+    expect(legacy.booster).toEqual({ remaining: 5, currency: 'CNY' });
+  });
+
+  it('defaults the booster currency to the region fallback when the payload omits it', () => {
+    const usage = readKimiUsage(
+      { usages: { limit_5h: { used_ratio: 0 } }, booster_wallet: { balance: { amountLeft: 5_000_000 } } },
+      'USD',
+    );
+    expect(usage.booster).toEqual({ remaining: 5, currency: 'USD' });
+  });
+});

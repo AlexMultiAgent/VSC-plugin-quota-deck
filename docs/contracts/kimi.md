@@ -5,6 +5,10 @@ coding-plan key — the probe account holds only an open-platform `sk-ms-…`
 key). The unit tests use synthetic shapes rebuilt from the evidence below;
 no captured fixture is committed for this provider until a live capture
 lands. Confirm the open questions in the last section at that capture.
+Shipped in 0.5.0 by the maintainer's decision as an accepted risk: the
+endpoint is proven by the official client's own source and three independent
+community parsers, and the family is disabled-until-configured for any
+account without a key.
 
 ## kimi.usage
 
@@ -67,7 +71,23 @@ shows the remaining share: `remainingPercent = clampPercent((1 - used_ratio) * 1
 **Value spellings**: numeric fields arrive as strings or numbers; the reset
 instant is spelled `resetTime`, `reset_at` or `reset_time` (ISO 8601, or epoch
 seconds/millis). An unreadable or missing reset means no countdown, never
-NaN.
+NaN. A relative-seconds spelling (`reset_in` / `resetIn` / `ttl`, read by one
+community tool) has never been observed; if a payload starts carrying it the
+window simply renders without a countdown until the parser learns it.
+
+**Booster wallet rendering rules** (aligned with the official client's
+`parseBoosterWallet`): a wallet whose `status` is `STATUS_DISABLED` renders
+as absent (not as an empty balance), an enabled or status-less wallet
+renders its `amountLeft` remainder, and the currency label falls back to the
+provider region (CN → CNY, global → USD) when the payload omits
+`monthlyChargeLimit.currency`.
+
+**Request headers**: the extension sends `Accept` + `Bearer` plus a neutral
+`User-Agent: quota-deck-cn (quota reader)`. Community tools report a
+User-Agent gate (claiming a coding-agent-like UA avoids
+`access_terminated_error`), but the official client sends no UA at all and
+the gate most likely applies to the chat endpoints only — whether it matters
+for `/usages` is a confirm-at-capture item.
 
 `sk-kimi-` keys are limited to 5 per account (community README).
 

@@ -75,6 +75,10 @@ export class KimiProvider implements QuotaProvider {
 
     const result = await this.http.getJson(`${this.origin}${ENDPOINTS['kimi.usage']}`, {
       bearer: this.apiKey,
+      // A neutral, honest client label. Community tools report a User-Agent
+      // gate on the Kimi endpoints; the official client sends none, so this
+      // stays a confirm-at-capture item — the header costs nothing.
+      headers: { 'User-Agent': 'quota-deck-cn (quota reader)' },
       signal,
     });
     if (!result.ok) {
@@ -97,7 +101,11 @@ export class KimiProvider implements QuotaProvider {
     }
 
     try {
-      return { kind: 'ok', fetchedAt, data: readKimiUsage(result.body) };
+      return {
+        kind: 'ok',
+        fetchedAt,
+        data: readKimiUsage(result.body, this.id === 'kimi' ? 'CNY' : 'USD'),
+      };
     } catch {
       return { kind: 'failed', error: { kind: 'malformed', message: 'error.malformed' } };
     }

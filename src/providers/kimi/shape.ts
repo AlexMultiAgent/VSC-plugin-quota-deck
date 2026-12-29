@@ -76,16 +76,24 @@ function legacyRemainingPercent(record: Record<string, unknown>): number | null 
   return clampPercent((remaining / limit) * 100);
 }
 
-function readBooster(root: Record<string, unknown>): KimiBooster | null {
+function readBooster(
+  root: Record<string, unknown>,
+  fallbackCurrency: string,
+): KimiBooster | null {
   const wallet = asObject(root.booster_wallet ?? root.boosterWallet);
   if (wallet === undefined) return null;
+  // A wallet the server disabled is not an empty one: rendering its zero
+  // would read as spent when it cannot be charged at all.
+  if (wallet.status === 'STATUS_DISABLED') return null;
   const balance = asObject(wallet.balance);
   if (balance === undefined) return null;
   const left = numberOrNull(balance.amountLeft ?? balance.amount_left);
   if (left === null) return null;
   const limit = asObject(wallet.monthlyChargeLimit ?? wallet.monthly_charge_limit);
   const currency =
-    typeof limit?.currency === 'string' && limit.currency.length > 0 ? limit.currency : 'CNY';
+    typeof limit?.currency === 'string' && limit.currency.length > 0
+      ? limit.currency
+      : fallbackCurrency;
   return { remaining: left / BOOSTER_FIXED_POINT, currency };
 }
 
@@ -96,8 +104,10 @@ function readBooster(root: Record<string, unknown>): KimiBooster | null {
  * snake_case `usages` object (`used_ratio` is a used share in 0..1) and the
  * legacy camelCase `usage` + `limits[]` pair. Windows are returned in the
  * fixed order fiveHour, weekly, monthlyTotal, monthlyCode, only those present.
+ * The fallback currency labels a booster wallet whose payload omits
+ * `monthlyChargeLimit.currency` — the provider passes its own region's label.
  */
-export function readKimiUsage(response: unknown): KimiUsage {
+export function readKimiUsage(response: unknown, fallbackCurrency = 'CNY'): KimiUsage {
   const root = asRecord(response, 'root');
   const usages = asObject(root.usages);
   const usage = asObject(root.usage);
@@ -162,7 +172,7 @@ export function readKimiUsage(response: unknown): KimiUsage {
       const window = collected.get(id);
       return window === undefined ? [] : [window];
     }),
-    booster: readBooster(root),
+    booster: readBooster(root, fallbackCurrency),
   };
 }
 
