@@ -2,7 +2,7 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
-## 0.4.47 — 2026-12-30
+## 0.5.0 — 2026-12-30
 
 **English summary** — Kimi joins QuotaDeck as two API-key provider families. The Kimi coding plan (`kimi` / `kimi-global`) reads the usage route the official CLI uses (`GET https://api.kimi.com/coding/v1/usages`, international `api.kimi.ai`) and renders its 5-hour, weekly and grayscale monthly windows through the shared window template — the five-hour pool as the status-bar headline, a countdown on every rolling window, and the booster wallet balance as a row — with a 403/429 carrying quota-exhausted copy reported as quota exhaustion instead of an auth failure and a 404 reported as not supported. The Moonshot open platform (`moonshot` / `moonshot-global`) reads the officially documented `GET https://api.moonshot.cn/v1/users/me/balance` (international `api.moonshot.ai`) and mirrors DeepSeek's amount path, including its own `moonshotWarningAmount` / `moonshotCriticalAmount` thresholds and a CNY/USD label chosen by provider id. The `sk-kimi-` and `sk-ms-` credential shapes are recognised so a key pasted into the wrong prompt is refused, both families are configurable through the new `Configure Kimi Coding Plan` and `Configure Moonshot Balance` commands and both onboarding scopes, and they are carried through all eleven language bundles, the MCP server and its environment variables. The Kimi coding contract is community-verified only — live capture is still pending — while the Moonshot balance contract was verified live on 2026-12-30.
 
