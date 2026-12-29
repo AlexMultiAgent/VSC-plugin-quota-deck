@@ -308,3 +308,154 @@ describe('MiniMaxProvider', () => {
   });
 
 });
+
+describe('MiniMax plan fallback chain', () => {
+  const PRIMARY = '/coding_plan/remains';
+  const TOKEN_PLAN_REMAINS = '/v1/token_plan/remains';
+  const REMAINS_PERCENT = '/backend/account/token_plan/remains_percent';
+  const SIGNAL = new AbortController().signal;
+  const planBody = (loadFixture('minimax-cn', 'minimax.plan', 'standard') as { response: unknown })
+    .response;
+  const remainsPercentBody = (
+    loadFixture('minimax-cn', 'minimax.remainsPercent', 'standard') as { response: unknown }
+  ).response;
+
+  function chainProvider(
+    script: Partial<Record<string, JsonResult>>,
+    calls: string[],
+    id: 'minimax-cn' | 'minimax-global' = 'minimax-cn',
+  ): MiniMaxProvider {
+    const getJson = vi.fn().mockImplementation(async (url: string) => {
+      calls.push(String(url));
+      for (const [fragment, result] of Object.entries(script)) {
+        if (String(url).includes(fragment)) return result;
+      }
+      // The other capabilities answer minimally; only the plan chain is scripted.
+      return {
+        ok: true,
+        body: {
+          base_resp: { status_code: 0 },
+          model_remains: [],
+          charge_records: [],
+          total_cnt: 0,
+        },
+      };
+    });
+    const provider = new MiniMaxProvider(id, 'https://www.minimaxi.com', {
+      getJson,
+    } as unknown as HttpClient);
+    return provider;
+  }
+
+  async function planCapability(provider: MiniMaxProvider) {
+    await provider.connect(secretReader({ 'minimax-cn:token-plan-key': 'token' }));
+    const snapshot = await provider.fetchSnapshot(SIGNAL);
+    return snapshot.capabilities['minimax.plan'];
+  }
+
+  it('falls back to token_plan/remains when the primary endpoint fails', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      {
+        [PRIMARY]: { ok: false, error: { kind: 'network', message: 'error.network' } },
+        [TOKEN_PLAN_REMAINS]: { ok: true, body: planBody },
+      },
+      calls,
+    );
+
+    const plan = await planCapability(provider);
+
+    expect(plan).toMatchObject({ kind: 'ok' });
+    expect(calls.filter((url) => url.includes('remains')).length).toBeGreaterThanOrEqual(2);
+    expect(calls.some((url) => url.includes(PRIMARY))).toBe(true);
+    expect(calls.some((url) => url.includes(TOKEN_PLAN_REMAINS))).toBe(true);
+    expect(calls.some((url) => url.includes(REMAINS_PERCENT))).toBe(false);
+  });
+
+  it('falls back on shape drift down to remains_percent', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      {
+        [PRIMARY]: { ok: true, body: { base_resp: { status_code: 0 } } },
+        [TOKEN_PLAN_REMAINS]: { ok: true, body: { base_resp: { status_code: 0 } } },
+        [REMAINS_PERCENT]: { ok: true, body: remainsPercentBody },
+      },
+      calls,
+    );
+
+    const plan = await planCapability(provider);
+
+    expect(plan).toMatchObject({ kind: 'ok' });
+    expect(calls.some((url) => url.includes(REMAINS_PERCENT))).toBe(true);
+  });
+
+  it('never falls back on an envelope rejection', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      { [PRIMARY]: { ok: true, body: { base_resp: { status_code: 1004 } } } },
+      calls,
+    );
+
+    const plan = await planCapability(provider);
+
+    expect(plan).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.auth' },
+    });
+    expect(calls.filter((url) => url.includes('remains')).length).toBe(1);
+  });
+
+  it('reports the last link when every link fails', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      {
+        [PRIMARY]: { ok: false, error: { kind: 'network', message: 'error.network' } },
+        [TOKEN_PLAN_REMAINS]: { ok: false, error: { kind: 'timeout', message: 'error.timeout' } },
+        [REMAINS_PERCENT]: { ok: false, error: { kind: 'unknown', message: 'error.unknown' } },
+      },
+      calls,
+    );
+
+    const plan = await planCapability(provider);
+
+    expect(plan).toEqual({
+      kind: 'failed',
+      error: { kind: 'unknown', message: 'error.unknown' },
+    });
+    expect(calls.filter((url) => url.includes('remains')).length).toBe(3);
+  });
+
+  it('collapses all-shape failures to malformed', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      {
+        [PRIMARY]: { ok: true, body: { base_resp: { status_code: 0 } } },
+        [TOKEN_PLAN_REMAINS]: { ok: true, body: { base_resp: { status_code: 0 } } },
+        [REMAINS_PERCENT]: { ok: true, body: { base_resp: { status_code: 0 } } },
+      },
+      calls,
+    );
+
+    const plan = await planCapability(provider);
+
+    expect(plan).toEqual({
+      kind: 'failed',
+      error: { kind: 'malformed', message: 'error.malformed' },
+    });
+  });
+
+  it('keeps minimax-global single-link until its hosts are verified', async () => {
+    const calls: string[] = [];
+    const provider = chainProvider(
+      { [PRIMARY]: { ok: false, error: { kind: 'network', message: 'error.network' } } },
+      calls,
+      'minimax-global',
+    );
+    await provider.connect(secretReader({ 'minimax-global:token-plan-key': 'token' }));
+
+    const snapshot = await provider.fetchSnapshot(SIGNAL);
+
+    expect(snapshot.capabilities['minimax.plan']).toMatchObject({ kind: 'failed' });
+    expect(calls.filter((url) => url.includes('remains')).length).toBe(1);
+  });
+});

@@ -11,15 +11,17 @@ import type {
   QuotaProvider,
   SecretReader,
 } from '../../core/types';
-import { ENDPOINTS } from '../endpoints';
+import { ENDPOINTS, ORIGINS } from '../endpoints';
 import { FOREIGN_CREDENTIAL_ERROR, foreignCredentialVendor } from '../credentialShape';
 import { numberOrNull } from '../shape';
 import {
   oldestBillingRecordAt,
   readMiniMaxAccountBalance,
   readMiniMaxPlan,
+  readMiniMaxRemainsPercent,
   readMiniMaxSubscription,
   readMiniMaxTokenUsage,
+  type MiniMaxPlan,
 } from './shape';
 
 const CAPABILITIES: readonly CapabilityDescriptor[] = [
@@ -123,20 +125,55 @@ export class MiniMaxProvider implements QuotaProvider {
     return { kind: 'auth', message: FOREIGN_CREDENTIAL_ERROR[vendor] };
   }
 
+  /**
+   * The plan quota is read through a per-region fallback chain: the
+   * contract-anchored endpoint first, then the official CLI's
+   * `token_plan/remains` (payload-isomorphic), then the authoritative
+   * `remains_percent` endpoint with its own parser. A body-level credential
+   * rejection never falls through — the same key fails every link — while an
+   * HTTP or shape failure moves to the next link; when every link fails the
+   * last failure is what the capability reports.
+   */
   private async fetchPlan(fetchedAt: string, signal: AbortSignal): Promise<CapabilityState> {
     if (this.tokenPlanKey === undefined) return { kind: 'unconfigured', reason: 'missing token plan key' };
-    const result = await this.http.getJson(`${this.origin}${ENDPOINTS['minimax.plan']}`, {
-      bearer: this.tokenPlanKey,
-      signal,
-    });
-    if (!result.ok) return { kind: 'failed', error: this.credentialError(result.error) };
-    const rejection = credentialRejection(result.body);
-    if (rejection !== undefined) return { kind: 'failed', error: this.credentialError(rejection) };
-    try {
-      return { kind: 'ok', fetchedAt, data: readMiniMaxPlan(result.body) };
-    } catch {
-      return { kind: 'failed', error: { kind: 'malformed', message: 'error.malformed' } };
+    const links: Array<{ url: string; read: (body: unknown) => MiniMaxPlan }> = [
+      { url: `${this.origin}${ENDPOINTS['minimax.plan']}`, read: readMiniMaxPlan },
+    ];
+    if (this.id === 'minimax-cn') {
+      // The global hosts are unverified (a CN key cannot answer them), so the
+      // global provider keeps the old endpoint alone.
+      links.push({
+        url: `${ORIGINS['minimax-api']}${ENDPOINTS['minimax.tokenPlanRemains']}`,
+        read: readMiniMaxPlan,
+      });
+      links.push({
+        url: `${ORIGINS['minimax-backend']}${ENDPOINTS['minimax.remainsPercent']}`,
+        read: readMiniMaxRemainsPercent,
+      });
     }
+
+    let lastFailure: CapabilityState = {
+      kind: 'failed',
+      error: { kind: 'malformed', message: 'error.malformed' },
+    };
+    for (const link of links) {
+      const result = await this.http.getJson(link.url, {
+        bearer: this.tokenPlanKey,
+        signal,
+      });
+      if (!result.ok) {
+        lastFailure = { kind: 'failed', error: this.credentialError(result.error) };
+        continue;
+      }
+      const rejection = credentialRejection(result.body);
+      if (rejection !== undefined) return { kind: 'failed', error: this.credentialError(rejection) };
+      try {
+        return { kind: 'ok', fetchedAt, data: link.read(result.body) };
+      } catch {
+        lastFailure = { kind: 'failed', error: { kind: 'malformed', message: 'error.malformed' } };
+      }
+    }
+    return lastFailure;
   }
 
   private async fetchSimple(
