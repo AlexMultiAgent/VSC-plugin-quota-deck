@@ -262,6 +262,20 @@ export const MESSAGES = {
   'credentials.kimiGlobal.apiKeyPrompt': "在 www.kimi.ai 的 Kimi Code Console 创建编码套餐 API Key。已保存值已预填，直接回车保留；Ctrl+A 后可重新输入。",
   'credentials.kimi.apiKeyRequired': "请填写 API Key；它用于查询 Kimi 编码套餐额度。",
   'credentials.foreignKey.kimi': "这看起来是 Kimi 编码套餐的密钥（sk-kimi- 开头）。请改用「配置 Kimi」保存它。",
+  'statusBar.segment.moonshot': "MS",
+  'statusBar.segment.moonshotGlobal': "MSG",
+  'error.foreignKey.moonshot': "密钥属于 Moonshot 开放平台，请改用「配置 Moonshot」",
+  'capability.moonshot.balance': "账户余额",
+  'dashboard.moonshot.availableBalance': "可用余额",
+  'dashboard.moonshot.voucherBalance': "代金券余额",
+  'dashboard.moonshot.cashBalance': "现金余额",
+  'credentials.moonshot.apiKey': "Moonshot — API Key（中国大陆）",
+  'credentials.moonshotGlobal.apiKey': "Moonshot — API Key（国际版）",
+  'credentials.moonshot.apiKeyPlaceholder': "粘贴完整 API Key（必填，通常以 sk-ms- 开头）",
+  'credentials.moonshot.apiKeyPrompt': "在 platform.moonshot.cn → API Keys 创建并复制。已保存值已预填，直接回车保留；Ctrl+A 后可重新输入。",
+  'credentials.moonshotGlobal.apiKeyPrompt': "在 platform.moonshot.ai → API Keys 创建并复制（两个平台的 Key 不通用）。已保存值已预填，直接回车保留；Ctrl+A 后可重新输入。",
+  'credentials.moonshot.apiKeyRequired': "请填写 API Key；它用于查询账户余额。",
+  'credentials.foreignKey.moonshot': "这看起来是 Moonshot 的 API 密钥（sk-ms- 开头）。请改用「配置 Moonshot」保存它。",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES;

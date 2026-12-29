@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan を設定（API キー）",
   "config.primaryProvider.kimi": "Kimi Coding Plan のクォータ。",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan のクォータ（国際版）。"
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan のクォータ（国際版）。",
+  "command.configureMoonshot.title": "Moonshot 残高を設定（API キー）",
+  "config.primaryProvider.moonshot": "Moonshot オープンプラットフォームの残高（中国本土、人民元）。",
+  "config.primaryProvider.moonshotGlobal": "Moonshot オープンプラットフォームの残高（国際版、米ドル）。",
+  "config.moonshotWarningAmount.description": "Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になるとオレンジ色になります。表示される残高金額で判定します（中国本土は元、国際版は米ドル）。既定は 10。色は文字のみを変更し、背景は変更しません。0 にするとオレンジの警告を無効にします。",
+  "config.moonshotCriticalAmount.description": "Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になると赤色になります。表示される残高金額で判定します（中国本土は元、国際版は米ドル）。既定は 3。オレンジの警告が有効な場合、オレンジのしきい値を超える値はそのしきい値に丸められます。色は文字のみを変更し、背景は変更しません。"
 }

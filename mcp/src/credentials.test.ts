@@ -42,6 +42,8 @@ describe('envSecretReader', () => {
     expect(credentialEnvNames('glm-global')).toContain('ZAI_API_KEY');
     expect(credentialEnvNames('kimi')).toContain('KIMI_CN_API_KEY');
     expect(credentialEnvNames('kimi-global')).toContain('KIMI_GLOBAL_API_KEY');
+    expect(credentialEnvNames('moonshot')).toContain('MOONSHOT_CN_API_KEY');
+    expect(credentialEnvNames('moonshot-global')).toContain('MOONSHOT_GLOBAL_API_KEY');
   });
 });
 

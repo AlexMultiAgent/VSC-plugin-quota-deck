@@ -8,6 +8,7 @@ export interface CredentialWriter {
   configureDeepSeek(): Promise<void>;
   configureGlm(providerId: 'glm' | 'glm-global'): Promise<void>;
   configureKimi(providerId: 'kimi' | 'kimi-global'): Promise<void>;
+  configureMoonshot(providerId: 'moonshot' | 'moonshot-global'): Promise<void>;
   loginQwen(): Promise<void>;
   configureQwenCloud(): Promise<void>;
 }
@@ -25,6 +26,7 @@ const DOMESTIC_PROVIDERS: readonly ProviderId[] = [
   'qwen',
   'glm',
   'kimi',
+  'moonshot',
 ];
 const INTERNATIONAL_PROVIDERS: readonly ProviderId[] = [
   'minimax-global',
@@ -32,6 +34,7 @@ const INTERNATIONAL_PROVIDERS: readonly ProviderId[] = [
   'qwen-global',
   'glm-global',
   'kimi-global',
+  'moonshot-global',
 ];
 
 const CHOICES: ProviderChoice[] = [
@@ -44,6 +47,8 @@ const CHOICES: ProviderChoice[] = [
   { id: 'glm-global', label: providerDisplayName('glm-global') },
   { id: 'kimi', label: providerDisplayName('kimi') },
   { id: 'kimi-global', label: providerDisplayName('kimi-global') },
+  { id: 'moonshot', label: providerDisplayName('moonshot') },
+  { id: 'moonshot-global', label: providerDisplayName('moonshot-global') },
 ];
 
 const SUMMARY_PROVIDERS: ProviderId[] = [
@@ -56,6 +61,8 @@ const SUMMARY_PROVIDERS: ProviderId[] = [
   'glm-global',
   'kimi',
   'kimi-global',
+  'moonshot',
+  'moonshot-global',
 ];
 
 function providersForScope(scope: ProviderScope): readonly ProviderId[] {
@@ -131,6 +138,8 @@ export async function runOnboarding(
     await writer.configureGlm(picked.id);
   } else if (picked.id === 'kimi' || picked.id === 'kimi-global') {
     await writer.configureKimi(picked.id);
+  } else if (picked.id === 'moonshot' || picked.id === 'moonshot-global') {
+    await writer.configureMoonshot(picked.id);
   } else {
     await writer.configureMiniMax(picked.id);
   }

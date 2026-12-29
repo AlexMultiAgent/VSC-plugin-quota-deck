@@ -10,6 +10,7 @@ import {
   glmCreditWindows,
   kimiQuotaWindows,
   miniMaxQuotaWindows,
+  moonshotBalanceView,
   pickTightestWindow,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -43,6 +44,10 @@ function providerBalance(
   snapshot: ProviderSnapshot | undefined,
 ): string | undefined {
   if (id === 'deepseek') return deepSeekBalance(snapshot);
+  if (id === 'moonshot' || id === 'moonshot-global') {
+    const view = moonshotBalanceView(id, snapshot);
+    return view === undefined ? undefined : formatMoney(view.available, view.currency);
+  }
   if (id === 'qwen') {
     const balance = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
     return balance === undefined

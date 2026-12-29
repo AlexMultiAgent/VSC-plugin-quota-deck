@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Aucun fournisseur n'est configuré pour l'instant.\n\n[Configurer les fournisseurs (Chine continentale)](command:quotaDeck.configureProviders)\n[Configurer les fournisseurs (international)](command:quotaDeck.configureProvidersInternational)\n[Se connecter à Qianwen AI](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Configurer Kimi Coding Plan (clé API)",
   "config.primaryProvider.kimi": "Quota Kimi Coding Plan.",
-  "config.primaryProvider.kimiGlobal": "Quota Kimi Coding Plan (international)."
+  "config.primaryProvider.kimiGlobal": "Quota Kimi Coding Plan (international).",
+  "command.configureMoonshot.title": "Configurer le solde Moonshot (clé API)",
+  "config.primaryProvider.moonshot": "Solde de la plateforme ouverte Moonshot (Chine continentale, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Solde de la plateforme ouverte Moonshot (international, USD).",
+  "config.moonshotWarningAmount.description": "Le segment de barre d’état Moonshot passe à l’orange lorsque le solde disponible restant est inférieur ou égal à ce montant, compté dans le montant affiché (yuans pour le solde CN, dollars pour le solde international). Par défaut 10. La couleur ne modifie que le texte, jamais l’arrière-plan. Mettez 0 pour désactiver l’avertissement orange.",
+  "config.moonshotCriticalAmount.description": "Le segment de barre d’état Moonshot passe au rouge lorsque le solde disponible restant est inférieur ou égal à ce montant, compté dans le montant affiché (yuans pour le solde CN, dollars pour le solde international). Par défaut 3. Quand l’avertissement orange est activé, une valeur supérieure au seuil orange est ramenée à ce seuil. La couleur ne modifie que le texte, jamais l’arrière-plan."
 }

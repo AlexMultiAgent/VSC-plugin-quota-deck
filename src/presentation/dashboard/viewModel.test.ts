@@ -1717,3 +1717,45 @@ describe('Kimi Coding Plan dashboard card', () => {
     expect(model.hero?.sourceLabel).toBe(`Kimi · ${t('tooltip.window.weekly')}`);
   });
 });
+
+describe('Moonshot dashboard card', () => {
+  it('shows the account value and the three detail rows without entering the hero', () => {
+    const model = buildDashboardModel(
+      options({
+        order: ['moonshot'],
+        snapshots: {
+          moonshot: makeSnapshot('moonshot', {
+            'moonshot.balance': {
+              kind: 'ok',
+              fetchedAt: '2026-11-16T00:00:00.000Z',
+              data: { available: 65, voucher: 15, cash: 50 },
+            },
+          }),
+        },
+      }),
+    );
+    const provider = model.providers[0]!;
+    expect(provider.id).toBe('moonshot');
+    expect(provider.accountValue).toEqual({
+      key: 'balance',
+      label: t('dashboard.accountBalance'),
+      value: '¥65.00',
+    });
+    expect(provider.details).toContainEqual({
+      label: t('dashboard.moonshot.availableBalance'),
+      value: '¥65.00',
+      group: t('dashboard.accountBalance'),
+    });
+    expect(provider.details).toContainEqual({
+      label: t('dashboard.moonshot.voucherBalance'),
+      value: '¥15.00',
+      group: t('dashboard.accountBalance'),
+    });
+    expect(provider.details).toContainEqual({
+      label: t('dashboard.moonshot.cashBalance'),
+      value: '¥50.00',
+      group: t('dashboard.accountBalance'),
+    });
+    expect(model.hero).toBeNull();
+  });
+});

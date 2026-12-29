@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Er is nog geen provider geconfigureerd.\n\n[Providers configureren (Vasteland van China)](command:quotaDeck.configureProviders)\n[Providers configureren (internationaal)](command:quotaDeck.configureProvidersInternational)\n[Aanmelden bij Qianwen AI](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan configureren (API-sleutel)",
   "config.primaryProvider.kimi": "Kimi Coding Plan-quotum.",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan-quotum (internationaal)."
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan-quotum (internationaal).",
+  "command.configureMoonshot.title": "Moonshot-saldo configureren (API-sleutel)",
+  "config.primaryProvider.moonshot": "Saldo van het Moonshot open platform (Chinees vasteland, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Saldo van het Moonshot open platform (internationaal, USD).",
+  "config.moonshotWarningAmount.description": "Het statusbalksegment van Moonshot wordt oranje wanneer het resterende beschikbare saldo op of onder dit bedrag ligt, gerekend in het weergegeven saldobedrag (yuan voor het CN-saldo, dollar voor het internationale saldo). Standaard 10. De kleur verandert alleen de tekst, nooit de achtergrond. Stel in op 0 om de oranje waarschuwing uit te schakelen.",
+  "config.moonshotCriticalAmount.description": "Het statusbalksegment van Moonshot wordt rood wanneer het resterende beschikbare saldo op of onder dit bedrag ligt, gerekend in het weergegeven saldobedrag (yuan voor het CN-saldo, dollar voor het internationale saldo). Standaard 3. Als de oranje waarschuwing aan staat, wordt een waarde boven de oranje drempel naar die drempel verlaagd. De kleur verandert alleen de tekst, nooit de achtergrond."
 }

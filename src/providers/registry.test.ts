@@ -3,6 +3,7 @@ import { buildProviders, MINIMAX_CN_ORIGIN, MINIMAX_GLOBAL_ORIGIN } from './regi
 import type { BailianCli } from './qwen/blcli';
 import type { GlmProvider } from './glm/provider';
 import type { KimiProvider } from './kimi/provider';
+import type { MoonshotProvider } from './moonshot/provider';
 import type { MiniMaxProvider } from './minimax/provider';
 import type { QwenProvider } from './qwen/provider';
 import { QwenCloudProvider } from './qwen/globalProvider';
@@ -21,7 +22,17 @@ describe('buildProviders', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
+  });
+
+  it('gives the two Moonshot instances different origins', () => {
+    const providers = buildProviders({} as HttpClient);
+    const cn = providers.find((provider) => provider.id === 'moonshot') as MoonshotProvider;
+    const global = providers.find((provider) => provider.id === 'moonshot-global') as MoonshotProvider;
+    expect(cn.origin).toBe('https://api.moonshot.cn');
+    expect(global.origin).toBe('https://api.moonshot.ai');
   });
 
   it('gives the two Kimi instances different origins', () => {

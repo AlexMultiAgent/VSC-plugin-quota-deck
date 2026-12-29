@@ -30,6 +30,7 @@ import {
   kimiBoosterView,
   kimiQuotaWindows,
   miniMaxQuotaWindows,
+  moonshotBalanceView,
   pickTightestWindow,
   providerDisplayName,
   quotaStateText,
@@ -1143,6 +1144,53 @@ function kimiItem(
   );
 }
 
+function moonshotItem(
+  id: Extract<ProviderId, 'moonshot' | 'moonshot-global'>,
+  options: OverviewOptions,
+): OverviewItem {
+  const snapshot = options.snapshots[id];
+  const status = primaryStatus(snapshot, 'moonshot.balance', options.t);
+  const view = moonshotBalanceView(id, snapshot);
+  const children: OverviewItem[] = [];
+
+  if (view !== undefined) {
+    const fields: Array<{ id: string; label: string; amount: number | null }> = [
+      { id: 'available', label: options.t('dashboard.moonshot.availableBalance'), amount: view.available },
+      { id: 'voucher', label: options.t('dashboard.moonshot.voucherBalance'), amount: view.voucher },
+      { id: 'cash', label: options.t('dashboard.moonshot.cashBalance'), amount: view.cash },
+    ];
+    for (const field of fields) {
+      if (field.amount === null) continue;
+      const value = formatMoney(field.amount, view.currency);
+      children.push({
+        id: `provider:${id}:balance:${field.id}`,
+        label: field.label,
+        description: value,
+        tooltip: detailTooltip(field.label, value),
+        state: 'muted',
+        stateLabel: '',
+        action: null,
+        children: [],
+      });
+    }
+  }
+
+  return providerItem(
+    id,
+    providerDisplayName(id),
+    status.state,
+    status.label,
+    status.state === 'positive'
+      ? view === undefined
+        ? ''
+        : currencySummary(view.available, view.currency)
+      : stateDescription(status),
+    children,
+    options,
+    status.detail,
+  );
+}
+
 export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
   const selected = options.order.filter((id) => options.configured[id] === true);
   if (selected.length === 0) {
@@ -1187,6 +1235,7 @@ export function buildOverviewItems(options: OverviewOptions): OverviewItem[] {
     if (id === 'glm') return glmItem('glm', options);
     if (id === 'glm-global') return glmItem('glm-global', options);
     if (id === 'kimi' || id === 'kimi-global') return kimiItem(id, options);
+    if (id === 'moonshot' || id === 'moonshot-global') return moonshotItem(id, options);
     throw new Error(`no overview item for provider ${id}`);
   });
 }

@@ -19,6 +19,10 @@ describe('credentialVendor', () => {
     expect(credentialVendor('sk-kimi-abc123')).toBe('kimi');
   });
 
+  it('recognises the Moonshot platform key', () => {
+    expect(credentialVendor('sk-ms-abc123')).toBe('moonshot');
+  });
+
   it('leaves a value nobody recognises alone', () => {
     expect(credentialVendor('token-key')).toBeUndefined();
     expect(credentialVendor('')).toBeUndefined();
@@ -46,6 +50,11 @@ describe('foreignCredentialVendor', () => {
   it('names the Kimi and DeepSeek vendors in both directions', () => {
     expect(foreignCredentialVendor('sk-kimi-abc123', 'deepseek')).toBe('kimi');
     expect(foreignCredentialVendor('sk-0123456789abcdef0123456789abcdef', 'kimi')).toBe('deepseek');
+  });
+
+  it('names the Moonshot and Kimi vendors in both directions', () => {
+    expect(foreignCredentialVendor('sk-ms-abc123', 'kimi')).toBe('moonshot');
+    expect(foreignCredentialVendor('sk-kimi-abc123', 'moonshot')).toBe('kimi');
   });
 
   it('returns nothing for a shape nobody recognises', () => {

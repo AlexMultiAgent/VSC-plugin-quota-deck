@@ -1353,3 +1353,36 @@ describe('Kimi Coding Plan overview', () => {
     expect(node?.children[0]?.description).toBe('¥20.00');
   });
 });
+
+describe('Moonshot overview', () => {
+  it('summarizes the available balance and lists the three amount rows', () => {
+    const items = buildOverviewItems({
+      snapshots: {
+        moonshot: makeSnapshot('moonshot', {
+          'moonshot.balance': {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { available: 65, voucher: 15, cash: 50 },
+          },
+        }),
+      },
+      configured: { moonshot: true },
+      order: ['moonshot'],
+      t,
+      pricing: 'offPeak',
+      timeZone: 'Asia/Shanghai',
+      warningThresholdPercent: 20,
+    });
+    const node = items[0];
+    expect(node?.id).toBe('provider:moonshot');
+    expect(node?.label).toBe('Moonshot');
+    expect(node?.description).toBe('CNY ¥65.00');
+    expect(node?.state).toBe('positive');
+    expect(node?.children.map((child) => child.id)).toEqual([
+      'provider:moonshot:balance:available',
+      'provider:moonshot:balance:voucher',
+      'provider:moonshot:balance:cash',
+    ]);
+    expect(node?.children[0]?.description).toBe('¥65.00');
+  });
+});

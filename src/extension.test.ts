@@ -500,6 +500,7 @@ describe('QwenCloud configuration entry', () => {
       'qwen-global',
       'glm-global',
       'kimi-global',
+      'moonshot-global',
     ]);
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });
@@ -521,6 +522,7 @@ describe('QwenCloud configuration entry', () => {
       'qwen',
       'glm',
       'kimi',
+      'moonshot',
     ]);
     for (const subscription of ctx.subscriptions) subscription.dispose();
   });

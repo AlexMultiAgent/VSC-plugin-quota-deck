@@ -32,6 +32,8 @@ describe('plugin settings contribution', () => {
       'quotaDeck.statusBar.deepseekCriticalAmount',
       'quotaDeck.statusBar.deepseekWarningAmount',
       'quotaDeck.statusBar.mode',
+      'quotaDeck.statusBar.moonshotCriticalAmount',
+      'quotaDeck.statusBar.moonshotWarningAmount',
       'quotaDeck.statusBar.primaryProvider',
       'quotaDeck.statusBar.providerOrder',
       'quotaDeck.statusBar.warningThresholdPercent',

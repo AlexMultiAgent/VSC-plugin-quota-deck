@@ -16,6 +16,8 @@ describe('buildSwitcherItems', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 

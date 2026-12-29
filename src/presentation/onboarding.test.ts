@@ -13,6 +13,7 @@ function writer(): CredentialWriter {
     loginQwen: vi.fn().mockResolvedValue(undefined),
     configureQwenCloud: vi.fn().mockResolvedValue(undefined),
     configureKimi: vi.fn().mockResolvedValue(undefined),
+    configureMoonshot: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -33,6 +34,8 @@ describe('runOnboarding', () => {
       'GLM (Z.ai)',
       'Kimi',
       'Kimi Global',
+      'Moonshot',
+      'Moonshot Global',
     ]);
   });
 
@@ -90,6 +93,14 @@ describe('runOnboarding', () => {
     expect(target.configureMiniMax).not.toHaveBeenCalled();
   });
 
+  it('configures the picked Moonshot platform', async () => {
+    state.quickPickResults = ['Moonshot Global', 'Finish'];
+    const target = writer();
+    await runOnboarding(target, t);
+    expect(target.configureMoonshot).toHaveBeenCalledWith('moonshot-global');
+    expect(target.configureMiniMax).not.toHaveBeenCalled();
+  });
+
   it('shows the next-step summary', async () => {
     state.quickPickResults = ['DeepSeek', 'Finish'];
     await runOnboarding(writer(), t);
@@ -122,6 +133,7 @@ describe('runOnboarding', () => {
       loginQwen: vi.fn(async () => { configured = true; }),
       configureQwenCloud: vi.fn(async () => { configured = true; }),
       configureKimi: vi.fn(async () => { configured = true; }),
+      configureMoonshot: vi.fn(async () => { configured = true; }),
     };
     state.quickPickResults = ['MiniMax CN', 'Finish'];
     await runOnboarding(target, t, () => ({ 'minimax-cn': configured, deepseek: false }));
@@ -139,6 +151,7 @@ describe('runOnboarding', () => {
       'Qwen',
       'GLM',
       'Kimi',
+      'Moonshot',
     ]);
   });
 
@@ -152,6 +165,7 @@ describe('runOnboarding', () => {
       'QwenCloud',
       'GLM (Z.ai)',
       'Kimi Global',
+      'Moonshot Global',
     ]);
   });
 
@@ -165,6 +179,7 @@ describe('runOnboarding', () => {
       'QwenCloud',
       'GLM (Z.ai)',
       'Kimi Global',
+      'Moonshot Global',
     ]);
   });
 

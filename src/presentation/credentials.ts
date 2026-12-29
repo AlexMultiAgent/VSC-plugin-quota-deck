@@ -147,6 +147,37 @@ export async function configureKimi(
   }
 }
 
+export async function configureMoonshot(
+  store: SecretStore,
+  providerId: Extract<ProviderId, 'moonshot' | 'moonshot-global'>,
+  t: Translator,
+): Promise<void> {
+  const existingApiKey = await store.read(providerId, 'api-key');
+  const apiKey = await askSecret({
+    title: t(
+      providerId === 'moonshot-global'
+        ? 'credentials.moonshotGlobal.apiKey'
+        : 'credentials.moonshot.apiKey',
+    ),
+    placeHolder: t('credentials.moonshot.apiKeyPlaceholder'),
+    prompt: t(
+      providerId === 'moonshot-global'
+        ? 'credentials.moonshotGlobal.apiKeyPrompt'
+        : 'credentials.moonshot.apiKeyPrompt',
+    ),
+    ...(existingApiKey !== undefined ? { existing: existingApiKey } : {}),
+    validateInput: (value) => {
+      const trimmed = value.trim();
+      if (trimmed.length === 0) return t('credentials.moonshot.apiKeyRequired');
+      return foreignCredentialMessage(trimmed, 'moonshot', t);
+    },
+  });
+  const trimmedApiKey = apiKey?.trim();
+  if (trimmedApiKey !== undefined && trimmedApiKey.length > 0) {
+    await store.write(providerId, 'api-key', trimmedApiKey);
+  }
+}
+
 export async function clearCredential(
   store: SecretStore,
   providerId: ProviderId,
@@ -190,6 +221,12 @@ const CLEARABLE_CREDENTIALS: readonly (StoredCredential & { readonly labelKey: M
     providerId: 'kimi-global',
     credential: 'api-key',
     labelKey: 'credentials.kimiGlobal.apiKey',
+  },
+  { providerId: 'moonshot', credential: 'api-key', labelKey: 'credentials.moonshot.apiKey' },
+  {
+    providerId: 'moonshot-global',
+    credential: 'api-key',
+    labelKey: 'credentials.moonshotGlobal.apiKey',
   },
   { providerId: 'qwen', credential: 'access-key-id', labelKey: 'credentials.qwen.accessKeyId' },
   {

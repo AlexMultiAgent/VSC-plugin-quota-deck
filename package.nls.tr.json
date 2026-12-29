@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Henüz yapılandırılmış sağlayıcı yok.\n\n[Sağlayıcıları yapılandır (Anakara Çin)](command:quotaDeck.configureProviders)\n[Sağlayıcıları yapılandır (uluslararası)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI'ya giriş yap](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan'ı yapılandır (API anahtarı)",
   "config.primaryProvider.kimi": "Kimi Coding Plan kotası.",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan kotası (uluslararası)."
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan kotası (uluslararası).",
+  "command.configureMoonshot.title": "Moonshot bakiyesini yapılandır (API anahtarı)",
+  "config.primaryProvider.moonshot": "Moonshot açık platform bakiyesi (Çin anakarası, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Moonshot açık platform bakiyesi (uluslararası, USD).",
+  "config.moonshotWarningAmount.description": "Moonshot durum çubuğu segmenti, kalan kullanılabilir bakiye bu tutarın altına düştüğünde turuncu olur; gösterilen bakiye tutarıyla ölçülür (Çin anakarası bakiyesi için yuan, uluslararası bakiye için dolar). Varsayılan 10. Renk yalnızca metni değiştirir, asla arka planı değiştirmez. Turuncu uyarıyı kapatmak için 0 yapın.",
+  "config.moonshotCriticalAmount.description": "Moonshot durum çubuğu segmenti, kalan kullanılabilir bakiye bu tutarın altına düştüğünde kırmızı olur; gösterilen bakiye tutarıyla ölçülür (Çin anakarası bakiyesi için yuan, uluslararası bakiye için dolar). Varsayılan 3. Turuncu uyarı açıkken, turuncu eşiğin üzerindeki bir değer o eşiğe indirilir. Renk yalnızca metni değiştirir, asla arka planı değiştirmez."
 }

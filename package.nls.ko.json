@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "아직 구성된 공급자가 없습니다.\n\n[공급자 구성(중국 본토 버전)](command:quotaDeck.configureProviders)\n[공급자 구성(국제 버전)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI 로그인](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan 설정 (API 키)",
   "config.primaryProvider.kimi": "Kimi Coding Plan 할당량.",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan 할당량(국제판)."
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan 할당량(국제판).",
+  "command.configureMoonshot.title": "Moonshot 잔액 설정 (API 키)",
+  "config.primaryProvider.moonshot": "Moonshot 오픈 플랫폼 잔액(중국 본토, 위안).",
+  "config.primaryProvider.moonshotGlobal": "Moonshot 오픈 플랫폼 잔액(국제판, 달러).",
+  "config.moonshotWarningAmount.description": "Moonshot 상태 표시줄 세그먼트는 남은 사용 가능 잔액이 이 금액 이하일 때 주황색이 됩니다. 표시되는 잔액 금액 기준입니다(중국 본토는 위안, 국제판은 달러). 기본값 10. 색상은 텍스트만 바꾸며 배경은 바꾸지 않습니다. 0으로 설정하면 주황색 경고를 끕니다.",
+  "config.moonshotCriticalAmount.description": "Moonshot 상태 표시줄 세그먼트는 남은 사용 가능 잔액이 이 금액 이하일 때 빨간색이 됩니다. 표시되는 잔액 금액 기준입니다(중국 본토는 위안, 국제판은 달러). 기본값 3. 주황색 경고가 켜져 있을 때 주황색 임계값보다 높은 값은 그 임계값으로 낮춰집니다. 색상은 텍스트만 바꾸며 배경은 바꾸지 않습니다."
 }

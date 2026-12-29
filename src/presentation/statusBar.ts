@@ -10,6 +10,8 @@ import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
   DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
   DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+  DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
+  DEFAULT_MOONSHOT_WARNING_AMOUNT,
   DEFAULT_WARNING_THRESHOLD_PERCENT,
 } from '../core/settings';
 import {
@@ -19,6 +21,7 @@ import {
   isSignInExpired,
   kimiQuotaWindows,
   miniMaxQuotaWindows,
+  moonshotBalanceView,
   pickTightestWindow,
   qwenTokenPlanWindows,
   selectPrimaryCurrency,
@@ -43,6 +46,8 @@ const SEGMENT_LABEL: Record<ProviderId, MessageKey> = {
   'glm-global': 'statusBar.segment.glmGlobal',
   kimi: 'statusBar.segment.kimi',
   'kimi-global': 'statusBar.segment.kimiGlobal',
+  moonshot: 'statusBar.segment.moonshot',
+  'moonshot-global': 'statusBar.segment.moonshotGlobal',
 };
 
 /**
@@ -69,6 +74,7 @@ const SHORT_ERROR_LABEL: Partial<Record<MessageKey, MessageKey>> = {
   'error.foreignKey.qwen': 'statusBar.error.foreignKey',
   'error.foreignKey.glm': 'statusBar.error.foreignKey',
   'error.foreignKey.kimi': 'statusBar.error.foreignKey',
+  'error.foreignKey.moonshot': 'statusBar.error.foreignKey',
   'error.quotaExhausted.fiveHour': 'statusBar.error.quotaExhausted',
   'error.quotaExhausted.monthly': 'statusBar.error.quotaExhausted',
   'error.quotaExhausted.credit': 'statusBar.error.quotaExhausted',
@@ -120,6 +126,14 @@ function deepSeekBalance(snapshot: ProviderSnapshot | undefined): BalanceView | 
   if (currency === undefined) return undefined;
   const entry = entries.find((candidate) => candidate.currency === currency);
   return entry === undefined ? undefined : { currency: entry.currency, amount: entry.total };
+}
+
+function moonshotBalance(
+  snapshot: ProviderSnapshot | undefined,
+  id: 'moonshot' | 'moonshot-global',
+): BalanceView | undefined {
+  const view = moonshotBalanceView(id, snapshot);
+  return view === undefined ? undefined : { currency: view.currency, amount: view.available };
 }
 
 function qwenBalance(snapshot: ProviderSnapshot | undefined): BalanceView | undefined {
@@ -213,16 +227,21 @@ function segmentTone(
   t: Translator,
   deepseekWarningAmount: number,
   deepseekCriticalAmount: number,
+  moonshotWarningAmount: number,
+  moonshotCriticalAmount: number,
 ): QuotaTone {
-  if (id === 'deepseek') {
-    const balance = snapshot?.capabilities['deepseek.balance'];
+  if (id === 'deepseek' || id === 'moonshot' || id === 'moonshot-global') {
+    const capability = id === 'deepseek' ? 'deepseek.balance' : 'moonshot.balance';
+    const balance = snapshot?.capabilities[capability];
     // A balance that is missing, failed or stale is not healthy: a green
     // segment beside a grey marker or an out-of-date value would say two
     // contradictory things.
     if (balance?.kind !== 'ok') return 'warning';
-    const view = deepSeekBalance(snapshot);
+    const view = id === 'deepseek' ? deepSeekBalance(snapshot) : moonshotBalance(snapshot, id);
     if (view === undefined) return 'warning';
-    return balanceTone(view.amount, deepseekWarningAmount, deepseekCriticalAmount);
+    return id === 'deepseek'
+      ? balanceTone(view.amount, deepseekWarningAmount, deepseekCriticalAmount)
+      : balanceTone(view.amount, moonshotWarningAmount, moonshotCriticalAmount);
   }
   if (id === 'glm' || id === 'glm-global') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
@@ -351,6 +370,8 @@ export function renderStatusBarSegments(
   deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
   deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
   criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
+  moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
+  moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -375,7 +396,23 @@ export function renderStatusBarSegments(
       t,
       deepseekWarningAmount,
       deepseekCriticalAmount,
+      moonshotWarningAmount,
+      moonshotCriticalAmount,
     );
+
+    if (id === 'moonshot' || id === 'moonshot-global') {
+      const balanceState = snapshot.capabilities['moonshot.balance'];
+      if (balanceState?.kind === 'ok' || balanceState?.kind === 'stale') {
+        const stale = staleMarker([balanceState], t);
+        return {
+          id,
+          text: `${label} ${STATUS_ICON.neutral} ${formatBalance(moonshotBalance(snapshot, id))}${stale}`,
+          tone,
+        };
+      }
+      const state = unavailableState(snapshot, t);
+      return { id, text: `${label} ${state.icon} ${state.label}`, tone };
+    }
 
     if (id === 'deepseek') {
       const balanceState = snapshot.capabilities['deepseek.balance'];
@@ -517,6 +554,8 @@ export function renderStatusBarText(
   deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
   deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
   criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
+  moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
+  moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -532,6 +571,8 @@ export function renderStatusBarText(
     deepseekWarningAmount,
     deepseekCriticalAmount,
     criticalThresholdPercent,
+    moonshotWarningAmount,
+    moonshotCriticalAmount,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -625,6 +666,8 @@ export class StatusBarPresenter {
     deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
     deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
     criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
+    moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
+    moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -640,6 +683,8 @@ export class StatusBarPresenter {
       deepseekWarningAmount,
       deepseekCriticalAmount,
       criticalThresholdPercent,
+      moonshotWarningAmount,
+      moonshotCriticalAmount,
     );
     if (segments.length === 0) {
       this.segmentIds = [];

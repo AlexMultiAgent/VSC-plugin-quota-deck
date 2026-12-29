@@ -152,3 +152,20 @@ describe('Kimi fallback item', () => {
     expect(item.description).toBe('50%');
   });
 });
+
+describe('Moonshot fallback item', () => {
+  it('shows the available balance', () => {
+    const snapshots = {
+      moonshot: makeSnapshot('moonshot', {
+        'moonshot.balance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { available: 65, voucher: 15, cash: 50 },
+        },
+      }),
+    };
+    const item = buildFallbackItems(snapshots, ['moonshot'], t)[0]!;
+    expect(item.label).toBe('Moonshot');
+    expect(item.description).toBe('¥65.00');
+  });
+});

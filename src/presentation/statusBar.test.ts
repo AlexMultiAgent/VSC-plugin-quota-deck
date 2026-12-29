@@ -1911,3 +1911,84 @@ describe('Kimi status bar segment', () => {
     expect(segment?.text).toContain('KM $(error) 2%');
   });
 });
+
+describe('Moonshot status bar segment', () => {
+  const moonshotSnapshot = (amount: number, stale = false): ProviderSnapshot =>
+    makeSnapshot('moonshot', {
+      'moonshot.balance': stale
+        ? {
+            kind: 'stale',
+            fetchedAt: 'x',
+            data: { available: amount, voucher: 0, cash: amount },
+            reason: 'error.network',
+          }
+        : {
+            kind: 'ok',
+            fetchedAt: 'x',
+            data: { available: amount, voucher: 0, cash: amount },
+          },
+    });
+  const globalSnapshot = (amount: number): ProviderSnapshot =>
+    makeSnapshot('moonshot-global', {
+      'moonshot.balance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { available: amount, voucher: 0, cash: amount },
+      },
+    });
+  const segmentFor = (
+    snapshot: ProviderSnapshot,
+    id: 'moonshot' | 'moonshot-global' = 'moonshot',
+    warningAmount = 10,
+    criticalAmount = 3,
+  ) =>
+    renderStatusBarSegments(
+      { [id]: snapshot },
+      [id],
+      t,
+      'all',
+      'minimax-cn',
+      10,
+      { [id]: true },
+      'offPeak',
+      0,
+      'offPeak',
+      10,
+      3,
+      3,
+      warningAmount,
+      criticalAmount,
+    )[0];
+
+  it('shows the available balance and its currency', () => {
+    const segment = segmentFor(moonshotSnapshot(65));
+    expect(segment?.tone).toBe('positive');
+    expect(segment?.text).toBe('MS $(dashboard) ¥65.00');
+    expect(segmentFor(globalSnapshot(65), 'moonshot-global')?.text).toBe(
+      'MSG $(dashboard) $65.00',
+    );
+  });
+
+  it('uses the Moonshot amount thresholds and honours positional overrides', () => {
+    expect(segmentFor(moonshotSnapshot(8))?.tone).toBe('warning');
+    expect(segmentFor(moonshotSnapshot(2))?.tone).toBe('critical');
+    expect(segmentFor(moonshotSnapshot(8), 'moonshot', 5, 2)?.tone).toBe('positive');
+  });
+
+  it('marks a stale balance and never paints it green', () => {
+    const segment = segmentFor(moonshotSnapshot(100, true));
+    expect(segment?.text).toContain(t('statusBar.stale'));
+    expect(segment?.tone).toBe('warning');
+  });
+
+  it('shows the short authentication marker for a failed balance', () => {
+    const snapshots = {
+      moonshot: makeSnapshot('moonshot', {
+        'moonshot.balance': { kind: 'failed', error: { kind: 'auth', message: 'error.auth' } },
+      }),
+    };
+    const [segment] = renderStatusBarSegments(snapshots, ['moonshot'], t);
+    expect(segment?.text).toContain('$(error)');
+    expect(segment?.text).toContain(t('statusBar.error.auth'));
+  });
+});

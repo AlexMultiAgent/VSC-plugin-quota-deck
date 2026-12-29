@@ -8,6 +8,7 @@ import {
   configureGlm,
   configureKimi,
   configureMiniMax,
+  configureMoonshot,
   pickStoredCredential,
 } from './credentials';
 
@@ -304,6 +305,44 @@ describe('configureKimi', () => {
     expect(offered.map((item) => item.label)).toEqual([
       t('credentials.kimi.apiKey'),
       t('credentials.kimiGlobal.apiKey'),
+    ]);
+  });
+});
+
+describe('configureMoonshot', () => {
+  beforeEach(() => __reset());
+
+  it('stores the global balance key separately and points at platform.moonshot.ai', async () => {
+    state.inputBoxResults = ['  sk-ms-global  '];
+    const store = new SecretStore(SecretStorage);
+
+    await configureMoonshot(store, 'moonshot-global', t);
+
+    expect(await store.read('moonshot-global', 'api-key')).toBe('sk-ms-global');
+    expect(await store.read('moonshot', 'api-key')).toBeUndefined();
+    expect(state.inputBoxOptions[0]!.prompt).toContain('platform.moonshot.ai');
+  });
+
+  it('refuses a Kimi coding-plan key', async () => {
+    state.inputBoxResults = ['existing'];
+    const store = new SecretStore(SecretStorage);
+    await configureMoonshot(store, 'moonshot', t);
+    const validate = state.inputBoxOptions[0]!.validateInput!;
+    expect(validate('sk-kimi-abc')).toContain('Kimi');
+    expect(validate('sk-ms-abc')).toBeUndefined();
+  });
+
+  it('offers both Moonshot rows in the stored-credential picker', async () => {
+    const store = new SecretStore(SecretStorage);
+    await store.write('moonshot', 'api-key', 'sk-ms-cn');
+    await store.write('moonshot-global', 'api-key', 'sk-ms-global');
+
+    await pickStoredCredential(store, t);
+
+    const offered = state.quickPickOffered[0] as Array<{ label: string }>;
+    expect(offered.map((item) => item.label)).toEqual([
+      t('credentials.moonshot.apiKey'),
+      t('credentials.moonshotGlobal.apiKey'),
     ]);
   });
 });

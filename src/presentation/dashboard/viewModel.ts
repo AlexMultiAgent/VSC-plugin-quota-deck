@@ -7,6 +7,7 @@ import type { PricingState } from '../../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../../providers/glm/period';
 import type { DeepSeekBalance } from '../../providers/deepseek/shape';
 import type { GlmPlan } from '../../providers/glm/shape';
+import type { MoonshotBalance } from '../../providers/moonshot/shape';
 import type {
   MiniMaxAccountBalance,
   MiniMaxPlan,
@@ -31,6 +32,7 @@ import {
   kimiBoosterView,
   kimiQuotaWindows,
   miniMaxQuotaWindows,
+  moonshotBalanceView,
   providerDisplayName,
   qwenTokenPlanWindows,
   selectPrimaryCurrency,
@@ -175,6 +177,8 @@ const ACCENT: Record<ProviderId, ProviderAccent> = {
   'glm-global': { light: '#c026d3', dark: '#d946ef' },
   kimi: { light: '#6d5dfc', dark: '#8b7dff' },
   'kimi-global': { light: '#6d5dfc', dark: '#8b7dff' },
+  moonshot: { light: '#a25a2a', dark: '#c97a45' },
+  'moonshot-global': { light: '#a25a2a', dark: '#c97a45' },
 };
 
 function mediaMeters(
@@ -336,10 +340,14 @@ function healthLabel(state: ProviderHealth, t: Translator): string {
   }
 }
 
-function providerBalance(snapshot: ProviderSnapshot | undefined): string | null {
+function providerBalance(id: ProviderId, snapshot: ProviderSnapshot | undefined): string | null {
   const qwen = capabilityValue<QwenAccountBalance>(snapshot, 'qwen.accountBalance');
   if (qwen !== undefined) {
     return formatMoney(qwen.availableAmount, qwen.currency);
+  }
+  const moonshot = capabilityValue<MoonshotBalance>(snapshot, 'moonshot.balance');
+  if (moonshot !== undefined) {
+    return formatMoney(moonshot.available, id === 'moonshot' ? 'CNY' : 'USD');
   }
   const balances = balanceRows(snapshot);
   if (balances.length === 0) return null;
@@ -356,7 +364,7 @@ function providerAccountValue(
   t: Translator,
 ): ProviderAccountValue | null {
   if (id === 'minimax-cn' || id === 'minimax-global' || id === 'qwen-global' || id === 'glm' || id === 'glm-global') return null;
-  const balance = providerBalance(snapshot);
+  const balance = providerBalance(id, snapshot);
   return balance === null
     ? null
     : {
@@ -582,6 +590,25 @@ function providerDetails(
         value: formatMoney(booster.remaining, booster.currency),
         group: t('capability.kimi.usage'),
       });
+    }
+  }
+  if (id === 'moonshot' || id === 'moonshot-global') {
+    const view = moonshotBalanceView(id, snapshot);
+    if (view !== undefined) {
+      const group = t('dashboard.accountBalance');
+      const fields: Array<{ label: string; amount: number | null }> = [
+        { label: t('dashboard.moonshot.availableBalance'), amount: view.available },
+        { label: t('dashboard.moonshot.voucherBalance'), amount: view.voucher },
+        { label: t('dashboard.moonshot.cashBalance'), amount: view.cash },
+      ];
+      for (const field of fields) {
+        if (field.amount === null) continue;
+        details.push({
+          label: field.label,
+          value: formatMoney(field.amount, view.currency),
+          group,
+        });
+      }
     }
   }
   if (id === 'deepseek') {

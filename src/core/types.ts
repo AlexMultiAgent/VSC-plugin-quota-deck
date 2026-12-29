@@ -11,6 +11,8 @@ export const PROVIDER_IDS = [
   'glm-global',
   'kimi',
   'kimi-global',
+  'moonshot',
+  'moonshot-global',
 ] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 

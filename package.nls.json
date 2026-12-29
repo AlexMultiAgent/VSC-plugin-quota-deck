@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "No provider is configured yet.\n\n[Configure providers (Mainland China)](command:quotaDeck.configureProviders)\n[Configure providers (International)](command:quotaDeck.configureProvidersInternational)\n[Sign in to Qianwen AI](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Configure Kimi Coding Plan (API Key)",
   "config.primaryProvider.kimi": "Kimi Coding Plan quota.",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan quota (international)."
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan quota (international).",
+  "command.configureMoonshot.title": "Configure Moonshot Balance (API Key)",
+  "config.primaryProvider.moonshot": "Moonshot open-platform balance (Mainland China, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Moonshot open-platform balance (International, USD).",
+  "config.moonshotWarningAmount.description": "Moonshot's status bar segment turns orange when the remaining available balance is at or below this amount, counted in the displayed balance amount (yuan for the CN balance, dollars for the global balance). Default 10. The colour changes the text only, never the background. Set to 0 to switch the orange warning off.",
+  "config.moonshotCriticalAmount.description": "Moonshot's status bar segment turns red when the remaining available balance is at or below this amount, counted in the displayed balance amount (yuan for the CN balance, dollars for the global balance). Default 3. When the orange warning is enabled, a value above the orange threshold is clamped to it. The colour changes the text only, never the background."
 }

@@ -33,6 +33,7 @@ import {
   kimiBoosterView,
   kimiQuotaWindows,
   miniMaxQuotaWindows,
+  moonshotBalanceView,
   providerDisplayName,
   qwenTokenPlanWindows,
   staleStateMessage,
@@ -50,6 +51,8 @@ const REGION: Record<ProviderId, MessageKey | ''> = {
   'glm-global': '',
   kimi: 'tooltip.region.domestic',
   'kimi-global': 'tooltip.region.international',
+  moonshot: 'tooltip.region.domestic',
+  'moonshot-global': 'tooltip.region.international',
 };
 
 interface BalanceEntry {
@@ -89,6 +92,8 @@ const TIP_CAPABILITIES: Record<ProviderId, readonly string[]> = {
   'glm-global': ['glm.plan'],
   kimi: ['kimi.usage'],
   'kimi-global': ['kimi.usage'],
+  moonshot: ['moonshot.balance'],
+  'moonshot-global': ['moonshot.balance'],
 };
 
 const CAPABILITY_TITLE: Record<string, MessageKey> = {
@@ -101,6 +106,7 @@ const CAPABILITY_TITLE: Record<string, MessageKey> = {
   'qwen.tokenPlanSubscription': 'capability.qwen.tokenPlanSubscription',
   'glm.plan': 'capability.glm.plan',
   'kimi.usage': 'capability.kimi.usage',
+  'moonshot.balance': 'capability.moonshot.balance',
 };
 
 function capabilityTitle(capability: string, t: Translator): string {
@@ -240,6 +246,26 @@ function providerRows(
 ): string {
   if (snapshot === undefined) {
     return `<tr><td colspan="4" class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(t('state.unconfigured'))}</td></tr>`;
+  }
+
+  if (id === 'moonshot' || id === 'moonshot-global') {
+    const view = moonshotBalanceView(id, snapshot);
+    if (view !== undefined) {
+      const fields: Array<readonly [MessageKey, number | null]> = [
+        ['dashboard.moonshot.availableBalance', view.available],
+        ['dashboard.moonshot.voucherBalance', view.voucher],
+        ['dashboard.moonshot.cashBalance', view.cash],
+      ];
+      let rows = '';
+      for (const [key, amount] of fields) {
+        if (amount === null) continue;
+        rows +=
+          `<tr><td>${escapeHtml(t(key))}</td>` +
+          `<td>${escapeHtml(formatMoney(amount, view.currency))}</td>` +
+          `<td class="t-muted" style="color:var(--vscode-descriptionForeground);">${escapeHtml(view.currency)}</td><td></td></tr>`;
+      }
+      return rows + stateRows(id, snapshot, t);
+    }
   }
 
   if (id === 'kimi' || id === 'kimi-global') {

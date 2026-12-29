@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Nenhum provedor configurado ainda.\n\n[Configurar provedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar provedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Entrar no Qianwen AI](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Configurar Kimi Coding Plan (chave de API)",
   "config.primaryProvider.kimi": "Cota do Kimi Coding Plan.",
-  "config.primaryProvider.kimiGlobal": "Cota do Kimi Coding Plan (internacional)."
+  "config.primaryProvider.kimiGlobal": "Cota do Kimi Coding Plan (internacional).",
+  "command.configureMoonshot.title": "Configurar saldo da Moonshot (chave de API)",
+  "config.primaryProvider.moonshot": "Saldo da plataforma aberta da Moonshot (China continental, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Saldo da plataforma aberta da Moonshot (internacional, USD).",
+  "config.moonshotWarningAmount.description": "O segmento da barra de status da Moonshot fica laranja quando o saldo disponível restante é igual ou inferior a este valor, medido no valor de saldo exibido (iuanes para o saldo da China continental, dólares para o saldo internacional). Padrão 10. A cor altera apenas o texto, nunca o fundo. Defina 0 para desativar o aviso laranja.",
+  "config.moonshotCriticalAmount.description": "O segmento da barra de status da Moonshot fica vermelho quando o saldo disponível restante é igual ou inferior a este valor, medido no valor de saldo exibido (iuanes para o saldo da China continental, dólares para o saldo internacional). Padrão 3. Quando o aviso laranja está ativado, um valor acima do limite laranja é ajustado para esse limite. A cor altera apenas o texto, nunca o fundo."
 }

@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Aún no hay ningún proveedor configurado.\n\n[Configurar proveedores (China continental)](command:quotaDeck.configureProviders)\n[Configurar proveedores (internacional)](command:quotaDeck.configureProvidersInternational)\n[Iniciar sesión en Qianwen AI](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Configurar Kimi Coding Plan (clave API)",
   "config.primaryProvider.kimi": "Cuota de Kimi Coding Plan.",
-  "config.primaryProvider.kimiGlobal": "Cuota de Kimi Coding Plan (internacional)."
+  "config.primaryProvider.kimiGlobal": "Cuota de Kimi Coding Plan (internacional).",
+  "command.configureMoonshot.title": "Configurar saldo de Moonshot (clave API)",
+  "config.primaryProvider.moonshot": "Saldo de la plataforma abierta de Moonshot (China continental, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Saldo de la plataforma abierta de Moonshot (internacional, USD).",
+  "config.moonshotWarningAmount.description": "El segmento de la barra de estado de Moonshot se vuelve naranja cuando el saldo disponible restante es igual o inferior a esta cantidad, medida en la cantidad de saldo mostrada (yuanes para el saldo de China continental, dólares para el saldo internacional). Predeterminado 10. El color solo cambia el texto, nunca el fondo. Establece 0 para desactivar la advertencia naranja.",
+  "config.moonshotCriticalAmount.description": "El segmento de la barra de estado de Moonshot se vuelve rojo cuando el saldo disponible restante es igual o inferior a esta cantidad, medida en la cantidad de saldo mostrada (yuanes para el saldo de China continental, dólares para el saldo internacional). Predeterminado 3. Cuando la advertencia naranja está activada, un valor superior al umbral naranja se ajusta a ese umbral. El color solo cambia el texto, nunca el fondo."
 }

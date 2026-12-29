@@ -144,6 +144,11 @@
         "category": "QuotaDeck CN"
       },
       {
+        "command": "quotaDeck.configureMoonshot",
+        "title": "%command.configureMoonshot.title%",
+        "category": "QuotaDeck CN"
+      },
+      {
         "command": "quotaDeck.configureProviders",
         "title": "%command.configureProviders.title%",
         "category": "QuotaDeck CN"
@@ -278,7 +283,9 @@
             "glm",
             "glm-global",
             "kimi",
-            "kimi-global"
+            "kimi-global",
+            "moonshot",
+            "moonshot-global"
           ],
           "enumDescriptions": [
             "%config.primaryProvider.minimaxCn%",
@@ -289,7 +296,9 @@
             "%config.primaryProvider.glm%",
             "%config.primaryProvider.glmGlobal%",
             "%config.primaryProvider.kimi%",
-            "%config.primaryProvider.kimiGlobal%"
+            "%config.primaryProvider.kimiGlobal%",
+            "%config.primaryProvider.moonshot%",
+            "%config.primaryProvider.moonshotGlobal%"
           ],
           "default": "minimax-cn",
           "scope": "window",
@@ -299,7 +308,7 @@
         "quotaDeck.statusBar.providerOrder": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 9,
+          "maxItems": 11,
           "uniqueItems": true,
           "items": {
             "type": "string",
@@ -312,7 +321,9 @@
               "glm",
               "glm-global",
               "kimi",
-              "kimi-global"
+              "kimi-global",
+              "moonshot",
+              "moonshot-global"
             ]
           },
           "default": [
@@ -324,7 +335,9 @@
             "glm",
             "glm-global",
             "kimi",
-            "kimi-global"
+            "kimi-global",
+            "moonshot",
+            "moonshot-global"
           ],
           "scope": "window",
           "order": 60,
@@ -363,6 +376,22 @@
           "scope": "window",
           "order": 73,
           "markdownDescription": "%config.deepseekCriticalAmount.description%"
+        },
+        "quotaDeck.statusBar.moonshotWarningAmount": {
+          "type": "number",
+          "minimum": 0,
+          "default": 10,
+          "scope": "window",
+          "order": 74,
+          "markdownDescription": "%config.moonshotWarningAmount.description%"
+        },
+        "quotaDeck.statusBar.moonshotCriticalAmount": {
+          "type": "number",
+          "minimum": 0,
+          "default": 3,
+          "scope": "window",
+          "order": 75,
+          "markdownDescription": "%config.moonshotCriticalAmount.description%"
         },
         "quotaDeck.timeZone": {
           "type": "string",
@@ -417,6 +446,10 @@
         },
         {
           "command": "quotaDeck.configureKimi",
+          "when": "true"
+        },
+        {
+          "command": "quotaDeck.configureMoonshot",
           "when": "true"
         },
         {

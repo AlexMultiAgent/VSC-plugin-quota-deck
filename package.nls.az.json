@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "Hələ heç bir provayder konfiqurasiya edilməyib.\n\n[Provayderləri konfiqurasiya et (Materik Çin)](command:quotaDeck.configureProviders)\n[Provayderləri konfiqurasiya et (beynəlxalq)](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI-a daxil ol](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan-ı konfiqurasiya et (API açarı)",
   "config.primaryProvider.kimi": "Kimi Coding Plan kvotası.",
-  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan kvotası (beynəlxalq)."
+  "config.primaryProvider.kimiGlobal": "Kimi Coding Plan kvotası (beynəlxalq).",
+  "command.configureMoonshot.title": "Moonshot balansını konfiqurasiya et (API açarı)",
+  "config.primaryProvider.moonshot": "Moonshot açıq platforması balansı (Çin materiki, CNY).",
+  "config.primaryProvider.moonshotGlobal": "Moonshot açıq platforması balansı (beynəlxalq, USD).",
+  "config.moonshotWarningAmount.description": "Moonshot status paneli seqmenti qalan mövcud balans bu məbləğə bərabər və ya ondan az olduqda narıncı olur; göstərilən balans məbləği ilə hesablanır (CN balansı üçün yuan, beynəlxalq balans üçün dollar). Standart 10. Rəng yalnız mətni dəyişir, fonu heç vaxt dəyişmir. Narıncı xəbərdarlığı söndürmək üçün 0 edin.",
+  "config.moonshotCriticalAmount.description": "Moonshot status paneli seqmenti qalan mövcud balans bu məbləğə bərabər və ya ondan az olduqda qırmızı olur; göstərilən balans məbləği ilə hesablanır (CN balansı üçün yuan, beynəlxalq balans üçün dollar). Standart 3. Narıncı xəbərdarlıq aktiv olduqda narıncı həddən yuxarı dəyər həmin həddə endirilir. Rəng yalnız mətni dəyişir, fonu heç vaxt dəyişmir."
 }

@@ -15,6 +15,7 @@ import {
   glmQuotaWindows,
   kimiBoosterView,
   kimiQuotaWindows,
+  moonshotBalanceView,
   pickTightestWindow,
   providerDisplayName,
   qwenTokenPlanWindows,
@@ -556,5 +557,32 @@ describe('kimiBoosterView', () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+describe('moonshotBalanceView', () => {
+  const snapshot = (data: unknown) =>
+    makeSnapshot('moonshot', {
+      'moonshot.balance': { kind: 'ok', fetchedAt: 'x', data },
+    });
+
+  it('labels the CN and global balances and reads the three amounts', () => {
+    expect(
+      moonshotBalanceView('moonshot', snapshot({ available: 65, voucher: 15, cash: 50 })),
+    ).toEqual({ currency: 'CNY', available: 65, voucher: 15, cash: 50 });
+    expect(
+      moonshotBalanceView('moonshot-global', snapshot({ available: 5, voucher: 1, cash: 4 })),
+    ).toEqual({ currency: 'USD', available: 5, voucher: 1, cash: 4 });
+  });
+
+  it('tolerates a partial cached balance without throwing', () => {
+    expect(moonshotBalanceView('moonshot', snapshot({ available: 12, voucher: 2 }))).toEqual({
+      currency: 'CNY',
+      available: 12,
+      voucher: 2,
+      cash: null,
+    });
+    expect(moonshotBalanceView('moonshot', snapshot({ voucher: 2 }))).toBeUndefined();
+    expect(moonshotBalanceView('moonshot', undefined)).toBeUndefined();
   });
 });

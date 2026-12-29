@@ -15,6 +15,7 @@ describe('provider endpoints', () => {
       'src/providers/qwen/blcli.ts',
       'src/providers/glm/provider.ts',
       'src/providers/kimi/provider.ts',
+      'src/providers/moonshot/provider.ts',
     ];
     for (const file of providerSources) {
       const source = readFileSync(join(root, file), 'utf8');
@@ -38,6 +39,9 @@ describe('provider endpoints', () => {
     expect(ORIGINS['kimi']).toBe('https://api.kimi.com');
     expect(ORIGINS['kimi-global']).toBe('https://api.kimi.ai');
     expect(ENDPOINTS['kimi.usage']).toBe('/coding/v1/usages');
+    expect(ORIGINS['moonshot']).toBe('https://api.moonshot.cn');
+    expect(ORIGINS['moonshot-global']).toBe('https://api.moonshot.ai');
+    expect(ENDPOINTS['moonshot.balance']).toBe('/v1/users/me/balance');
   });
 
   it('does not retain DeepSeek platform detail endpoints', () => {

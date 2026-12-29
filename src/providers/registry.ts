@@ -4,6 +4,7 @@ import { DeepSeekProvider } from './deepseek/provider';
 import { GlmProvider } from './glm/provider';
 import { KimiProvider } from './kimi/provider';
 import { MiniMaxProvider } from './minimax/provider';
+import { MoonshotProvider } from './moonshot/provider';
 import { QwenProvider } from './qwen/provider';
 import { QwenCloudProvider } from './qwen/globalProvider';
 import { BailianCli } from './qwen/blcli';
@@ -37,5 +38,7 @@ export function buildProviders(http: HttpClient, options: BuildProvidersOptions 
     new GlmProvider('glm-global', ORIGINS['glm-global'], http),
     new KimiProvider('kimi', ORIGINS['kimi'], http),
     new KimiProvider('kimi-global', ORIGINS['kimi-global'], http),
+    new MoonshotProvider('moonshot', ORIGINS['moonshot'], http),
+    new MoonshotProvider('moonshot-global', ORIGINS['moonshot-global'], http),
   ];
 }

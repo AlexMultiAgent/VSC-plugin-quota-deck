@@ -52,11 +52,13 @@ describe('applyProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
     await persist.flush();
     expect(persist.settings).toEqual([order]);
     expect(persist.states).toEqual([
-      { appended: ['qwen-global', 'glm', 'glm-global', 'kimi', 'kimi-global'] },
+      { appended: ['qwen-global', 'glm', 'glm-global', 'kimi', 'kimi-global', 'moonshot', 'moonshot-global'] },
     ]);
     expect(persist.errors).toEqual([]);
   });
@@ -74,13 +76,15 @@ describe('applyProviderOrder', () => {
         'glm-global',
         'kimi',
         'kimi-global',
+        'moonshot',
+        'moonshot-global',
       ],
       EMPTY_PROVIDER_ORDER_STATE,
       persist,
     );
     expect(persist.settings).toEqual([]);
     expect(persist.states).toEqual([]);
-    expect(order).toHaveLength(9);
+    expect(order).toHaveLength(11);
   });
 
   it('does not write again once the provider is in the order', async () => {
@@ -150,6 +154,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ] as const;
     const result = reconcileProviderOrder([...stored], EMPTY_PROVIDER_ORDER_STATE);
     expect(result.order).toEqual([...stored]);
@@ -161,7 +167,15 @@ describe('reconcileProviderOrder', () => {
       ['deepseek', 'minimax-global', 'minimax-cn', 'qwen'],
       EMPTY_PROVIDER_ORDER_STATE,
     );
-    expect(result.added).toEqual(['qwen-global', 'glm', 'glm-global', 'kimi', 'kimi-global']);
+    expect(result.added).toEqual([
+      'qwen-global',
+      'glm',
+      'glm-global',
+      'kimi',
+      'kimi-global',
+      'moonshot',
+      'moonshot-global',
+    ]);
     expect(result.order).toEqual([
       'deepseek',
       'minimax-global',
@@ -172,6 +186,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 
@@ -186,6 +202,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
     expect(result.order).toEqual([
       'qwen',
@@ -197,6 +215,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 
@@ -211,6 +231,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 
@@ -253,6 +275,8 @@ describe('reconcileProviderOrder', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 });

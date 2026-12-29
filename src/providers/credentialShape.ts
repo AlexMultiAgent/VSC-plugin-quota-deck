@@ -20,7 +20,7 @@ import type { MessageKey } from '../localization/messages';
  * `sk-sp-…`, and a DeepSeek API key is `sk-` followed by 32 hex characters.
  */
 
-export type CredentialVendor = 'minimax' | 'deepseek' | 'qwen' | 'glm' | 'kimi';
+export type CredentialVendor = 'minimax' | 'deepseek' | 'qwen' | 'glm' | 'kimi' | 'moonshot';
 
 const CREDENTIAL_SHAPES: readonly {
   readonly vendor: CredentialVendor;
@@ -31,6 +31,7 @@ const CREDENTIAL_SHAPES: readonly {
   { vendor: 'deepseek', pattern: /^sk-[0-9a-f]{32}$/i },
   { vendor: 'glm', pattern: /^[0-9a-f]{32}\.[A-Za-z0-9]{16,}$/i },
   { vendor: 'kimi', pattern: /^sk-kimi-/i },
+  { vendor: 'moonshot', pattern: /^sk-ms-/i },
 ];
 
 /** What the credential prompt says when the pasted key belongs to another provider. */
@@ -40,6 +41,7 @@ export const FOREIGN_CREDENTIAL_PROMPT: Record<CredentialVendor, MessageKey> = {
   qwen: 'credentials.foreignKey.qwen',
   glm: 'credentials.foreignKey.glm',
   kimi: 'credentials.foreignKey.kimi',
+  moonshot: 'credentials.foreignKey.moonshot',
 };
 
 /** What a provider reports when the stored credential belongs to another provider. */
@@ -49,6 +51,7 @@ export const FOREIGN_CREDENTIAL_ERROR: Record<CredentialVendor, MessageKey> = {
   qwen: 'error.foreignKey.qwen',
   glm: 'error.foreignKey.glm',
   kimi: 'error.foreignKey.kimi',
+  moonshot: 'error.foreignKey.moonshot',
 };
 
 /**

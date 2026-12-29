@@ -65,5 +65,10 @@
   "viewsWelcome.contents": "尚未配置任何服务商。\n\n[配置服务商（中国大陆）](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)\n[登录千问AI平台](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "配置 Kimi 编码套餐（API Key）",
   "config.primaryProvider.kimi": "Kimi 编码套餐额度。",
-  "config.primaryProvider.kimiGlobal": "Kimi 编码套餐额度（国际版）。"
+  "config.primaryProvider.kimiGlobal": "Kimi 编码套餐额度（国际版）。",
+  "command.configureMoonshot.title": "配置 Moonshot 余额（API Key）",
+  "config.primaryProvider.moonshot": "Moonshot 开放平台余额（中国大陆，人民币）。",
+  "config.primaryProvider.moonshotGlobal": "Moonshot 开放平台余额（国际版，美元）。",
+  "config.moonshotWarningAmount.description": "Moonshot 状态栏片段在剩余可用余额不高于此金额时变为橙色，按显示的余额金额计（中国大陆余额为元，国际版余额为美元）。默认 10。颜色只改变文字，从不改变背景。设为 0 可关闭橙色预警。",
+  "config.moonshotCriticalAmount.description": "Moonshot 状态栏片段在剩余可用余额不高于此金额时变为红色，按显示的余额金额计（中国大陆余额为元，国际版余额为美元）。默认 3。开启橙色预警时，高于橙色阈值的数值会收敛到该阈值。颜色只改变文字，从不改变背景。"
 }

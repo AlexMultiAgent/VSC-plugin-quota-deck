@@ -1775,3 +1775,44 @@ describe('Kimi Coding Plan tooltip card', () => {
     );
   });
 });
+
+describe('Moonshot tooltip card', () => {
+  it('shows the available, voucher and cash rows with the currency label', () => {
+    const snapshots = {
+      moonshot: makeSnapshot('moonshot', {
+        'moonshot.balance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { available: 65, voucher: 15, cash: 50 },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['moonshot'], t);
+    expect(html).toContain(t('dashboard.moonshot.availableBalance'));
+    expect(html).toContain(t('dashboard.moonshot.voucherBalance'));
+    expect(html).toContain(t('dashboard.moonshot.cashBalance'));
+    expect(html).toContain('¥65.00');
+    expect(html).toContain('¥15.00');
+    expect(html).toContain('¥50.00');
+    expect(html).toContain('CNY');
+    expect(html).toContain(t('tooltip.region.domestic'));
+  });
+
+  it('hides absent voucher and cash rows and labels a global balance USD', () => {
+    const snapshots = {
+      'moonshot-global': makeSnapshot('moonshot-global', {
+        'moonshot.balance': {
+          kind: 'ok',
+          fetchedAt: 'x',
+          data: { available: 5, voucher: null, cash: null },
+        },
+      }),
+    };
+    const html = renderTooltip(snapshots, ['moonshot-global'], t);
+    expect(html).toContain(t('dashboard.moonshot.availableBalance'));
+    expect(html).toContain('$5.00');
+    expect(html).not.toContain(t('dashboard.moonshot.voucherBalance'));
+    expect(html).not.toContain(t('dashboard.moonshot.cashBalance'));
+    expect(html).toContain(t('tooltip.region.international'));
+  });
+});

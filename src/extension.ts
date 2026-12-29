@@ -23,6 +23,7 @@ import {
   configureDeepSeek,
   configureGlm,
   configureKimi,
+  configureMoonshot,
   configureMiniMax,
   pickStoredCredential,
 } from './presentation/credentials';
@@ -330,6 +331,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       settings.deepseekWarningAmount,
       settings.deepseekCriticalAmount,
       settings.criticalThresholdPercent,
+      settings.moonshotWarningAmount,
+      settings.moonshotCriticalAmount,
     );
   }
 
@@ -411,6 +414,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     },
     configureKimi: async (providerId: 'kimi' | 'kimi-global'): Promise<void> => {
       await configureKimi(secrets, providerId, t);
+      await reconnect(providerId);
+      await refreshAll();
+    },
+    configureMoonshot: async (providerId: 'moonshot' | 'moonshot-global'): Promise<void> => {
+      await configureMoonshot(secrets, providerId, t);
       await reconnect(providerId);
       await refreshAll();
     },
@@ -552,6 +560,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         );
         if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
         await writer.configureKimi(picked.id);
+      },
+      configureMoonshot: async () => {
+        const picked = await vscode.window.showQuickPick(
+          [
+            { label: providerDisplayName('moonshot'), id: 'moonshot' as const },
+            { label: providerDisplayName('moonshot-global'), id: 'moonshot-global' as const },
+          ],
+          { title: t('onboarding.chooseProviderAll') },
+        );
+        if (picked === undefined || typeof picked !== 'object' || !('id' in picked)) return;
+        await writer.configureMoonshot(picked.id);
       },
       loginQwen: async () => {
         await writer.loginQwen();

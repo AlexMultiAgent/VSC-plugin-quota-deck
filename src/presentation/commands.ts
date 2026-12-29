@@ -9,6 +9,7 @@ export interface CommandHandlers {
   configureDeepSeek(): Promise<void>;
   configureGlm(): Promise<void>;
   configureKimi(): Promise<void>;
+  configureMoonshot(): Promise<void>;
   loginQwen(): Promise<void>;
   configureProviders(): Promise<void>;
   configureProvidersInternational(): Promise<void>;
@@ -40,6 +41,9 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
   const configureKimi = vscode.commands.registerCommand('quotaDeck.configureKimi', () =>
     handlers.configureKimi(),
   );
+  const configureMoonshot = vscode.commands.registerCommand('quotaDeck.configureMoonshot', () =>
+    handlers.configureMoonshot(),
+  );
   const loginQwen = vscode.commands.registerCommand('quotaDeck.loginQwen', () =>
     handlers.loginQwen(),
   );
@@ -67,6 +71,7 @@ export function registerCommands(handlers: CommandHandlers): vscode.Disposable[]
     configureDeepSeek,
     configureGlm,
     configureKimi,
+    configureMoonshot,
     loginQwen,
     configureProviders,
     configureProvidersInternational,

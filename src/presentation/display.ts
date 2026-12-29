@@ -107,6 +107,8 @@ const PROVIDER_DISPLAY_NAMES: Record<ProviderId, string> = {
   'glm-global': 'GLM (Z.ai)',
   kimi: 'Kimi',
   'kimi-global': 'Kimi Global',
+  moonshot: 'Moonshot',
+  'moonshot-global': 'Moonshot Global',
 };
 
 export function providerDisplayName(id: ProviderId): string {
@@ -480,6 +482,40 @@ export function kimiBoosterView(snapshot: ProviderSnapshot | undefined): KimiBoo
   }
   if (typeof candidate.currency !== 'string' || candidate.currency.length === 0) return null;
   return { remaining: candidate.remaining, currency: candidate.currency };
+}
+
+export interface MoonshotBalanceView {
+  /** The payload carries no currency; the provider id decides the label. */
+  readonly currency: string;
+  readonly available: number;
+  readonly voucher: number | null;
+  readonly cash: number | null;
+}
+
+/**
+ * The Moonshot balance rows from a possibly partial cached object.
+ *
+ * A cached snapshot bypasses `readMoonshotBalance`, so each amount is
+ * validated here: a non-finite available balance reads as absent, and a
+ * non-finite voucher or cash collapses to null instead of painting NaN.
+ */
+export function moonshotBalanceView(
+  providerId: 'moonshot' | 'moonshot-global',
+  snapshot: ProviderSnapshot | undefined,
+): MoonshotBalanceView | undefined {
+  const balance = capabilityValue<{ available?: unknown; voucher?: unknown; cash?: unknown }>(
+    snapshot,
+    'moonshot.balance',
+  );
+  if (typeof balance !== 'object' || balance === null) return undefined;
+  const available = finiteOrNull(balance.available);
+  if (available === null) return undefined;
+  return {
+    currency: providerId === 'moonshot' ? 'CNY' : 'USD',
+    available,
+    voucher: finiteOrNull(balance.voucher),
+    cash: finiteOrNull(balance.cash),
+  };
 }
 
 /**

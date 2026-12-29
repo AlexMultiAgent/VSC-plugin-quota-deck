@@ -25,12 +25,16 @@ describe('readSettings', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
     expect(settings.warningThresholdPercent).toBe(10);
     expect(settings.criticalThresholdPercent).toBe(3);
     expect(settings.criticalThresholdPercent).toBe(CRITICAL_THRESHOLD_PERCENT);
     expect(settings.deepseekWarningAmount).toBe(10);
     expect(settings.deepseekCriticalAmount).toBe(3);
+    expect(settings.moonshotWarningAmount).toBe(10);
+    expect(settings.moonshotCriticalAmount).toBe(3);
     expect(settings.timeZone).toBe(systemTimeZone());
   });
 
@@ -69,6 +73,30 @@ describe('readSettings', () => {
     expect(settings.criticalThresholdPercent).toBe(8);
     expect(settings.deepseekWarningAmount).toBe(8);
     expect(settings.deepseekCriticalAmount).toBe(3);
+  });
+
+  it('reads and clamps the Moonshot balance thresholds like DeepSeek', () => {
+    seedConfiguration({
+      'statusBar.moonshotWarningAmount': 8,
+      'statusBar.moonshotCriticalAmount': 2,
+    });
+    expect(readSettings().moonshotWarningAmount).toBe(8);
+    expect(readSettings().moonshotCriticalAmount).toBe(2);
+
+    seedConfiguration({
+      'statusBar.moonshotWarningAmount': -4,
+      'statusBar.moonshotCriticalAmount': 3,
+    });
+    expect(readSettings().moonshotWarningAmount).toBe(0);
+    // Switching the orange warning off must not silence the red one as well.
+    expect(readSettings().moonshotCriticalAmount).toBe(3);
+
+    seedConfiguration({
+      'statusBar.moonshotWarningAmount': 5,
+      'statusBar.moonshotCriticalAmount': 9,
+    });
+    expect(readSettings().moonshotWarningAmount).toBe(5);
+    expect(readSettings().moonshotCriticalAmount).toBe(5);
   });
 
   it('clamps DeepSeek balance thresholds at zero and keeps critical at or below a non-zero warning', () => {
@@ -163,7 +191,7 @@ describe('readSettings', () => {
   });
 
   it('falls back to the default order when every id is invalid', () => {
-    seedConfiguration({ 'statusBar.providerOrder': ['anthropic', 'moonshot'] });
+    seedConfiguration({ 'statusBar.providerOrder': ['anthropic', 'moonshot-legacy'] });
     expect(readSettings().providerOrder).toEqual([
       'minimax-cn',
       'minimax-global',
@@ -174,6 +202,8 @@ describe('readSettings', () => {
       'glm-global',
       'kimi',
       'kimi-global',
+      'moonshot',
+      'moonshot-global',
     ]);
   });
 

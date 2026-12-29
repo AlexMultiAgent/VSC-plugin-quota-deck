@@ -208,3 +208,20 @@ describe('KimiProvider', () => {
     });
   });
 });
+
+describe('KimiProvider foreign Moonshot keys', () => {
+  it('names Moonshot for a stored sk-ms key without any request', async () => {
+    const getJson = vi.fn();
+    const provider = new KimiProvider('kimi', 'https://api.kimi.com', {
+      getJson,
+    } as unknown as HttpClient);
+    await provider.connect(secretReader({ 'kimi:api-key': 'sk-ms-foreign' }));
+    const snapshot = await provider.fetchSnapshot(SIGNAL);
+
+    expect(getJson).not.toHaveBeenCalled();
+    expect(snapshot.capabilities['kimi.usage']).toEqual({
+      kind: 'failed',
+      error: { kind: 'auth', message: 'error.foreignKey.moonshot' },
+    });
+  });
+});

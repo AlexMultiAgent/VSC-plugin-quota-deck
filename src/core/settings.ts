@@ -17,6 +17,8 @@ export interface Settings {
   readonly criticalThresholdPercent: number;
   readonly deepseekWarningAmount: number;
   readonly deepseekCriticalAmount: number;
+  readonly moonshotWarningAmount: number;
+  readonly moonshotCriticalAmount: number;
   readonly timeZone: string;
 }
 
@@ -30,6 +32,8 @@ const DEFAULT_ORDER: ProviderId[] = [
   'glm-global',
   'kimi',
   'kimi-global',
+  'moonshot',
+  'moonshot-global',
 ];
 export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
 /**
@@ -42,6 +46,10 @@ export const DEFAULT_CRITICAL_THRESHOLD_PERCENT = 3;
 export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 10;
 /** DeepSeek balance at or below which the segment turns red. */
 export const DEFAULT_DEEPSEEK_CRITICAL_AMOUNT = 3;
+/** Moonshot balance (displayed amount, yuan for CNY / dollars for USD) that turns the segment orange. */
+export const DEFAULT_MOONSHOT_WARNING_AMOUNT = 10;
+/** Moonshot balance at or below which the segment turns red. */
+export const DEFAULT_MOONSHOT_CRITICAL_AMOUNT = 3;
 const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
 const MIN_REFRESH_INTERVAL_SECONDS = 15;
 const MAX_REFRESH_INTERVAL_SECONDS = 3600;
@@ -124,6 +132,24 @@ export function readSettings(): Settings {
     deepseekWarningAmount > 0
       ? Math.min(rawDeepseekCriticalAmount, deepseekWarningAmount)
       : rawDeepseekCriticalAmount;
+  const moonshotWarningAmount = Math.max(
+    0,
+    numberSetting(
+      config.get<unknown>('statusBar.moonshotWarningAmount'),
+      DEFAULT_MOONSHOT_WARNING_AMOUNT,
+    ),
+  );
+  const rawMoonshotCriticalAmount = Math.max(
+    0,
+    numberSetting(
+      config.get<unknown>('statusBar.moonshotCriticalAmount'),
+      DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
+    ),
+  );
+  const moonshotCriticalAmount =
+    moonshotWarningAmount > 0
+      ? Math.min(rawMoonshotCriticalAmount, moonshotWarningAmount)
+      : rawMoonshotCriticalAmount;
   const timeZone = resolveTimeZone(config.get<unknown>('timeZone', DEFAULT_TIME_ZONE));
 
   const validOrder = Array.isArray(order)
@@ -147,6 +173,8 @@ export function readSettings(): Settings {
     criticalThresholdPercent,
     deepseekWarningAmount,
     deepseekCriticalAmount,
+    moonshotWarningAmount,
+    moonshotCriticalAmount,
     timeZone,
   };
 }
