@@ -15,6 +15,7 @@ Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with 
 - 11 个语言包与 11 个 `package.nls*.json` 新增 Kimi / Moonshot 文案（含 displayName 与服务商列表），`docs/contracts/` 新增 `kimi.md`（社区证据，待实机抓包）与 `moonshot.md`（2026-12-30 实测），并抓取匿名化的 Moonshot 余额 fixture。
 - `HttpClient` 的失败结果现在附带解析后的 JSON 响应体（可选 `body` 字段），供服务商按响应文案分类拒绝原因；`http.test.ts` 覆盖带 JSON 体与非 JSON 体的失败响应。
 - MCP 包同步：`KIMI_CN_API_KEY`、`KIMI_GLOBAL_API_KEY`、`MOONSHOT_CN_API_KEY`、`MOONSHOT_GLOBAL_API_KEY` 环境变量，工具描述与 README 更新，`mcp/package.json` 升至 0.1.11。
+- 市场关键词按 2026-12-30 实测换槽（共 64 槽不变）：`glm coding plan`（第 8，被竞品标题压制且 `glm quota`/`glm coding plan usage` 已覆盖）与 `tongyi`（第 8，被 `tongyiqianwen`/`通义` 覆盖）换入零结果的 `kimi quota` 与 `moonshot quota`；`scripts/marketplace-audit.mjs` 的查询清单同步加入 kimi/moonshot 探针。
 - 新增测试：两个服务商的解析器、provider 分类、四界面渲染、设置钳制、凭据拒绝、过期文案；反转 `types`/`settings`/`providerOrder`/`onboarding`/`switcher`/`commands`/`extension` 等固定 7 个服务商 ID 的断言至 11 个。
 
 ## 0.4.46 — 2026-12-25
