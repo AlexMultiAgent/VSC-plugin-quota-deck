@@ -1,0 +1,20 @@
+{
+  "capturedAt": "2026-12-29T21:38:29.240Z",
+  "provider": "moonshot",
+  "capability": "moonshot.balance",
+  "case": "standard",
+  "sourceHost": "api.moonshot.cn",
+  "sourceUrls": [
+    "https://api.moonshot.cn/v1/users/me/balance"
+  ],
+  "response": {
+    "code": 0,
+    "data": {
+      "available_balance": 0,
+      "voucher_balance": 0,
+      "cash_balance": 0
+    },
+    "scode": "0x0",
+    "status": true
+  }
+}

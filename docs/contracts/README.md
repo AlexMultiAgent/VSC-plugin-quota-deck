@@ -14,6 +14,10 @@ available.
   absence of a key-accessible balance endpoint verified live; the success payload's shape is
   cross-checked from the vendor's ZCode document and two third-party implementations, not
   observed on the probe account.
+- [Moonshot / Kimi open platform](moonshot.md): balance endpoint verified live (2026-12-30), CN
+  and global hosts, key isolation confirmed.
+- [Kimi coding plan](kimi.md): usage windows from the official CLI's managed-usage endpoint;
+  community evidence only, live capture pending an `sk-kimi-` key.
 - [Adding a provider](provider-integration.md): the checklist every provider
   follows, in the order the type system forces.
 

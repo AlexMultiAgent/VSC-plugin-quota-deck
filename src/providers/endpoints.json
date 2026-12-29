@@ -7,7 +7,11 @@
     "qwen-cli": "https://cli.qianwenai.com",
     "qwen-data": "https://cs-data.qianwenai.com",
     "glm": "https://open.bigmodel.cn",
-    "glm-global": "https://api.z.ai"
+    "glm-global": "https://api.z.ai",
+    "kimi": "https://api.kimi.com",
+    "kimi-global": "https://api.kimi.ai",
+    "moonshot": "https://api.moonshot.cn",
+    "moonshot-global": "https://api.moonshot.ai"
   },
   "endpoints": {
     "minimax.plan": "/v1/api/openplatform/coding_plan/remains",
@@ -21,7 +25,9 @@
     "qwen.tokenPlanSubscription": "/cli/api.json?action=BroadScopeAspnGateway&product=sfm_bailian&api=zeldaHttp.apikeyMgr.%2Ftokenplan%2Fpersonal%2Fapi%2Fv2%2Fsubscription",
     "qwen.fundBalance": "/data/v2/api.json",
     "minimax.accountBalance": "/account/query_balance",
-    "glm.plan": "/api/monitor/usage/quota/limit"
+    "glm.plan": "/api/monitor/usage/quota/limit",
+    "kimi.usage": "/coding/v1/usages",
+    "moonshot.balance": "/v1/users/me/balance"
   },
   "credentials": {
     "minimax-cn": {
@@ -41,6 +47,18 @@
     },
     "glm-global": {
       "apiKeyEnv": "ZAI_API_KEY"
+    },
+    "kimi": {
+      "apiKeyEnv": "KIMI_CN_API_KEY"
+    },
+    "kimi-global": {
+      "apiKeyEnv": "KIMI_GLOBAL_API_KEY"
+    },
+    "moonshot": {
+      "apiKeyEnv": "MOONSHOT_CN_API_KEY"
+    },
+    "moonshot-global": {
+      "apiKeyEnv": "MOONSHOT_GLOBAL_API_KEY"
     }
   }
 }

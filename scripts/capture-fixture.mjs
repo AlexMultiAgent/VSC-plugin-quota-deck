@@ -40,12 +40,40 @@ function glmEndpoints(provider, capability) {
   }];
 }
 
+function kimiEndpoints(provider, capability) {
+  const path = endpoints[capability];
+  if (path === undefined) throw new Error(`unknown Kimi capability: ${capability}`);
+  if (capability !== 'kimi.usage') {
+    throw new Error(`unsupported Kimi capability: ${capability}`);
+  }
+  return [{
+    url: `${origins[provider]}${path}`,
+    auth: { kind: 'bearer', env: credentials[provider].apiKeyEnv },
+  }];
+}
+
+function moonshotEndpoints(provider, capability) {
+  const path = endpoints[capability];
+  if (path === undefined) throw new Error(`unknown Moonshot capability: ${capability}`);
+  if (capability !== 'moonshot.balance') {
+    throw new Error(`unsupported Moonshot capability: ${capability}`);
+  }
+  return [{
+    url: `${origins[provider]}${path}`,
+    auth: { kind: 'bearer', env: credentials[provider].apiKeyEnv },
+  }];
+}
+
 function specsFor(provider, capability) {
   if (provider === 'minimax-cn' || provider === 'minimax-global') {
     return minimaxEndpoints(provider, capability);
   }
   if (provider === 'deepseek') return deepseekEndpoints(capability);
   if (provider === 'glm' || provider === 'glm-global') return glmEndpoints(provider, capability);
+  if (provider === 'kimi' || provider === 'kimi-global') return kimiEndpoints(provider, capability);
+  if (provider === 'moonshot' || provider === 'moonshot-global') {
+    return moonshotEndpoints(provider, capability);
+  }
   throw new Error(`unknown provider: ${provider}`);
 }
 
