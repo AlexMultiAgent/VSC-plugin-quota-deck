@@ -69,6 +69,13 @@ describe('readKimiUsage (community-evidence reconstruction)', () => {
     expect(usage.booster).toEqual({ remaining: 20, currency: 'CNY' });
   });
 
+  it('drops a garbage reset string instead of producing NaN', () => {
+    const usage = readKimiUsage({
+      usages: { limit_5h: { used_ratio: 0.1, reset_time: 'soon' } },
+    });
+    expect(usage.windows[0]!.resetAt).toBeNull();
+  });
+
   it('accepts epoch seconds, epoch millis and reset_at, and drops a missing reset', () => {
     const usage = readKimiUsage({
       usages: {
@@ -109,6 +116,7 @@ describe('quotaExhaustedKind', () => {
     expect(quotaExhaustedKind({ error: { message: 'Your credit balance is insufficient' } })).toBe(
       'credit',
     );
+    expect(quotaExhaustedKind({ error: { message: 'Token quota is insufficient' } })).toBe('credit');
     expect(
       quotaExhaustedKind({
         error: {

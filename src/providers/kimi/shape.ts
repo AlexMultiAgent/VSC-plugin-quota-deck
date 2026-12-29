@@ -169,15 +169,18 @@ export function readKimiUsage(response: unknown): KimiUsage {
 /**
  * The official quota-exhausted copy, classified into the pool that ran out.
  *
- * Ordered: a 5-hour message is checked before the generic balance wording,
- * so the inference API's "Account balance is insufficient" becomes credit
- * while a 403/429 quota copy from the coding endpoint names its window.
+ * Ordered: a 5-hour message is checked before the generic balance wording, so
+ * the inference API's "Account balance is insufficient" becomes credit while a
+ * 403/429 quota copy from the coding endpoint names its window. An
+ * "insufficient" copy is credit before the generic quota wording can claim it
+ * — "Token quota is insufficient" asks for a top-up, not a window wait.
  */
 const EXHAUSTED_PATTERNS: readonly (readonly [RegExp, KimiExhaustedKind])[] = [
   [/5\s*[- ]?\s*hours?|five[- ]?hour|5\s*小时/i, 'fiveHour'],
   [/month|billing cycle|月度|每月/i, 'monthly'],
+  [/insufficient|不足/i, 'credit'],
   [/credit|balance|extra usage|top[- ]?up|余额|充值/i, 'credit'],
-  [/usage limit|quota|额度|上限/i, 'fiveHour'],
+  [/usage limit|额度|上限/i, 'fiveHour'],
 ];
 
 /** Classify a failing response body's copy, or undefined when it is no exhaustion message. */
