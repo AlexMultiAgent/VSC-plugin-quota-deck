@@ -2,6 +2,17 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.5.2 — 2026-12-30
+
+**English summary** — OpenSSF Best Practices Silver preparation: the repository now holds the governance, roadmap, architecture and assurance-case documents and the evidence the Silver criteria ask for, plus a strict linter. Added `GOVERNANCE.md`, `ROADMAP.md`, `ARCHITECTURE.md` and `docs/ASSURANCE_CASE.md`; `SECURITY.md` gained the security requirements, a response process and release verification, `CONTRIBUTING.md` gained the coding standards, testing policy and contribution licensing, and the README links the new documents. Added oxlint (`npm run lint`) with the `correctness`, `suspicious` and `perf` categories as errors in `.oxlintrc.json`, wired into CI and the publish workflow, and fixed the findings it surfaced with no behaviour change; `tsconfig.json` `lib` moved to ES2023. `.bestpractices.json` answers every Silver criterion and the tests validate the Silver criteria snapshot. The MCP package version is bumped to 0.1.12 for its next publish.
+
+- 为 OpenSSF Best Practices **Silver** 徽章补齐文档与证据：新增 `GOVERNANCE.md`（角色职责、决策方式与访问连续性）、`ROADMAP.md`（未来一年计划与明确非目标）、`ARCHITECTURE.md`（组件、数据流与关键性质）、`docs/ASSURANCE_CASE.md`（威胁模型、信任边界、安全设计论证与常见弱点的防护）；`SECURITY.md` 补充安全需求说明（能保证什么/不能保证什么）、漏洞响应流程与发布产物校验（`gh attestation verify`）；`CONTRIBUTING.md` 补充编码规范、测试政策（重大新功能必须带自动化测试）与贡献许可声明；README 中英文项目文档列表同步链接新文档。
+- 新增 oxlint 严格检查：`.oxlintrc.json` 启用 `correctness`、`suspicious`、`perf` 分类为 error，并按文档化理由关闭 5 条项目特例规则；`npm run lint` 覆盖 `src mcp/src scripts`，接入 `ci.yml` 与 `publish.yml`。修复 lint 发现的问题（未使用参数/导入、变量遮蔽、`Array.prototype.findLast`、`Set` 查找、`Intl.DateTimeFormat` 无 `new` 调用、mock 的 `with` 参数等），无行为变化；`tsconfig.json` 的 `lib` 升至 ES2023。注：`typescript-eslint` 8.79 的 peerDependencies 不支持 TypeScript 7.1，因此选用独立解析 TS 的 oxlint。
+- `.bestpractices.json` 补全全部 Silver 条目答案（49 条新增 + `warnings_strict` 改为 Met + 7 条版本理由更新到 `v0.5.2`）；`scripts/bestpractices.test.ts` 增加 Silver 判定快照 `SILVER_CRITERIA`、每条理由非空断言与“所有 Silver 条目满足 badge 规则（MUST 为 Met/N/A，SHOULD 可为带理由的 Unmet）”断言。
+- 修正 `SECURITY.md` 与 `CONTRIBUTING.md` 中过时的服务商与语言包列举（四家 → 六家；四个语言包 → 十一个），README 顶部标语补入 Kimi 与 Moonshot。
+- `GOVERNANCE.md`、`ROADMAP.md`、`ARCHITECTURE.md` 加入 `.vscodeignore`，不打入 VSIX。
+- `mcp/package.json` 升至 0.1.12：`src/core`、`src/providers`、`src/localization` 与 `mcp/src` 因 lint 修复发生变化，下次 `mcp-v*` 发布需新版本号。
+
 ## 0.5.1 — 2026-12-30
 
 **English summary** — The onboarding provider picker now states each provider's product line beside its name, and DeepSeek and Moonshot share one pair of balance amount thresholds instead of four vendor-specific settings. Every Quick Pick item in `runOnboarding` carries a translated `description` (from the eleven new `onboarding.describe.*` keys) so Kimi (`sk-kimi-` coding plan) and Moonshot (`sk-ms-` open platform) no longer read as the same account configured twice, and QwenCloud warns up front that `bailian-cli` is required. `quotaDeck.statusBar.balanceWarningAmount` (default `10`) and `quotaDeck.statusBar.balanceCriticalAmount` (default `3`) replace `deepseekWarningAmount`/`deepseekCriticalAmount` and `moonshotWarningAmount`/`moonshotCriticalAmount` with the same clamping rules; the old four keys are removed from the manifest and ignored at runtime, so anyone who changed them sets the new pair once. The OpenSSF proposal script (`scripts/bestpractices-proposal.mjs`) now proposes metadata fields (`name`, `description`, `license`, …) as well as justifications, and `.bestpractices.json` names all six providers in its description.

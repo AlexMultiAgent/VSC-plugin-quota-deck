@@ -106,6 +106,77 @@ const CRITERIA: Record<string, readonly [Category, boolean, boolean]> = {
 };
 
 const VALID_STATUSES = new Set(['Met', 'Unmet', 'N/A', '?']);
+
+/**
+ * Silver-level criteria, same shape as CRITERIA: [category, naAllowed,
+ * metUrlRequired], taken from criteria/criteria.yml level '1' of
+ * ossf/best-practices-badge. A criterion may appear at both levels with a
+ * stricter category at Silver (warnings_strict and dynamic_analysis_unsafe
+ * become MUST); merging SILVER_CRITERIA over CRITERIA keeps the stricter rule.
+ */
+const SILVER_CRITERIA: Record<string, readonly [Category, boolean, boolean]> = {
+  achieve_passing: ['MUST', false, false],
+  contribution_requirements: ['MUST', false, true],
+  dco: ['SHOULD', false, true],
+  governance: ['MUST', false, true],
+  code_of_conduct: ['MUST', false, true],
+  roles_responsibilities: ['MUST', false, true],
+  access_continuity: ['MUST', false, true],
+  bus_factor: ['SHOULD', false, true],
+  documentation_roadmap: ['MUST', false, true],
+  documentation_architecture: ['MUST', true, true],
+  documentation_security: ['MUST', true, true],
+  documentation_quick_start: ['MUST', true, true],
+  documentation_current: ['MUST', true, false],
+  documentation_achievements: ['MUST', false, true],
+  accessibility_best_practices: ['SHOULD', true, false],
+  internationalization: ['SHOULD', true, false],
+  sites_password_security: ['MUST', true, false],
+  maintenance_or_update: ['MUST', true, false],
+  report_tracker: ['MUST', true, false],
+  vulnerability_report_credit: ['MUST', true, true],
+  vulnerability_response_process: ['MUST', false, true],
+  coding_standards: ['MUST', true, true],
+  coding_standards_enforced: ['MUST', true, false],
+  build_standard_variables: ['MUST', true, false],
+  build_preserve_debug: ['SHOULD', true, false],
+  build_non_recursive: ['MUST', true, false],
+  build_repeatable: ['MUST', true, false],
+  installation_common: ['MUST', true, false],
+  installation_standard_variables: ['MUST', true, false],
+  installation_development_quick: ['MUST', true, false],
+  external_dependencies: ['MUST', true, true],
+  dependency_monitoring: ['MUST', true, false],
+  updateable_reused_components: ['MUST', true, false],
+  interfaces_current: ['SHOULD', true, false],
+  automated_integration_testing: ['MUST', false, false],
+  regression_tests_added50: ['MUST', true, false],
+  test_statement_coverage80: ['MUST', true, false],
+  test_policy_mandated: ['MUST', true, false],
+  tests_documented_added: ['MUST', true, false],
+  warnings_strict: ['MUST', true, false],
+  implement_secure_design: ['MUST', true, false],
+  crypto_weaknesses: ['MUST', true, false],
+  crypto_algorithm_agility: ['SHOULD', true, false],
+  crypto_credential_agility: ['MUST', true, false],
+  crypto_used_network: ['SHOULD', true, false],
+  crypto_tls12: ['SHOULD', true, false],
+  crypto_certificate_verification: ['MUST', true, false],
+  crypto_verification_private: ['MUST', true, false],
+  signed_releases: ['MUST', true, false],
+  version_tags_signed: ['SUGGESTED', false, false],
+  input_validation: ['MUST', true, false],
+  hardening: ['SHOULD', true, false],
+  assurance_case: ['MUST', false, true],
+  static_analysis_common_vulnerabilities: ['MUST', true, false],
+  dynamic_analysis_unsafe: ['MUST', true, false],
+};
+
+/** Passing criteria plus the stricter Silver rules for the same criterion id. */
+const ALL_CRITERIA: Record<string, readonly [Category, boolean, boolean]> = {
+  ...CRITERIA,
+  ...SILVER_CRITERIA,
+};
 const URL_PATTERN = /https?:\/\/[^/. ]+\.[^ ]/;
 const BLOB_PATH_PATTERN = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/main\/([^#?]+)/;
 
@@ -123,8 +194,8 @@ describe('bestpractices self-attestation', () => {
     }
   });
 
-  it('answers every passing criterion', () => {
-    for (const key of Object.keys(CRITERIA)) {
+  it('answers every passing and silver criterion', () => {
+    for (const key of Object.keys(ALL_CRITERIA)) {
       expect(data, key).toHaveProperty(`${key}_status`);
       expect(data, key).toHaveProperty(`${key}_justification`);
     }
@@ -132,7 +203,7 @@ describe('bestpractices self-attestation', () => {
 
   it('has no unknown fields', () => {
     const known = new Set<string>(METADATA_FIELDS);
-    for (const key of Object.keys(CRITERIA)) {
+    for (const key of Object.keys(ALL_CRITERIA)) {
       known.add(`${key}_status`);
       known.add(`${key}_justification`);
     }
@@ -146,13 +217,13 @@ describe('bestpractices self-attestation', () => {
   });
 
   it('uses valid statuses', () => {
-    for (const key of Object.keys(CRITERIA)) {
+    for (const key of Object.keys(ALL_CRITERIA)) {
       expect(VALID_STATUSES.has(text(`${key}_status`)), key).toBe(true);
     }
   });
 
   it('uses N/A only where it is allowed', () => {
-    for (const [key, [, naAllowed]] of Object.entries(CRITERIA)) {
+    for (const [key, [, naAllowed]] of Object.entries(ALL_CRITERIA)) {
       if (text(`${key}_status`) === 'N/A') {
         expect(naAllowed, `${key} may not be N/A`).toBe(true);
       }
@@ -160,7 +231,7 @@ describe('bestpractices self-attestation', () => {
   });
 
   it('explains every N/A', () => {
-    for (const key of Object.keys(CRITERIA)) {
+    for (const key of Object.keys(ALL_CRITERIA)) {
       if (text(`${key}_status`) === 'N/A') {
         expect(text(`${key}_justification`).trim(), key).not.toBe('');
       }
@@ -168,7 +239,7 @@ describe('bestpractices self-attestation', () => {
   });
 
   it('gives Met criteria that need a URL one', () => {
-    for (const [key, [, , urlRequired]] of Object.entries(CRITERIA)) {
+    for (const [key, [, , urlRequired]] of Object.entries(ALL_CRITERIA)) {
       if (urlRequired && text(`${key}_status`) === 'Met') {
         expect(URL_PATTERN.test(text(`${key}_justification`)), key).toBe(true);
       }
@@ -176,7 +247,7 @@ describe('bestpractices self-attestation', () => {
   });
 
   it('explains every Unmet SHOULD criterion', () => {
-    for (const [key, [category]] of Object.entries(CRITERIA)) {
+    for (const [key, [category]] of Object.entries(ALL_CRITERIA)) {
       if (category === 'SHOULD' && text(`${key}_status`) === 'Unmet') {
         expect(text(`${key}_justification`).trim(), key).not.toBe('');
       }
@@ -184,15 +255,38 @@ describe('bestpractices self-attestation', () => {
   });
 
   it('keeps every MUST criterion Met or N/A', () => {
-    for (const [key, [category]] of Object.entries(CRITERIA)) {
+    for (const [key, [category]] of Object.entries(ALL_CRITERIA)) {
       if (category === 'MUST') {
         expect(['Met', 'N/A'], key).toContain(text(`${key}_status`));
       }
     }
   });
 
+  it('gives every criterion a non-empty justification', () => {
+    for (const key of Object.keys(ALL_CRITERIA)) {
+      expect(text(`${key}_justification`).trim(), key).not.toBe('');
+    }
+  });
+
+  it('meets the badge app rule for every Silver criterion', () => {
+    for (const [key, [category]] of Object.entries(SILVER_CRITERIA)) {
+      const status = text(`${key}_status`);
+      if (category === 'MUST') {
+        expect(['Met', 'N/A'], key).toContain(status);
+      } else if (category === 'SHOULD') {
+        const enough =
+          status === 'Met' ||
+          status === 'N/A' ||
+          (status === 'Unmet' && text(`${key}_justification`).trim().length >= 5);
+        expect(enough, key).toBe(true);
+      } else {
+        expect(['Met', 'Unmet', 'N/A'], key).toContain(status);
+      }
+    }
+  });
+
   it('does not point at a repository file that has moved or gone', () => {
-    for (const key of Object.keys(CRITERIA)) {
+    for (const key of Object.keys(ALL_CRITERIA)) {
       const justification = text(`${key}_justification`);
       for (const url of justification.match(/https?:\/\/\S+/g) ?? []) {
         const match = BLOB_PATH_PATTERN.exec(url);
