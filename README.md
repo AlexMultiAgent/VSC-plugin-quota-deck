@@ -527,6 +527,7 @@ You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMul
 - [ROADMAP.md](ROADMAP.md) — what the project plans, and what it deliberately will not do
 - [GOVERNANCE.md](GOVERNANCE.md) — roles, decision making and access continuity
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to build, test and open a pull request
+- [SUPPORT.md](SUPPORT.md) — where to report a problem, request a feature or report a security issue
 - [SECURITY.md](SECURITY.md) — security requirements, how to report a vulnerability, verifying a release
 - [docs/ASSURANCE_CASE.md](docs/ASSURANCE_CASE.md) — threat model and why the security requirements hold
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the behaviour expected in issues and pull requests
@@ -921,6 +922,7 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 - [ROADMAP.md](ROADMAP.md) — 未来一年的计划与明确不做的事
 - [GOVERNANCE.md](GOVERNANCE.md) — 角色职责、决策方式与访问连续性
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 如何构建、测试与提交 Pull Request
+- [SUPPORT.md](SUPPORT.md) — 问题反馈、功能请求与安全问题上报渠道
 - [SECURITY.md](SECURITY.md) — 安全需求、如何私密上报安全问题、如何校验发布产物
 - [docs/ASSURANCE_CASE.md](docs/ASSURANCE_CASE.md) — 威胁模型与安全需求成立的论证
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — issue 与 PR 中的行为准则
