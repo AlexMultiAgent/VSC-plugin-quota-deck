@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Kvota",
+  "extension.displayName": "QuotaDeck CN",
   "extension.description": "MiniMax, DeepSeek, Qwen (Qianwen/Model Studio) və GLM, Kimi, Moonshot kvotasını, istifadəsini və balansını VS Code status zolağında izləyin. Token Plan pəncərələri, sıfırlanma geri sayımları, panel, MCP serveri və Secret Storage ilə kvota monitoru və istifadə izləyicisi.",
   "capabilities.untrustedWorkspaces.description": "Secret Storage-dan etimad məlumatı oxuyur və satıcı API-lərini çağırır, buna görə etibarsız iş sahələrində deaktivdir.",
   "walkthrough.title": "QuotaDeck CN ilə başlayın",

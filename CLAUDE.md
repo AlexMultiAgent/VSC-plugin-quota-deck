@@ -437,10 +437,10 @@ text).
 
 ### Marketplace discovery
 
-Search ranking is dominated by the **displayName**; keywords contribute far less. Since **v0.5.4**
-the title is brand-first and short: `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50
-chars; `zh-CN` `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控`). The manifest holds
-**64 keywords**, every slot from a fresh-index measurement — run
+Search ranking is dominated by the **displayName**; keywords contribute far less. The title is the
+bare brand `QuotaDeck CN` in every locale (since 2026-12-30) — short enough not to wrap in the
+Extensions list, with the product names carried by the keyword slots instead of the title. The
+manifest holds **64 keywords**, every slot from a fresh-index measurement — run
 `node scripts/marketplace-audit.mjs` before rotating any and trust ranks only when it reports the
 index fresh; never spend a slot on a mixed Chinese-and-Latin query. The Marketplace renders
 **one** README and does not localize it: keep `README.md` one bilingual file with the English

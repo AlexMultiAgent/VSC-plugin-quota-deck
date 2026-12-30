@@ -2,14 +2,15 @@
 
 `CLAUDE.md` keeps the rules; this file holds the measurements they rest on.
 
-Search ranking is dominated by the **displayName**; keywords contribute far less. Since **v0.5.4**
-the title is brand-first and short: `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50
-chars; `zh-CN` `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控`), keeping the five
-product names (MiniMax, DeepSeek, Qwen, GLM, Kimi) and one category word but dropping the
-contiguous `Quota Monitor`, `Balance Monitor` and `Usage Tracker` title phrases. That was a
-deliberate product decision — the v0.4.41 SEO title (92 chars) wrapped in the Extensions list and
-buried the brand — so expect `<brand> quota` queries to fall back to keyword matches (all five
-`<brand> quota` phrases stay in the 64 slots) instead of title matches. v0.5.4 left the keywords
+Search ranking is dominated by the **displayName**; keywords contribute far less. Since
+**2026-12-30** the displayName is the bare brand `QuotaDeck CN` in every locale: the v0.5.4
+title `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50 chars; `zh-CN` `QuotaDeck CN —
+MiniMax DeepSeek Qwen GLM Kimi 额度监控`) still read too long in the Marketplace listing. Before
+that, v0.5.4 was a deliberate product decision — the v0.4.41 SEO title (92 chars) wrapped in the
+Extensions list and buried the brand — dropping the contiguous `Quota Monitor`, `Balance
+Monitor` and `Usage Tracker` title phrases while keeping the five product names (MiniMax,
+DeepSeek, Qwen, GLM, Kimi). Now the title names no product, so expect `<brand> quota` queries to
+fall back to keyword matches (all five `<brand> quota` phrases stay in the 64 slots). v0.5.4 left the keywords
 unchanged because the gallery endpoint reset from the office network, so no fresh-index
 measurement was possible; do not rotate keywords without a fresh `marketplace-audit.mjs` run.
 
