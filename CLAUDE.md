@@ -587,7 +587,9 @@ Short rules here; the full explanation, history and measurements for each live i
 - **oxlint is the linter; typescript-eslint cannot run on TypeScript 7.1** — `npm run lint` covers
   `src mcp/src scripts`.
 - **The project documents behind the OpenSSF Silver badge are root Markdown files** cited from
-  `.bestpractices.json` and listed in `.vscodeignore`.
+  `.bestpractices.json` and listed in `.vscodeignore` — `README.md`, `ARCHITECTURE.md`,
+  `CONTRIBUTING.md`, `SECURITY.md`, `GOVERNANCE.md`, `ROADMAP.md`, `CODE_OF_CONDUCT.md`,
+  `SUPPORT.md`, `CHANGELOG.md`.
 - **The coordinator's provider timeout must outlast the HTTP client's retries** —
   `PROVIDER_TIMEOUT_MS` (98 s) derives from the HTTP timeout/attempt constants; pinned by
   `src/extension.test.ts`.

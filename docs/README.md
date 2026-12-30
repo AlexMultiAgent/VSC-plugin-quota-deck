@@ -6,7 +6,7 @@
   argument cited by `.bestpractices.json`.
 - [agent-notes/](agent-notes/gotchas.md) — detailed gotchas and Marketplace measurements behind
   `CLAUDE.md` (agent-facing, not shipped).
-- [superpowers/specs/](superpowers/specs/) — design specs, dated by topic.
+- [superpowers/specs/](superpowers/specs/README.md) — design specs, dated by topic.
 - [superpowers/plans/](superpowers/plans/README.md) — historical implementation plans (archive).
 - [marketing/](marketing/) — promotional articles (WeChat, 程序员之家), not part of the shipped
   docs.
