@@ -2,7 +2,7 @@
   "name": "QuotaDeck CN",
   "description": "QuotaDeck CN is a read-only VS Code extension that shows MiniMax, DeepSeek, Qwen, GLM, Kimi and Moonshot quota, balance, usage and reset windows in the status bar, a hover tooltip, an Activity Bar overview tree and an optional dashboard. It never proxies model requests and keeps credentials in VS Code Secret Storage.",
   "license": "Apache-2.0",
-  "implementation_languages": "TypeScript",
+  "implementation_languages": "TypeScript, JavaScript",
   "homepage_url": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck",
   "repo_url": "https://github.com/AlexMultiAgent/VSC-plugin-quota-deck",
   "description_good_status": "Met",
