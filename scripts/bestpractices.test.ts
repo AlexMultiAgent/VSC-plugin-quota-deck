@@ -177,6 +177,13 @@ const ALL_CRITERIA: Record<string, readonly [Category, boolean, boolean]> = {
   ...CRITERIA,
   ...SILVER_CRITERIA,
 };
+/**
+ * Achievement criteria are tracked by the badge app as a status only
+ * (`ACHIEVEMENT_STATUS_FIELDS` in the project model); the project has no
+ * justification column for them, so `.bestpractices.json` carries only the
+ * status and the badge app ignores anything else.
+ */
+const STATUS_ONLY_CRITERIA = new Set(['achieve_passing']);
 const URL_PATTERN = /https?:\/\/[^/. ]+\.[^ ]/;
 const BLOB_PATH_PATTERN = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/main\/([^#?]+)/;
 
@@ -197,7 +204,9 @@ describe('bestpractices self-attestation', () => {
   it('answers every passing and silver criterion', () => {
     for (const key of Object.keys(ALL_CRITERIA)) {
       expect(data, key).toHaveProperty(`${key}_status`);
-      expect(data, key).toHaveProperty(`${key}_justification`);
+      if (!STATUS_ONLY_CRITERIA.has(key)) {
+        expect(data, key).toHaveProperty(`${key}_justification`);
+      }
     }
   });
 
@@ -205,7 +214,7 @@ describe('bestpractices self-attestation', () => {
     const known = new Set<string>(METADATA_FIELDS);
     for (const key of Object.keys(ALL_CRITERIA)) {
       known.add(`${key}_status`);
-      known.add(`${key}_justification`);
+      if (!STATUS_ONLY_CRITERIA.has(key)) known.add(`${key}_justification`);
     }
     expect(Object.keys(data).filter((key) => !known.has(key))).toEqual([]);
   });
@@ -264,6 +273,7 @@ describe('bestpractices self-attestation', () => {
 
   it('gives every criterion a non-empty justification', () => {
     for (const key of Object.keys(ALL_CRITERIA)) {
+      if (STATUS_ONLY_CRITERIA.has(key)) continue;
       expect(text(`${key}_justification`).trim(), key).not.toBe('');
     }
   });

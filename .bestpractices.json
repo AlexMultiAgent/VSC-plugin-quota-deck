@@ -140,7 +140,6 @@
   "dynamic_analysis_fixed_status": "N/A",
   "dynamic_analysis_fixed_justification": "No dynamic-analysis findings exist because no dynamic-analysis tool is run.",
   "achieve_passing_status": "Met",
-  "achieve_passing_justification": "The project held the Passing badge since 2026-12-19: https://www.bestpractices.dev/projects/18386",
   "dco_status": "Unmet",
   "dco_justification": "No Developer Certificate of Origin sign-off is required; contributions are accepted under Apache-2.0 and CONTRIBUTING.md states that by opening a pull request the contributor confirms the legal right to license the change under Apache-2.0: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/CONTRIBUTING.md",
   "governance_status": "Met",
