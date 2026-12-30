@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>一个状态栏，盯住国产大模型额度｜QuotaDeck CN</title>
+</head>
+<body style="margin:0;padding:0;background-color:#e9f0ec;">
+
+<!-- 公众号排版稿：打开本文件，选中 .article 内部正文复制粘贴到公众号编辑器。
+     全部样式为内联样式，无 class / id / script；图片为仓库相对路径，粘贴后需重新上传。 -->
+<div style="max-width:677px;margin:0 auto;background-color:#ffffff;color:#10201a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:15px;line-height:1.8;letter-spacing:0.01em;">
+
+  <!-- HERO -->
+  <section style="margin:0;padding:36px 20px 28px;background-color:#0c1612;background-image:linear-gradient(135deg,#0c1612 0%,#11291f 58%,#0c1612 100%);">
+    <div style="font-family:'SF Mono','JetBrains Mono',Consolas,Menlo,monospace;font-size:11px;letter-spacing:0.2em;color:#5fd3a3;">// QUOTA MONITOR / VS CODE</div>
+    <div style="margin-top:16px;font-size:30px;font-weight:800;line-height:1.15;letter-spacing:0.02em;color:#f4faf7;">QuotaDeck <span style="color:#5fd3a3;">CN</span></div>
+    <div style="margin-top:10px;font-size:17px;font-weight:600;line-height:1.6;color:#eaf4ef;">一个状态栏，盯住国产大模型额度</div>
+    <div style="margin-top:8px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:10.5px;letter-spacing:0.08em;color:#8fa99c;">MINIMAX · DEEPSEEK · QWEN · GLM · KIMI · MOONSHOT</div>
+    <div style="margin-top:18px;">
+      <span style="display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:99px;border:1px solid #2f5a47;background-color:#10251c;font-size:11px;line-height:1.8;color:#8fe3bf;">只读</span>
+      <span style="display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:99px;border:1px solid #2f5a47;background-color:#10251c;font-size:11px;line-height:1.8;color:#8fe3bf;">无遥测</span>
+      <span style="display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:99px;border:1px solid #2f5a47;background-color:#10251c;font-size:11px;line-height:1.8;color:#8fe3bf;">Apache-2.0</span>
+      <span style="display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:99px;border:1px solid #2f5a47;background-color:#10251c;font-size:11px;line-height:1.8;color:#8fe3bf;">11 种界面语言</span>
+    </div>
+    <div style="margin-top:16px;padding:12px 14px;background-color:#07110c;border:1px solid #1e3a2d;border-radius:8px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;line-height:1.9;color:#cfe8dc;white-space:pre-wrap;word-break:break-all;"><span style="color:#f2c14e;">MM ⚠ 12% ⌚ 3h0m · 周 81%</span>    <span style="color:#7fe0b8;">DS ¥42.10</span>    <span style="color:#f2c14e;">QW ¥120.50</span>    <span style="color:#7fe0b8;">GLM 58% ⌚ 1h15m · 周 88%</span></div>
+    <div style="margin-top:8px;font-size:11px;color:#6f8a7c;">演示数据 · 真实状态栏片段的样式</div>
+  </section>
+
+  <!-- 01 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">01</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">三个瞬间</span>
+    </div>
+    <p style="margin:0 0 10px;font-size:15px;line-height:1.9;color:#33473e;">额度快见底，才想起去查控制台。<br />不确定现在是不是计费高峰。<br />担心 API Key 哪天被写进 <code style="font-family:Consolas,Menlo,monospace;font-size:13px;padding:1px 5px;border-radius:4px;background-color:#f0f5f2;color:#0e7a55;">settings.json</code>。</p>
+    <p style="margin:0;font-size:15px;font-weight:600;line-height:1.9;color:#10201a;">QuotaDeck CN 把这些问题，收进编辑器最下面那一行。</p>
+  </section>
+
+  <!-- 02 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">02</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">它是什么</span>
+    </div>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.9;color:#33473e;">一个只读的 VS Code 扩展。<br />不聊天，不补全，不代理模型请求，不采集遥测。<br />只把已配置账户的实时额度，画进状态栏。</p>
+
+    <div style="margin:0 0 8px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;letter-spacing:0.14em;color:#7b8f85;">当前支持 · SUPPORTED NOW</div>
+    <div style="border:1px solid #dfe9e4;border-radius:10px;overflow:hidden;background-color:#ffffff;">
+      <div style="padding:10px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">MiniMax <span style="font-size:12px;font-weight:400;color:#7b8f85;">国内 / 国际</span></div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">5 小时与每周额度、套餐、账户余额</div>
+      </div>
+      <div style="padding:10px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">DeepSeek</div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">按币种余额、忙时 / 闲时</div>
+      </div>
+      <div style="padding:10px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">Qwen / QwenCloud <span style="font-size:12px;font-weight:400;color:#7b8f85;">千问 / 百炼</span></div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">账户余额与 Token Plan 窗口</div>
+      </div>
+      <div style="padding:10px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">GLM <span style="font-size:12px;font-weight:400;color:#7b8f85;">BigModel / Z.ai</span></div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">Coding Plan 5 小时与每周额度池</div>
+      </div>
+      <div style="padding:10px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">Kimi <span style="font-size:12px;font-weight:400;color:#7b8f85;">国内 / 国际</span></div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">编码套餐 5 小时 / 每周 / 每月窗口、加油包</div>
+      </div>
+      <div style="padding:10px 13px;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">Moonshot <span style="font-size:12px;font-weight:400;color:#7b8f85;">国内 / 国际</span></div>
+        <div style="font-size:12.5px;line-height:1.7;color:#4c6157;">开放平台余额（¥ / $）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">03</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">四个界面，一份快照</span>
+    </div>
+
+    <div style="margin:0 0 8px;padding:11px 14px;background-color:#f4f9f7;border-left:3px solid #1baf7a;border-radius:4px;">
+      <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">状态栏</div>
+      <div style="font-size:13px;line-height:1.75;color:#4c6157;">每家一个独立片段，最多 4 段。绿 → 橙 → 红只改文字颜色，阈值可调（默认 10% / 3%）；某一家告急，不会把别家一起染红。</div>
+    </div>
+    <div style="margin:0 0 8px;padding:11px 14px;background-color:#f4f9f7;border-left:3px solid #1baf7a;border-radius:4px;">
+      <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">悬停</div>
+      <div style="font-size:13px;line-height:1.75;color:#4c6157;">每个片段一张独立卡片：额度窗口、重置倒计时、套餐与账户明细。</div>
+    </div>
+    <div style="margin:0 0 8px;padding:11px 14px;background-color:#f4f9f7;border-left:3px solid #1baf7a;border-radius:4px;">
+      <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">Activity Bar</div>
+      <div style="font-size:13px;line-height:1.75;color:#4c6157;">树形概览，展开看每家明细。</div>
+    </div>
+    <div style="margin:0 0 16px;padding:11px 14px;background-color:#f4f9f7;border-left:3px solid #1baf7a;border-radius:4px;">
+      <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">仪表盘</div>
+      <div style="font-size:13px;line-height:1.75;color:#4c6157;">最低实时额度、重置时刻、账户明细与 MiniMax 历史用量。</div>
+    </div>
+
+    <div style="margin:0 0 18px;">
+      <img src="../../media/screenshots/status-tooltip.zh-CN.png" alt="状态栏与悬停详情" style="display:block;width:100%;height:auto;border-radius:8px;border:1px solid #dfe9e4;" />
+      <div style="margin-top:6px;font-size:11px;line-height:1.7;text-align:center;letter-spacing:0.06em;color:#7b8f85;">图 01 — 状态栏与悬停详情</div>
+    </div>
+    <div style="margin:0 0 18px;">
+      <img src="../../media/screenshots/activity-bar.zh-CN.png" alt="Activity Bar 额度概览" style="display:block;width:100%;height:auto;border-radius:8px;border:1px solid #dfe9e4;" />
+      <div style="margin-top:6px;font-size:11px;line-height:1.7;text-align:center;letter-spacing:0.06em;color:#7b8f85;">图 02 — Activity Bar 额度概览</div>
+    </div>
+    <div style="margin:0 0 10px;">
+      <img src="../../media/screenshots/dashboard.zh-CN.png" alt="仪表盘" style="display:block;width:100%;height:auto;border-radius:8px;border:1px solid #dfe9e4;" />
+      <div style="margin-top:6px;font-size:11px;line-height:1.7;text-align:center;letter-spacing:0.06em;color:#7b8f85;">图 03 — 仪表盘</div>
+    </div>
+    <div style="font-size:11px;line-height:1.7;color:#8a9c93;">演示数据截图，不含真实账户信息。</div>
+  </section>
+
+  <!-- 04 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">04</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">几个细节</span>
+    </div>
+    <div style="border:1px solid #dfe9e4;border-radius:10px;overflow:hidden;">
+      <div style="padding:11px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">峰时一眼可见</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">DeepSeek 与 GLM 高峰时段段尾亮起火焰，闲时不加；颜色始终只回答「还剩多少」。</div>
+      </div>
+      <div style="padding:11px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">凭据只进 Secret Storage</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">不写 <code style="font-family:Consolas,Menlo,monospace;font-size:12px;padding:1px 4px;border-radius:4px;background-color:#f0f5f2;color:#0e7a55;">settings.json</code>、不进日志、不回显设置页；存错服务商的密钥，在请求发出前拦下。</div>
+      </div>
+      <div style="padding:11px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">失败是状态，不是数字</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">取数失败保留上一次的值并标注「数据已过期」，不显示成 0。</div>
+      </div>
+      <div style="padding:11px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">无限就是无限</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">无限额度窗口显示「无限」，不显示 0% 或「—」。</div>
+      </div>
+      <div style="padding:11px 13px;border-bottom:1px solid #edf3f0;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">币种不混算</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">¥ 是 ¥，$ 是 $，各算各的。</div>
+      </div>
+      <div style="padding:11px 13px;">
+        <div style="font-size:13.5px;font-weight:700;line-height:1.7;color:#10201a;">11 种界面语言</div>
+        <div style="font-size:13px;line-height:1.75;color:#4c6157;">默认跟随 VS Code 显示语言。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">05</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">也给 Agent 用</span>
+    </div>
+    <p style="margin:0 0 12px;font-size:14.5px;line-height:1.9;color:#33473e;">同一套解析内核打包成 <code style="font-family:Consolas,Menlo,monospace;font-size:12.5px;padding:1px 5px;border-radius:4px;background-color:#f0f5f2;color:#0e7a55;">quota-deck-mcp</code>：通过 MCP 把额度快照交给 Claude Code、Cursor 等客户端，返回 Markdown 摘要和原始 JSON。</p>
+    <div style="margin:0 0 10px;padding:12px 14px;background-color:#0c1612;border-radius:8px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;line-height:1.8;color:#a8e6c9;white-space:pre-wrap;word-break:break-all;"><span style="color:#5fd3a3;">$</span> npx -y quota-deck-mcp</div>
+    <div style="font-size:12px;line-height:1.8;color:#7b8f85;">Node ≥ 22.14；凭据从环境变量读取。只读，无遥测。</div>
+  </section>
+
+  <!-- 06 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">06</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">安装</span>
+    </div>
+    <p style="margin:0 0 12px;font-size:14.5px;line-height:1.9;color:#33473e;">在 VS Code 扩展视图（<code style="font-family:Consolas,Menlo,monospace;font-size:12.5px;padding:1px 5px;border-radius:4px;background-color:#f0f5f2;color:#0e7a55;">Ctrl+Shift+X</code>）搜索 <strong style="color:#10201a;">QuotaDeck CN</strong>，或：</p>
+    <div style="margin:0 0 14px;padding:12px 14px;background-color:#0c1612;border-radius:8px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11.5px;line-height:1.8;color:#a8e6c9;white-space:pre-wrap;word-break:break-all;"><span style="color:#5fd3a3;">$</span> code --install-extension alexmultiagent.quota-deck</div>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.9;color:#33473e;">Cursor / Windsurf / VSCodium 从 Open VSX 安装同一扩展。</p>
+    <p style="margin:0;font-size:14px;line-height:1.9;color:#33473e;">点左侧 QuotaDeck 图标 → 选择服务商 → 填入凭据。<br />MiniMax、DeepSeek、GLM、Kimi、Moonshot 使用 API Key / Token Plan 密钥；<br />Qwen 走一次设备码登录；QwenCloud 使用本机 <code style="font-family:Consolas,Menlo,monospace;font-size:12.5px;padding:1px 5px;border-radius:4px;background-color:#f0f5f2;color:#0e7a55;">bailian-cli</code> 的登录态。</p>
+  </section>
+
+  <!-- 07 -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 12px;">
+      <span style="display:inline-block;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.1em;color:#1baf7a;vertical-align:middle;">07</span>
+      <span style="display:inline-block;width:24px;height:1px;margin:0 10px;background-color:#c9ddd3;vertical-align:middle;"></span>
+      <span style="display:inline-block;font-size:18px;font-weight:800;letter-spacing:0.03em;color:#10201a;vertical-align:middle;">边界</span>
+    </div>
+    <p style="margin:0;font-size:13.5px;line-height:1.9;color:#5c7168;">不代理模型请求，不提供对话补全，不读浏览器 Cookie。<br />部分 MiniMax / Qwen 接口来自厂商控制台网关，平台调整时可能暂时显示「获取失败」。<br />账单明细与模型级用量，仍以各家控制台为准。</p>
+  </section>
+
+  <!-- PROJECT STATUS -->
+  <section style="padding:28px 20px 0;">
+    <div style="margin:0 0 10px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;letter-spacing:0.14em;color:#7b8f85;">// PROJECT STATUS · 2026-12-30</div>
+    <div style="padding:14px 14px 6px;background-color:#f4f9f7;border:1px solid #dfe9e4;border-radius:10px;font-size:0;line-height:1;">
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">OpenSSF best practices</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#9aa0a6;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">silver</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">CI</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#2ea44f;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">passing</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">VS Code</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#007acc;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">Marketplace</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#6f42c1;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">Open VSX</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#2ea44f;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">3.3k+ downloads</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">npm</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#e05d44;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">v0.1.13</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">release</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#e05d44;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">v0.5.4</span></span>
+      <span style="display:inline-block;margin:0 6px 8px 0;vertical-align:middle;font-size:10.5px;line-height:1.6;white-space:nowrap;"><span style="display:inline-block;padding:2px 7px;border-radius:4px 0 0 4px;background-color:#3a3f3d;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">License</span><span style="display:inline-block;padding:2px 7px;border-radius:0 4px 4px 0;background-color:#2b7489;color:#ffffff;font-family:'SF Mono',Consolas,Menlo,monospace;">Apache-2.0</span></span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <section style="margin:28px 20px 32px;padding:22px 18px;background-color:#0c1612;background-image:linear-gradient(135deg,#0c1612 0%,#11291f 58%,#0c1612 100%);border-radius:10px;">
+    <div style="font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;letter-spacing:0.18em;color:#5fd3a3;">// GET IT</div>
+    <div style="margin-top:14px;font-size:12.5px;line-height:1.9;color:#cfe8dc;word-break:break-all;">
+      <div><span style="display:inline-block;min-width:46px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;color:#6f9c88;">GitHub</span> github.com/AlexMultiAgent/VSC-plugin-quota-deck</div>
+      <div style="margin-top:6px;"><span style="display:inline-block;min-width:46px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;color:#6f9c88;">Market</span> marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck</div>
+      <div style="margin-top:6px;"><span style="display:inline-block;min-width:46px;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;color:#6f9c88;">OpenVSX</span> open-vsx.org/extension/alexmultiagent/quota-deck</div>
+    </div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid #1e3a2d;font-family:'SF Mono',Consolas,Menlo,monospace;font-size:11px;letter-spacing:0.08em;color:#7b9c8d;">READ-ONLY · NO TELEMETRY · APACHE-2.0</div>
+  </section>
+
+</div>
+</body>
+</html>
