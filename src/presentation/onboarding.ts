@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import type { Translator } from '../localization';
+import type { MessageKey } from '../localization/messages';
 import type { ProviderId } from '../core/types';
 import { providerDisplayName } from './display';
 
@@ -16,6 +17,7 @@ export interface CredentialWriter {
 interface ProviderChoice {
   readonly id: ProviderId;
   readonly label: string;
+  readonly description: string;
 }
 
 export type ProviderScope = 'all' | 'domestic' | 'international';
@@ -37,19 +39,30 @@ const INTERNATIONAL_PROVIDERS: readonly ProviderId[] = [
   'moonshot-global',
 ];
 
-const CHOICES: ProviderChoice[] = [
-  { id: 'minimax-cn', label: providerDisplayName('minimax-cn') },
-  { id: 'minimax-global', label: providerDisplayName('minimax-global') },
-  { id: 'deepseek', label: providerDisplayName('deepseek') },
-  { id: 'qwen', label: providerDisplayName('qwen') },
-  { id: 'qwen-global', label: providerDisplayName('qwen-global') },
-  { id: 'glm', label: providerDisplayName('glm') },
-  { id: 'glm-global', label: providerDisplayName('glm-global') },
-  { id: 'kimi', label: providerDisplayName('kimi') },
-  { id: 'kimi-global', label: providerDisplayName('kimi-global') },
-  { id: 'moonshot', label: providerDisplayName('moonshot') },
-  { id: 'moonshot-global', label: providerDisplayName('moonshot-global') },
-];
+// Kimi (coding plan) and Moonshot (open platform) are two products of the
+// same vendor with non-interchangeable keys, so each choice states its
+// product line; the map forces a description for every registered provider.
+const CHOICE_DESCRIPTION_KEYS: Record<ProviderId, MessageKey> = {
+  'minimax-cn': 'onboarding.describe.minimaxCn',
+  'minimax-global': 'onboarding.describe.minimaxGlobal',
+  deepseek: 'onboarding.describe.deepseek',
+  qwen: 'onboarding.describe.qwen',
+  'qwen-global': 'onboarding.describe.qwenGlobal',
+  glm: 'onboarding.describe.glm',
+  'glm-global': 'onboarding.describe.glmGlobal',
+  kimi: 'onboarding.describe.kimi',
+  'kimi-global': 'onboarding.describe.kimiGlobal',
+  moonshot: 'onboarding.describe.moonshot',
+  'moonshot-global': 'onboarding.describe.moonshotGlobal',
+};
+
+function choices(t: Translator): ProviderChoice[] {
+  return SUMMARY_PROVIDERS.map((id) => ({
+    id,
+    label: providerDisplayName(id),
+    description: t(CHOICE_DESCRIPTION_KEYS[id]),
+  }));
+}
 
 const SUMMARY_PROVIDERS: ProviderId[] = [
   'minimax-cn',
@@ -110,10 +123,13 @@ export async function runOnboarding(
     typeof configured === 'function' ? configured() : configured;
   const scopeProviders = providersForScope(scope);
   const picked = await vscode.window.showQuickPick(
-    CHOICES.filter((choice) => scopeProviders.includes(choice.id)).map((choice) => ({
-      label: choice.label,
-      id: choice.id,
-    })),
+    choices(t)
+      .filter((choice) => scopeProviders.includes(choice.id))
+      .map((choice) => ({
+        label: choice.label,
+        description: choice.description,
+        id: choice.id,
+      })),
     {
       // `all` is the general first-run gate (opening the dashboard without a
       // credential), so its title must not claim a region the list does not

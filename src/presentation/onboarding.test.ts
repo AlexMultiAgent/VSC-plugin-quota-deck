@@ -39,6 +39,19 @@ describe('runOnboarding', () => {
     ]);
   });
 
+  it('describes the product line beside every provider', async () => {
+    state.quickPickResults = [undefined];
+    await runOnboarding(writer(), t);
+    const offered = state.quickPickOffered[0] as Array<{ label: string; description?: string }>;
+    const byLabel = new Map(offered.map((item) => [item.label, item.description]));
+    expect(byLabel.get('Kimi')).toBe('Coding plan quota · sk-kimi- key');
+    expect(byLabel.get('Moonshot')).toBe('Open-platform balance · sk-ms- key');
+    expect(byLabel.get('DeepSeek')).toBe('API pay-as-you-go balance');
+    for (const item of offered) {
+      expect(item.description ?? '', item.label).not.toBe('');
+    }
+  });
+
   it('stops cleanly when the provider picker is dismissed', async () => {
     state.quickPickResults = [undefined];
     await expect(runOnboarding(writer(), t)).resolves.toBeUndefined();
