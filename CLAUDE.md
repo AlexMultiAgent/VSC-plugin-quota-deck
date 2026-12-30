@@ -782,7 +782,15 @@ These are product and security rules, not implementation details — do not trad
   stale. `node scripts/bestpractices-proposal.mjs` (diffs metadata + justifications against
   `/projects/18386.json`) prints proposal URLs for fields the repo file cannot update; each URL
   must be opened and saved one at a time. Both the script and `.bestpractices.json` are excluded
-  from the VSIX.
+  from the VSIX. A criterion's fields are only accepted on its level's edit page: Passing criteria
+  on `/passing/edit`, Silver criteria (including `build_repeatable`) on `/silver/edit`; a proposal
+  for a field outside the current section is silently ignored. `achieve_passing` is status-only
+  in the badge app (no `_justification` column; `STATUS_ONLY_CRITERIA` in the test keeps only
+  `achieve_passing_status`). A no-op save leaves `updated_at` unchanged, so compare it in the
+  live JSON to confirm a save landed. When bestpractices.dev is slow or unreachable, save the
+  JSON to `tmp/live.json` (`curl --max-time 150`) and run the script with `--live-file
+  tmp/live.json`. The README badges use the dynamic `/projects/18386/badge` URL, which renders
+  the current level (Silver) without edits.
 - **Coverage output is local-only scratch.** `npm run test:coverage` writes `coverage/`
   (`coverage-summary.json`, `coverage-final.json` for CI's
   `davelosert/vitest-coverage-report-action` job). It is git-ignored, excluded by `.vscodeignore`
