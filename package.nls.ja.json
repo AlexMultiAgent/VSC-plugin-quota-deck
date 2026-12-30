@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "MiniMax DeepSeek Qwen GLM Kimi クォータモニター＆使用量トラッカー — QuotaDeck CN",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi クォータ",
   "extension.description": "VS Code のステータスバーで MiniMax、DeepSeek、Qwen（Qianwen/Model Studio）、GLM、Kimi、Moonshot のクォータ、使用量、残高を追跡します。Token Plan の期間、リセットまでのカウントダウン、ダッシュボード、MCP サーバー、Secret Storage を備えたクォータモニター兼使用量トラッカー。",
   "capabilities.untrustedWorkspaces.description": "Secret Storage から認証情報を読み取り、ベンダー API を呼び出すため、信頼されていないワークスペースでは無効になります。",
   "walkthrough.title": "QuotaDeck CN をはじめる",

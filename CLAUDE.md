@@ -434,14 +434,23 @@ text).
 
 ### Marketplace discovery
 
-Search ranking is dominated by the **displayName**; keywords contribute far less. Keep product
-names at the front (four since v0.4.41: MiniMax, DeepSeek, Qwen, GLM) and the category phrases
-(`Quota Monitor`, `Balance Monitor`, `Usage Tracker`) contiguous; brand name last. Measured
-rules: a title containing `quota monitor` fills the first 21 slots even with 2 installs;
-`quwen quota`/`minimax quota` rank us first because the title names them, while `usage tracker`
-and `balance monitor` rank nowhere because the title said neither. `glm quota` ranks first on
-title alone; `glm coding plan` loses to competitors' titles; `minimax quota` is third (a 22 k-install
-title match beats us); `智谱额度` returns zero results marketplace-wide, so we own it.
+Search ranking is dominated by the **displayName**; keywords contribute far less. Since **v0.5.4**
+the title is brand-first and short: `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50
+chars; `zh-CN` `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控`), keeping the five
+product names (MiniMax, DeepSeek, Qwen, GLM, Kimi) and one category word but dropping the
+contiguous `Quota Monitor`, `Balance Monitor` and `Usage Tracker` title phrases. That was a
+deliberate product decision — the v0.4.41 SEO title (92 chars) wrapped in the Extensions list and
+buried the brand — so expect `<brand> quota` queries to fall back to keyword matches (all five
+`<brand> quota` phrases stay in the 64 slots) instead of title matches. v0.5.4 left the keywords
+unchanged because the gallery endpoint reset from the office network, so no fresh-index
+measurement was possible; do not rotate keywords without a fresh `marketplace-audit.mjs` run.
+
+Measured rules (v0.4.39–v0.4.41 index, when titles still carried the phrases): a title containing
+`quota monitor` fills the first 21 slots even with 2 installs; `qwen quota`/`minimax quota` rank
+us first because the title names them, while `usage tracker` and `balance monitor` ranked nowhere
+because the title said neither. `glm quota` ranks first on title alone; `glm coding plan` loses to
+competitors' titles; `minimax quota` is third (a 22 k-install title match beats us); `智谱额度`
+returns zero results marketplace-wide, so we own it.
 
 The manifest has **64 keywords** since v0.4.41. Every slot must come from a fresh-index
 measurement: drop terms outside the top 50 or already in the title; add measured terms (`llm

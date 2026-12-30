@@ -2,6 +2,15 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.5.4 — 2026-12-30
+
+**English summary** — The extension title is now brand-first and short in every manifest bundle: `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50 characters, down from 92), with the localized bundles trimmed to the same shape (`QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控` for zh-CN). The v0.4.41 SEO title wrapped in the Extensions list and pushed the brand name to the end; this trades the contiguous `Quota Monitor`, `Balance Monitor` and `Usage Tracker` title phrases for a readable name while keeping the five product names and one category word in the title. Keywords stay at the measured 64 slots (the five `<brand> quota` phrases remain), because the Marketplace gallery endpoint reset from this network and a keyword rotation needs a fresh index measurement.
+
+- 扩展标题改为**品牌优先短标题**（11 个 `package.nls*.json` 同步）：英文 `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota`（50 字符，原 92 字符），中文 `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控`（原 60 字符），其余语言用对应本地化「额度」词（Cuota / Quota / Cota / Kota / Kvota / クォータ / 할당량）。保留五个产品名与一个品类词，去掉连续短语 `Quota Monitor`、`Balance Monitor`、`Usage Tracker`；扩展列表里不再折行、品牌名可直接看到。
+- **搜索排名权衡**：`Quota Monitor` 等连续短语的标题匹配丢失，`<品牌> quota` 类查询从标题匹配退回 keywords 匹配（`minimax quota`、`deepseek quota`、`qwen quota`、`glm quota`、`kimi quota` 均在 64 个关键词内）。
+- 本轮**未改关键词**：办公网络到 Marketplace 查询接口 ECONNRESET，无法按仓库规则先跑 `node scripts/marketplace-audit.mjs` 取得新鲜索引测量再换词；待索引可达时再评估。
+- `CLAUDE.md` 的 Marketplace discovery 一节更新为品牌优先标题的规则与历史测量记录。
+
 ## 0.5.3 — 2026-12-30
 
 **English summary** — Fixed the status bar flipping to the stale marker when a vendor response is slow. The coordinator's per-provider 15 s timeout and the HTTP client's 15 s per-attempt timeout expired together, and the coordinator's abort reached the client as an external abort — which is never retried — so `maxAttempts: 3` never ran and a slow provider painted as stale every round. The HTTP client now allows 30 s per attempt (3 attempts, 1 s/2 s backoff; 93 s worst case) and the coordinator gets a 98 s per-provider budget derived from those constants so the client's retries finish first. The coordinator also fetches providers in parallel, so one slow vendor bounds the round instead of adding to the others, and the webview's 120 s loading timeout still clears only after the worst-case round (98 s). The MCP package version is bumped to 0.1.13 for its next publish.

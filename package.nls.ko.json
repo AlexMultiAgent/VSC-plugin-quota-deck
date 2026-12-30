@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "MiniMax DeepSeek Qwen GLM Kimi 할당량 모니터 및 사용량 추적기 — QuotaDeck CN",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 할당량",
   "extension.description": "VS Code 상태 표시줄에서 MiniMax, DeepSeek, Qwen(Qianwen/Model Studio), GLM, Kimi, Moonshot의 할당량, 사용량, 잔액을 추적합니다. Token Plan 기간, 재설정 카운트다운, 대시보드, MCP 서버, Secret Storage를 제공하는 할당량 모니터 및 사용량 추적기.",
   "capabilities.untrustedWorkspaces.description": "Secret Storage에서 자격 증명을 읽고 공급자 API를 호출하므로 신뢰할 수 없는 작업 영역에서는 비활성화됩니다.",
   "walkthrough.title": "QuotaDeck CN 시작하기",

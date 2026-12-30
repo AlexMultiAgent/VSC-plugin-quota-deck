@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "MiniMax DeepSeek Qwen GLM Kimi Quota Monitor, Balance Monitor & Usage Tracker — QuotaDeck CN",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota",
   "extension.description": "Monitor MiniMax, DeepSeek, Qwen and GLM, Kimi, Moonshot quota, usage and balance in the VS Code status bar — Token Plan windows, reset countdowns, dashboard, MCP server, Secret Storage.",
   "capabilities.untrustedWorkspaces.description": "Reads a credential from Secret Storage and calls vendor APIs, so it is disabled in untrusted workspaces.",
   "walkthrough.title": "QuotaDeck CN Getting Started",

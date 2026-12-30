@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "MiniMax DeepSeek Qwen GLM Kimi: monitor de cotas e rastreador de uso — QuotaDeck CN",
+  "extension.displayName": "QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Cota",
   "extension.description": "Acompanhe cotas, uso e saldo do MiniMax, DeepSeek, Qwen (Qianwen/Model Studio) e GLM, Kimi, Moonshot na barra de status do VS Code. Monitor de cotas e rastreador de uso com janelas do Token Plan, contagens regressivas de reinicialização, painel, servidor MCP e Secret Storage.",
   "capabilities.untrustedWorkspaces.description": "Lê uma credencial do Secret Storage e chama as APIs dos fornecedores; por isso fica desativado em espaços de trabalho não confiáveis.",
   "walkthrough.title": "Primeiros passos no QuotaDeck CN",
