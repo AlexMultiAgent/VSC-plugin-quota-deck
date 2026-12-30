@@ -1953,11 +1953,9 @@ describe('Moonshot status bar segment', () => {
       'offPeak',
       0,
       'offPeak',
-      10,
-      3,
-      3,
       warningAmount,
       criticalAmount,
+      3,
     )[0];
 
   it('shows the available balance and its currency', () => {
@@ -1969,10 +1967,35 @@ describe('Moonshot status bar segment', () => {
     );
   });
 
-  it('uses the Moonshot amount thresholds and honours positional overrides', () => {
+  it('uses the shared balance amount thresholds and honours positional overrides', () => {
     expect(segmentFor(moonshotSnapshot(8))?.tone).toBe('warning');
     expect(segmentFor(moonshotSnapshot(2))?.tone).toBe('critical');
     expect(segmentFor(moonshotSnapshot(8), 'moonshot', 5, 2)?.tone).toBe('positive');
+  });
+
+  it('applies one balance threshold pair to both DeepSeek and Moonshot', () => {
+    const deepseek = makeSnapshot('deepseek', {
+      'deepseek.balance': {
+        kind: 'ok',
+        fetchedAt: 'x',
+        data: { entries: [{ currency: 'CNY', total: 12 }] },
+      },
+    });
+    const segments = renderStatusBarSegments(
+      { deepseek, moonshot: moonshotSnapshot(12) },
+      ['deepseek', 'moonshot'],
+      t,
+      'all',
+      'minimax-cn',
+      10,
+      { deepseek: true, moonshot: true },
+      'offPeak',
+      0,
+      'offPeak',
+      15,
+      5,
+    ).map((segment) => segment.tone);
+    expect(segments).toEqual(['warning', 'warning']);
   });
 
   it('marks a stale balance and never paints it green', () => {

@@ -59,8 +59,8 @@
   "config.providerOrder.description": "决定状态栏、悬浮详情、Activity Bar 概览和仪表盘显示哪些服务商以及显示顺序。未知项与重复项会被忽略；清空后回退为默认顺序。MiniMax 国内版与国际版在状态栏共用一个位置。后续版本新增的服务商会自动追加到列表末尾一次，避免新服务商完全不可见；再次从列表中移除即可隐藏。",
   "config.warningThresholdPercent.description": "剩余额度低于该百分比时显示橙色警告，低于或等于严重警告阈值时显示红色严重警告，高于橙色阈值则保持绿色。颜色只改变对应服务商自己状态栏片段的文字颜色，不改变底色，也不会把旁边的服务商一起染色。支持 4 到 99。适用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口、Qwen Token Plan 的月度/每周窗口，以及 GLM Coding Plan 的额度窗口。DeepSeek 余额展示的是金额而非百分比，改由其独立的金额阈值控制；Qwen 账户余额不适用此阈值。额度查询失败或没有可用百分比时，对应片段同样以橙色和错误图标提示。",
   "config.criticalThresholdPercent.description": "剩余额度低于或等于该百分比时始终显示红色严重警告。默认 3，支持 0 到 99。高于橙色阈值时会被收敛到橙色阈值。设为 0 时仅 0% 的窗口显示为严重警告。颜色只作用于文字，不改变底色。",
-  "config.deepseekWarningAmount.description": "DeepSeek 剩余余额低于或等于该金额时，其状态栏片段以橙色文字显示预警。按状态栏展示的主币种余额金额计算（人民币余额即元）。默认 10。颜色只作用于文字，不改变底色。设为 0 可关闭橙色预警。",
-  "config.deepseekCriticalAmount.description": "DeepSeek 剩余余额低于或等于该金额时，其状态栏片段以红色文字显示严重预警。按状态栏展示的主币种余额金额计算（人民币余额即元）。默认 3。橙色预警开启时，高于橙色阈值会被收敛到橙色阈值。颜色只作用于文字，不改变底色。",
+  "config.balanceWarningAmount.description": "余额类服务商片段（DeepSeek、Moonshot）在剩余可用余额不高于此金额时变为橙色，按显示的余额金额计（人民币余额为元，美元余额为美元）。默认 10。颜色只改变文字，从不改变背景。设为 0 可关闭橙色预警。",
+  "config.balanceCriticalAmount.description": "余额类服务商片段（DeepSeek、Moonshot）在剩余可用余额不高于此金额时变为红色，按显示的余额金额计（人民币余额为元，美元余额为美元）。默认 3。开启橙色预警时，高于橙色阈值的数值会收敛到该阈值。颜色只改变文字，从不改变背景。",
   "config.timeZone.description": "用于仪表盘与 Activity Bar 的日期时间、重置倒计时，以及 MiniMax 历史用量的日/月边界。`auto` 跟随操作系统时区；也可执行`QuotaDeck CN: 选择额度时区`命令，从可搜索的 IANA 时区列表中挑选（每项带 UTC 偏移与当地时刻），或在此直接填写时区名。它不会改变服务商返回的重置时刻，也不会改变 DeepSeek 固定的高峰时段规则。",
   "viewsWelcome.contents": "尚未配置任何服务商。\n\n[配置服务商（中国大陆）](command:quotaDeck.configureProviders)\n[配置服务商（国际版）](command:quotaDeck.configureProvidersInternational)\n[登录千问AI平台](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "配置 Kimi 编码套餐（API Key）",
@@ -68,7 +68,5 @@
   "config.primaryProvider.kimiGlobal": "Kimi 编码套餐额度（国际版）。",
   "command.configureMoonshot.title": "配置 Moonshot 余额（API Key）",
   "config.primaryProvider.moonshot": "Moonshot 开放平台余额（中国大陆，人民币）。",
-  "config.primaryProvider.moonshotGlobal": "Moonshot 开放平台余额（国际版，美元）。",
-  "config.moonshotWarningAmount.description": "Moonshot 状态栏片段在剩余可用余额不高于此金额时变为橙色，按显示的余额金额计（中国大陆余额为元，国际版余额为美元）。默认 10。颜色只改变文字，从不改变背景。设为 0 可关闭橙色预警。",
-  "config.moonshotCriticalAmount.description": "Moonshot 状态栏片段在剩余可用余额不高于此金额时变为红色，按显示的余额金额计（中国大陆余额为元，国际版余额为美元）。默认 3。开启橙色预警时，高于橙色阈值的数值会收敛到该阈值。颜色只改变文字，从不改变背景。"
+  "config.primaryProvider.moonshotGlobal": "Moonshot 开放平台余额（国际版，美元）。"
 }

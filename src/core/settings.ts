@@ -15,10 +15,8 @@ export interface Settings {
   readonly providerOrder: ProviderId[];
   readonly warningThresholdPercent: number;
   readonly criticalThresholdPercent: number;
-  readonly deepseekWarningAmount: number;
-  readonly deepseekCriticalAmount: number;
-  readonly moonshotWarningAmount: number;
-  readonly moonshotCriticalAmount: number;
+  readonly balanceWarningAmount: number;
+  readonly balanceCriticalAmount: number;
   readonly timeZone: string;
 }
 
@@ -42,14 +40,10 @@ export const DEFAULT_WARNING_THRESHOLD_PERCENT = 10;
  * free of presentation imports so the MCP bundle can reuse the tone function.
  */
 export const DEFAULT_CRITICAL_THRESHOLD_PERCENT = 3;
-/** DeepSeek balance (displayed amount, yuan for a CNY balance) that turns the segment orange. */
-export const DEFAULT_DEEPSEEK_WARNING_AMOUNT = 10;
-/** DeepSeek balance at or below which the segment turns red. */
-export const DEFAULT_DEEPSEEK_CRITICAL_AMOUNT = 3;
-/** Moonshot balance (displayed amount, yuan for CNY / dollars for USD) that turns the segment orange. */
-export const DEFAULT_MOONSHOT_WARNING_AMOUNT = 10;
-/** Moonshot balance at or below which the segment turns red. */
-export const DEFAULT_MOONSHOT_CRITICAL_AMOUNT = 3;
+/** Balance (displayed amount, yuan for CNY / dollars for USD) that turns a balance segment orange. */
+export const DEFAULT_BALANCE_WARNING_AMOUNT = 10;
+/** Balance at or below which a balance segment turns red. */
+export const DEFAULT_BALANCE_CRITICAL_AMOUNT = 3;
 const DEFAULT_REFRESH_INTERVAL_SECONDS = 30;
 const MIN_REFRESH_INTERVAL_SECONDS = 15;
 const MAX_REFRESH_INTERVAL_SECONDS = 3600;
@@ -109,47 +103,30 @@ export function readSettings(): Settings {
     ),
   );
   const criticalThresholdPercent = Math.min(rawCriticalThreshold, warningThresholdPercent);
-  // DeepSeek's balance is an amount, not a percentage, so it gets its own
-  // pair of thresholds. Both are clamped at zero; a critical threshold above
-  // the warning one is pulled down to it so the orange band never inverts.
-  // Setting the warning to 0 switches only the orange band off: clamping the
-  // critical threshold to 0 as well would silence the red warning too.
-  const deepseekWarningAmount = Math.max(
+  // Pay-as-you-go balances (DeepSeek, Moonshot) are amounts, not percentages,
+  // so they share one pair of amount thresholds. Both are clamped at zero;
+  // a critical threshold above the warning one is pulled down to it so the
+  // orange band never inverts. Setting the warning to 0 switches only the
+  // orange band off: clamping the critical threshold to 0 as well would
+  // silence the red warning too.
+  const balanceWarningAmount = Math.max(
     0,
     numberSetting(
-      config.get<unknown>('statusBar.deepseekWarningAmount'),
-      DEFAULT_DEEPSEEK_WARNING_AMOUNT,
+      config.get<unknown>('statusBar.balanceWarningAmount'),
+      DEFAULT_BALANCE_WARNING_AMOUNT,
     ),
   );
-  const rawDeepseekCriticalAmount = Math.max(
+  const rawBalanceCriticalAmount = Math.max(
     0,
     numberSetting(
-      config.get<unknown>('statusBar.deepseekCriticalAmount'),
-      DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+      config.get<unknown>('statusBar.balanceCriticalAmount'),
+      DEFAULT_BALANCE_CRITICAL_AMOUNT,
     ),
   );
-  const deepseekCriticalAmount =
-    deepseekWarningAmount > 0
-      ? Math.min(rawDeepseekCriticalAmount, deepseekWarningAmount)
-      : rawDeepseekCriticalAmount;
-  const moonshotWarningAmount = Math.max(
-    0,
-    numberSetting(
-      config.get<unknown>('statusBar.moonshotWarningAmount'),
-      DEFAULT_MOONSHOT_WARNING_AMOUNT,
-    ),
-  );
-  const rawMoonshotCriticalAmount = Math.max(
-    0,
-    numberSetting(
-      config.get<unknown>('statusBar.moonshotCriticalAmount'),
-      DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
-    ),
-  );
-  const moonshotCriticalAmount =
-    moonshotWarningAmount > 0
-      ? Math.min(rawMoonshotCriticalAmount, moonshotWarningAmount)
-      : rawMoonshotCriticalAmount;
+  const balanceCriticalAmount =
+    balanceWarningAmount > 0
+      ? Math.min(rawBalanceCriticalAmount, balanceWarningAmount)
+      : rawBalanceCriticalAmount;
   const timeZone = resolveTimeZone(config.get<unknown>('timeZone', DEFAULT_TIME_ZONE));
 
   const validOrder = Array.isArray(order)
@@ -171,10 +148,8 @@ export function readSettings(): Settings {
     providerOrder,
     warningThresholdPercent,
     criticalThresholdPercent,
-    deepseekWarningAmount,
-    deepseekCriticalAmount,
-    moonshotWarningAmount,
-    moonshotCriticalAmount,
+    balanceWarningAmount,
+    balanceCriticalAmount,
     timeZone,
   };
 }

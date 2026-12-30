@@ -8,10 +8,8 @@ import type { QwenAccountBalance } from '../providers/qwen/shape';
 import { pricingState, type PricingState } from '../providers/deepseek/pricing';
 import { glmPricingState, type GlmPeriodState } from '../providers/glm/period';
 import {
-  DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
-  DEFAULT_DEEPSEEK_WARNING_AMOUNT,
-  DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
-  DEFAULT_MOONSHOT_WARNING_AMOUNT,
+  DEFAULT_BALANCE_CRITICAL_AMOUNT,
+  DEFAULT_BALANCE_WARNING_AMOUNT,
   DEFAULT_WARNING_THRESHOLD_PERCENT,
 } from '../core/settings';
 import {
@@ -225,10 +223,8 @@ function segmentTone(
   warningThresholdPercent: number,
   criticalThresholdPercent: number,
   t: Translator,
-  deepseekWarningAmount: number,
-  deepseekCriticalAmount: number,
-  moonshotWarningAmount: number,
-  moonshotCriticalAmount: number,
+  balanceWarningAmount: number,
+  balanceCriticalAmount: number,
 ): QuotaTone {
   if (id === 'deepseek' || id === 'moonshot' || id === 'moonshot-global') {
     const capability = id === 'deepseek' ? 'deepseek.balance' : 'moonshot.balance';
@@ -239,9 +235,7 @@ function segmentTone(
     if (balance?.kind !== 'ok') return 'warning';
     const view = id === 'deepseek' ? deepSeekBalance(snapshot) : moonshotBalance(snapshot, id);
     if (view === undefined) return 'warning';
-    return id === 'deepseek'
-      ? balanceTone(view.amount, deepseekWarningAmount, deepseekCriticalAmount)
-      : balanceTone(view.amount, moonshotWarningAmount, moonshotCriticalAmount);
+    return balanceTone(view.amount, balanceWarningAmount, balanceCriticalAmount);
   }
   if (id === 'glm' || id === 'glm-global') {
     const window = pickTightestWindow(glmCreditWindows(snapshot, t));
@@ -367,11 +361,9 @@ export function renderStatusBarSegments(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
-  deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
-  deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+  balanceWarningAmount: number = DEFAULT_BALANCE_WARNING_AMOUNT,
+  balanceCriticalAmount: number = DEFAULT_BALANCE_CRITICAL_AMOUNT,
   criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
-  moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
-  moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
 ): StatusBarSegment[] {
   const visible = visibleProviderIds(order, mode, primary, configured);
   return visible.map((id): StatusBarSegment => {
@@ -394,10 +386,8 @@ export function renderStatusBarSegments(
       warningThresholdPercent,
       criticalThresholdPercent,
       t,
-      deepseekWarningAmount,
-      deepseekCriticalAmount,
-      moonshotWarningAmount,
-      moonshotCriticalAmount,
+      balanceWarningAmount,
+      balanceCriticalAmount,
     );
 
     if (id === 'moonshot' || id === 'moonshot-global') {
@@ -551,11 +541,9 @@ export function renderStatusBarText(
   pricing: PricingState = pricingState(Date.now()),
   now: number = Date.now(),
   glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
-  deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
-  deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+  balanceWarningAmount: number = DEFAULT_BALANCE_WARNING_AMOUNT,
+  balanceCriticalAmount: number = DEFAULT_BALANCE_CRITICAL_AMOUNT,
   criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
-  moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
-  moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
 ): string {
   const segments = renderStatusBarSegments(
     snapshots,
@@ -568,11 +556,9 @@ export function renderStatusBarText(
     pricing,
     now,
     glmPeriod,
-    deepseekWarningAmount,
-    deepseekCriticalAmount,
+    balanceWarningAmount,
+    balanceCriticalAmount,
     criticalThresholdPercent,
-    moonshotWarningAmount,
-    moonshotCriticalAmount,
   );
   if (segments.length === 0) return `$(pulse) ${t('statusBar.noData')}`;
 
@@ -663,11 +649,9 @@ export class StatusBarPresenter {
     pricing: PricingState = pricingState(Date.now()),
     now: number = Date.now(),
     glmPeriod: GlmPeriodState = glmPricingState(Date.now()),
-    deepseekWarningAmount: number = DEFAULT_DEEPSEEK_WARNING_AMOUNT,
-    deepseekCriticalAmount: number = DEFAULT_DEEPSEEK_CRITICAL_AMOUNT,
+    balanceWarningAmount: number = DEFAULT_BALANCE_WARNING_AMOUNT,
+    balanceCriticalAmount: number = DEFAULT_BALANCE_CRITICAL_AMOUNT,
     criticalThresholdPercent: number = CRITICAL_THRESHOLD_PERCENT,
-    moonshotWarningAmount: number = DEFAULT_MOONSHOT_WARNING_AMOUNT,
-    moonshotCriticalAmount: number = DEFAULT_MOONSHOT_CRITICAL_AMOUNT,
   ): void {
     const segments = renderStatusBarSegments(
       snapshots,
@@ -680,11 +664,9 @@ export class StatusBarPresenter {
       pricing,
       now,
       glmPeriod,
-      deepseekWarningAmount,
-      deepseekCriticalAmount,
+      balanceWarningAmount,
+      balanceCriticalAmount,
       criticalThresholdPercent,
-      moonshotWarningAmount,
-      moonshotCriticalAmount,
     );
     if (segments.length === 0) {
       this.segmentIds = [];

@@ -403,16 +403,13 @@ status bar segment, so neighbouring providers are not tinted along with it.
 The thresholds apply to every percentage the extension shows: MiniMax's 5-hour and weekly windows,
 GLM's credit pools, the Qwen / QwenCloud Token Plan windows and the Kimi Coding Plan windows. Peak hours no longer recolour a segment: they are
 marked by a trailing `$(flame)` on the DeepSeek and GLM segments, and off-peak adds nothing.
-DeepSeek, whose balance is an amount rather than a percentage, has its own thresholds:
-`quotaDeck.statusBar.deepseekWarningAmount` (default `10`) turns the segment text orange and
-`quotaDeck.statusBar.deepseekCriticalAmount` (default `3`) turns it red when the remaining balance
-is at or below that amount in the displayed currency (yuan for a CNY balance); a critical value
-above the warning one is clamped to it, and setting the warning amount to `0` switches only the
-orange warning off. Moonshot has its own pair of amount thresholds:
-`quotaDeck.statusBar.moonshotWarningAmount` (default `10`) and
-`quotaDeck.statusBar.moonshotCriticalAmount` (default `3`), counted in the displayed balance
-(yuan for the CN balance, dollars for the global one). The Qwen account balance is not affected by either
-threshold. A segment whose quota query failed and that has no percentage to show is marked in
+Balances are amounts rather than percentages, so DeepSeek and Moonshot share one pair of
+amount thresholds: `quotaDeck.statusBar.balanceWarningAmount` (default `10`) turns their segment
+text orange and `quotaDeck.statusBar.balanceCriticalAmount` (default `3`) turns it red when the
+remaining balance is at or below that amount in the displayed balance (yuan for a CNY balance,
+dollars for a USD balance); a critical value above the warning one is clamped to it, and setting
+the warning amount to `0` switches only the orange warning off. The Qwen account balance is not
+affected by either threshold. A segment whose quota query failed and that has no percentage to show is marked in
 orange with an error icon instead of reading as green.
 
 Quota windows, reset countdowns and usage ranges are computed in the time zone given by
@@ -817,12 +814,10 @@ QwenCloud（国际版）Token Plan 额度获取方式：
 颜色只改变文字颜色，不改变底色，并且只作用于对应服务商自己的状态栏片段，不会把旁边的服务商一起染色。
 该阈值作用于插件展示的每一个百分比：MiniMax 的 5 小时与每周窗口、GLM 的额度池、Qwen / QwenCloud Token Plan
 的窗口以及 Kimi 编码套餐窗口。高峰时段不再给片段换色，而是由 DeepSeek 与 GLM 片段末尾的 `$(flame)` 图标表示，闲时不加图标。
-DeepSeek 余额是金额而非百分比，使用自己的金额阈值：`quotaDeck.statusBar.deepseekWarningAmount`
-（默认 `10`）在剩余余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.deepseekCriticalAmount`
-（默认 `3`）将文字显示为红色；金额按状态栏展示的主币种余额计算（人民币余额即元），严重阈值高于橙色阈值时会被收敛到橙色阈值；
+余额是金额而非百分比，DeepSeek 与 Moonshot 共用一对金额阈值：`quotaDeck.statusBar.balanceWarningAmount`
+（默认 `10`）在剩余可用余额低于或等于该金额时将片段文字显示为橙色，`quotaDeck.statusBar.balanceCriticalAmount`
+（默认 `3`）将文字显示为红色；金额按状态栏展示的余额计算（人民币余额为元，美元余额为美元），严重阈值高于橙色阈值时会被收敛到橙色阈值；
 将橙色金额设为 `0` 只关闭橙色预警，红色阈值仍然生效。
-Moonshot 也有自己的金额阈值：`quotaDeck.statusBar.moonshotWarningAmount`（默认 `10`）与
-`quotaDeck.statusBar.moonshotCriticalAmount`（默认 `3`），按显示的余额计算（国内为元，国际版为美元）。
 Qwen 账户余额不适用上述任一阈值。额度查询失败、没有可展示百分比的片段会以橙色和错误图标提示，而不会显示为绿色。
 
 额度窗口、重置倒计时与用量区间按 `quotaDeck.timeZone` 指定的时区计算，默认 `auto`，即跟随

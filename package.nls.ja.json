@@ -59,8 +59,8 @@
   "config.providerOrder.description": "ステータスバー、ホバー詳細、Activity Bar 概要、ダッシュボードで表示するプロバイダーと順序を決めます。不明な ID と重複は無視され、空のリストは既定の順序に戻ります。MiniMax CN/Global はステータスバーの 1 枠を共有します。後のリリースで追加されたプロバイダーはリスト末尾に 1 回追加されるため、表示されないことはありません。再度削除すれば非表示になります。",
   "config.warningThresholdPercent.description": "クォータがこの割合を下回るとオレンジ色の警告で表示され、重大警告のしきい値以下では赤色の重大警告になります。それ以上は緑色のままです。色はステータスバーのテキストのみを変更し、項目の背景は着色されず、そのプロバイダー自身のセグメントにのみ適用され、隣接するプロバイダーには及びません。対応値は 4 から 99 です。拡張機能が表示するすべての割合に適用されます：MiniMax の 5 時間と週間の期間、Qwen Token Plan の期間、GLM Coding Plan の期間。DeepSeek の残高は割合ではなく金額のため独自の金額しきい値を使用し、Qwen アカウント残高には適用されません。クォータの取得に失敗した、または使える割合がないセグメントもオレンジ色とエラーアイコンで表示されます。",
   "config.criticalThresholdPercent.description": "クォータがこの割合以下のときは常に赤色の重大警告として表示されます。既定値は 3、対応値は 0 から 99 です。オレンジ色のしきい値より大きい値はその値に引き下げられます。0 にすると 0% の期間のみが重大警告として表示されます。色はステータスバーのテキストのみを変更し、背景は変更しません。",
-  "config.deepseekWarningAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントがオレンジ色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 10。色はテキストのみを変更し、背景は変更しません。0 にするとオレンジ色の警告をオフにします。",
-  "config.deepseekCriticalAmount.description": "DeepSeek の残高がこの金額以下になると、ステータスバーのセグメントが赤色になります。表示される残高金額（CNY 残高は元）で判定します。既定値は 3。オレンジ色の警告が有効な場合、オレンジ色のしきい値より大きい値はその値に引き下げられます。色はテキストのみを変更し、背景は変更しません。",
+  "config.balanceWarningAmount.description": "DeepSeek・Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になるとオレンジ色になります。表示される残高金額で判定します（人民元は元、米ドルはドル）。既定は 10。色は文字のみを変更し、背景は変更しません。0 にするとオレンジの警告を無効にします。",
+  "config.balanceCriticalAmount.description": "DeepSeek・Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になると赤色になります。表示される残高金額で判定します（人民元は元、米ドルはドル）。既定は 3。オレンジの警告が有効な場合、オレンジのしきい値を超える値はそのしきい値に丸められます。色は文字のみを変更し、背景は変更しません。",
   "config.timeZone.description": "ダッシュボードと Activity Bar の日時、リセットまでのカウントダウン、MiniMax 履歴の日/月の区切りに使うタイムゾーンです。`auto` はオペレーティングシステムのタイムゾーンに従います。`QuotaDeck CN: クォータのタイムゾーンを選択` を実行すると、UTC オフセットと現地時刻付きのすべての IANA タイムゾーンを検索可能なリストから選べます。ここにタイムゾーン名を入力することもできます。プロバイダーが返すリセット時刻や DeepSeek の固定ピーク時間帯スケジュールは変更しません。",
   "viewsWelcome.contents": "プロバイダーがまだ設定されていません。\n\n[プロバイダーを設定（中国本土版）](command:quotaDeck.configureProviders)\n[プロバイダーを設定（国際版）](command:quotaDeck.configureProvidersInternational)\n[Qianwen AI にログイン](command:quotaDeck.loginQwen)",
   "command.configureKimi.title": "Kimi Coding Plan を設定（API キー）",
@@ -68,7 +68,5 @@
   "config.primaryProvider.kimiGlobal": "Kimi Coding Plan のクォータ（国際版）。",
   "command.configureMoonshot.title": "Moonshot 残高を設定（API キー）",
   "config.primaryProvider.moonshot": "Moonshot オープンプラットフォームの残高（中国本土、人民元）。",
-  "config.primaryProvider.moonshotGlobal": "Moonshot オープンプラットフォームの残高（国際版、米ドル）。",
-  "config.moonshotWarningAmount.description": "Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になるとオレンジ色になります。表示される残高金額で判定します（中国本土は元、国際版は米ドル）。既定は 10。色は文字のみを変更し、背景は変更しません。0 にするとオレンジの警告を無効にします。",
-  "config.moonshotCriticalAmount.description": "Moonshot のステータスバーセグメントは、残りの利用可能残高がこの金額以下になると赤色になります。表示される残高金額で判定します（中国本土は元、国際版は米ドル）。既定は 3。オレンジの警告が有効な場合、オレンジのしきい値を超える値はそのしきい値に丸められます。色は文字のみを変更し、背景は変更しません。"
+  "config.primaryProvider.moonshotGlobal": "Moonshot オープンプラットフォームの残高（国際版、米ドル）。"
 }

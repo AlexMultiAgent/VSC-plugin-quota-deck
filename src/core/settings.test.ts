@@ -31,10 +31,8 @@ describe('readSettings', () => {
     expect(settings.warningThresholdPercent).toBe(10);
     expect(settings.criticalThresholdPercent).toBe(3);
     expect(settings.criticalThresholdPercent).toBe(CRITICAL_THRESHOLD_PERCENT);
-    expect(settings.deepseekWarningAmount).toBe(10);
-    expect(settings.deepseekCriticalAmount).toBe(3);
-    expect(settings.moonshotWarningAmount).toBe(10);
-    expect(settings.moonshotCriticalAmount).toBe(3);
+    expect(settings.balanceWarningAmount).toBe(10);
+    expect(settings.balanceCriticalAmount).toBe(3);
     expect(settings.timeZone).toBe(systemTimeZone());
   });
 
@@ -63,57 +61,33 @@ describe('readSettings', () => {
       'statusBar.primaryProvider': 'minimax-global',
       'statusBar.warningThresholdPercent': 25,
       'statusBar.criticalThresholdPercent': 8,
-      'statusBar.deepseekWarningAmount': 8,
-      'statusBar.deepseekCriticalAmount': 3,
+      'statusBar.balanceWarningAmount': 8,
+      'statusBar.balanceCriticalAmount': 3,
     });
     const settings = readSettings();
     expect(settings.refreshIntervalSeconds).toBe(45);
     expect(settings.primaryProvider).toBe('minimax-global');
     expect(settings.warningThresholdPercent).toBe(25);
     expect(settings.criticalThresholdPercent).toBe(8);
-    expect(settings.deepseekWarningAmount).toBe(8);
-    expect(settings.deepseekCriticalAmount).toBe(3);
+    expect(settings.balanceWarningAmount).toBe(8);
+    expect(settings.balanceCriticalAmount).toBe(3);
   });
 
-  it('reads and clamps the Moonshot balance thresholds like DeepSeek', () => {
+  it('clamps balance thresholds at zero and keeps critical at or below a non-zero warning', () => {
     seedConfiguration({
-      'statusBar.moonshotWarningAmount': 8,
-      'statusBar.moonshotCriticalAmount': 2,
+      'statusBar.balanceWarningAmount': -4,
+      'statusBar.balanceCriticalAmount': 3,
     });
-    expect(readSettings().moonshotWarningAmount).toBe(8);
-    expect(readSettings().moonshotCriticalAmount).toBe(2);
-
-    seedConfiguration({
-      'statusBar.moonshotWarningAmount': -4,
-      'statusBar.moonshotCriticalAmount': 3,
-    });
-    expect(readSettings().moonshotWarningAmount).toBe(0);
+    expect(readSettings().balanceWarningAmount).toBe(0);
     // Switching the orange warning off must not silence the red one as well.
-    expect(readSettings().moonshotCriticalAmount).toBe(3);
+    expect(readSettings().balanceCriticalAmount).toBe(3);
 
     seedConfiguration({
-      'statusBar.moonshotWarningAmount': 5,
-      'statusBar.moonshotCriticalAmount': 9,
+      'statusBar.balanceWarningAmount': 5,
+      'statusBar.balanceCriticalAmount': 9,
     });
-    expect(readSettings().moonshotWarningAmount).toBe(5);
-    expect(readSettings().moonshotCriticalAmount).toBe(5);
-  });
-
-  it('clamps DeepSeek balance thresholds at zero and keeps critical at or below a non-zero warning', () => {
-    seedConfiguration({
-      'statusBar.deepseekWarningAmount': -4,
-      'statusBar.deepseekCriticalAmount': 3,
-    });
-    expect(readSettings().deepseekWarningAmount).toBe(0);
-    // Switching the orange warning off must not silence the red one as well.
-    expect(readSettings().deepseekCriticalAmount).toBe(3);
-
-    seedConfiguration({
-      'statusBar.deepseekWarningAmount': 5,
-      'statusBar.deepseekCriticalAmount': 9,
-    });
-    expect(readSettings().deepseekWarningAmount).toBe(5);
-    expect(readSettings().deepseekCriticalAmount).toBe(5);
+    expect(readSettings().balanceWarningAmount).toBe(5);
+    expect(readSettings().balanceCriticalAmount).toBe(5);
   });
 
   it('clamps the percentage critical threshold to zero and to the warning threshold', () => {
@@ -139,13 +113,24 @@ describe('readSettings', () => {
     expect(readSettings().criticalThresholdPercent).toBe(6);
   });
 
-  it('parses numeric strings and falls back for invalid DeepSeek thresholds', () => {
+  it('parses numeric strings and falls back for invalid balance thresholds', () => {
     seedConfiguration({
-      'statusBar.deepseekWarningAmount': '6',
-      'statusBar.deepseekCriticalAmount': 'soon',
+      'statusBar.balanceWarningAmount': '6',
+      'statusBar.balanceCriticalAmount': 'soon',
     });
-    expect(readSettings().deepseekWarningAmount).toBe(6);
-    expect(readSettings().deepseekCriticalAmount).toBe(3);
+    expect(readSettings().balanceWarningAmount).toBe(6);
+    expect(readSettings().balanceCriticalAmount).toBe(3);
+  });
+
+  it('ignores the retired per-provider amount settings', () => {
+    seedConfiguration({
+      'statusBar.deepseekWarningAmount': 50,
+      'statusBar.deepseekCriticalAmount': 40,
+      'statusBar.moonshotWarningAmount': 60,
+      'statusBar.moonshotCriticalAmount': 45,
+    });
+    expect(readSettings().balanceWarningAmount).toBe(10);
+    expect(readSettings().balanceCriticalAmount).toBe(3);
   });
 
   it('ignores the removed legacy minutes setting', () => {

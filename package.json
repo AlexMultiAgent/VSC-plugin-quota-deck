@@ -361,37 +361,21 @@
           "order": 71,
           "markdownDescription": "%config.criticalThresholdPercent.description%"
         },
-        "quotaDeck.statusBar.deepseekWarningAmount": {
+        "quotaDeck.statusBar.balanceWarningAmount": {
           "type": "number",
           "minimum": 0,
           "default": 10,
           "scope": "window",
           "order": 72,
-          "markdownDescription": "%config.deepseekWarningAmount.description%"
+          "markdownDescription": "%config.balanceWarningAmount.description%"
         },
-        "quotaDeck.statusBar.deepseekCriticalAmount": {
+        "quotaDeck.statusBar.balanceCriticalAmount": {
           "type": "number",
           "minimum": 0,
           "default": 3,
           "scope": "window",
           "order": 73,
-          "markdownDescription": "%config.deepseekCriticalAmount.description%"
-        },
-        "quotaDeck.statusBar.moonshotWarningAmount": {
-          "type": "number",
-          "minimum": 0,
-          "default": 10,
-          "scope": "window",
-          "order": 74,
-          "markdownDescription": "%config.moonshotWarningAmount.description%"
-        },
-        "quotaDeck.statusBar.moonshotCriticalAmount": {
-          "type": "number",
-          "minimum": 0,
-          "default": 3,
-          "scope": "window",
-          "order": 75,
-          "markdownDescription": "%config.moonshotCriticalAmount.description%"
+          "markdownDescription": "%config.balanceCriticalAmount.description%"
         },
         "quotaDeck.timeZone": {
           "type": "string",

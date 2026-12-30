@@ -328,11 +328,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       pricing,
       undefined,
       undefined,
-      settings.deepseekWarningAmount,
-      settings.deepseekCriticalAmount,
+      settings.balanceWarningAmount,
+      settings.balanceCriticalAmount,
       settings.criticalThresholdPercent,
-      settings.moonshotWarningAmount,
-      settings.moonshotCriticalAmount,
     );
   }
 
