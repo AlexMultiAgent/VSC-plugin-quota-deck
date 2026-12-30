@@ -2,6 +2,16 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.5.5 — 2026-12-30
+
+**English summary** — The Marketplace display name is now the bare brand `QuotaDeck CN` in all eleven manifest bundles; the v0.5.4 title (`QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota`) still read too long in the Extensions list, and the five product names remain in the 64 keyword slots. The generated banner (`media/banner.png`, `scripts/make-banner.mjs`) now lists all six providers — Kimi and Moonshot were missing — and its status bar preview shows a segment for each inside a widened panel. Documentation was reorganized: CLAUDE.md's long gotchas and Marketplace measurements moved to `docs/agent-notes/` with short rules and links left behind, `docs/promotion/` became `docs/marketing/`, `docs/README.md` indexes the tree, historical plans carry an archive note, and `.claude/` is excluded from the VSIX by `.vscodeignore` and the package-contents guard.
+
+- 市场显示名（11 个 `package.nls*.json` 的 `extension.displayName`）统一缩短为 `QuotaDeck CN`（v0.5.4 的标题在扩展列表里仍然偏长）；五个产品名继续由 64 个关键词槽位承载，关键词本身未改动。`CLAUDE.md` 与 `docs/agent-notes/marketplace-discovery.md` 同步更新规则与历史记录。
+- 横幅重做（`scripts/make-banner.mjs` → `npm run banner`）：主标语补齐 Kimi 与 Moonshot 六家，状态栏预览新增 Kimi（`5h 64%`）与 Moonshot（`¥42.10`）两段并加宽面板，文字不再超出背景框；`media/banner.png` 重新生成。
+- 文档结构整理：`CLAUDE.md` 的 Gotchas 完整说明与 Marketplace 测量历史下沉到 `docs/agent-notes/`，正文保留简明规则与链接；`docs/promotion/` 重命名为 `docs/marketing/`；新增 `docs/README.md` 索引与 `docs/superpowers/plans/README.md` 归档说明；`ARCHITECTURE.md` 与 `CLAUDE.md` 互链。
+- `.claude/` 加入 `.vscodeignore` 与 `scripts/package-contents.mjs` 禁止清单（含测试用例），本地工具目录不会被打入 VSIX。
+- 新增微信公众号推文素材（`docs/marketing/`，不随 VSIX 发布）。
+
 ## 0.5.4 — 2026-12-30
 
 **English summary** — The extension title is now brand-first and short in every manifest bundle: `QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota` (50 characters, down from 92), with the localized bundles trimmed to the same shape (`QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi 额度监控` for zh-CN). The v0.4.41 SEO title wrapped in the Extensions list and pushed the brand name to the end; this trades the contiguous `Quota Monitor`, `Balance Monitor` and `Usage Tracker` title phrases for a readable name while keeping the five product names and one category word in the title. Keywords stay at the measured 64 slots (the five `<brand> quota` phrases remain), because the Marketplace gallery endpoint reset from this network and a keyword rotation needs a fresh index measurement.
