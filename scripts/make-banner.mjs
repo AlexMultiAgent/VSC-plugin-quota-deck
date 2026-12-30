@@ -187,7 +187,7 @@ export function buildHtml(iconDataUri) {
   .badge svg { display: block; }
 
   /* ---- right column ------------------------------------------------- */
-  .right { position: absolute; right: 35px; top: 126px; width: 640px; }
+  .right { position: absolute; right: 15px; top: 126px; width: 680px; }
   .gauge {
     position: relative;
     width: 400px;
