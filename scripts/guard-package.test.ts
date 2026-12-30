@@ -24,7 +24,7 @@ describe('shipped-file guard', () => {
   it('rejects repository maintenance files and tooling that .vscodeignore excludes', () => {
     for (const entry of [
       '.github/workflows/ci.yml',
-      '.claude/skills/repo-structure-audit/SKILL.md',
+      '.claude/settings.local.json',
       '.vscode/settings.json',
       '.vscode-test/run.js',
       '.gitignore',
