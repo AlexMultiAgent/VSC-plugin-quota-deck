@@ -284,9 +284,11 @@ ignore it. Choosing a range in the dashboard calls `selectRange()` in `src/exten
 re-runs `refreshAll()`.
 
 `Coordinator.refreshAll()` runs at most one range at a time: a request for another range is
-queued, only the latest runs, and waiters on a superseded range adopt the latest result. After
-each fetch the coordinator converts a per-capability `failed` state into `stale` using the cached
-snapshot for the same range, so the last good value survives and is written back as stale.
+queued, only the latest runs, and waiters on a superseded range adopt the latest result. Within a
+run the providers are fetched concurrently, so one slow provider's timeout bounds the round
+instead of adding to the others. After each fetch the coordinator converts a per-capability
+`failed` state into `stale` using the cached snapshot for the same range, so the last good value
+survives and is written back as stale.
 `refreshAll()` in `src/extension.ts` keeps a generation counter: an older result arriving after a
 newer refresh or a range switch must not paint.
 
@@ -740,6 +742,15 @@ These are product and security rules, not implementation details — do not trad
   `.bestpractices.json`; they are listed in `.vscodeignore` so they do not ship in the VSIX.
   `SECURITY.md` holds the security requirements and release-verification steps; `CONTRIBUTING.md`
   holds the coding standards, testing policy and contribution licensing.
+- **The coordinator's provider timeout must outlast the HTTP client's retries.**
+  `HttpClient` allows `HTTP_TIMEOUT_MS` (30 s) per attempt with `HTTP_MAX_ATTEMPTS` (3) and a
+  1 s/2 s backoff (93 s worst case); `PROVIDER_TIMEOUT_MS` (98 s) is derived from those constants
+  in `src/extension.ts` so the coordinator's abort never reaches the client as an external abort
+  while a retry is still available — an external abort ends `requestJson()` without retrying and
+  paints a slow vendor as stale every round. The coordinator fetches providers in parallel, so
+  one provider's budget bounds the whole round, under the webview's 120 s `LOADING_TIMEOUT_MS`.
+  `src/extension.test.ts` pins the inequality and a timed-out first attempt retrying to a live
+  balance.
 - **The refresh interval is seconds-only.** `quotaDeck.refreshIntervalSeconds` (default 30 s,
   clamped 15–3600) drives `Scheduler`; `readSettings()` coerces and clamps it. The deprecated
   `quotaDeck.refreshIntervalMinutes` (0.4.7) was removed from the manifest in 0.4.8 and is not
