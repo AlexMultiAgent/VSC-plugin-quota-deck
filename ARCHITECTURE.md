@@ -3,6 +3,10 @@
 QuotaDeck CN is a read-only VS Code extension plus a standalone MCP package. Both consume the
 same provider-agnostic sources; neither proxies model requests nor provides chat completion.
 
+This file is the high-level overview. `CLAUDE.md` carries the contributor-level rules and
+conventions (the implementation detail), and [docs/contracts/](docs/contracts/) holds the verified
+vendor response contracts.
+
 ## Components
 
 ### Extension bundle (`dist/extension.js`, Node 22, CJS, entry `src/extension.ts`)
