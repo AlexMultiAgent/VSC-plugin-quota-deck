@@ -157,6 +157,21 @@ matching bullet here before acting.
 - **MiniMax rejects a credential with HTTP 200.** The refusal lives in `base_resp.status_code`
   (`1004` for a bad key), so `credentialRejection()` in `src/providers/minimax/provider.ts` runs
   before the shape parsers — otherwise a revoked key reads as a malformed response.
+- **MiniMax's plan reads a CN-only fallback chain.** `MiniMaxProvider.fetchPlan()` tries
+  `minimax.plan`, then `minimax.tokenPlanRemains` (the official CLI's `token_plan/remains`, whose
+  payload is isomorphic to `coding_plan/remains`), then `minimax.remainsPercent`; the latter two
+  are added for `minimax-cn` only, because a CN key cannot verify the global hosts and
+  `minimax-global` keeps `minimax.plan` alone. A body-level credential rejection
+  (`credentialRejection()`, e.g. 1004/1016 in HTTP 200) ends the chain at once — the same key
+  fails every link — while an HTTP or shape failure moves to the next link; when every link
+  fails, the last failure is what the capability reports. `remains_percent` ships used shares as
+  `"41%"` strings against an explicit total (`current_weekly_total_percent: "150%"`), so the
+  inversion is `(total − used) / total`, not `100 − used` (same-minute cross-check: 41% of 150% ↔
+  72% remaining). Its `-1` counts are sentinels; counted rows carry explicit
+  `total_count`/`remains_count`. The server-declared weekly total wins for `weeklyTotalPercent`,
+  and `intervalBoostPermille` is parsed but stays undisplayed until a captured payload carries
+  it. The global hosts were never probed. Contract and spec: `docs/contracts/minimax.md`,
+  `docs/superpowers/specs/2026-12-30-minimax-m-plan-design.md`.
 - **The MiniMax expiry has an epoch field.** `current_subscribe_end_time` is a locale date
   string such as `"07/06/2027"`, which `Date.parse` resolves to local midnight; read
   `current_subscribe_end_time_ts` instead and render it in `quotaDeck.timeZone`.

@@ -39,12 +39,13 @@ node scripts/check-calendar.mjs  # DeepSeek pricing-calendar check (warns at 60 
 node scripts/marketplace-audit.mjs  # compare the live Marketplace listing with its search snapshot and rank keywords
 node scripts/make-social-preview.mjs  # regenerate .github/assets/social-preview.png (upload by hand)
 
-# CI and release workflows live in `.github/workflows/`: `ci.yml` (typecheck, tests, build,
-# locale/i18n checks, fixture and package guards, plus a `coverage` job that posts the coverage
-# report on pull requests), `mcp.yml` (the MCP package, including a
-# `--once` CLI smoke test of the not-configured path), `codeql.yml`, `dependency-review.yml`
-# (dependency review on pull requests), `scorecard.yml`, `calendar.yml` (the pricing-calendar
-# warning), `publish.yml` (tag → Marketplace) and `publish-npm.yml` (`mcp-v*` tag → npm via OIDC).
+# CI and release workflows live in `.github/workflows/`: `ci.yml` (audit, typecheck, lint, tests,
+# build, locale/i18n checks, fixture and package guards, static release gate, VSIX package, plus
+# a `coverage` job that posts the coverage report on pull requests), `mcp.yml` (the MCP package,
+# including a `--once` CLI smoke test of the not-configured path), `codeql.yml`,
+# `dependency-review.yml` (dependency review on pull requests), `scorecard.yml`, `calendar.yml`
+# (the pricing-calendar warning), `publish.yml` (tag → Marketplace) and `publish-npm.yml`
+# (`mcp-v*` tag → npm via OIDC).
 ```
 
 `guard:package` reads `dist/extension.js` and `dist/webview.js` and runs `npx vsce ls`; run
@@ -98,9 +99,9 @@ src/
                  errors, capability (typed reader for capability data), providerOrder, languages
   providers/     one folder per vendor class (six folders, eleven providers — MiniMaxProvider is
                  instantiated for both minimax-cn and minimax-global, GlmProvider for both glm and
-                 glm-global, QwenCloudProvider for qwen-global, KimiProvider for both kimi and
-                 kimi-global, and MoonshotProvider for both moonshot and moonshot-global); each
-                 owns its endpoints, credentials, request signing and parsers
+                 glm-global, QwenProvider for qwen, QwenCloudProvider for qwen-global, KimiProvider
+                 for both kimi and kimi-global, MoonshotProvider for both moonshot and
+                 moonshot-global); each owns its endpoints, credentials, request signing and parsers
                  endpoints.json is the single source for every endpoint and credential env var
                  endpoints.ts = typed view over that JSON; registry.ts = buildProviders()
                  shape.ts = vendor-neutral primitives; <vendor>/shape.ts = raw payload shapes
@@ -555,6 +556,13 @@ Short rules here; the full explanation, history and measurements for each live i
   never scale a percentage by `weekly_boost_permille`; unlimited renders as 无限 / Unlimited.
 - **MiniMax rejects a credential with HTTP 200** — check `base_resp.status_code`
   (`credentialRejection()`), not the HTTP status.
+- **MiniMax's plan reads a CN-only fallback chain** — `minimax.plan` →
+  `minimax.tokenPlanRemains` (isomorphic payload) → `minimax.remainsPercent`; a body-level
+  credential rejection stops the chain, an HTTP/shape failure falls through, and the last
+  failure is reported when every link fails (`minimax-global` keeps `minimax.plan` alone).
+  `remains_percent` reports used shares against an explicit total, so the inversion is
+  `(total − used) / total`, not `100 − used`, and `-1` counts are sentinels (counted rows carry
+  explicit `total_count`/`remains_count`) — `docs/contracts/minimax.md`.
 - **The MiniMax expiry has an epoch field** — read `current_subscribe_end_time_ts`, not the
   locale date string.
 - **GLM's `percentage` is the share already used** — `remainingPercent = 100 - percentage`;
@@ -611,9 +619,13 @@ Credentials come only from environment variables (`DEEPSEEK_API_KEY`, `MINIMAX_C
 `KIMI_GLOBAL_API_KEY`, `MOONSHOT_CN_API_KEY`, `MOONSHOT_GLOBAL_API_KEY`), never files or argv.
 `scripts/capture-fixture.mjs` is dev-only, never imported from `src/`; it covers MiniMax, DeepSeek,
 GLM (both `glm` and `glm-global`), Kimi (`kimi.usage` only) and Moonshot (`moonshot.balance` only),
-sends a bearer Token Plan key for `minimax.plan`,
-`minimax.subscription` and `minimax.tokenUsage`, and the raw API key (no `Bearer` prefix, matching
-the vendor client) for `glm.plan` (`headersFor()` supports `bearer` and `raw`). Qwen fixtures come
+sends a bearer Token Plan key for every `minimax.*` capability (`minimax.plan`,
+`minimax.tokenPlanRemains`, `minimax.remainsPercent`, `minimax.subscription`,
+`minimax.accountBalance`, `minimax.tokenUsage`), and the raw API key (no `Bearer` prefix, matching
+the vendor client) for `glm.plan` (`headersFor()` supports `bearer` and `raw`). Committed fixtures
+exist for `minimax-cn`, `deepseek`, `moonshot` and `qwen`; Kimi (live capture pending an
+`sk-kimi-` key), GLM (the probe account has no Coding Plan) and `minimax-global` have none, so
+their tests use inline payloads. Qwen fixtures come
 from `scripts/capture-qwen-fixtures.mjs` (official OAuth device flow once, opens the verification
 URL, writes fund-account and both Token Plan fixtures; access token stays in memory, console token
 redacted). Never hand-write a Qwen fee payload or reuse a token response as fixture. QwenCloud
@@ -670,6 +682,8 @@ the tag must land on the changelog commit and the release gate compares the tag 
   - `2026-12-11-mcp-zh-tw-language-design.md` — MCP `language` input names a bundle, not a locale
   - `2026-12-19-tone-thresholds-dashboard-legend-design.md` — thresholds and dashboard legend
   - `2026-12-25-critical-threshold-design.md` — configurable critical threshold, DeepSeek zero-warning
+  - `2026-12-30-kimi-quota-design.md` — Kimi coding-plan and Moonshot open-platform balance providers
+  - `2026-12-30-minimax-m-plan-design.md` — MiniMax M Plan fallback chain and percent endpoints
 - `docs/contracts/` — verified response contract per provider; read before changing a parser
 - `docs/agent-notes/` — detailed gotchas and Marketplace measurements behind CLAUDE.md:
   - `gotchas.md` — full explanation and history for every Gotchas bullet
