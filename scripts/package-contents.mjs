@@ -4,6 +4,7 @@ const FORBIDDEN = [
   /^docs\//,
   /^scripts\//,
   /^\.github\//,
+  /^\.claude\//,
   /^\.vscode\//,
   /^\.vscode-test\//,
   /^\.remember\//,
