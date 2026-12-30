@@ -142,9 +142,12 @@ When the dashboard cannot be opened at all, `openDashboard` degrades to a Quick 
 balance, or with its tightest window, or with `—` when it has no value yet.
 
 The configure flow has two named entries: `quotaDeck.configureProviders` runs
-`runOnboarding(..., 'domestic')` (MiniMax CN, DeepSeek, Qwen, GLM) and
+`runOnboarding(..., 'domestic')` (MiniMax CN, DeepSeek, Qwen, GLM, Kimi, Moonshot) and
 `quotaDeck.configureProvidersInternational` runs `runOnboarding(..., 'international')`
-(MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai)); DeepSeek appears in both. `runOnboarding(writer,
+(MiniMax Global, DeepSeek, QwenCloud, GLM (Z.ai), Kimi Global, Moonshot Global); DeepSeek appears
+in both. Each Quick Pick item carries an `onboarding.describe.*` product-line description
+(resolved through the translator) because Kimi (coding plan, `sk-kimi-`) and Moonshot (open
+platform, `sk-ms-`) are two products of one vendor with separate keys. `runOnboarding(writer,
 t, configured, scope)` filters the Quick Pick and pending summary by scope, and "Configure
 another" keeps it; `'all'` is used only by the `openDashboard` no-credential gate. Both entries
 appear in the command palette, dashboard action row (`dashboard.configureProviders*` →
@@ -236,13 +239,14 @@ hours are carried by a trailing `$(flame)` codicon at the end of the segment, an
 nothing: off-peak is the default state of the day, and a codicon inherits the item's foreground
 colour, so the glyph carries the period while the colour keeps carrying quota health.
 
-**The DeepSeek segment's colour follows the remaining balance.** DeepSeek has no quota percentage,
-so `quotaDeck.statusBar.deepseekWarningAmount` (default 10) turns it orange at or below that
-amount and `quotaDeck.statusBar.deepseekCriticalAmount` (default 3) turns it red; above both it
-stays green. The amount is the primary-currency balance printed; `readSettings()` clamps both at
+**The balance segments' colour follows the remaining balance.** DeepSeek and Moonshot have no
+quota percentage, so they share one pair of amount thresholds:
+`quotaDeck.statusBar.balanceWarningAmount` (default 10) turns them orange at or below that
+amount and `quotaDeck.statusBar.balanceCriticalAmount` (default 3) turns them red; above both they
+stay green. The amount is the displayed balance; `readSettings()` clamps both at
 zero and pulls a non-zero critical above warning down to it. Warning 0 disables only the orange
 band; critical still works. Peak hours (09:00–12:00 and 14:00–18:00 Beijing working days, from the
-pricing calendar) add `$(flame)` without recolouring; an `unavailable` period still prints its
+pricing calendar) add `$(flame)` to DeepSeek without recolouring; an `unavailable` period still prints its
 text label so a missing flame cannot read as off-peak. The tooltip paints the period orange and
 marks peak with colored `🔥` (`pricingPeriod` in `src/presentation/tooltip.ts`) and off-peak with
 `🌙`, emoji so neither depends on row colour; the dashboard badge colours from `hoursState`.
@@ -322,7 +326,8 @@ does not exist), default 10 %, 4–99. `critical` follows
 clamped to warning; 0 keeps only a 0 % window red. The critical argument is **required** so a
 forgetting surface is a compile error, not a silent 3 % fallback. Only three stages: the old 50 %
 yellow `caution` band was unconfigurable and unexpected. Thresholds apply to every percentage,
-including Qwen Token Plan windows; DeepSeek balance has its own amount thresholds instead.
+including Qwen Token Plan windows; pay-as-you-go balances (DeepSeek, Moonshot) use the shared
+amount thresholds instead.
 
 The hover tooltip draws its quota track as text, not CSS (VS Code strips much hover styling):
 16 cells wide, filled U+25B0 `▰` in the severity colour and empty U+25B1 `▱`, so shape carries the
@@ -367,7 +372,9 @@ and raw JSON side by side. It is excluded from the VSIX by `.vscodeignore`, keep
 tests and esbuild config, and is not covered by root `typecheck`/`test` — use `npm --prefix mcp …`.
 Credentials come from environment variables only (`MINIMAX_CN_TOKEN_PLAN`,
 `MINIMAX_GLOBAL_TOKEN_PLAN`, `DEEPSEEK_API_KEY`, `QWEN_MANAGEMENT_TOKEN`, `GLM_API_KEY`,
-`ZAI_API_KEY`, plus local `bailian-cli` on `PATH` for `qwen-global`), never Secret Storage, and the
+`ZAI_API_KEY`, `KIMI_CN_API_KEY`, `KIMI_GLOBAL_API_KEY`, `MOONSHOT_CN_API_KEY`,
+`MOONSHOT_GLOBAL_API_KEY`, plus local `bailian-cli` on `PATH` for `qwen-global`), never
+Secret Storage, and the
 bundle must stay free of `vscode` imports; CI greps `mcp/dist/index.js` and fails on one.
 `language` names a bundle, not a locale: the eleven bundles (`en-US | zh-CN | zh-TW | ja-JP |
 ko-KR | es-ES | fr-FR | pt-BR | nl-NL | tr-TR | az-AZ`); anything else is rejected with the
@@ -463,7 +470,8 @@ These are product and security rules, not implementation details — do not trad
   `presentation/credentials.ts` only *deletes* legacy secrets. `management-token` is an OAuth
   access token from the official device flow, obtained only by `quotaDeck.loginQwen`.
 - **A credential belongs to one provider; a foreign one is refused.** Shapes (`sk-cp-`/`sk-api-`
-  MiniMax, `sk-` + 32 hex DeepSeek, `sk-sp-` Qianwen, 32 hex + `.` + secret GLM) catch a key
+  MiniMax, `sk-` + 32 hex DeepSeek, `sk-sp-` Qianwen, 32 hex + `.` + secret GLM, `sk-kimi-` Kimi
+  coding plan, `sk-ms-` Moonshot open platform) catch a key
   pasted into the wrong prompt at the input box (`src/providers/credentialShape.ts`), instead of
   storing it and reporting an auth failure for an unconfigured provider. Unrecognised shapes are
   accepted. A stored foreign credential is named in the failure (`error.foreignKey.*`).
@@ -741,8 +749,11 @@ These are product and security rules, not implementation details — do not trad
   `scripts/bestpractices.test.ts` checks it against the badge app's Passing criteria snapshot and
   that every cited repository path exists. Editing the file does not update the live entry
   (registered by hand at <https://www.bestpractices.dev>, project 18386, passing since 2026-12-19);
-  a new release makes the five version justifications stale. It is excluded from the VSIX and its
-  test lives under `scripts/`.
+  a new release makes the five version justifications stale. Run
+  `node scripts/bestpractices-proposal.mjs` (diffs metadata + justifications against
+  `/projects/18386.json`) to print proposal URLs, then open **each** URL in a browser logged in
+  as the entry owner and click **Save** — refreshing the project page or opening only the first
+  URL never writes the rest. The script is excluded from the VSIX and its test lives under `scripts/`.
 - **Coverage output is local-only scratch.** `npm run test:coverage` writes `coverage/`
   (`coverage-summary.json`, `coverage-final.json` for CI's
   `davelosert/vitest-coverage-report-action` job). It is git-ignored, excluded by `.vscodeignore`
@@ -759,9 +770,11 @@ npm run guard:fixtures
 ```
 
 Credentials come only from environment variables (`DEEPSEEK_API_KEY`, `MINIMAX_CN_TOKEN_PLAN`,
-`MINIMAX_GLOBAL_TOKEN_PLAN`, `GLM_API_KEY`, `ZAI_API_KEY`), never files or argv.
-`scripts/capture-fixture.mjs` is dev-only, never imported from `src/`; it covers MiniMax, DeepSeek
-and GLM (both `glm` and `glm-global`), sends a bearer Token Plan key for `minimax.plan`,
+`MINIMAX_GLOBAL_TOKEN_PLAN`, `GLM_API_KEY`, `ZAI_API_KEY`, `KIMI_CN_API_KEY`,
+`KIMI_GLOBAL_API_KEY`, `MOONSHOT_CN_API_KEY`, `MOONSHOT_GLOBAL_API_KEY`), never files or argv.
+`scripts/capture-fixture.mjs` is dev-only, never imported from `src/`; it covers MiniMax, DeepSeek,
+GLM (both `glm` and `glm-global`), Kimi (`kimi.usage` only) and Moonshot (`moonshot.balance` only),
+sends a bearer Token Plan key for `minimax.plan`,
 `minimax.subscription` and `minimax.tokenUsage`, and the raw API key (no `Bearer` prefix, matching
 the vendor client) for `glm.plan` (`headersFor()` supports `bearer` and `raw`). Qwen fixtures come
 from `scripts/capture-qwen-fixtures.mjs` (official OAuth device flow once, opens the verification

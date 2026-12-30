@@ -12,17 +12,39 @@ const ENTRY = {
 };
 
 describe('proposalFields', () => {
-  it('lists the non-empty justification fields in entry order', () => {
-    expect(proposalFields(ENTRY)).toEqual([
+  it('lists metadata and non-empty justification fields in entry order', () => {
+    expect(proposalFields({ ...ENTRY, description: 'A quota monitor.', license: 'Apache-2.0' })).toEqual([
+      'name',
       'maintained_justification',
       'version_semver_justification',
       'tests_are_added_justification',
+      'description',
+      'license',
     ]);
   });
 
   it('skips blank and non-string values', () => {
-    expect(proposalFields({ a_justification: '', b_justification: 7, c_justification: 'x' })).toEqual([
-      'c_justification',
+    expect(
+      proposalFields({ name: '', description: 7, license: 'Apache-2.0', a_justification: '', b_justification: 7, c_justification: 'x' }),
+    ).toEqual(['license', 'c_justification']);
+  });
+
+  it('covers the metadata fields that differ from the live entry', () => {
+    const live = {
+      name: 'VSC-plugin-quota-deck',
+      license: 'MIT',
+      maintained_justification: ENTRY.maintained_justification,
+    };
+    const local = {
+      ...ENTRY,
+      license: 'Apache-2.0',
+      description: 'A read-only quota monitor for MiniMax, DeepSeek, Qwen, GLM, Kimi and Moonshot.',
+    };
+    expect(diffEntry(live, local, proposalFields(local))).toEqual([
+      'version_semver_justification',
+      'tests_are_added_justification',
+      'license',
+      'description',
     ]);
   });
 });
@@ -30,6 +52,7 @@ describe('proposalFields', () => {
 describe('diffEntry', () => {
   it('keeps only fields whose local value differs from the live entry', () => {
     const live = {
+      name: ENTRY.name,
       maintained_justification: ENTRY.maintained_justification,
       version_semver_justification: 'Releases use Semantic Versioning: 0.4.35.',
     };

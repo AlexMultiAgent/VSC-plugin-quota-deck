@@ -9,7 +9,7 @@
 //
 // Usage:
 //   node scripts/bestpractices-proposal.mjs            # diff against the live entry
-//   node scripts/bestpractices-proposal.mjs --all      # propose every justification field
+//   node scripts/bestpractices-proposal.mjs --all      # propose every metadata and justification field
 //   node scripts/bestpractices-proposal.mjs --project 18386 --max-length 2000
 //
 // Open the printed URLs one at a time in a browser logged in as the entry
@@ -23,10 +23,24 @@ export const DEFAULT_PROJECT = 18386;
 export const DEFAULT_SECTION = 'passing';
 export const DEFAULT_MAX_LENGTH = 2000;
 
-/** The justification fields this script proposes, in entry order. */
+// Metadata fields a proposal may update; keys not ending in _justification
+// must be listed explicitly because the edit form names them directly.
+const METADATA_PROPOSAL_KEYS = new Set([
+  'name',
+  'description',
+  'license',
+  'implementation_languages',
+  'homepage_url',
+  'repo_url',
+]);
+
+/** The metadata and justification fields this script proposes, in entry order. */
 export function proposalFields(entry) {
   return Object.keys(entry).filter(
-    (key) => key.endsWith('_justification') && typeof entry[key] === 'string' && entry[key] !== '',
+    (key) =>
+      (key.endsWith('_justification') || METADATA_PROPOSAL_KEYS.has(key)) &&
+      typeof entry[key] === 'string' &&
+      entry[key] !== '',
   );
 }
 
