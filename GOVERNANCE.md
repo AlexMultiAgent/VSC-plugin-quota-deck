@@ -49,20 +49,25 @@ maintainer can no longer continue the project.
 
 The project is set up so that it can continue if the maintainer becomes unavailable:
 
-- The source code, tests, fixtures, provider contracts and release workflows are public in the
-  GitHub repository and licensed under Apache-2.0. Anyone, including a trusted successor, can
-  fork and continue the project without asking permission.
-- Releases are cut by the GitHub Actions workflows in this repository (`publish.yml`,
-  `publish-npm.yml`), not from an undivulged local script, so a successor can operate them from
-  the repository alone.
-- The maintainer designates a **GitHub account successor** (in GitHub's account settings) so a
-  trusted person can take over issue triage, pull-request merges and releases of this repository
-  without waiting for the original account owner.
-- The Marketplace, Open VSX and npm publishing uses trusted publishing (OIDC) tied to the
-  repository workflows. A successor with repository administration can re-issue or re-bind the
-  publisher credentials under the `alexmultiagent` publisher and keep shipping patches.
-- The issue tracker is the canonical place where handover status and any continuity arrangements
-  are recorded.
+- The source code, tests, fixtures, provider contracts, build scripts and release workflows are
+  public in the GitHub repository under the Apache-2.0 License. Anyone, including a trusted
+  contributor, can fork the repository or take over the existing one and continue without
+  asking permission.
+- Every release step runs in the GitHub Actions workflows in this repository (`publish.yml`,
+  `publish-npm.yml`), not from an undivulged local script. A successor with repository
+  administration can operate them as-is; the build and test commands are documented in
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+- Publishing uses trusted publishing (OIDC) tied to the repository workflows, and every release
+  attaches a Sigstore build-provenance attestation. No long-lived private signing key lives in
+  the repository, so there is no secret that is lost with one person.
+- GitHub supports adding collaborators and transferring repository ownership, so access for
+  issue triage, pull-request merges and releases can be handed over to a successor.
+- Handover status and any continuity arrangements are recorded in the repository's issue
+  tracker, the canonical place for project communication.
+
+The bus factor is currently 1 (also recorded in the OpenSSF Best Practices entry); this section
+records the plan for continuing the project rather than claiming a second maintainer already
+exists.
 
 ## Changing this document
 

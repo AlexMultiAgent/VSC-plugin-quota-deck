@@ -150,7 +150,7 @@
   "roles_responsibilities_status": "Met",
   "roles_responsibilities_justification": "GOVERNANCE.md defines the roles (maintainer, contributors, users) and their responsibilities: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/GOVERNANCE.md#roles-and-responsibilities",
   "access_continuity_status": "Met",
-  "access_continuity_justification": "GOVERNANCE.md documents the continuity plan: the public Apache-2.0 repository and its GitHub Actions release workflows let a trusted successor continue the project; the maintainer designates a GitHub account successor and publishes through repository-scoped trusted publishing: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/GOVERNANCE.md#access-continuity",
+  "access_continuity_justification": "GOVERNANCE.md documents the continuity plan: the source, tests, fixtures and release workflows are public under Apache-2.0 in the GitHub repository; every release step runs in the repository GitHub Actions workflows (publish.yml, publish-npm.yml) with trusted publishing (OIDC) and Sigstore attestations and no long-lived signing key; GitHub supports adding collaborators or transferring the repository, so issue triage, merges and releases can be handed over and continue if the maintainer is unavailable, with handover recorded in the issue tracker: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/GOVERNANCE.md#access-continuity",
   "bus_factor_status": "Unmet",
   "bus_factor_justification": "The project currently has a single maintainer (bus factor 1); the continuity plan is documented in GOVERNANCE.md: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/GOVERNANCE.md#access-continuity",
   "documentation_roadmap_status": "Met",
