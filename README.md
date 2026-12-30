@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices — Silver"></a>
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>
@@ -551,7 +551,7 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 </p>
 
 <p align="center">
-  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://www.bestpractices.dev/projects/18386"><img src="https://www.bestpractices.dev/projects/18386/badge" alt="OpenSSF Best Practices — Silver"></a>
   <a href="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml"><img src="https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=alexmultiagent.quota-deck"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/alexmultiagent/quota-deck"><img src="media/open-vsx.png" height="20" alt="Open VSX"></a>

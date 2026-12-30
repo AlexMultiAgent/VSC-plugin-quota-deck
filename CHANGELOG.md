@@ -2,6 +2,15 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.5.3 — 2026-12-30
+
+**English summary** — Fixed the status bar flipping to the stale marker when a vendor response is slow. The coordinator's per-provider 15 s timeout and the HTTP client's 15 s per-attempt timeout expired together, and the coordinator's abort reached the client as an external abort — which is never retried — so `maxAttempts: 3` never ran and a slow provider painted as stale every round. The HTTP client now allows 30 s per attempt (3 attempts, 1 s/2 s backoff; 93 s worst case) and the coordinator gets a 98 s per-provider budget derived from those constants so the client's retries finish first. The coordinator also fetches providers in parallel, so one slow vendor bounds the round instead of adding to the others, and the webview's 120 s loading timeout still clears only after the worst-case round (98 s). The MCP package version is bumped to 0.1.13 for its next publish.
+
+- 修复状态栏在厂商响应慢时频繁显示「过期」：Coordinator 的每服务商 15 秒超时与 HttpClient 单次 15 秒超时同时到点，Coordinator 的 abort 以外部中止（`externalAbort`）传到客户端，而外部中止从不重试，`maxAttempts: 3` 实际从未生效，慢响应每轮都被判失败并把旧值包成 stale。现在 `HttpClient` 单次超时 30 秒（3 次尝试 + 1s/2s 退避，最坏 93 秒），`Coordinator` 每服务商预算 98 秒且由这些常量推导（`PROVIDER_TIMEOUT_MS`），保证客户端自身的重试先跑完；此前 17–30 秒才返回的供应商不再被 15 秒掐断。
+- Coordinator 改为**并行**拉取各服务商（结果顺序仍按注册顺序），单个慢厂商的耗时不再累加到其他服务商上，整轮刷新上限 ≈ 最慢服务商（98 秒）而不是各家超时之和；`main.ts` 的 120 秒加载超时仍覆盖最坏整轮刷新。
+- 新增测试：HttpClient 超时后重试成功；Coordinator 并行拉取（慢 provider 未返回时快的已被调用）；`extension.test.ts` 固定预算不等式 `PROVIDER_TIMEOUT_MS > 最坏 HTTP 耗时`，以及激活后首次请求超时、重试成功并显示实时余额而非「过期」。
+- `mcp/package.json` 升至 0.1.13：`src/core/coordinator.ts` 变化，下次 `mcp-v*` 发布需新版本号。
+
 ## 0.5.2 — 2026-12-30
 
 **English summary** — OpenSSF Best Practices Silver preparation: the repository now holds the governance, roadmap, architecture and assurance-case documents and the evidence the Silver criteria ask for, plus a strict linter. Added `GOVERNANCE.md`, `ROADMAP.md`, `ARCHITECTURE.md` and `docs/ASSURANCE_CASE.md`; `SECURITY.md` gained the security requirements, a response process and release verification, `CONTRIBUTING.md` gained the coding standards, testing policy and contribution licensing, and the README links the new documents. Added oxlint (`npm run lint`) with the `correctness`, `suspicious` and `perf` categories as errors in `.oxlintrc.json`, wired into CI and the publish workflow, and fixed the findings it surfaced with no behaviour change; `tsconfig.json` `lib` moved to ES2023. `.bestpractices.json` answers every Silver criterion and the tests validate the Silver criteria snapshot. The MCP package version is bumped to 0.1.12 for its next publish.
