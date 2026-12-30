@@ -138,7 +138,8 @@ export function rangeFor(id: RangeId, now: number, timeZone: string = SHANGHAI):
 function isKnownZone(zone: unknown): zone is string {
   if (typeof zone !== 'string' || zone.trim() === '') return false;
   try {
-    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    // Calling the constructor validates the zone; the formatter itself is unused.
+    Intl.DateTimeFormat('en-US', { timeZone: zone });
     return true;
   } catch {
     return false;

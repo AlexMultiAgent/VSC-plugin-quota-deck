@@ -63,7 +63,7 @@ describe('KimiProvider', () => {
     const snapshot = await provider.fetchSnapshot(SIGNAL, 'last30');
 
     expect(calls.map(([url]) => url)).toEqual(['https://api.kimi.com/coding/v1/usages']);
-    expect((calls[0]?.[1] as { bearer?: string }).bearer).toBe('sk-kimi-test');
+    expect((calls[0]?.[1] as { bearer?: string } | undefined)?.bearer).toBe('sk-kimi-test');
     expect(Object.keys(snapshot.capabilities)).toEqual(['kimi.usage']);
     expect(snapshot.capabilities['kimi.usage']).toMatchObject({
       kind: 'ok',

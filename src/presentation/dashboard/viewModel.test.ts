@@ -535,7 +535,6 @@ describe('buildDashboardModel', () => {
   });
 
   it('localizes the remaining time beside reset times', () => {
-    const zh = translatorFor('zh-CN');
     const model = buildDashboardModel(
       options({
         t: zh,

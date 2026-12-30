@@ -63,7 +63,7 @@ describe('MoonshotProvider', () => {
     const snapshot = await provider.fetchSnapshot(SIGNAL);
 
     expect(calls.map(([url]) => url)).toEqual(['https://api.moonshot.cn/v1/users/me/balance']);
-    expect((calls[0]?.[1] as { bearer?: string }).bearer).toBe('sk-ms-test');
+    expect((calls[0]?.[1] as { bearer?: string } | undefined)?.bearer).toBe('sk-ms-test');
     expect(snapshot.capabilities['moonshot.balance']).toMatchObject({
       kind: 'ok',
       data: { available: 65, voucher: 15, cash: 50 },

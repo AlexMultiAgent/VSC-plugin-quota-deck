@@ -25,13 +25,13 @@ export interface QwenManagementToken {
   readonly expiresAt: string;
 }
 
-const POLL_STATUSES: readonly QwenDevicePollStatus[] = [
+const POLL_STATUSES: ReadonlySet<QwenDevicePollStatus> = new Set<QwenDevicePollStatus>([
   'authorization_pending',
   'slow_down',
   'complete',
   'expired_token',
   'access_denied',
-];
+]);
 
 function text(value: unknown, path: string): string {
   if (typeof value !== 'string' || value.length === 0) throw new ShapeError(path);
@@ -64,7 +64,7 @@ export function readQwenDevicePoll(response: unknown): QwenDevicePoll {
   const raw = data.Status ?? root.status;
   if (typeof raw !== 'string') throw new ShapeError('Status');
   const status = raw.toLowerCase();
-  if (!POLL_STATUSES.includes(status as QwenDevicePollStatus)) {
+  if (!POLL_STATUSES.has(status as QwenDevicePollStatus)) {
     throw new ShapeError('Status');
   }
   const typed = status as QwenDevicePollStatus;

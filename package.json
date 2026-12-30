@@ -548,7 +548,8 @@
     "guard:package": "node scripts/guard-package.mjs",
     "guard:fixtures": "node scripts/guard-fixtures.mjs",
     "vscode:prepublish": "npm run build",
-    "package": "npm run build && npm run check:locales && npm run check:i18n && npm run guard:fixtures && node scripts/release-gate.mjs && vsce package --no-dependencies && npm run guard:package"
+    "package": "npm run build && npm run check:locales && npm run check:i18n && npm run guard:fixtures && node scripts/release-gate.mjs && vsce package --no-dependencies && npm run guard:package",
+    "lint": "oxlint src mcp/src scripts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -556,6 +557,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
+    "oxlint": "^1.100.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

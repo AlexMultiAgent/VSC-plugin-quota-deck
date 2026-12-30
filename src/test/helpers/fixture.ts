@@ -17,7 +17,7 @@ export function loadFixture(providerId: string, capabilityId: string, caseName: 
     return JSON.parse(readFileSync(path, 'utf8')) as unknown;
   } catch (error) {
     if ((error as { code?: string }).code === 'ENOENT') {
-      throw new Error(`fixture not found: ${path}`);
+      throw new Error(`fixture not found: ${path}`, { cause: error });
     }
     throw error;
   }

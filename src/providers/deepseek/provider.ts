@@ -38,8 +38,8 @@ export class DeepSeekProvider implements QuotaProvider {
 
   async fetchSnapshot(
     signal: AbortSignal,
-    range: RangeId = 'last7',
-    timeZone: string = SHANGHAI,
+    _range: RangeId = 'last7',
+    _timeZone: string = SHANGHAI,
   ): Promise<ProviderSnapshot> {
     const fetchedAt = new Date().toISOString();
     const capabilities: Record<string, CapabilityState> = {};

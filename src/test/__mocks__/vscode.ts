@@ -6,7 +6,7 @@ export class EventEmitter<T> {
     this.listeners.push(listener);
     return { dispose: () => { this.listeners = this.listeners.filter((l) => l !== listener); } };
   };
-  fire(value: T): void { for (const l of [...this.listeners]) l(value); }
+  fire(value: T): void { for (const l of this.listeners.slice()) l(value); }
   dispose(): void { this.listeners = []; }
 }
 
@@ -135,7 +135,7 @@ export const Uri = {
       query: parsed.search.replace(/^\?/, ''),
       fragment: parsed.hash.replace(/^#/, ''),
       fsPath: parsed.pathname,
-      with(change: { path?: string; query?: string; fragment?: string }): Uri {
+      with(_change: { path?: string; query?: string; fragment?: string }): Uri {
         return Uri.parse(value);
       },
       toString: () => value,
@@ -228,7 +228,7 @@ export function __reset(): void {
 }
 
 export function fireConfigurationChange(section = 'quotaDeck'): void {
-  for (const listener of [...state.configurationListeners]) {
+  for (const listener of state.configurationListeners.slice()) {
     listener({ affectsConfiguration: (candidate: string) => candidate === section });
   }
 }
@@ -447,7 +447,7 @@ export const window = {
         return true;
       },
       receiveMessage: (message: unknown) => {
-        for (const listener of [...listeners]) listener(message);
+        for (const listener of listeners.slice()) listener(message);
       },
     };
     const panel: WebviewPanel = {
@@ -457,7 +457,7 @@ export const window = {
       reveal() { panel.visible = true; },
       dispose() {
         panel.visible = false;
-        for (const listener of [...disposeListeners]) listener();
+        for (const listener of disposeListeners.slice()) listener();
       },
       onDidDispose(listener: () => void): Disposable {
         disposeListeners.push(listener);

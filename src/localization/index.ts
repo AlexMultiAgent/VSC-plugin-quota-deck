@@ -30,7 +30,7 @@ const BUNDLES: Record<ResolvedLanguage, MessageBundle> = {
 };
 
 /** The regions VS Code reports for Traditional Chinese. */
-const TRADITIONAL_CHINESE = ['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'];
+const TRADITIONAL_CHINESE: ReadonlySet<string> = new Set(['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant']);
 
 /** Display-language prefix → the bundle it reads in. */
 const LANGUAGE_BY_PREFIX: Record<string, ResolvedLanguage> = {
@@ -47,7 +47,7 @@ const LANGUAGE_BY_PREFIX: Record<string, ResolvedLanguage> = {
 export function resolveLanguage(preference: Language, displayLanguage: string): ResolvedLanguage {
   if (preference !== 'auto') return preference;
   const normalized = displayLanguage.toLowerCase();
-  if (TRADITIONAL_CHINESE.includes(normalized)) return 'zh-TW';
+  if (TRADITIONAL_CHINESE.has(normalized)) return 'zh-TW';
   if (normalized === 'zh' || normalized.startsWith('zh-')) return 'zh-CN';
   const prefix = normalized.split('-')[0] ?? '';
   return LANGUAGE_BY_PREFIX[prefix] ?? 'en-US';

@@ -255,13 +255,13 @@ describe('dashboard restoration', () => {
       kind: 'state';
       model: { range: string; providers: Array<{ accountValue: { value: string } | null }> };
     };
-    const lastState = panel.webview.postedMessages.filter(
+    const lastState = panel.webview.postedMessages.findLast(
       (message): message is StateMessage =>
         typeof message === 'object' &&
         message !== null &&
         'kind' in message &&
         message.kind === 'state',
-    ).at(-1);
+    );
     expect(lastState?.model.range).toBe('last30');
     expect(lastState?.model.providers[0]?.accountValue?.value).toContain('¥');
     for (const subscription of ctx.subscriptions) subscription.dispose();
@@ -307,13 +307,13 @@ describe('opening the dashboard', () => {
       model: { providers: Array<{ accountValue: { value: string } | null }> };
     };
     const lastState = (): StateMessage | undefined =>
-      webview.postedMessages.filter(
+      webview.postedMessages.findLast(
         (message): message is StateMessage =>
           typeof message === 'object' &&
           message !== null &&
           'kind' in message &&
           message.kind === 'state',
-      ).at(-1);
+      );
     await vi.waitFor(() =>
       expect(lastState()?.model.providers[0]?.accountValue?.value).toBe('¥20.00'),
     );
@@ -342,13 +342,13 @@ describe('opening the dashboard', () => {
       model: { providers: Array<{ accountValue: { value: string } | null }> };
     };
     const lastState = (): StateMessage | undefined =>
-      webview.postedMessages.filter(
+      webview.postedMessages.findLast(
         (message): message is StateMessage =>
           typeof message === 'object' &&
           message !== null &&
           'kind' in message &&
           message.kind === 'state',
-      ).at(-1);
+      );
     expect(lastState()?.model.providers[0]?.accountValue?.value).toBe('¥20.00');
 
     await vi.advanceTimersByTimeAsync(30_000);

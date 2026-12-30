@@ -12,9 +12,13 @@ type SameUnion<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extend
   ? true
   : false;
 
-const _theSameUnionAsTheExtension: SameUnion<McpLanguage, ResolvedLanguage> = true;
+const theSameUnionAsTheExtension: SameUnion<McpLanguage, ResolvedLanguage> = true;
 
 describe('the MCP language list', () => {
+  it('matches the extension language union', () => {
+    expect(theSameUnionAsTheExtension).toBe(true);
+  });
+
   it('accepts exactly the eleven bundles the extension ships', () => {
     expect([...LANGUAGES]).toEqual([
       'en-US',

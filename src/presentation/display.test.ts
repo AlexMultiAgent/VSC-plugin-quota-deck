@@ -249,7 +249,7 @@ describe('qwenTokenPlanWindows', () => {
   });
 
   it('drops malformed cached windows instead of crashing', () => {
-    const snapshot = makeSnapshot('qwen', {
+    const cached = makeSnapshot('qwen', {
       'qwen.tokenPlan': {
         kind: 'ok',
         fetchedAt: 'x',
@@ -265,16 +265,16 @@ describe('qwenTokenPlanWindows', () => {
       },
     });
 
-    expect(qwenTokenPlanWindows(snapshot)).toEqual([
+    expect(qwenTokenPlanWindows(cached)).toEqual([
       { cycle: 'monthly', remainingPercent: 75, resetAt: null },
     ]);
   });
 
   it('returns no windows when the cached window list is not an array', () => {
-    const snapshot = makeSnapshot('qwen', {
+    const cached = makeSnapshot('qwen', {
       'qwen.tokenPlan': { kind: 'ok', fetchedAt: 'x', data: { windows: 'bad' } },
     });
-    expect(qwenTokenPlanWindows(snapshot)).toEqual([]);
+    expect(qwenTokenPlanWindows(cached)).toEqual([]);
   });
 });
 

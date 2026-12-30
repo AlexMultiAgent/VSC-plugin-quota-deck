@@ -1,7 +1,7 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { parseArgs } from 'node:util';
 import { RANGE_IDS, type RangeId } from '../../src/core/time';
-import { isProviderId, type ProviderId } from '../../src/core/types';
+import { isProviderId } from '../../src/core/types';
 import { collectQuota, renderMarkdown, type CollectQuotaOptions } from './quota';
 import { allCredentialEnvNames } from './credentials';
 import { LANGUAGES, parseLanguage, unknownLanguageMessage } from './languages';

@@ -96,8 +96,8 @@ function dashboardStyles() {
 }
 
 function nlsValue(file, key) {
-  const bundle = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
-  const value = bundle[key];
+  const parsed = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
+  const value = parsed[key];
   if (typeof value !== 'string') throw new Error(`${key} missing from ${file}`);
   return value;
 }

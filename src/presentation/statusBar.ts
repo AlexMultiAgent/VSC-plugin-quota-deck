@@ -452,10 +452,10 @@ export function renderStatusBarSegments(
         const failures = [balanceFailed, planFailed, subscriptionFailed].filter(
           (state): state is NonNullable<typeof state> => state !== undefined,
         );
-        for (const label of new Set(
+        for (const shortLabel of new Set(
           failures.map((state) => shortErrorLabel(state.error.message, t)),
         )) {
-          parts.push(label);
+          parts.push(shortLabel);
         }
         const stale = staleMarker(
           [balanceState, planState, subscriptionState],
