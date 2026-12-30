@@ -2,6 +2,15 @@
 
 Entries before 0.4.24 are Chinese-only; from 0.4.24 on, each release opens with an English summary.
 
+## 0.5.6 — 2026-12-31
+
+**English summary** — The README's project-documents list now links `SUPPORT.md` in both the English and Chinese halves, so the issue tracker, feature-request and private security-reporting channels are one click from the Marketplace listing. Repository documentation was synced alongside it: `CLAUDE.md` records the MiniMax M Plan plan fallback chain and the two 2026-12-30 design specs, `docs/superpowers/specs/` now carries a README pointing at the current sources of truth, and the OpenSSF root-document list names `SUPPORT.md`. No runtime code, provider, MCP bundle or manifest behaviour changed; the MCP package version is unchanged.
+
+- `README.md` 中英文「项目文档」列表补上 `SUPPORT.md` 链接，指向问题反馈、功能请求与私密安全上报渠道。
+- `CLAUDE.md` 同步 MiniMax M Plan 计划额度的 CN 三段回退链与 `remains_percent` 反算规则（完整说明见 `docs/agent-notes/gotchas.md`），Reference 补入 `2026-12-30-kimi-quota-design.md` 与 `2026-12-30-minimax-m-plan-design.md`，OpenSSF 根文档清单补全 `SUPPORT.md` 等文件。
+- 新增 `docs/superpowers/specs/README.md`，说明设计规格是历史记录、与代码冲突时以代码为准；`docs/README.md` 的 specs 链接改为指向该 README。
+- `mcp/package.json` 保持 `0.1.13`：本次未改动任何 bundled 源码。
+
 ## 0.5.5 — 2026-12-30
 
 **English summary** — The Marketplace display name is now the bare brand `QuotaDeck CN` in all eleven manifest bundles; the v0.5.4 title (`QuotaDeck CN — MiniMax DeepSeek Qwen GLM Kimi Quota`) still read too long in the Extensions list, and the five product names remain in the 64 keyword slots. The generated banner (`media/banner.png`, `scripts/make-banner.mjs`) now lists all six providers — Kimi and Moonshot were missing — and its status bar preview shows a segment for each inside a widened panel. Documentation was reorganized: CLAUDE.md's long gotchas and Marketplace measurements moved to `docs/agent-notes/` with short rules and links left behind, `docs/promotion/` became `docs/marketing/`, `docs/README.md` indexes the tree, historical plans carry an archive note, and `.claude/` is excluded from the VSIX by `.vscodeignore` and the package-contents guard.
