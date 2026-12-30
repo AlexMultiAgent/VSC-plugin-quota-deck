@@ -76,7 +76,7 @@
   "test_invocation_status": "Met",
   "test_invocation_justification": "CONTRIBUTING.md documents the test command, npm test (which runs Vitest through scripts/run-vitest.mjs): https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/blob/main/CONTRIBUTING.md",
   "test_most_status": "Met",
-  "test_most_justification": "The suite has 72 test files and more than 1,000 tests covering every provider parser, the coordinator, cache, scheduler and settings, and the dashboard, tooltip, status-bar and Activity Bar view models; coverage is collected on every CI run.",
+  "test_most_justification": "The suite has 77 test files and more than 1,100 tests covering every provider parser, the coordinator, cache, scheduler and settings, and the dashboard, tooltip, status-bar and Activity Bar view models; coverage is collected on every CI run.",
   "test_continuous_integration_status": "Met",
   "test_continuous_integration_justification": "CI runs the type check, the tests, the build, the localization and i18n checks, the fixture and package guards, npm audit and VSIX packaging on every push and pull request: https://github.com/AlexMultiAgent/VSC-plugin-quota-deck/actions/workflows/ci.yml",
   "test_policy_status": "Met",
