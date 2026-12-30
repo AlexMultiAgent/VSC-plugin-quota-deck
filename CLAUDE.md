@@ -12,6 +12,7 @@ Node ≥ 22.14 and a local Chrome install (only `npm run screenshots` needs Chro
 
 ```bash
 npm run typecheck        # tsc --noEmit
+npm run lint             # oxlint src mcp/src scripts (.oxlintrc.json)
 npm test                 # vitest run via scripts/run-vitest.mjs
 npm run test:coverage    # vitest with v8 coverage → coverage/ (CI reports it on pull requests)
 npm run test:watch       # vitest in watch mode via scripts/run-vitest.mjs
@@ -725,6 +726,20 @@ These are product and security rules, not implementation details — do not trad
   Sunday 16:00 UTC a Monday in Shanghai.
 - **`scripts/` is outside `tsconfig.json`'s `include`.** `npm run typecheck` only checks `src/**`,
   so a type error in a script passes both typecheck and vitest.
+- **oxlint is the linter; typescript-eslint cannot run on TypeScript 7.1.** `typescript-eslint`
+  8.79 declares `typescript >=4.8.4 <6.1.0` as a peer dependency, so the project lints with
+  `oxlint` (standalone TS parser). `.oxlintrc.json` enables the `correctness`, `suspicious` and
+  `perf` categories as errors and disables five rules with their reasons recorded in
+  `CONTRIBUTING.md` (`eslint/no-await-in-loop`, `oxc/no-map-spread`,
+  `unicorn/consistent-function-scoping`, `unicorn/no-array-sort`,
+  `unicorn/require-post-message-target-origin`), plus allows the three esbuild globals and
+  `__reset`. `npm run lint` covers `src mcp/src scripts` and runs in `ci.yml` and `publish.yml`.
+  `tsconfig.json`'s `lib` is ES2023 so `Array.prototype.findLast` types resolve.
+- **The project documents behind the OpenSSF Silver badge are root Markdown files.**
+  `GOVERNANCE.md`, `ROADMAP.md`, `ARCHITECTURE.md` and `docs/ASSURANCE_CASE.md` are cited from
+  `.bestpractices.json`; they are listed in `.vscodeignore` so they do not ship in the VSIX.
+  `SECURITY.md` holds the security requirements and release-verification steps; `CONTRIBUTING.md`
+  holds the coding standards, testing policy and contribution licensing.
 - **The refresh interval is seconds-only.** `quotaDeck.refreshIntervalSeconds` (default 30 s,
   clamped 15–3600) drives `Scheduler`; `readSettings()` coerces and clamps it. The deprecated
   `quotaDeck.refreshIntervalMinutes` (0.4.7) was removed from the manifest in 0.4.8 and is not
@@ -745,15 +760,18 @@ These are product and security rules, not implementation details — do not trad
   current but a surface shows old numbers, that surface did not paint; if the cache is old too,
   the fetch is the problem. Cache location: `CLAUDE.local.md`.
 - **The OpenSSF Best Practices self-attestation lives in `.bestpractices.json`.** The badge app
-  pre-fills its edit form from it, so keep cited file/workflow paths accurate;
-  `scripts/bestpractices.test.ts` checks it against the badge app's Passing criteria snapshot and
-  that every cited repository path exists. Editing the file does not update the live entry
-  (registered by hand at <https://www.bestpractices.dev>, project 18386, passing since 2026-12-19);
-  a new release makes the five version justifications stale. Run
-  `node scripts/bestpractices-proposal.mjs` (diffs metadata + justifications against
-  `/projects/18386.json`) to print proposal URLs, then open **each** URL in a browser logged in
-  as the entry owner and click **Save** — refreshing the project page or opening only the first
-  URL never writes the rest. The script is excluded from the VSIX and its test lives under `scripts/`.
+  reads the file from the default branch of the repository and pre-fills its edit form from it,
+  so keep cited file/workflow paths accurate; `scripts/bestpractices.test.ts` checks it against
+  the badge app's Passing (`CRITERIA`) and Silver (`SILVER_CRITERIA`) criteria snapshots and that
+  every cited repository path exists. Editing the file does not update the live entry
+  (registered by hand at <https://www.bestpractices.dev>, project 18386, passing since
+  2026-12-19): push it to `main`, open the section's edit page while logged in as the owner,
+  review the highlighted proposals and click **Save** (the "Save (and continue) 🤖" button
+  re-runs automation after a later file change). A new release makes the version justifications
+  stale. `node scripts/bestpractices-proposal.mjs` (diffs metadata + justifications against
+  `/projects/18386.json`) prints proposal URLs for fields the repo file cannot update; each URL
+  must be opened and saved one at a time. Both the script and `.bestpractices.json` are excluded
+  from the VSIX.
 - **Coverage output is local-only scratch.** `npm run test:coverage` writes `coverage/`
   (`coverage-summary.json`, `coverage-final.json` for CI's
   `davelosert/vitest-coverage-report-action` job). It is git-ignored, excluded by `.vscodeignore`

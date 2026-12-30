@@ -5,8 +5,8 @@
 <h1 align="center">QuotaDeck CN</h1>
 
 <p align="center">
-  <strong>MiniMax · DeepSeek · Qwen · GLM quota, balance and usage — right in your VS Code status bar.</strong><br/>
-  One status bar for every MiniMax, DeepSeek, Qwen and GLM account: quota windows, reset countdowns, hover details, a dashboard and an MCP server.<br/>
+  <strong>MiniMax · DeepSeek · Qwen · GLM · Kimi · Moonshot quota, balance and usage — right in your VS Code status bar.</strong><br/>
+  One status bar for every MiniMax, DeepSeek, Qwen, GLM, Kimi and Moonshot account: quota windows, reset countdowns, hover details, a dashboard and an MCP server.<br/>
   Credentials stay in VS Code Secret Storage, never in <code>settings.json</code>.
 </p>
 
@@ -33,7 +33,7 @@
   No telemetry
 </p>
 
-![QuotaDeck CN — MiniMax, DeepSeek, Qwen and GLM quota windows and balances](media/banner.png)
+![QuotaDeck CN — MiniMax, DeepSeek, Qwen, GLM, Kimi and Moonshot quota windows and balances](media/banner.png)
 
 ```text
 MM ⚠ 12% ⌚ 3h0m · Week 81%    DS ¥42.10    QW ¥120.50    GLM 58% ⌚ 1h15m · Week 88%
@@ -523,8 +523,12 @@ You can also [sponsor the project on GitHub](https://github.com/sponsors/AlexMul
 
 ### Project documents
 
+- [ARCHITECTURE.md](ARCHITECTURE.md) — components, data flow and key properties
+- [ROADMAP.md](ROADMAP.md) — what the project plans, and what it deliberately will not do
+- [GOVERNANCE.md](GOVERNANCE.md) — roles, decision making and access continuity
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to build, test and open a pull request
-- [SECURITY.md](SECURITY.md) — how to report a vulnerability privately
+- [SECURITY.md](SECURITY.md) — security requirements, how to report a vulnerability, verifying a release
+- [docs/ASSURANCE_CASE.md](docs/ASSURANCE_CASE.md) — threat model and why the security requirements hold
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — the behaviour expected in issues and pull requests
 - [CHANGELOG.md](CHANGELOG.md) — every released change, version by version
 
@@ -541,7 +545,7 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 <h1 align="center">QuotaDeck CN</h1>
 
 <p align="center">
-  <strong>MiniMax · DeepSeek · Qwen · GLM 额度、余额与用量 —— 就在 VS Code 状态栏里。</strong><br/>
+  <strong>MiniMax · DeepSeek · Qwen · GLM · Kimi · Moonshot 额度、余额与用量 —— 就在 VS Code 状态栏里。</strong><br/>
   国产大模型额度监控、用量监控与配额监控：额度窗口、重置倒计时、悬停详情、仪表盘与 MCP 服务，一个状态栏全部搞定。<br/>
   凭据只保存在 VS Code Secret Storage，绝不写入 <code>settings.json</code>。
 </p>
@@ -913,8 +917,12 @@ QwenCloud 通过本机安装的 `bailian-cli` 取数；CLI 以自身登录态访
 
 ## 项目文档
 
+- [ARCHITECTURE.md](ARCHITECTURE.md) — 组件、数据流与关键性质
+- [ROADMAP.md](ROADMAP.md) — 未来一年的计划与明确不做的事
+- [GOVERNANCE.md](GOVERNANCE.md) — 角色职责、决策方式与访问连续性
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 如何构建、测试与提交 Pull Request
-- [SECURITY.md](SECURITY.md) — 如何私密上报安全问题
+- [SECURITY.md](SECURITY.md) — 安全需求、如何私密上报安全问题、如何校验发布产物
+- [docs/ASSURANCE_CASE.md](docs/ASSURANCE_CASE.md) — 威胁模型与安全需求成立的论证
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — issue 与 PR 中的行为准则
 - [CHANGELOG.md](CHANGELOG.md) — 逐版本的完整改动记录
 

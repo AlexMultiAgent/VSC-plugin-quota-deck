@@ -19,6 +19,9 @@ CONTRIBUTING.md
 CODE_OF_CONDUCT.md
 SECURITY.md
 SUPPORT.md
+GOVERNANCE.md
+ROADMAP.md
+ARCHITECTURE.md
 .bestpractices.json
 coverage/**
 .vscode-test/**
