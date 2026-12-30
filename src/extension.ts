@@ -63,6 +63,30 @@ export function cacheMaxAgeMs(refreshIntervalSeconds: number): number {
   return Math.max(DEFAULT_SNAPSHOT_MAX_AGE_MS, refreshIntervalSeconds * 2_000);
 }
 
+/**
+ * One HTTP attempt budget. Slow vendor responses measured 17–30 s, so the old
+ * 15 s attempt timeout aborted them before the client could ever retry.
+ */
+export const HTTP_TIMEOUT_MS = 30_000;
+
+/** Attempts per request; timeouts and network failures are retried. */
+export const HTTP_MAX_ATTEMPTS = 3;
+
+/** Retry backoff base: 1 s after the first attempt, 2 s after the second. */
+export const HTTP_BACKOFF_BASE_MS = 1_000;
+
+/**
+ * Per-provider coordinator budget. It must outlast the HTTP client's worst
+ * case — three 30 s attempts plus 1 s + 2 s backoff = 93 s — or the
+ * coordinator's abort reaches the client as an external abort, which is
+ * never retried, and every slow vendor paints as stale. Providers are fetched
+ * in parallel, so one provider's budget bounds the whole refresh round.
+ */
+export const PROVIDER_TIMEOUT_MS =
+  HTTP_TIMEOUT_MS * HTTP_MAX_ATTEMPTS +
+  HTTP_BACKOFF_BASE_MS * (2 ** (HTTP_MAX_ATTEMPTS - 1) - 1) +
+  5_000;
+
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   let orderState: ProviderOrderState = parseProviderOrderState(
     context.globalState.get(PROVIDER_ORDER_STATE_KEY),
@@ -126,7 +150,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       maxAgeMs: cacheMaxAgeMs(settings.refreshIntervalSeconds),
     },
   );
-  const http = new HttpClient({ timeoutMs: 15_000, maxAttempts: 3 });
+  const http = new HttpClient({
+    timeoutMs: HTTP_TIMEOUT_MS,
+    maxAttempts: HTTP_MAX_ATTEMPTS,
+    backoffBaseMs: HTTP_BACKOFF_BASE_MS,
+  });
   const providers = buildProviders(http);
   const statusBar = new StatusBarPresenter(t);
   const overview = new QuotaOverviewProvider();
@@ -148,6 +176,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const coordinator = new Coordinator({
     providers,
     cache,
+    timeoutMs: PROVIDER_TIMEOUT_MS,
     timeZone: settings.timeZone,
     onRateLimited: (retryAfterMs) => scheduler.pauseUntil(Date.now() + retryAfterMs),
   });

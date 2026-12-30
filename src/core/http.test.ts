@@ -106,6 +106,25 @@ describe('HttpClient', () => {
     expect(failure(result).kind).toBe('timeout');
   });
 
+  it('retries a timed-out request and succeeds on a later attempt', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () =>
+              reject(Object.assign(new Error('aborted'), { name: 'AbortError' })),
+            );
+          }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+    globalThis.fetch = fetchMock;
+    const client = new HttpClient({ timeoutMs: 20, maxAttempts: 2, backoffBaseMs: 1 });
+    const result = await client.getJson('https://api.example.com/v1/thing');
+    expect(result).toEqual({ ok: true, body: { ok: true } });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('retries a transient network failure with a backoff', async () => {
     const fetchMock = vi
       .fn()

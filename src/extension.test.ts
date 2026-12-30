@@ -7,7 +7,14 @@ import {
   window as mockWindow,
 } from './test/__mocks__/vscode';
 import { DEFAULT_SNAPSHOT_MAX_AGE_MS } from './core/cache';
-import { activate, cacheMaxAgeMs } from './extension';
+import {
+  activate,
+  cacheMaxAgeMs,
+  HTTP_BACKOFF_BASE_MS,
+  HTTP_MAX_ATTEMPTS,
+  HTTP_TIMEOUT_MS,
+  PROVIDER_TIMEOUT_MS,
+} from './extension';
 
 function context(
   secrets: Readonly<Record<string, string>> = {},
@@ -223,6 +230,62 @@ describe('status bar refresh', () => {
     expect(item.text).toContain('¥20.00');
     expect(item.text).not.toContain('¥10.00');
     for (const subscription of ctx.subscriptions) subscription.dispose();
+  });
+
+  it('retries a timed-out request instead of painting the stale marker', async () => {
+    vi.useFakeTimers();
+    state.configuration.set('quotaDeck.statusBar.providerOrder', ['deepseek']);
+    let calls = 0;
+    globalThis.fetch = vi.fn().mockImplementation((_url: string, init: RequestInit) => {
+      calls += 1;
+      if (calls === 1) {
+        return new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(Object.assign(new Error('aborted'), { name: 'AbortError' })),
+          );
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        text: async () =>
+          JSON.stringify({
+            is_available: true,
+            balance_infos: [
+              {
+                currency: 'CNY',
+                total_balance: '10.00',
+                granted_balance: '0.00',
+                topped_up_balance: '10.00',
+              },
+            ],
+          }),
+      });
+    });
+    const ctx = context({ 'quotaDeck.deepseek.apiKey': `sk-${'a'.repeat(32)}` });
+    await activate(ctx as never);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(calls).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(HTTP_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(HTTP_BACKOFF_BASE_MS);
+    await vi.advanceTimersByTimeAsync(0);
+
+    const item = state.statusBarItems[0]!;
+    expect(calls).toBe(2);
+    expect(item.text).toContain('¥10.00');
+    expect(item.text).not.toContain('过期');
+    for (const subscription of ctx.subscriptions) subscription.dispose();
+  });
+});
+
+describe('refresh timeout budget', () => {
+  it('gives the coordinator more time than one HTTP request can spend with its retries', () => {
+    const worstCaseHttpMs =
+      HTTP_TIMEOUT_MS * HTTP_MAX_ATTEMPTS +
+      HTTP_BACKOFF_BASE_MS * (2 ** (HTTP_MAX_ATTEMPTS - 1) - 1);
+    expect(PROVIDER_TIMEOUT_MS).toBeGreaterThan(worstCaseHttpMs);
   });
 });
 

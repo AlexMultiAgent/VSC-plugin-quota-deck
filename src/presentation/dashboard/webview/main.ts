@@ -19,9 +19,10 @@ type StatusKind = 'loading' | 'reloading' | 'failed';
 let statusKind: StatusKind | undefined = 'loading';
 
 /**
- * Keep a dead host from leaving the dashboard dimmed forever. The worst-case
- * refresh runs five providers serially at a 15 s timeout each, so the timer
- * has to outlast that or it clears while the refresh is still running.
+ * Keep a dead host from leaving the dashboard dimmed forever. Providers are
+ * fetched in parallel and each is capped by the coordinator budget (three
+ * 30 s attempts plus backoff, 98 s worst case), so the timer has to outlast
+ * that or it clears while the refresh is still running.
  */
 const LOADING_TIMEOUT_MS = 120_000;
 

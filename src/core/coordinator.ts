@@ -12,6 +12,11 @@ import type { RangeId } from './time';
 export interface CoordinatorOptions {
   readonly providers: QuotaProvider[];
   readonly cache?: SnapshotCache;
+  /**
+   * Per-provider abort budget. The extension sets it above the HTTP client's
+   * worst-case request (all attempts plus backoff), so the client's retries
+   * finish before this abort cancels the request as an external abort.
+   */
   readonly timeoutMs?: number;
   readonly timeZone?: string;
   readonly onRateLimited?: (retryAfterMs: number) => void;
@@ -184,37 +189,45 @@ export class Coordinator {
     pending.resolve(this.begin(pending.range));
   }
 
+  /**
+   * Fetches every provider concurrently: a refresh round lasts at most one
+   * provider's timeout instead of the sum of all of them, and one slow vendor
+   * cannot delay the snapshots of the others. Results keep the registration
+   * order.
+   */
   private async run(range: RangeId): Promise<SnapshotMap> {
-    const result: SnapshotMap = {};
-    for (const provider of this.providers) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      let snapshot: ProviderSnapshot | undefined;
-      try {
-        snapshot = await provider.fetchSnapshot(controller.signal, range, this.timeZone);
-      } catch {
-        snapshot = undefined;
-      } finally {
-        clearTimeout(timer);
-      }
-
-      if (snapshot === undefined) {
-        const previous = await this.loadPrevious(provider.id, range);
-        const failed = failedSnapshot(provider, normalizeError({ name: 'RefreshError' }), previous);
-        result[provider.id] = failed;
-        await this.saveSnapshot(failed, range);
-        continue;
-      }
-
-      for (const state of Object.values(snapshot.capabilities)) {
-        if (state.kind === 'failed' && state.error.kind === 'rate-limit') {
-          this.options.onRateLimited?.(state.error.retryAfterMs ?? 60_000);
+    const entries = await Promise.all(
+      this.providers.map(async (provider) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+        let snapshot: ProviderSnapshot | undefined;
+        try {
+          snapshot = await provider.fetchSnapshot(controller.signal, range, this.timeZone);
+        } catch {
+          snapshot = undefined;
+        } finally {
+          clearTimeout(timer);
         }
-      }
-      const reconciled = await reconcileFailedCapabilities(snapshot, range, this.cache);
-      result[provider.id] = reconciled;
-      await this.saveSnapshot(reconciled, range);
-    }
+
+        if (snapshot === undefined) {
+          const previous = await this.loadPrevious(provider.id, range);
+          const failed = failedSnapshot(provider, normalizeError({ name: 'RefreshError' }), previous);
+          await this.saveSnapshot(failed, range);
+          return [provider.id, failed] as const;
+        }
+
+        for (const state of Object.values(snapshot.capabilities)) {
+          if (state.kind === 'failed' && state.error.kind === 'rate-limit') {
+            this.options.onRateLimited?.(state.error.retryAfterMs ?? 60_000);
+          }
+        }
+        const reconciled = await reconcileFailedCapabilities(snapshot, range, this.cache);
+        await this.saveSnapshot(reconciled, range);
+        return [provider.id, reconciled] as const;
+      }),
+    );
+    const result: SnapshotMap = {};
+    for (const [id, snapshot] of entries) result[id] = snapshot;
     this.last = { ...this.last, ...result };
     return result;
   }

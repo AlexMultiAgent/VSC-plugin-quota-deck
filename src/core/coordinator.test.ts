@@ -44,6 +44,40 @@ describe('Coordinator', () => {
     expect(snapshots['deepseek']?.capabilities['deepseek.balance']?.kind).toBeUndefined();
   });
 
+  it('fetches providers in parallel so one slow provider does not delay another', async () => {
+    let releaseSlow!: () => void;
+    const slow: QuotaProvider = {
+      ...provider('deepseek', makeSnapshot('deepseek', {})),
+      fetchSnapshot: () =>
+        new Promise((resolve) => {
+          releaseSlow = () => resolve(makeSnapshot('deepseek', {}));
+        }),
+    };
+    let fastCalled = false;
+    const fast: QuotaProvider = {
+      ...provider('glm', makeSnapshot('glm', {})),
+      getCapabilities: () => ({
+        capabilities: [
+          { id: 'glm.plan', titleKey: 'capability.glm.plan', credential: 'api-key', required: true },
+        ],
+      }),
+      fetchSnapshot: async () => {
+        fastCalled = true;
+        return makeSnapshot('glm', {});
+      },
+    };
+    const coordinator = new Coordinator({ providers: [slow, fast] });
+
+    const pending = coordinator.refreshAll();
+    await Promise.resolve();
+    const calledWhileSlowPending = fastCalled;
+    releaseSlow();
+    const snapshots = await pending;
+
+    expect(calledWhileSlowPending).toBe(true);
+    expect(Object.keys(snapshots)).toEqual(['deepseek', 'glm']);
+  });
+
   it('reports a failed provider as failed rather than dropping it', async () => {
     const failing: QuotaProvider = {
       ...provider('minimax-cn', makeSnapshot('minimax-cn', {})),
