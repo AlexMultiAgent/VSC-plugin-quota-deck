@@ -30,6 +30,8 @@ export const PALETTE = {
   deepseek: '#3987e5',
   qwen: '#eb6834',
   glm: '#d946ef',
+  kimi: '#8b7dff',
+  moonshot: '#c97a45',
   background: '#181818',
   panel: '#1f1f1f',
   text: '#f2f2f2',
@@ -158,7 +160,7 @@ export function buildHtml(iconDataUri) {
     border-radius: 3px;
     background: ${PALETTE.brand};
   }
-  .lead { font-size: 29px; font-weight: 600; color: #e8e8e8; letter-spacing: 0.2px; white-space: nowrap; }
+  .lead { font-size: 29px; font-weight: 600; color: #e8e8e8; letter-spacing: 0.2px; line-height: 1.34; }
   .lead .dot { color: ${PALETTE.brand}; }
   .sub { margin-top: 13px; font-size: 20px; color: ${PALETTE.muted}; }
   .badges { display: flex; gap: 12px; margin-top: 30px; }
@@ -185,7 +187,7 @@ export function buildHtml(iconDataUri) {
   .badge svg { display: block; }
 
   /* ---- right column ------------------------------------------------- */
-  .right { position: absolute; right: 60px; top: 126px; width: 590px; }
+  .right { position: absolute; right: 35px; top: 126px; width: 640px; }
   .gauge {
     position: relative;
     width: 400px;
@@ -227,7 +229,7 @@ export function buildHtml(iconDataUri) {
     align-items: center;
     justify-content: center;
     height: 58px;
-    margin-top: 64px;
+    margin-top: 120px;
     padding: 0 6px;
     border-radius: 13px;
     background: ${PALETTE.panel};
@@ -237,14 +239,14 @@ export function buildHtml(iconDataUri) {
   .seg {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 0 9px;
-    font-size: 15px;
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 13px;
     color: #c9c9c9;
     white-space: nowrap;
   }
   .seg + .seg { border-left: 1px solid rgba(255, 255, 255, 0.08); }
-  .seg .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .seg .dot { width: 8px; height: 8px; border-radius: 50%; }
   .seg .value { font-weight: 600; }
   .seg.minimax .dot { background: ${PALETTE.brand}; }
   .seg.minimax .value { color: ${PALETTE.brand}; }
@@ -254,6 +256,10 @@ export function buildHtml(iconDataUri) {
   .seg.qwen .value { color: ${PALETTE.qwen}; }
   .seg.glm .dot { background: ${PALETTE.glm}; }
   .seg.glm .value { color: ${PALETTE.glm}; }
+  .seg.kimi .dot { background: ${PALETTE.kimi}; }
+  .seg.kimi .value { color: ${PALETTE.kimi}; }
+  .seg.moonshot .dot { background: ${PALETTE.moonshot}; }
+  .seg.moonshot .value { color: ${PALETTE.moonshot}; }
 </style>
 </head>
 <body>
@@ -271,7 +277,7 @@ export function buildHtml(iconDataUri) {
     <img class="mark" src="${iconDataUri}" alt="" />
     <h1>QuotaDeck CN</h1>
     <div class="rule"></div>
-    <div class="lead">MiniMax<span class="dot"> · </span>DeepSeek<span class="dot"> · </span>Qwen<span class="dot"> · </span>GLM 额度与余额</div>
+    <div class="lead">MiniMax<span class="dot"> · </span>DeepSeek<span class="dot"> · </span>Qwen<span class="dot"> · </span>GLM<br />Kimi<span class="dot"> · </span>Moonshot 额度与余额</div>
     <div class="sub">状态栏 · 悬停提示 · 活动栏 · 仪表盘</div>
     <div class="badges">
       <span class="badge trust">
@@ -297,7 +303,9 @@ export function buildHtml(iconDataUri) {
       <span class="seg minimax"><i class="dot"></i>MiniMax <b class="value">5h ${GAUGE_PERCENT}%</b></span>
       <span class="seg deepseek"><i class="dot"></i>DeepSeek <b class="value">92%</b></span>
       <span class="seg qwen"><i class="dot"></i>Qwen <b class="value">周 45%</b></span>
-      <span class="seg glm"><i class="dot"></i>GLM <b class="value">5h 42% · 周 88%</b></span>
+      <span class="seg glm"><i class="dot"></i>GLM <b class="value">5h 42%</b></span>
+      <span class="seg kimi"><i class="dot"></i>Kimi <b class="value">5h 64%</b></span>
+      <span class="seg moonshot"><i class="dot"></i>Moonshot <b class="value">¥42.10</b></span>
     </div>
   </section>
 </body>
