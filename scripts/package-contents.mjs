@@ -28,6 +28,7 @@ const FORBIDDEN = [
   /^output\//,
   /^coverage\//,
   /^\.bestpractices\.json$/,
+  /^\.oxlintrc\.json$/,
   /^(?:esbuild\.mjs|tsconfig\.json|vitest\.config\.ts|package-lock\.json)$/,
 ];
 

@@ -24,6 +24,7 @@ GOVERNANCE.md
 ROADMAP.md
 ARCHITECTURE.md
 .bestpractices.json
+.oxlintrc.json
 coverage/**
 .vscode-test/**
 tmp/**
